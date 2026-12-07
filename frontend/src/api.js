@@ -1,5 +1,29 @@
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
+// Tu gan token (neu dang dang nhap) vao MOI request toi backend - ke ca cac endpoint CONG
+// KHAI von goi khong kem token (Hom nay, doi bong, tran dau, BXH...). Nho vay khi BAO TRI,
+// request cua admin luon mang token -> backend nhan ra admin va cho qua; neu khong thi cac
+// trang dung endpoint cong khai se bi 503 du dang dang nhap admin.
+// Chi gan cho URL cua CHINH backend (API_BASE) - khong dong vao Cloudinary/Giphy/football-data.
+if (typeof window !== 'undefined' && !window.__ftFetchPatched) {
+  window.__ftFetchPatched = true
+  const nativeFetch = window.fetch.bind(window)
+  window.fetch = (input, init = {}) => {
+    if (typeof input === 'string' && input.startsWith(API_BASE)) {
+      let token = null
+      try { token = localStorage.getItem('ft_token') } catch { /* che do rieng tu */ }
+      if (token) {
+        const headers = new Headers(init.headers || {})
+        if (!headers.has('Authorization')) {
+          headers.set('Authorization', `Bearer ${token}`)
+          init = { ...init, headers }
+        }
+      }
+    }
+    return nativeFetch(input, init)
+  }
+}
+
 // view -> đường dẫn API tương ứng.
 // "compare" dùng lại chính dữ liệu bảng xếp hạng, không tốn thêm request.
 // season (tuỳ chọn): năm bắt đầu mùa giải (vd 2024 = mùa 2024/25) - chỉ áp dụng cho
