@@ -2,26 +2,31 @@
 
 Status values: **NOT TESTED** · **PASS** · **FAIL** · **BLOCKED** · **NOT APPLICABLE**.
 Never mark PASS without evidence (screenshot path, command output, or observed behavior noted in "Evidence").
-Phase 0 entries record the **baseline** (pre-redesign) state. A FAIL at baseline is a known issue to fix, not a
-regression.
+A FAIL that exists identically before and after a phase is a known (pre-existing) issue, not a regression of that
+phase — it is labelled "pre-existing".
 
-Baseline sources (Phase 0, 2026-12-07): `L` = local production build via `vite preview`, no backend (shell + error
-state); `P` = public site as anonymous guest, read-only (was in maintenance mode); screenshots in
-`docs/ui/baseline/`; metrics from headless Chrome via CDP (DPR 1).
+Evidence sources:
+- **P0-L** — Phase 0: local production build, no backend (shell + error state). `docs/ui/baseline/local-*`.
+- **P0-P** — Phase 0: public site as anonymous guest, read-only (maintenance mode). `docs/ui/baseline/prod-*`.
+- **P1-MOCK** — Phase 1: pre-change build (`dist-before`, bundle hashes identical to Phase 0) and post-change build,
+  both served locally, API = **local MOCK backend** (Node `http`, scratchpad only, never in the app; placeholder
+  teams "Fixture FC 01…", players "Player A01…", original SVG shields; maintenance gate emulated: non-admin data
+  requests return 503 while on). Screenshots `docs/ui/baseline/phase1-mock/mock-{before,after}-*.jpg` — **MOCK
+  data, not real football data**. Metrics via headless Chrome + CDP (DPR 1).
 
 ## 1. Global UI
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Header | NOT TESTED | 0 | Shell rendered (L, `local-home-*`); full states (user/admin) not captured |
-| Top navigation | FAIL | 0 | No active/current state; emoji labels; 157 px tall at 360/390 (L, measured) — F-08, F-17 |
-| League selection + league accent | NOT TESTED | 0 | Renders (L); no league accent exists yet |
-| Buttons (all states) | NOT TESTED | | |
-| Cards / surfaces | NOT TESTED | | |
-| Inputs | FAIL | 0 | Several inputs without labels (source) — F-10 |
-| Tabs | FAIL | 0 | League + view tabs wrap to 2 rows at 390 (L); no `aria-pressed` (source) |
+| Header | NOT TESTED | 1 | Renders in both themes (P1-MOCK); redesign is Phase 2 |
+| Top navigation | FAIL (pre-existing) | 1 | 157 px tall at 390 px before and after; emoji labels; no active state — F-08/F-17, Phase 2 |
+| League selection + league accent | PASS | 1 | League tab fill = league token per league, user accent/zone tokens constant across all 6 leagues (P1-MOCK `after-leagues.json`); active text 5.18–10.36 light, 6.80–10.20 dark |
+| Buttons (all states) | NOT TESTED | 1 | `.btn-primary` now accent (source); hover/active states not exercised |
+| Cards / surfaces | PASS | 1 | Cards on new bg/surfaces in both themes, no broken cards (P1-MOCK screenshots) |
+| Inputs | FAIL (pre-existing) | 1 | Border now ≥ 3:1 (`--ft-border-strong`), but unlabelled inputs remain — F-10, Phase 2 |
+| Tabs | PASS (colour) / FAIL (layout, pre-existing) | 1 | Active view tab ≥ 5.77:1 for every accent × theme (§10); still wraps to 2 rows at 390 px |
 | Dropdowns / selects | NOT TESTED | | |
-| Modals / dialogs | FAIL | 0 | No focus management in any of 6 overlay implementations (source) — F-07; auth modal visually OK (L, `local-admin-login-*`) |
+| Modals / dialogs | FAIL (pre-existing) | 0 | No focus management (F-07); auth modal renders (P0-L, P1 matrix) |
 | Notifications / toasts | NOT TESTED | | |
 | Tooltips | NOT TESTED | | |
 
@@ -29,121 +34,264 @@ state); `P` = public site as anonymous guest, read-only (was in maintenance mode
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Dark mode | NOT TESTED | 0 | Shell renders dark (L, `local-home-dark-*`); data views not captured |
-| Light mode | NOT TESTED | 0 | Shell renders light (L, `local-home-light-*`); data views not captured |
-| Theme persistence (`ft_theme`) | PASS | 0 | Set `ft_theme=dark` in localStorage + reload → dark render (L, CDP run) |
-| Accent picker behavior (`ft_accent`) | NOT TESTED | 0 | Source reviewed only (Profile screen needs login) |
-| Text contrast (measured) | FAIL | 0 | Computed: `.text-secondary` 3.45:1 dark surface, 3.25:1 light body; 6/7 presets fail in a theme — F-04, F-06 |
-| Icons | FAIL | 0 | Flag emoji renders as "VN"/"GB" on Windows (L screenshots) — F-17 |
-| Borders | NOT TESTED | | |
-| Pitch background | PASS | 0 | Markings visible ≥ 1200 px, hidden below; no overflow (L, 6 widths, both themes) |
-| Charts (radar, bar, area) | NOT TESTED | | |
+| Dark mode | PASS | 1 | 6 views × 4 widths rendered dark with new palette, no JS errors (P1-MOCK) |
+| Light mode | PASS | 1 | 6 views × 4 widths rendered with `#E3EDDF` bg, white surfaces (P1-MOCK) |
+| Default theme | PASS | 1 | Fresh profile → `data-bs-theme=light` (inline script + App default unchanged) |
+| Theme persistence / reload (`ft_theme`) | PASS | 1 | Saved dark → dark from DOMContentLoaded on reload (§11) |
+| Accent persistence (`ft_accent`) | PASS | 1 | Stored value unchanged after load in every accent × theme run (§10); real UI reload test UI-7 (§16) |
+| Theme switching with all accents | PASS | 1 | 10 accent values × 2 themes rendered (§10); real navbar toggle with Classic Amber UI-6 (§16) |
+| Competition switching keeps user accent | PASS | 1 | Violet user accent constant while cycling 6 leagues, both themes (`after-leagues.json`) |
+| Reward colour independence | PASS (source) | 1 | Reward consumers read `--ft-reward*` only; not exercised visually (badges need login) |
+| Semantic colour independence | PASS | 1 | Zone chips identical across 10 accents (qualify 6.25/5.63, relegate 4.86/5.70) |
+| Text contrast (measured) | PASS (colour scope) | 1 | §10; header/nav gradient items computed manually (F-32 residual) |
+| Icons | FAIL (pre-existing) | 0 | Flag emoji renders as letters on Windows — Phase 2 |
+| Borders | PASS | 1 | Inputs 3.35 (light) / 3.34 (dark) vs surface (computed) |
+| Pitch background | PASS | 1 | Markings visible ≥ 1200 px in both themes, hidden below; no overflow (P1-MOCK) |
+| Charts (radar, bar, area) | NOT TESTED | | Radar visible in compare screenshots; area chart needs login |
 | Interactive states in both themes | NOT TESTED | | |
 
 ## 3. Responsive
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| 360 px | NOT TESTED | 0 | Shell only (L): no overflow, navbar 157 px |
-| 390 px | NOT TESTED | 0 | Shell only (L): no overflow, navbar 157 px, tabs 2 rows |
-| 768 px | NOT TESTED | 0 | Shell only (L): no overflow, navbar 51 px |
-| 1024 px | NOT TESTED | 0 | Shell only (L): no overflow |
-| 1440 px | NOT TESTED | 0 | Shell only (L): no overflow, content 960 px |
-| 1920 px | NOT TESTED | 0 | Shell only (L): no overflow, content 960 px |
-| No horizontal page overflow | PASS | 0 | scrollWidth = clientWidth at all 6 widths, both themes (L shell, P maintenance screen) — data views still NOT TESTED |
-| Mobile navigation | FAIL | 0 | Sticky navbar 157 px at 360/390 (measured) — F-08 |
-| Touch targets | NOT TESTED | 0 | Shell: 0 elements < 24 px; auth modal: 2 (L) |
-| Table responsiveness (sticky team column) | NOT TESTED | | Requires data |
+| 360 px | FAIL (pre-existing) | 1 | 6 views × 2 themes: overflow in scorers 418, compare 517, predictions 596 (same as 390 px); navbar 157 px — F-29, diagnosis `UI_AUDIT.md` §23.1 |
+| 390 px | FAIL (pre-existing) | 1 | Overflow: scorers 417, compare 517, predictions 596 px — identical before/after (F-29) |
+| 768 px | PASS | 1 | 12 states (6 views × 2 themes), no overflow, before = after |
+| 1024 px | PASS | 1 | 6 views × 2 themes, no overflow, navbar 51 px (P1-MOCK) |
+| 1440 px | PASS | 1 | 12 states, no overflow, before = after |
+| 1920 px | PASS | 1 | 12 states, no overflow, before = after |
+| No new horizontal overflow | PASS | 1 | Overflow set and widths identical before vs after (6/48 cases, all at 390 px) |
+| Mobile navigation | FAIL (pre-existing) | 1 | 157 px at 390 px, unchanged |
+| Touch targets | NOT TESTED | | |
+| Table responsiveness (sticky team column) | NOT TESTED | | Phase 3 |
 
 ## 4. Motion
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Hover | NOT TESTED | | |
-| Focus-visible | NOT TESTED | | 10 `:focus-visible` rules exist (source) |
-| Active states | NOT TESTED | | |
-| Tab transitions | NOT TESTED | | |
-| Modal transitions | NOT TESTED | | |
+| Hover / focus / active / tab / modal transitions | NOT TESTED | 1 | Tokens re-pointed (160/200/260 ms); not timed |
+| Focus-visible | NOT TESTED | 1 | Global zero-specificity focus outline added (source); not keyboard-walked |
 | Skeleton loading | NOT TESTED | | |
-| Reduced motion | NOT TESTED | 0 | Global catch-all + 5 targeted blocks + JS checks (source); not run with emulation |
-| Live data updates (ticker, scores) | NOT TESTED | | Off-screen: no live data available |
+| Reduced motion | NOT TESTED | 1 | Rules unchanged (source); not emulated |
+| Live data updates | NOT TESTED | | |
 | Layout stability (no CLS) | NOT TESTED | | |
 
 ## 5. Football functionality
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Standings (zones, form, season selector, search) | BLOCKED | 0 | No safe data source (prod in maintenance, no local backend) |
-| Fixtures | BLOCKED | 0 | same |
-| Results | BLOCKED | 0 | same |
-| Match detail | BLOCKED | 0 | same |
-| Today page / live ticker | BLOCKED | 0 | same |
-| Top scorers | BLOCKED | 0 | same |
-| Team detail / squad | BLOCKED | 0 | same |
-| Head-to-head | BLOCKED | 0 | same |
-| Compare teams (table + radar) | BLOCKED | 0 | same |
-| Season break card | BLOCKED | 0 | same |
-| Predictions (submit / edit / lock / x2) | BLOCKED | 0 | Requires login on a non-production backend |
-| Prediction history + charts | BLOCKED | 0 | same |
-| Leaderboards | NOT TESTED | 0 | Not captured (contains user names) |
-| Badges / achievements | NOT TESTED | | |
-| Mini League (create / join / leave / delete) | BLOCKED | 0 | Requires login + test data |
-| Community (forum, reactions, DM, friends) | NOT TESTED | 0 | Not captured (personal content) |
+| Standings (zones, form, live marker, search) | PASS (visual, MOCK) | 1 | Same rows/zones/medals before/after; only colours changed |
+| Fixtures / Results | PASS (visual, MOCK) | 1 | Rendered, no errors |
+| Top scorers | PASS (visual, MOCK) / overflow FAIL pre-existing | 1 | F-29 |
+| Compare teams (table + radar) | PASS (visual, MOCK) / overflow FAIL pre-existing | 1 | F-29 |
+| Predictions (guest view) | PASS (visual, MOCK) / overflow FAIL pre-existing | 1 | Submit/edit/x2 not exercised (would need write flows) |
+| Match detail, Team detail, Today, H2H, Season break | NOT TESTED | | |
+| Leaderboards, badges, Mini League, community | NOT TESTED | | Not captured (login/user content) |
+| `?post=` deep link | BLOCKED | 1 | Mock lacks a realistic forum payload → Forum throws on `[]` in both builds (identical before/after); query is cleared |
 
 ## 6. Player images
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Layouts complete without images | NOT TESTED | | |
-| Initials fallback | NOT TESTED | 0 | `Avatar.jsx` falls back on error (source); initials contrast min 2.94:1 computed — F-14 |
-| Missing images | NOT TESTED | | |
-| Broken images | NOT TESTED | | |
-| Loading states | NOT TESTED | | |
-| Layout stability on image load | NOT TESTED | 0 | crests/avatars have width+height (source) |
-| Licensing verified before integration (Phase 7) | NOT APPLICABLE | 0 | No images integrated |
+| Layouts complete without images | NOT TESTED | | Phase 2/3 |
+| Initials fallback contrast | FAIL (pre-existing) | 0 | min 2.94:1 computed — F-14, Phase 2 |
+| Licensing verified before integration (Phase 7) | NOT APPLICABLE | 1 | No images integrated |
 
-## 7. Critical regression (matrix M1–M11 in `UI_AUDIT.md` §17.1)
+## 7. Critical regression (maintenance & auth) — see §12 for the runtime matrix
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| Maintenance mode — guest sees maintenance screen | PASS | 0 | P: guest, light/dark, 6 widths (`prod-maintenance-guest-*`) |
-| Maintenance mode — ordinary user blocked (after grace countdown) | NOT TESTED | | Requires test account on non-prod backend |
-| Admin login from maintenance screen (also when a normal user is signed in) | NOT TESTED | 0 | Source verified (`App.jsx:616-625`) |
-| Admin entry via `?admin` | PASS | 0 | L (maintenance off): auth modal opens on load (`local-admin-login-*`). During maintenance: source only |
-| Token injection on backend requests (`Authorization` present) | NOT TESTED | 0 | Source verified (`api.js:33-41`) |
-| Admin can load data during maintenance | NOT TESTED | | |
-| Blocked users: only `/maintenance` and `/auth/` reach network | NOT TESTED | 0 | P guest: after the cold-load burst, only `/maintenance` observed within 10–40 s windows; long-window not run |
-| No repeated HTTP 503 in console/network | NOT TESTED | 0 | P guest: one-time burst of ~4 real 503s per cold load (F-28), no repeats in short windows |
-| No unnecessary Render requests (poll interval unchanged) | NOT TESTED | 0 | Poll interval is 60 s (`App.jsx:301`) — baseline value to preserve |
-| Authentication (login, register, Google, logout) | NOT TESTED | | |
-| Permissions (USER / ADMIN, Mini League owner/member) | NOT TESTED | 0 | Backend `AdminSecurityTest` passes (unit level) |
-| Prediction behavior unchanged | NOT TESTED | 0 | Backend `PredictionServiceTest`, `PredictionScoringServiceTest` pass (unit level) |
-| Database behavior unchanged (no schema/API change) | PASS | 0 | Phase 0 changed docs only (`git status`) |
+| Maintenance — guest sees maintenance screen | PASS | 1 | M3 (P1-MOCK); also P0-P |
+| Maintenance — ordinary user blocked after countdown | PASS | 1 | M5: grace strip after 57.5 s, blocked 20.2 s later |
+| Admin login from maintenance screen over a user session | PASS | 1 | M6/M8 |
+| Admin entry via `?admin` | PASS | 1 | M6 (during maintenance, user signed in) |
+| Token injection on backend requests | PASS | 1 | Mock log shows `Authorization` on user/admin requests (M8, M10 user) |
+| Admin can load data during maintenance | PASS (preset) / FAIL (right after login, pre-existing) | 1 | M7 PASS; M9 FAIL identical before/after — F-33, approved for a separate hotfix |
+| Blocked users: only `/maintenance` and `/auth/` reach network | PASS | 1 | M10 guest and user: exactly 1 `GET /api/maintenance` in 66 s |
+| No repeated HTTP 503 | PASS | 1 | No data requests while blocked over 66 s (M10) |
+| Poll interval unchanged (60 s) | PASS | 1 | M2/M5 grace appeared ~57 s after enabling; M11 recovery 51 s; source unchanged |
+| Existing authentication / permissions | NOT TESTED | 1 | Only mocked login exercised; backend security tests pass |
+| Prediction behaviour unchanged | NOT TESTED | 1 | No prediction code touched; backend prediction tests pass |
+| Database / API contracts unchanged | PASS | 1 | No backend or `api.js` change (`git diff`) |
 
 ## 8. Build and performance
 
 | Item | Status | Phase | Evidence |
 |---|---|---|---|
-| `npm run build` (frontend) | PASS | 0 | exit 0, 3.60 s; warning: three.module 592 kB > 500 kB (pre-existing) |
-| Backend unit tests `mvn -q -B test` | PASS | 0 | exit 0; 163 run, 0 failures, 0 errors, 0 skipped (surefire, mocks only) |
-| `mvn clean package -DskipTests` (only if backend touched) | NOT APPLICABLE | 0 | Backend untouched |
-| Lint scripts | NOT APPLICABLE | Setup | No lint script in `frontend/package.json` |
-| Frontend test scripts | NOT APPLICABLE | Setup | No test script in `frontend/package.json` |
-| Console errors | NOT TESTED | 0 | Baseline: L shows expected `ERR_CONNECTION_REFUSED` (no backend); P shows 503s from cold-load burst |
-| Network errors | NOT TESTED | | |
-| Unnecessary API calls | FAIL | 0 | Two independent `/matches/range` pollers (source) and 2 requests per load observed (P) — F-12 |
-| Rendering performance | NOT TESTED | | |
-| Dependency changes (none expected) | PASS | 0 | `package.json` / lockfile unchanged |
+| `npm run build` | PASS | 1 | exit 0; CSS 300.83 → 307.51 kB (gzip 44.43 → 45.82), JS 415.84 → 417.02 kB (gzip 123.30 → 123.87); three.js chunk warning unchanged (pre-existing, Phase 2) |
+| Backend `mvn -q -B test` | PASS | 1 | exit 0; 163 run, 0 failures, 0 errors, 0 skipped (backend untouched) |
+| Lint / frontend tests | NOT APPLICABLE | | No scripts exist |
+| Console errors | PASS | 1 | No JS exceptions in any P1-MOCK run; only expected 503 resource errors from emulated maintenance gate (same before/after) |
+| New API calls / duplicate requests / polling | PASS | 1 | Request tallies identical before vs after for views, accents, maintenance, leagues (§13) |
+| New fonts / external images | PASS | 1 | Same font files and no new hosts in tallies |
+| Dependency changes | PASS | 1 | `package.json` / lockfile unchanged |
 
-## 9. Proposed frontend regression strategy (no framework added yet)
+## 9. Commands used (Phase 1)
 
-1. **Visual:** reuse the Phase 0 CDP script (Node built-in WebSocket + installed Chrome) to capture the same
-   screens/viewports/themes after each phase; compare against `docs/ui/baseline/` by eye (and optionally by a
-   pixel-diff script without dependencies).
-2. **Functional smoke list** per phase: navigation through all 6 views and secondary pages; prediction submit/edit
-   /x2 on a non-production backend; Mini League create/join/leave; auth flows; maintenance matrix M1–M11.
-3. **Network assertions:** CDP request tally per screen compared to the Phase 0 polling inventory (`UI_AUDIT.md`
-   §13) — any new endpoint or shorter interval is a regression unless approved.
-4. **Contrast:** re-run the contrast script on the final token table.
-5. **Later (needs approval):** a test runner (e.g. Vitest + Testing Library) for pure helpers
-   (`parseForm`, `buildRadarModel`, `posClass/rowClass`, `applyAccent` derivation) and a Playwright smoke suite.
+```
+# before build (Phase 0-identical hashes), into scratchpad
+npx vite build --outDir <scratchpad>/dist-before --emptyOutDir
+# after build
+cd frontend && npm run build
+# serve both + mock (scratchpad)
+npx vite preview --port 4173 --outDir <scratchpad>/dist-before ; npx vite preview --port 4174
+node <scratchpad>/mock/mock-server.mjs 8080
+# capture / probes / matrix (scratchpad scripts, CDP over Node's built-in WebSocket)
+node capture2.mjs 9333 <url> <out> <before|after> views|accents|maint|leagues
+node flash_probe.mjs 9333 <url> ; node maint_matrix.mjs 9333 http://localhost:4174/ ; node verify_fails.mjs 9333 <url>
+node test_theme.mjs          # pure resolver check
+cd backend && mvn -q -B test
+```
+
+## 10. Rendered accent contrast matrix (Phase 1)
+
+Probe: active view tab text (uses `--ft-accent-strong`) on its effective background, measured in the page.
+"Before → after" in the ratio column. Resolved fill/foreground are the variables `theme.js` wrote.
+
+| Accent | Theme | Stored `ft_accent` (unchanged) | Resolved `--ft-accent` | `--ft-on-accent` | Effective fg | Effective bg | Ratio | Result |
+|---|---|---|---|---|---|---|---|---|
+| default | light | — | #047857 | #ffffff | rgb(6, 95, 70) | rgb(241,245,239) | 6.73 → **6.97** | PASS |
+| amber | light | #b45309 | #a94e08 | #ffffff | rgb(139, 64, 7) | rgb(241,245,239) | 6.23 → **6.72** | PASS |
+| green | light | #16a34a | #107836 | #ffffff | rgb(13, 98, 45) | rgb(241,245,239) | 4.26 → **6.8** | PASS |
+| blue | light | #2563eb | #235ddd | #ffffff | rgb(29, 76, 181) | rgb(241,245,239) | 6.42 → **6.92** | PASS |
+| violet | light | #7c3aed | #7c3aed | #ffffff | rgb(102, 48, 194) | rgb(241,245,239) | 6.98 → **6.88** | PASS |
+| rose | light | #e11d48 | #c71a40 | #ffffff | rgb(163, 21, 52) | rgb(241,245,239) | 5.93 → **7.02** | PASS |
+| teal | light | #0d9488 | #0a746a | #ffffff | rgb(8, 95, 87) | rgb(241,245,239) | 4.81 → **6.84** | PASS |
+| orange | light | #ea580c | #b74509 | #ffffff | rgb(150, 56, 8) | rgb(241,245,239) | 4.57 → **6.65** | PASS |
+| pink | light | #db2777 | #c22269 | #ffffff | rgb(159, 28, 86) | rgb(241,245,239) | 5.79 → **6.86** | PASS |
+| invalid | light | not-a-color | #047857 (fallback) | #ffffff | rgb(6, 95, 70) | rgb(241,245,239) | broken* → **6.97** | PASS |
+| default | dark | — | #10b981 | #091710 | rgb(52, 211, 153) | rgb(22,43,33) | 8.29 → **7.79** | PASS |
+| amber | dark | #b45309 | #c8814a | #091710 | rgb(211, 154, 111) | rgb(22,43,33) | 2.03 → **6.15** | PASS |
+| green | dark | #16a34a | #16a34a | #091710 | rgb(69, 181, 110) | rgb(22,43,33) | 2.96 → **5.77** | PASS |
+| blue | dark | #2563eb | #5f8df0 | #091710 | rgb(127, 163, 243) | rgb(22,43,33) | 1.97 → **6.02** | PASS |
+| violet | dark | #7c3aed | #a577f3 | #091710 | rgb(183, 146, 245) | rgb(22,43,33) | 1.81 → **6.02** | PASS |
+| rose | dark | #e11d48 | #ea6381 | #091710 | rgb(238, 130, 154) | rgb(22,43,33) | 2.13 → **5.92** | PASS |
+| teal | dark | #0d9488 | #29a096 | #091710 | rgb(84, 179, 171) | rgb(22,43,33) | 2.63 → **6** | PASS |
+| orange | dark | #ea580c | #ec6b28 | #091710 | rgb(240, 137, 83) | rgb(22,43,33) | 2.76 → **6** | PASS |
+| pink | dark | #db2777 | #e5609b | #091710 | rgb(234, 128, 175) | rgb(22,43,33) | 2.18 → **5.85** | PASS |
+| invalid | dark | not-a-color | #10b981 (fallback) | #091710 | rgb(52, 211, 153) | rgb(22,43,33) | broken* → **7.79** | PASS |
+
+\* Before Phase 1 an invalid stored value produced NaN colours (active league tab 1.44:1) — F-30.
+
+Other rendered probes (identical for every accent after Phase 1, light / dark): legend `.text-secondary` 5.25 / 7.12
+(was 3.25 / 3.99); inactive view tab 5.73 / 5.80; inactive league tab 6.31 / 6.36; zone qualify chip 6.25 / 5.63;
+zone relegate chip 4.86 / 5.70; form W 5.02 / 5.58, D 7.63 / 7.29 (was 3.29 / 4.99), L 6.47 / 6.65; live marker
+4.83 / 5.94; footer 5.25 / 7.12; table numbers 21.0 / 16.44.
+Resolver unit check (`test_theme.mjs`): 9 presets + yellow/black/white/short-hex customs × 2 themes, 5 pairs each
+(on-accent/accent, accent/surface, text/card, strong/soft, text/page-bg) — **0 failures**; invalid/empty → brand.
+Not measurable by the probe (gradient/pseudo backgrounds), computed manually: table header and navbar text white on
+pitch gradient 5.05–7.75 (light) / 11.47 (dark header); nav-button overlay at the gradient's light end ≈ 4.0
+(F-32, pre-existing, Phase 2). Focus indicator visibility not keyboard-tested.
+
+## 11. Theme initialisation (flash) — Phase 1
+
+`flash_probe.mjs`, saved `ft_theme=dark` + `ft_accent=#7c3aed`, 3 reloads per build:
+
+| Build | At DOMContentLoaded | At React's first commit + next frame | Result |
+|---|---|---|---|
+| Before | `data-bs-theme=null`, body `rgb(200,221,189)` (light), accent `#b45309` | same (light) — switches to dark ~10 ms later | Flash **reproduced** |
+| After | `dark`, body `rgb(9,23,16)`, accent `#a577f3` | dark, same accent | **PASS** — no light frame |
+
+## 12. Maintenance regression matrix — runtime, P1-MOCK, post-change build
+
+| # | Scenario | Result | Evidence |
+|---|---|---|---|
+| M1 | Guest, inactive | PASS | App rendered, no admin bar |
+| M2 | Guest, countdown | PASS | Grace strip 57.4 s after enabling ("…sau 20 giây…"), blocked 20.3 s later |
+| M3 | Guest, active | PASS | Maintenance screen immediately, no grace |
+| M4 | User, inactive | PASS | App + user menu |
+| M5 | User, countdown | PASS | Grace 57.5 s, blocked 20.2 s later |
+| M6 | User, active | PASS | Blocked; `?admin` and 5-tap both open login over the maintenance screen |
+| M7 | Admin, active | PASS | App + admin bar |
+| M8 | Admin login during maintenance (over user session) | PASS | App + admin bar after login |
+| M9 | Admin API access right after M8 login | **FAIL (pre-existing)** | Data/ticker requests never reach network; page shows "Không tải được dữ liệu: Loi 503" until the view changes. Identical on the pre-change build → F-33 |
+| M10 | Background requests while blocked (guest and user, 66 s) | PASS | Exactly 1 `GET /api/maintenance` each; user's carries the token |
+| M11 | Maintenance turned off | PASS (app returns) / FAIL (content, pre-existing) | Blocked guest recovered after 51.4 s (next poll). Verification run: recovered page shows stale "Loi 503", 0 standings rows, no ticker, and no data request is sent — part of F-33 |
+| — | `?token=` opens auth modal | PASS | |
+| — | `?dm` opens Messages and clears query | PASS | |
+| — | `?post=` | BLOCKED | Mock fidelity (see §5) |
+
+Production maintenance status was never changed; no production credentials were used.
+
+## 13. Network parity (before vs after, P1-MOCK)
+
+Request tallies per scenario (all hosts, normalised for port and bundle hash) were **identical** for views (30
+distinct URLs), accents (25), maintenance (23) and leagues (30). A later re-capture differed only in mock crest SVG
+counts (100 → 80) due to browser image cache. No new API endpoints, polling, fonts or external hosts.
+
+## 14. Proposed frontend regression strategy (unchanged from Phase 0, now partially automated)
+
+1. Visual: `capture2.mjs` before/after sets against `baseline/phase1-mock/` (MOCK) — keep the mock server outside
+   the app.
+2. Functional smoke list per phase; maintenance matrix `maint_matrix.mjs` (≈ 7 min, waits for the real 60 s poll).
+3. Network assertions: request-tally diff per scenario.
+4. Contrast: resolver unit check + rendered probe.
+5. Later (needs approval): Vitest for pure helpers (`resolveAccent`, `parseForm`, `buildRadarModel`, zone helpers)
+   and a Playwright smoke suite; moving the scratchpad scripts into the repo also needs approval.
+
+## 15. Owner visual review (2026-12-07)
+
+The owner reviewed seven Phase 1 MOCK screenshots (light, dark, rose accent, violet accent, Champions League,
+desktop/mobile predictions) and **approved the Phase 1 visual foundation for its intended scope**. Findings for
+Phases 2–4 are recorded in `UI_AUDIT.md` §23 and `UI_ROADMAP.md`. Classic Amber retained; F-33 approved for a
+separate hotfix (not implemented).
+
+## 16. AccentPicker — real UI test (Phase 1 verification)
+
+Environment: post-change build, local MOCK backend, mock user session (fake unsigned JWT accepted only by the
+client-side expiry check), fresh headless Chrome profile. The test opens Profile → "⚙ Cài đặt" and clicks the real
+controls. Script: `accent_ui.mjs` (scratchpad).
+
+Test categories are kept separate:
+- **Resolver tests** (pure function, no UI): `test_theme.mjs` — 0 failures (§10).
+- **Rendered colour probes** (localStorage set, page reloaded, no clicks): §10.
+- **Real AccentPicker UI tests** (clicks on the actual swatches/buttons): this table.
+
+| # | Check | Result | Evidence |
+|---|---|---|---|
+| UI-1 | Profile renders AccentPicker | PASS | No JS errors |
+| UI-2 | 9 options + custom input | PASS | default, #b45309 (Classic Amber), #16a34a, #2563eb, #7c3aed, #e11d48, #0d9488, #ea580c, #db2777, 🎨 custom |
+| UI-3 | Default on fresh profile | PASS | storage empty, `--ft-accent` #047857, no inline override |
+| UI-4 | Click each of the 8 coloured presets | PASS | each stores its own hex, exactly one active swatch, resolved colour applied (e.g. #16a34a → #107836) |
+| UI-5 | Classic Amber, light | PASS | stored #b45309, displayed #a94e08, white text |
+| UI-6 | Theme toggle (real navbar button) with amber | PASS | dark, stored still #b45309, displayed #c8814a, text #091710 |
+| UI-7 | Reload persistence | PASS | dark + amber active after reload |
+| UI-8 | "Mặc định" | PASS | storage cleared, #10b981 (dark brand), default active |
+| UI-9 | Pre-Phase-1 saved preset (#2563eb) | PASS | stored kept, blue swatch active, displayed #235ddd |
+| UI-10 | Pre-Phase-1 saved custom colour (#123456) | PASS | stored kept, custom swatch active |
+| UI-11 | Corrupted saved value | PASS | stored "not-a-color" kept, default active, brand colour |
+| UI-12 | Custom colour input | PASS | stores raw #ff00aa, displays resolved #c70085 |
+
+Local-only screenshots (not in the repo): `mock-accentpicker-{default-light,amber-light,amber-dark,default-dark}.png`
+in the scratchpad folder `shots-accentui`. Not tested: keyboard operation of the picker, screen-reader output
+(swatch `aria-label` is a hex code — pre-existing, Phase 5).
+
+## 17. Remaining limitations after Phase 1 verification
+
+- All data-view evidence uses MOCK data; no real-data screenshot exists (production in maintenance; no local DB
+  credentials used by design).
+- Not tested: login-only screens other than Profile/AccentPicker (Mini League, community, history, leaderboard
+  visuals, admin panel), Today / Match detail / Team detail, keyboard focus walk, reduced-motion emulation,
+  screen-reader behaviour, real touch devices, Safari/Firefox, zoom 200 %.
+- `?post=` deep link BLOCKED by mock fidelity.
+- Maintenance matrix ran against a mock that emulates the backend gate; the real Render backend was not used.
+- F-29 (overflow 360/390 px) and F-33 (maintenance unblock data load) remain open by design.
+
+## 18. Screenshot retention (Phase 1) — all images are MOCK data
+
+Recommended **tracked** evidence (9 files, ≈ 0.84 MB) in `docs/ui/baseline/phase1-mock/`:
+
+| File | Why |
+|---|---|
+| `mock-before-standings-light-1440.jpg` | Baseline light theme (amber era) |
+| `mock-after-standings-light-1440.jpg` | New light theme, zones, league dots |
+| `mock-after-standings-dark-1440.jpg` | New dark forest theme |
+| `mock-before-accent-rose-light-1440.jpg` | F-05 before: rose accent recolours qualification zone |
+| `mock-after-accent-rose-light-1440.jpg` | F-05 after: zones independent of accent |
+| `mock-after-accent-violet-dark-1440.jpg` | F-06 resolver in dark theme |
+| `mock-after-league-CL-dark-1440.jpg` | Dynamic league theme |
+| `mock-after-predict-light-390.jpg` | F-29 mobile overflow evidence for Phase 4 |
+| `mock-after-maintenance-dark-390.jpg` | Maintenance screen unchanged |
+
+The other 26 files in that folder and every image in the scratchpad (`shots-before`, `shots-after`,
+`shots-after-extra`, `shots-accentui`) stay local and untracked; none were deleted. The owner decides what to commit.

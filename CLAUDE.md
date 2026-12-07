@@ -28,7 +28,7 @@ keeping the existing pitch/green identity and top navigation).
   - `frontend/src/api.js` global `fetch` wrapper: token injection from `localStorage.ft_token` for `API_BASE`
     URLs only; when `setMaintenanceBlocked(true)` it short-circuits every backend call except `/maintenance`
     and `/auth/` with a local fake 503 (no network → no 503 spam, no Render wake-ups).
-  - `App.jsx`: `/maintenance` poll every 15 s, grace countdown, `?admin` entry, `MaintenanceScreen` always offers
+  - `App.jsx`: `/maintenance` poll every 60 s (visible tab only), grace countdown, `?admin` entry, `MaintenanceScreen` always offers
     admin login (even if a normal user is signed in), admin banner while maintenance is on.
 - No new background polling/timers that hit the backend without need (Render free tier, football-data.org
   10 req/min limit).

@@ -283,7 +283,7 @@ export default function App() {
   }, [loading]);
 
   // Che do bao tri (cong khai): admin bat thi nguoi dung thuong bi chan bang man phu kin.
-  // Kiem moi 15s de phat hien nhanh khi admin vua bat.
+  // Kiem moi 60s (bo qua khi tab an); may admin cap nhat ngay qua su kien ft-maintenance-changed.
   const sawAppLive = useRef(false); // may chu da xac nhan KHONG bao tri -> nguoi dung dang dung app that
   const [maintenance, setMaintenance] = useState({ enabled: false, message: "" });
   const applyMaintenance = (d) => {
@@ -980,6 +980,7 @@ export default function App() {
                 {LEAGUES.map((l) => (
                   <button
                     key={l.code}
+                    data-league={l.code}
                     className={
                       l.code === league ? "btn btn-sm active" : "btn btn-sm"
                     }

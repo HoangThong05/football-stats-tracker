@@ -1,6 +1,6 @@
 # UI Roadmap — Stadium Data UI 2.0
 
-Baseline: `main` @ `9a27970`. One phase at a time; each phase needs explicit owner approval to start.
+Baseline: `main` @ `9a27970`; Phase 1 implemented on top of `6c27adc`. One phase at a time; each phase needs explicit owner approval to start.
 The owner commits and pushes to `main`. Status values: NOT STARTED · IN PROGRESS · COMPLETE · BLOCKED.
 
 Common test baseline for every implementation phase:
@@ -37,37 +37,43 @@ area per step, and screenshot-diff after each step.
 ## Phase 1 — Design Foundation (tokens only)
 
 - **Objective:** a layered token system and contrast-safe palette without restructuring components.
-- **Pre-work (required):** owner answers `DESIGN_SYSTEM.md` §4.3 items 1, 2 (and optionally 3–6); capture
-  data-view baselines once a safe data source is available (local backend with owner-provided dev config, or
-  production after maintenance ends, guest only).
-- **Scope (smallest safe sequence):**
-  1a. Add token layers (base, brand, reward, semantic, league, radius, type, motion) — additive, no visual change.
-  1b. Re-point semantic consumers to semantic tokens with today's values: zone edge/pos chips, standings legend
-      dots, form dots, live markers, relegation red (F-05).
-  1c. Pure token contrast fixes: secondary text per theme (F-04), Bootstrap primary/link → accent (F-13), define
-      `--ft-surface-2`/`--ft-text-muted` (F-23), form dot colours (F-15).
-  1d. Palette retune: emerald default accent, amber → reward tokens (medals, points, x2, badges, streaks), dark
-      surfaces from proposed palette, light background per decision.
-  1e. `theme.js` theme-aware accent derivation (only if approved, F-06); league accent tokens + `data-league`
-      attribute on the league bar container.
-  1f. Radius/type-scale/shadow tokens applied through existing classes (F-19); tone down glass/glow/aurora (F-22).
-  1g. Pre-paint theme script in `index.html` (F-20) if it builds cleanly; `meta theme-color` per theme.
-- **Files likely to change:** `frontend/src/index.css` (main), `frontend/src/theme.js` (1e, if approved),
-  `frontend/src/constants.js` (league accent values, additive), `frontend/src/components/StandingsTable.jsx`
-  (legend inline colours → classes, 2 lines), `frontend/index.html` (1g), `frontend/src/App.jsx`
-  (**only** a `data-league` attribute on the league-tab container — markup, 1 line).
-- **Components affected visually:** all (global tokens); structurally none.
-- **Expected visual improvements:** consistent emerald interaction colour, amber reserved for rewards, readable
-  secondary text in dark mode, zones independent of user accent, calmer background, tighter radii.
-- **Acceptance criteria:** every token pair in `DESIGN_SYSTEM.md` measured ≥ 4.5:1 text / ≥ 3:1 UI; all 8 accent
-  presets + custom input still apply and persist; stored `ft_accent` from before Phase 1 still works; zones and
-  form identical in meaning; no layout change beyond radius/type tokens; build passes; no request changes.
-- **Explicit exclusions:** no component restructuring, no header/ticker markup changes, no `api.js` change, no
-  polling change, no 3D change (unless decision 3 says so — then Phase 2), no font change, no dependency change.
-- **Risks:** global cascade side effects; accent picker regressions; dark/light drift.
-- **Tests:** common baseline + accent preset × theme matrix (16 combinations + custom) + contrast script.
-- **Status:** NOT STARTED.
-- **Dependencies:** Phase 0; owner decisions.
+- **Status:** IMPLEMENTED · **OWNER VISUAL REVIEW APPROVED** (2026-12-07, seven MOCK screenshots) · verification
+  tasks done (diff audit, real AccentPicker UI test 12/12, 360/1024 px checks, F-33 analysis) · awaiting owner
+  acceptance and owner commit. Classic Amber preset retained by owner decision.
+- **Delivered:**
+  - 1A baseline: local MOCK backend (scratchpad only) + pre-change build → 48 view screenshots, accent/league/
+    maintenance shots, rendered-contrast probes, request tallies (`baseline/phase1-mock/`, `VISUAL_QA.md` §9).
+  - 1B six token layers with legacy names preserved (`DESIGN_SYSTEM.md` §3).
+  - 1C zones/form/live/rewards re-pointed to semantic and reward layers; legend inline colours → classes.
+  - 1D Bootstrap mapping (`.text-secondary`, primary/link, `.btn-primary`, inputs, focus ring, tabular numerals).
+  - 1E Stadium palette (light `#E3EDDF`, dark forest), pitch/aurora retune.
+  - 1F `theme.js` theme-aware accent resolver (+ amber preset), league accents via `data-league`.
+  - 1G type/spacing/radius/shadow/focus/motion/layout tokens; radius 12 → 8 px for cards; motion tokens re-pointed.
+  - 1H pre-paint theme script in `index.html`; accent applied at module load.
+  - Decision J docs/comment correction (60 s).
+- **Files changed:** `frontend/src/index.css`, `frontend/src/theme.js`, `frontend/index.html`,
+  `frontend/src/App.jsx` (1 attribute + 1 comment line), `frontend/src/components/StandingsTable.jsx` (2 legend
+  lines), `CLAUDE.md`, `.claude/skills/stadium-ui-design/SKILL.md`, `docs/ui/*`. `constants.js` not needed.
+- **Acceptance evidence:** build PASS; backend 163/0/0/0; request tallies identical before/after; rendered contrast
+  targets met except documented header/nav items (F-32); flash probe verified; maintenance matrix 13 PASS,
+  1 FAIL pre-existing (F-33, identical before/after), 1 BLOCKED (mock) — `VISUAL_QA.md` §12.
+- **Explicit exclusions kept:** no header/ticker/modal restructure, no `api.js`/auth/maintenance logic change, no
+  polling change, no 3D change, no font change, no dependency change, no backend change.
+- **Carried forward:** F-29 overflow at 360/390 px (Phase 3–4, diagnosis `UI_AUDIT.md` §23.1); container width
+  tokens not yet applied (Phase 2/3).
+- **Dependencies:** Phase 0; owner decisions A–J (received).
+
+## Hotfix F-33 — Maintenance unblock data load (separate from the redesign phases)
+
+- **Objective:** after an admin logs in from the maintenance screen, and after a blocked user is released when
+  maintenance ends, the first data load and ticker must reach the backend instead of the wrapper's synthetic 503.
+- **Status:** **APPROVED BY OWNER (2026-12-07) · NOT STARTED.** Not to be bundled with Phase 2.
+- **Scope (proposed, `UI_AUDIT.md` §24.5):** `App.jsx` only — flag sync `useEffect` → `useLayoutEffect`
+  (`App.jsx:334`); gate the view-data load on `blockedByMaintenance` (`App.jsx:260`, placed after line 330).
+  No change to `api.js`, polling, grace, auth or rendering conditions.
+- **Acceptance:** full M1–M11 PASS including M9 and recovery (no stale "Loi 503", one standings + one ticker request);
+  cold-load request tally unchanged; build PASS.
+- **Risks:** maintenance/auth regression (critical area) — see §24.6. **Dependencies:** owner go-ahead to start.
 
 ## Phase 2 — Global Components
 
@@ -82,7 +88,14 @@ area per step, and screenshot-diff after each step.
 - **Acceptance:** every interactive state present; keyboard reachable; mobile navbar ≤ 64 px sticky; maintenance
   matrix M1–M11 PASS; `?admin` and 5-tap entry unchanged.
 - **Exclusions:** no state/handler moved out of `App.jsx` without separate approval; no API or polling change.
-- **Risks:** F-01. **Status:** NOT STARTED. **Dependencies:** Phase 1.
+- **Owner review priorities (2026-12-07):** de-crowd header; consistent SVG icons instead of emoji; fewer
+  pill-shaped controls; clear navigation hierarchy and active states; lighter header stripe; original lightweight
+  SVG football replacing the Three.js header ball (verify no other three.js consumer before removing the
+  dependency — `Pitch3D`/`Statue3D` currently use it); broadcast-style live ticker; semantic LIVE colour independent
+  of the user accent; underline-based functional tabs; wider desktop content; mobile header height/navigation;
+  light-theme pitch contrast; standardised buttons, cards, tabs, dialogs.
+- **Risks:** F-01. **Status:** NOT STARTED. **Dependencies:** Phase 1 acceptance; Hotfix F-33 recommended first
+  (both touch `App.jsx`).
 
 ## Phase 3 — Football Data UI
 
@@ -93,6 +106,8 @@ area per step, and screenshot-diff after each step.
   `FavoritesList.jsx`, `SeasonBreak.jsx`, `FormDots.jsx`, `index.css`.
 - **Acceptance:** same data and rules as before (compare against baseline values for a fixed league/season); no
   invented stats; no CLS on live update. **Exclusions:** no new data fields or endpoints.
+- **Owner review priorities:** football table hierarchy; compact league context headers; standings presentation;
+  fix top-scorer and team-comparison overflow at its root cause (F-29); image-independent player presentation.
 - **Status:** NOT STARTED. **Dependencies:** Phase 2.
 
 ## Phase 4 — Prediction Experience
@@ -101,6 +116,10 @@ area per step, and screenshot-diff after each step.
 - **Files likely:** `PredictionsView.jsx`, `MyPredictionsHistory.jsx`, `LeaderboardView.jsx`, `BarChart.jsx`,
   `PredictionPointsChart.jsx`, `PointsAreaChart.jsx`, `Badges.jsx`, `index.css`.
 - **Acceptance:** identical request payloads and lock/x2 behavior (verify in network tab); scoring text unchanged.
+- **Owner review priorities:** scoreboard-style prediction screens; fix mobile prediction overflow at its root cause
+  and investigate the compressed page / empty right region (`window.innerWidth` grows to 596 px at a 390 px viewport,
+  `UI_AUDIT.md` §23.1); preserve full team identity, exact-score predictions and 3/1 scoring; no probability
+  statistics. Never hide overflow with blanket `overflow-x: hidden`.
 - **Status:** NOT STARTED. **Dependencies:** Phase 3.
 
 ## Phase 5 — Community and Gamification

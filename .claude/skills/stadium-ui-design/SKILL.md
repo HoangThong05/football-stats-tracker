@@ -158,7 +158,7 @@ Do not alter (only restyle markup around) these behaviors:
 - `frontend/src/api.js`: global fetch wrapper; token from `localStorage.ft_token` attached only to `API_BASE`
   URLs; when `maintenanceBlocked`, every backend call except `/maintenance` and `/auth/` returns a local fake 503
   without touching the network.
-- `frontend/src/App.jsx`: `/maintenance` poll (15 s), `ft-maintenance-changed` event, grace countdown,
+- `frontend/src/App.jsx`: `/maintenance` poll (60 s, skipped while the tab is hidden), `ft-maintenance-changed` event, grace countdown,
   `blockedByMaintenance` → `setMaintenanceBlocked`, `?admin` / `?token` query handling, admin banner.
 - `MaintenanceScreen.jsx`: admin login always reachable, including when a normal user is signed in.
 Restyling `MaintenanceScreen` is allowed; changing its props/flow is not. Re-run the maintenance checklist in

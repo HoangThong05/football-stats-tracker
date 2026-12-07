@@ -1,6 +1,8 @@
 # UI Audit — Stadium Data UI 2.0
 
 **Status: COMPLETE (Phase 0, 2026-12-07)** · Baseline: `main` @ `9a27970` (Phase Setup docs on top of `42800c3`).
+**Phase 1 update (2026-12-07, on `6c27adc`):** finding status and new findings are tracked in §22; the Phase 0 text
+below is kept as the original audit record.
 Audit method: source review of `frontend/` (+ backend DTOs for data availability), static CSS analysis script,
 computed WCAG contrast ratios, production build, backend unit tests, and headless-Chrome baseline capture
 (see §21 for evidence and limits).
@@ -496,7 +498,7 @@ register, Google, forgot/reset, token renewal on password change); favorites; pr
 
 | Behavior | Location | Verified |
 |---|---|---|
-| Poll `/maintenance` every **60 s** when tab visible (`cache: 'no-store'`) | `App.jsx:294-307` | SRC (comment says 15 s — stale) |
+| Poll `/maintenance` every **60 s** when tab visible (`cache: 'no-store'`) | `App.jsx:294-307` | SRC (stale "15s" comment corrected in Phase 1, comment-only) |
 | Immediate update on admin toggle via `ft-maintenance-changed` | `App.jsx:303-304`, `AdminPanel.jsx:70` | SRC |
 | Grace countdown 20 s only if the app was seen live (`sawAppLive`) and role ≠ ADMIN | `App.jsx:314-327` | SRC |
 | `blockedByMaintenance` = enabled ∧ role ≠ ADMIN ∧ not in grace | `App.jsx:329-330` | SRC |
@@ -606,3 +608,159 @@ Open owner decisions (blocking parts of Phase 1): see `DESIGN_SYSTEM.md` §4.3.
 - **Not captured:** any data view with real data (production in maintenance; no local backend/DB credentials used),
   logged-in screens, admin screens, Mini League, community, dark-theme flash, screen-reader behavior.
   These remain NOT TESTED in `VISUAL_QA.md`.
+
+## 22. Phase 1 status update (2026-12-07)
+
+Evidence for every status below is in `VISUAL_QA.md` §10–§13 (rendered contrast, flash probe, maintenance matrix,
+request parity). "Resolved" means the measured defect no longer reproduces in the local build; it does not imply
+full WCAG conformance.
+
+| ID | Phase 1 status | Notes |
+|---|---|---|
+| F-01 | OPEN (managed) | Only a `data-league` attribute and one comment line changed in `App.jsx`; maintenance matrix re-run on the new build |
+| F-02 | **RESOLVED** | `CLAUDE.md`, skill and `App.jsx:286` comment now say 60 s; interval unchanged |
+| F-03 | OPEN | Keyboard row semantics — Phase 2/3 |
+| F-04 | **RESOLVED** | `.text-secondary` 3.25 → 5.25 (light), 3.99 → 7.12 (dark) rendered |
+| F-05 | **RESOLVED** | Zones use semantic tokens + solid/dashed distinction; rose accent no longer changes zone colour (rendered) |
+| F-06 | **RESOLVED** | Theme-aware resolver; all 9 presets + custom edge colours ≥ 4.5:1 (unit + rendered checks) |
+| F-07 | OPEN | Dialog consolidation — Phase 2 |
+| F-08 | OPEN | Mobile navbar 157 px unchanged — Phase 2 |
+| F-09 | OPEN | 3D header ball — Phase 2 (Decision H) |
+| F-10, F-11, F-12 | OPEN | Labels, ticker pause, duplicate polling — Phases 2/6 |
+| F-13 | **RESOLVED** | Bootstrap primary/link follow accent; `.btn-primary` no longer Bootstrap blue |
+| F-14 | OPEN | Avatar initials — Phase 2 |
+| F-15 | **RESOLVED** | Form dots: D 3.29 → 7.63 (light), W 3.25 → 5.58 (dark) rendered |
+| F-16, F-17, F-18 | OPEN | Error states, emoji icons, CTA colour split (`btn-success`) — Phase 2 |
+| F-19 | PARTIAL | Token scales added; `--ft-radius` 12 → 8 px and view-tab/chip/dot radii migrated; other ad-hoc values remain |
+| F-20 | **RESOLVED (verified)** | Before: `data-bs-theme=null` + light background at React's first commit for a dark user. After: dark + resolved accent from DOMContentLoaded |
+| F-21 | OPEN | Table semantics — Phase 3 |
+| F-22 | PARTIAL | Aurora toned down, amber glow removed; navbar glass/glow untouched (Phase 2) |
+| F-23 | **RESOLVED** | `--ft-surface-2`, `--ft-text-muted` defined |
+| F-24…F-27 | OPEN | Unchanged |
+| F-28 | OPEN (documented) | Cold-load burst still present by design; not changed (out of scope) |
+
+New findings from the Phase 1 mock-data baseline (data views were not visible in Phase 0):
+
+| ID | P | Finding | Evidence | Phase |
+|---|---|---|---|---|
+| F-29 | P1 | Horizontal page overflow at 360/390 px (none at 768/1024+): Top scorers (scrollWidth 417–418), Compare (517), Predictions (596), both themes — diagnosis §23.1. Identical before and after Phase 1 (pre-existing) | CDP metrics, `baseline/phase1-mock/` | 3–4 |
+| F-30 | P2 | An invalid `ft_accent` value broke accent rendering (active league tab 1.44:1, NaN colours) | rendered probe, before build | **RESOLVED** in Phase 1 (ignored at read time, storage kept) |
+| F-31 | P2 | `.btn-primary` rendered Bootstrap blue `#0d6efd` (session-expired login, Mini League create, statue) because Bootstrap 5.3 hard-codes it | Bootstrap CSS | **RESOLVED** in Phase 1 |
+| F-32 | P3 | Nav-button hover/group overlay on the header gradient's light end ≈ 4.0:1 (pre-existing) | computed | 2 |
+| F-33 | P1 | After an admin logs in **from the maintenance screen**, the first data load and the live ticker are answered by the fetch wrapper's synthetic 503 ("Không tải được dữ liệu: Loi 503", no ticker) until the view changes. Cause (source): child/earlier effects (`loadViewData` effect `App.jsx:260`, `LiveTicker`, `useForumUnread`) run before the effect that calls `setMaintenanceBlocked(false)` (`App.jsx:334`) in the same commit. Identical on the pre-Phase-1 build | runtime matrix M9 on both builds (P1-MOCK) | **APPROVED for a separate hotfix** (owner, 2026-12-07) — analysis §24; not implemented |
+
+## 23. Owner visual review of Phase 1 (2026-12-07)
+
+The owner reviewed seven Phase 1 MOCK screenshots (light, dark, rose accent, violet accent, Champions League,
+desktop/mobile predictions). **Phase 1 visual foundation approved for its intended scope.** To preserve: Stadium Data
+UI 2.0, pitch identity, light `#E3EDDF`, dark forest theme, emerald brand, Classic Amber preset, existing user
+accent preferences, dynamic league theme, Be Vietnam Pro + Oswald, existing statistics table structure.
+
+Recorded owner findings for later phases (not implemented):
+
+| Phase | Owner finding |
+|---|---|
+| 2 | Header visually crowded; inconsistent emoji icons; too many pill controls; weak navigation hierarchy/active states; header stripe intensity; replace Three.js header ball with original SVG; broadcast-style live ticker; review LIVE colour independence (ticker live-score fill still uses user accent); underline-based functional tabs; wider desktop content; mobile header height/navigation; light-theme pitch contrast; standardise buttons, cards, tabs, dialogs |
+| 3 | Football table hierarchy; compact league context headers; standings presentation; top-scorer and team-comparison responsive issues (F-29); image-independent player presentation |
+| 4 | Scoreboard-style prediction screens; fix mobile prediction overflow (F-29) and investigate the compressed page with empty right region; preserve full team identity, exact-score predictions and 3/1 scoring; no probability statistics |
+
+Rule recorded: horizontal overflow must be fixed at its root cause, not hidden (no blanket `overflow-x: hidden`).
+
+### 23.1 Additional responsive diagnosis (Phase 1 verification, MOCK, no fixes)
+
+| Width | Result |
+|---|---|
+| 1024 px | No overflow in any of 6 views, both themes |
+| 360 px | Overflow in Top scorers (scrollWidth 418), Compare (517), Predictions (596), both themes — same three views as 390 px |
+
+Diagnosis at 390 px (CDP, guest):
+- **Top scorers:** `table.table` is 464 px wide inside `div.ft-card.table-responsive`; the scroll container does
+  not contain it fully (page scrollWidth 417).
+- **Compare:** radar `svg > text` axis label extends past the viewport (right edge 396) and the comparison table is
+  379 px in a 390 px viewport.
+- **Predictions:** `.container` and `documentElement.clientWidth` stay 390 px, but `window.innerWidth` grows to
+  **596 px** (mobile emulation zooms the layout viewport out). Fixed elements (`.ft-pitch-backdrop`,
+  `.ft-statue-fab`) therefore span 596 px. No element inside `.container` is wider than the viewport, so the
+  expanding box is outside the normal flow (positioned, transformed or pseudo element) — **this explains the
+  "compressed content + empty right region"** in mobile screenshots. Root element not yet isolated → Phase 4.
+
+## 24. F-33 hotfix investigation (approved for a separate hotfix — NOT implemented)
+
+**Status:** APPROVED BY OWNER for a separate hotfix · NOT STARTED · no maintenance/auth code changed.
+
+### 24.1 Source locations (current `main` working tree)
+
+| Concern | Location |
+|---|---|
+| Module flag + fetch wrapper (synthetic 503 for everything except `/maintenance`, `/auth/`) | `frontend/src/api.js:6-9`, `api.js:23-31` |
+| Hooks that fetch on mount/token change, declared **before** the flag sync | `useForumUnread(token)` `App.jsx:86`; `useDmUnread(token)` `App.jsx:87`; `usePendingPredictions(league, token)` `App.jsx:132` |
+| View data load effect, deps `[league, view, token, season]` | `App.jsx:260` (`loadViewData` `App.jsx:230-258`) |
+| Maintenance state, grace, `blockedByMaintenance` | `App.jsx:285-330` |
+| Flag sync — a **passive** effect | `App.jsx:334` `useEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance])` |
+| Effects declared after the sync (these work) | announcements `App.jsx:341-350`, favorites `App.jsx:375-378`, presence `App.jsx:536-561` |
+| Branch switch (maintenance screen ↔ app) | `App.jsx:609` |
+| Child mounted with the app branch that fetches on mount | `LiveTicker` `App.jsx:874` → `useTodayMatches()` `useLiveMatches.js:27-48` (120 s poll) |
+| Login success → token/role state | `handleAuthSuccess` `App.jsx:381-406` |
+
+### 24.2 Reproduction (local MOCK backend, never production)
+
+A — admin login during maintenance: maintenance on → signed-in ordinary user loads app (maintenance screen) →
+open `?admin` (or 5 taps) → log in as admin → app renders with admin bar but shows "Không tải được dữ liệu: Loi 503",
+no ticker, no standings; network shows only `auth/login`, presence, favorites, announcements. Switching view loads
+data normally. Identical on the pre-Phase-1 build.
+
+B — recovery after maintenance (newly confirmed): guest opens app while maintenance is on → maintenance screen →
+maintenance turned off → after the next 60 s poll (≈ 57 s) the app renders with the stale "Loi 503" error, 0
+standings rows, no ticker; **no data request is sent** (only `/maintenance`).
+
+### 24.3 Lifecycles
+
+- **Auth:** `handleAuthSuccess` writes `localStorage` then sets `token`, `role`, … in one batched update →
+  one render where `userRole === 'ADMIN'` → `blockedByMaintenance` becomes `false` during render.
+- **Maintenance state:** `/maintenance` poll (60 s, visible tab) or `ft-maintenance-changed` → `maintenance` →
+  grace (20 s, only if `sawAppLive`) → `blockedByMaintenance` computed in render.
+- **Request blocking:** the wrapper reads a **module variable**, updated only by the passive effect at
+  `App.jsx:334`, i.e. after the commit in which `blockedByMaintenance` changed.
+
+### 24.4 Root cause (verified)
+
+**Effect-order dependency, plus a missing reload trigger.** Not stale React state and not a network race:
+
+1. In the commit where `blockedByMaintenance` turns `false`, React runs passive effects children-first, then in
+   declaration order. `LiveTicker`'s mount effect, `useForumUnread`/`usePendingPredictions` (token changed) and the
+   `loadViewData` effect (token changed) all run **before** the effect at `App.jsx:334`, while the module flag is
+   still `true` → the wrapper answers them with the synthetic 503 without touching the network. Effects declared
+   after line 334 run with the flag already `false` (matches the observed network log exactly).
+2. For scenario B the token does not change, so the `loadViewData` effect does not re-run at all; the error stored
+   during the blocked period (cold-load 503) persists until the user changes view. The ticker stays empty until its
+   next 120 s poll.
+
+### 24.5 Smallest safe proposed correction (for the hotfix, not applied)
+
+1. `App.jsx:334`: `useEffect` → `useLayoutEffect` for the flag sync. Layout effects of a commit run before any
+   passive effect of that commit (including children), so every fetch issued by passive effects sees the updated
+   flag. No change to `api.js`, the poll, grace logic or rendering conditions.
+2. `App.jsx:260`: make the load depend on the gate:
+   `useEffect(() => { if (!blockedByMaintenance) loadViewData(); }, [league, view, token, season, blockedByMaintenance]);`
+   — one request when the app is unblocked (recovery or admin login, where token and gate change in the same
+   render), none while blocked. `blockedByMaintenance` is declared later in the component than line 260, so the
+   effect must be moved below line 330 or the derived value computed earlier — a placement detail for the hotfix.
+
+### 24.6 Regression risks
+
+- Ordering change could alter the cold-load burst (F-28) — must be measured: expected unchanged (the flag starts
+  `false` until `/maintenance` answers).
+- When maintenance turns **on** mid-session, the flag will now be set before passive effects → fewer requests leak
+  (desirable) — verify grace strip and blocking unchanged.
+- Admin login must produce exactly one standings request (no duplicate from token + gate changing together).
+- `usePendingPredictions`/`useForumUnread` keep their own triggers; on recovery they refresh only on their next poll
+  (acceptable, document).
+- `useLayoutEffect` runs synchronously before paint; the work is a single assignment (no layout cost).
+
+### 24.7 Required retests for the hotfix
+
+Full M1–M11 (`maint_matrix.mjs`, ≈ 7 min) with specific assertions: M8/M9 — after admin login, `GET /api/standings`
+with token and the ticker request reach the network, no "Loi 503"; M11 — after recovery, exactly one standings
+request + ticker request, no stale error; M10 — still only `/maintenance` while blocked over 66 s; M2/M5 — grace
+57–60 s then block after 20 s; cold-load request tally (guest, maintenance on) compared with the current build;
+`?admin`, 5-tap, `?token`, `?dm`; frontend build; backend tests untouched.

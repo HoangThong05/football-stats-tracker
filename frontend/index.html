@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Football Stats Tracker</title>
+    <!--
+      Dat theme TRUOC khi trang duoc ve: App.jsx chi dat data-bs-theme trong useEffect (sau lan
+      ve dau) -> nguoi dung giao dien toi co the thay loe sang mot khung hinh. Cung quy tac voi
+      App.jsx: ft_theme || "light". Khong goi mang, khong doc gi khac. Script thuong (khong phai
+      module) nen Vite giu nguyen khi build.
+    -->
+    <script>
+      (function () {
+        var theme = "light";
+        try { theme = localStorage.getItem("ft_theme") || "light"; } catch (e) { /* che do rieng tu */ }
+        document.documentElement.setAttribute("data-bs-theme", theme);
+      })();
+    </script>
     <!-- Favicon qua bang emoji, khong can file anh rieng -->
     <link
       rel="icon"

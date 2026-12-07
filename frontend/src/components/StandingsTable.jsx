@@ -201,11 +201,11 @@ export default function StandingsTable({ rows, zones, onSelectTeam, fetchedAt })
               {activeZones && !q && (
                 <>
                   <span>
-                    <span className="dot" style={{ background: 'var(--ft-accent)' }} />
+                    <span className="dot ft-legend-qualify" />
                     {zones.top === 8 ? t('standings_legend_ucl_top') : t('standings_legend_euro_top')}
                   </span>
                   <span>
-                    <span className="dot" style={{ background: '#dc2626' }} />
+                    <span className="dot ft-legend-relegate" />
                     {zones.top === 8 ? t('standings_legend_eliminated') : t('standings_legend_relegation')}
                   </span>
                 </>
