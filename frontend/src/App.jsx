@@ -101,7 +101,12 @@ export default function App() {
    * link coi nhu vo dung.
    */
   const [showAuthForm, setShowAuthForm] = useState(
-    () => new URLSearchParams(window.location.search).has("token"),
+    () => {
+      // ?token = link dat lai mat khau. ?admin = loi vao chac chan cho admin (dac biet khi
+      // dang bao tri va bi dang xuat): .../?admin mo thang form dang nhap, khong can go bi mat.
+      const p = new URLSearchParams(window.location.search);
+      return p.has("token") || p.has("admin");
+    },
   );
   const [showAdmin, setShowAdmin] = useState(false);
   const [favorites, setFavorites] = useState([]);
