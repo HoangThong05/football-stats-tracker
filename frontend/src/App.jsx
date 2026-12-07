@@ -608,9 +608,12 @@ export default function App() {
         <>
           <MaintenanceScreen
             message={maintenance.message}
-            onLogin={userEmail ? null : () => setShowAuthForm(true)}
+            /* LUON cho mo form: ai thay man bao tri deu la non-admin (admin da tu bo qua).
+               Ke ca dang dang nhap bang tai khoan thuong van phai mo duoc de dang nhap LAI
+               bang tai khoan admin - khong thi se ket, khong doi duoc tai khoan. */
+            onLogin={() => setShowAuthForm(true)}
           />
-          {showAuthForm && !userEmail && (
+          {showAuthForm && (
             <Modal onClose={() => setShowAuthForm(false)} label={t("nav_login")} size="md">
               <AuthPanel onSuccess={handleAuthSuccess} />
             </Modal>
