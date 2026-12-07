@@ -1,6 +1,7 @@
 package com.hoangthong.footballtracker.config;
 
 import com.hoangthong.footballtracker.security.JwtAuthFilter;
+import com.hoangthong.footballtracker.security.MaintenanceGateFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -19,10 +20,13 @@ import org.springframework.web.cors.CorsConfigurationSource;
 public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
+    private final MaintenanceGateFilter maintenanceGateFilter;
     private final CorsConfigurationSource corsConfigurationSource;
 
-    public SecurityConfig(JwtAuthFilter jwtAuthFilter, CorsConfigurationSource corsConfigurationSource) {
+    public SecurityConfig(JwtAuthFilter jwtAuthFilter, MaintenanceGateFilter maintenanceGateFilter,
+                          CorsConfigurationSource corsConfigurationSource) {
         this.jwtAuthFilter = jwtAuthFilter;
+        this.maintenanceGateFilter = maintenanceGateFilter;
         this.corsConfigurationSource = corsConfigurationSource;
     }
 
@@ -60,7 +64,10 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
-                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
+                // SAU jwtAuthFilter: luc nay da biet nguoi goi co phai ADMIN khong, de khi
+                // bao tri chi chan nguoi thuong (503) va cho admin qua.
+                .addFilterAfter(maintenanceGateFilter, JwtAuthFilter.class);
 
         return http.build();
     }

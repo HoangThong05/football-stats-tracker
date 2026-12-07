@@ -43,6 +43,10 @@ class AuthRateLimitTest {
     @MockBean
     private AuthService authService;
 
+    // SecurityConfig nay tao MaintenanceGateFilter -> can MaintenanceService trong slice test.
+    @MockBean
+    private com.hoangthong.footballtracker.service.MaintenanceService maintenanceService;
+
     @MockBean
     private GoogleAuthService googleAuthService;
 

@@ -596,6 +596,24 @@ export default function App() {
 
   return (
     <LanguageContext.Provider value={{ lang, t, setLang }}>
+      {blockedByMaintenance ? (
+        /* BAO TRI: thay the TOAN BO app bang man hinh bao tri (khong phai lop phu de lo app
+           ben duoi, nen khong the lach vao). Loi vao kin dao cho admin: bam bieu tuong bua ->
+           form dang nhap NOI LEN tren man bao tri; dang nhap xong neu la ADMIN thi vao binh thuong. */
+        <>
+          <MaintenanceScreen
+            message={maintenance.message}
+            onLogin={userEmail ? null : () => setShowAuthForm(true)}
+          />
+          {showAuthForm && !userEmail && (
+            <Modal onClose={() => setShowAuthForm(false)} label={t("nav_login")} size="md">
+              <AuthPanel onSuccess={handleAuthSuccess} />
+            </Modal>
+          )}
+          <Toaster />
+          <ConfirmDialog />
+        </>
+      ) : (
       <>
         <PitchBackdrop />
 
@@ -1101,21 +1119,13 @@ export default function App() {
           </Modal>
         )}
 
-        {/* Che do bao tri: man phu kin cho nguoi dung thuong. An khi dang mo form dang nhap
-            (de admin dang nhap duoc) va khi chinh minh la ADMIN. */}
-        {blockedByMaintenance && !showAuthForm && (
-          <MaintenanceScreen
-            message={maintenance.message}
-            onLogin={userEmail ? null : () => setShowAuthForm(true)}
-          />
-        )}
-
         <StatueDrawer />
         <Toaster />
         <ConfirmDialog />
         <ScrollTopButton />
         <PullToRefresh onRefresh={loadViewData} />
       </>
+      )}
     </LanguageContext.Provider>
   );
 }
