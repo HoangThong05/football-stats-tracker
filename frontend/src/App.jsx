@@ -6,6 +6,7 @@ import {
   isTokenExpired,
   loadSavedSession,
   clearSavedSession,
+  setMaintenanceBlocked,
 } from "./api";
 import { LEAGUES, VIEWS } from "./constants";
 import { LanguageContext, translations } from "./i18n";
@@ -327,6 +328,10 @@ export default function App() {
 
   const inMaintGrace = maintenance.enabled && userRole !== "ADMIN" && graceLeft != null && graceLeft > 0;
   const blockedByMaintenance = maintenance.enabled && userRole !== "ADMIN" && !inMaintGrace;
+
+  // Bao cho lop boc fetch (api.js) biet dang bi chan -> cat cac request du lieu (khong cham
+  // mang), de khong spam request + console do + goi Render suot thoi gian bao tri.
+  useEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance]);
 
   // Banner thong bao he thong moi nhat, chay ngang dau trang (khong chan app, tat duoc).
   const [latestAnn, setLatestAnn] = useState(null);

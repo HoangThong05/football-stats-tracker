@@ -1,5 +1,13 @@
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
+// Nguoi dung thuong DANG bi chan boi bao tri? App.jsx cap nhat qua setMaintenanceBlocked.
+// Khi true, lop boc fetch o duoi KHONG goi mang cac endpoint du lieu nua (tra 503 gia),
+// de khong spam request + console do + goi Render suot thoi gian bao tri (vd coming-soon ca thang).
+let maintenanceBlocked = false
+export function setMaintenanceBlocked(value) {
+  maintenanceBlocked = !!value
+}
+
 // Tu gan token (neu dang dang nhap) vao MOI request toi backend - ke ca cac endpoint CONG
 // KHAI von goi khong kem token (Hom nay, doi bong, tran dau, BXH...). Nho vay khi BAO TRI,
 // request cua admin luon mang token -> backend nhan ra admin va cho qua; neu khong thi cac
@@ -10,6 +18,18 @@ if (typeof window !== 'undefined' && !window.__ftFetchPatched) {
   const nativeFetch = window.fetch.bind(window)
   window.fetch = (input, init = {}) => {
     if (typeof input === 'string' && input.startsWith(API_BASE)) {
+      // Bi chan boi bao tri -> cat cac request du lieu ngay tai cho (khong cham mang).
+      // Van cho /maintenance (de biet khi tat) va /auth/ (de dang nhap admin) di tiep.
+      if (maintenanceBlocked) {
+        const path = input.slice(API_BASE.length)
+        const allowed = path.startsWith('/maintenance') || path.startsWith('/auth/')
+        if (!allowed) {
+          return Promise.resolve(new Response('{"maintenance":true}', {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          }))
+        }
+      }
       let token = null
       try { token = localStorage.getItem('ft_token') } catch { /* che do rieng tu */ }
       if (token) {
