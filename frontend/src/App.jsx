@@ -1194,6 +1194,7 @@ export default function App() {
                     <StandingsTable
                       rows={data}
                       zones={currentLeague?.zones}
+                      league={currentLeague}
                       onSelectTeam={setSelectedTeamId}
                       fetchedAt={fetchedAt}
                     />

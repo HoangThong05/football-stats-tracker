@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n'
 import Modal from './Modal'
 import Statue3D from './Statue3D'
@@ -18,13 +18,31 @@ import { Icon } from './icons'
 export default function StatueDrawer() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  /*
+   * Man hinh hep (Phase 3): nut tron nam de len cot DIEM cua bang xep hang. Khi da cuon xuong
+   * thi tam an nut (CSS truot ra ngoai + visibility:hidden -> khong con trong thu tu Tab),
+   * cuon ve dau trang la hien lai. Chi doc vi tri cuon - khong goi mang, khong timer.
+   */
+  const [tucked, setTucked] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia?.('(max-width: 575.98px)')
+    const update = () => setTucked(!!mq?.matches && window.scrollY > 160)
+    window.addEventListener('scroll', update, { passive: true })
+    mq?.addEventListener?.('change', update)
+    update()
+    return () => {
+      window.removeEventListener('scroll', update)
+      mq?.removeEventListener?.('change', update)
+    }
+  }, [])
 
   return (
     <>
       {!open && (
         <button
           type="button"
-          className="ft-statue-fab"
+          className={tucked ? 'ft-statue-fab is-tucked' : 'ft-statue-fab'}
           onClick={() => setOpen(true)}
           title={t('statue_open')}
           aria-label={t('statue_open')}

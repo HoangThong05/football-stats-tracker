@@ -13,7 +13,13 @@
 const SIZE = 220
 const CENTER = SIZE / 2
 const RADIUS = 72
-const LABEL_RADIUS = RADIUS + 20
+const LABEL_RADIUS = RADIUS + 16
+/*
+ * Le cho nhan truc (Phase 3): truoc day nhan nam NGOAI viewBox (svg overflow:visible) nen
+ * nhan dai bi tran ra ngoai the / man hinh hep. Mo rong viewBox de nhan nam TRONG hinh.
+ */
+const PAD_X = 64
+const PAD_Y = 18
 const RINGS = [0.25, 0.5, 0.75, 1]
 
 /** Goc cua truc thu i. Tru PI/2 de truc dau tien chi thang len tren. */
@@ -37,7 +43,7 @@ export default function RadarChart({ axes, series, ariaLabel }) {
   return (
     <svg
       className="ft-radar"
-      viewBox={`0 0 ${SIZE} ${SIZE}`}
+      viewBox={`${-PAD_X} ${-PAD_Y} ${SIZE + PAD_X * 2} ${SIZE + PAD_Y * 2}`}
       role="img"
       aria-label={ariaLabel}
     >

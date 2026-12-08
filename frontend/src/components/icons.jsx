@@ -114,6 +114,26 @@ const PATHS = {
       <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" />
     </>
   ),
+  // Huy chuong top 3 (Phase 3): mat tron to dac bang currentColor nhat, day deo phia tren
+  medal: (
+    <>
+      <path d="M8.2 3.5h3l1.6 5.2M15.8 3.5h-3" />
+      <circle cx="12" cy="14.6" r="5.6" fill="currentColor" fillOpacity="0.22" />
+      <path d="m12 11.9.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.2 1.8-.3.8-1.6Z" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="10.8" cy="10.8" r="6.3" />
+      <path d="m15.6 15.6 4.6 4.6" />
+    </>
+  ),
+  columns: (
+    <>
+      <rect x="3.5" y="5" width="17" height="14" rx="2" />
+      <path d="M9.2 5v14M14.8 5v14" />
+    </>
+  ),
 }
 
 /**

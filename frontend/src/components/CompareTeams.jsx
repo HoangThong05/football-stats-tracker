@@ -3,8 +3,17 @@ import { useEffect, useState } from 'react'
 import { COMPARE_METRICS } from '../constants'
 import { useTranslation } from '../i18n'
 import { buildRadarModel } from '../radarMetrics'
+import FormDots from './FormDots'
 import HeadToHead from './HeadToHead'
 import RadarChart from './RadarChart'
+import { Icon } from './icons'
+
+/*
+ * Cac chi so co the ve THANH doi xung (gia tri luon >= 0, lon hon = nhieu hon).
+ * Vi tri (hang 1 la tot nhat) va hieu so (co the am) chi hien so - ve thanh cho chung se
+ * de doc nham. Cong thuc / chi so / luat "ben nao tot hon" giu nguyen COMPARE_METRICS.
+ */
+const BAR_KEYS = new Set(['playedGames', 'won', 'draw', 'lost', 'goalsFor', 'goalsAgainst', 'points'])
 
 export default function CompareTeams({ rows, onSelectTeam }) {
   const { t } = useTranslation()
@@ -35,106 +44,93 @@ export default function CompareTeams({ rows, onSelectTeam }) {
     return aWins ? 'A' : 'B'
   }
 
-  const cellClass = (metric, side) =>
-    winnerOf(metric) === side ? 'fw-bold text-success' : 'text-secondary'
+  const sideClass = (metric, side) => {
+    const w = winnerOf(metric)
+    if (w === side) return 'is-better'
+    if (w) return 'is-worse'
+    return ''
+  }
 
   // Moc chuan hoa lay tu CA GIAI (rows), khong phai chi hai doi dang chon
   const radar = buildRadarModel(rows, t)
   const radarA = radar.build(teamA)
   const radarB = radar.build(teamB)
 
+  const picker = (side, id, setId, team) => (
+    <div className={`ft-vs-team ft-vs-${side}`}>
+      <label className="ft-vs-select">
+        <span className="visually-hidden">{side === 'a' ? t('compare_pick_a') : t('compare_pick_b')}</span>
+        <select className="form-select form-select-sm" value={id ?? ''} onChange={(e) => setId(Number(e.target.value))}>
+          {rows.map((r) => (
+            <option key={r.teamId} value={r.teamId}>
+              {shortTeamName(r.teamName)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="ft-vs-identity"
+        onClick={() => onSelectTeam(team.teamId)}
+        title={team.teamName}
+      >
+        {team.crest && <img src={team.crest} alt="" width="44" height="44" />}
+        <span className="ft-vs-name">{shortTeamName(team.teamName)}</span>
+      </button>
+      <div className="ft-vs-meta">
+        <span>
+          #{team.position} · {team.points} {t('standings_col_points')}
+        </span>
+        <FormDots form={team.form} />
+      </div>
+    </div>
+  )
+
   return (
-    <div>
-      <div className="row g-2 mb-3">
-        <div className="col-6">
-          <select className="form-select" value={idA ?? ''} onChange={(e) => setIdA(Number(e.target.value))}>
-            {rows.map((r) => (
-              <option key={r.teamId} value={r.teamId}>
-                {shortTeamName(r.teamName)}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="col-6">
-          <select className="form-select" value={idB ?? ''} onChange={(e) => setIdB(Number(e.target.value))}>
-            {rows.map((r) => (
-              <option key={r.teamId} value={r.teamId}>
-                {shortTeamName(r.teamName)}
-              </option>
-            ))}
-          </select>
-        </div>
+    <div className="ft-compare">
+      <div className="ft-vs-header">
+        {picker('a', idA, setIdA, teamA)}
+        <span className="ft-vs-badge" aria-hidden="true">VS</span>
+        {picker('b', idB, setIdB, teamB)}
       </div>
 
       {idA === idB && (
         <div className="alert alert-warning py-2">{t('compare_same_team_warning')}</div>
       )}
 
-      {radar.hasData && (
-      <div className="ft-card p-3 mb-3">
-        <div className="fw-semibold mb-1">{t('radar_title')}</div>
-        <div className="ft-radar-wrap">
-          <RadarChart
-            axes={radar.axes}
-            ariaLabel={`${t('radar_title')}: ${shortTeamName(teamA.teamName)} / ${shortTeamName(teamB.teamName)}`}
-            series={[
-              {
-                name: shortTeamName(teamA.teamName),
-                color: 'var(--ft-radar-a)',
-                values: radarA.values,
-                raw: radarA.raw,
-              },
-              {
-                name: shortTeamName(teamB.teamName),
-                color: 'var(--ft-radar-b)',
-                values: radarB.values,
-                raw: radarB.raw,
-              },
-            ]}
-          />
-
-          <div className="ft-radar-legend">
-            <span className="ft-radar-key" style={{ '--ft-radar-color': 'var(--ft-radar-a)' }}>
-              {shortTeamName(teamA.teamName)}
-            </span>
-            <span className="ft-radar-key" style={{ '--ft-radar-color': 'var(--ft-radar-b)' }}>
-              {shortTeamName(teamB.teamName)}
-            </span>
-          </div>
-        </div>
-        <p className="ft-legend text-secondary mb-0 mt-1">{t('radar_note')}</p>
-      </div>
-      )}
-
-      <div className="ft-card table-responsive">
-        <table className="table align-middle text-center mb-0">
-          <thead>
+      <div className="ft-card ft-compare-card">
+        <table className="ft-compare-table">
+          <caption className="visually-hidden">
+            {shortTeamName(teamA.teamName)} – {shortTeamName(teamB.teamName)}
+          </caption>
+          <thead className="visually-hidden">
             <tr>
-              <th style={{ width: '35%' }} role="button" onClick={() => onSelectTeam(teamA.teamId)}>
-                <div className="d-flex align-items-center justify-content-center gap-2">
-                  {teamA.crest && <img src={teamA.crest} alt="" width="26" height="26" />}
-                  <span title={teamA.teamName}>{shortTeamName(teamA.teamName)}</span>
-                </div>
-              </th>
-              <th style={{ width: '30%' }}>{t('compare_metric_col')}</th>
-              <th style={{ width: '35%' }} role="button" onClick={() => onSelectTeam(teamB.teamId)}>
-                <div className="d-flex align-items-center justify-content-center gap-2">
-                  {teamB.crest && <img src={teamB.crest} alt="" width="26" height="26" />}
-                  <span title={teamB.teamName}>{shortTeamName(teamB.teamName)}</span>
-                </div>
-              </th>
+              <th scope="col">{shortTeamName(teamA.teamName)}</th>
+              <th scope="col">{t('compare_metric_col')}</th>
+              <th scope="col">{shortTeamName(teamB.teamName)}</th>
             </tr>
           </thead>
           <tbody className="ft-stagger">
-            {COMPARE_METRICS.map((m) => (
-              <tr key={m.key}>
-                <td className={cellClass(m, 'A')}>{teamA[m.key]}</td>
-                <td className="text-secondary small text-uppercase" style={{ letterSpacing: '0.04em' }}>
-                  {t(m.labelKey)}
-                </td>
-                <td className={cellClass(m, 'B')}>{teamB[m.key]}</td>
-              </tr>
-            ))}
+            {COMPARE_METRICS.map((m) => {
+              const a = teamA[m.key]
+              const b = teamB[m.key]
+              const bar = BAR_KEYS.has(m.key)
+              const max = bar ? Math.max(a, b, 1) : 1
+              const fmt = (v) => (m.key === 'goalDifference' && v > 0 ? `+${v}` : v)
+              return (
+                <tr key={m.key}>
+                  <td className={`ft-cmp-side ft-cmp-a ${sideClass(m, 'A')}`}>
+                    {bar && <span className="ft-cmp-bar" style={{ '--ft-cmp': a / max }} aria-hidden="true" />}
+                    <span className="ft-cmp-val">{fmt(a)}</span>
+                  </td>
+                  <th scope="row" className="ft-cmp-label">{t(m.labelKey)}</th>
+                  <td className={`ft-cmp-side ft-cmp-b ${sideClass(m, 'B')}`}>
+                    <span className="ft-cmp-val">{fmt(b)}</span>
+                    {bar && <span className="ft-cmp-bar" style={{ '--ft-cmp': b / max }} aria-hidden="true" />}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
@@ -143,6 +139,45 @@ export default function CompareTeams({ rows, onSelectTeam }) {
         {t('compare_legend_prefix')} <span className="fw-bold text-success">{t('compare_legend_highlight')}</span>
         {t('compare_legend_suffix')}
       </p>
+
+      {radar.hasData && (
+        <div className="ft-card p-3 mb-3">
+          <div className="ft-section-title">
+            <Icon name="shield" size={16} />
+            {t('radar_title')}
+          </div>
+          <div className="ft-radar-wrap">
+            <RadarChart
+              axes={radar.axes}
+              ariaLabel={`${t('radar_title')}: ${shortTeamName(teamA.teamName)} / ${shortTeamName(teamB.teamName)}`}
+              series={[
+                {
+                  name: shortTeamName(teamA.teamName),
+                  color: 'var(--ft-radar-a)',
+                  values: radarA.values,
+                  raw: radarA.raw,
+                },
+                {
+                  name: shortTeamName(teamB.teamName),
+                  color: 'var(--ft-radar-b)',
+                  values: radarB.values,
+                  raw: radarB.raw,
+                },
+              ]}
+            />
+
+            <div className="ft-radar-legend">
+              <span className="ft-radar-key" style={{ '--ft-radar-color': 'var(--ft-radar-a)' }}>
+                {shortTeamName(teamA.teamName)}
+              </span>
+              <span className="ft-radar-key" style={{ '--ft-radar-color': 'var(--ft-radar-b)' }}>
+                {shortTeamName(teamB.teamName)}
+              </span>
+            </div>
+          </div>
+          <p className="ft-legend text-secondary mb-0 mt-1">{t('radar_note')}</p>
+        </div>
+      )}
 
       <HeadToHead teamAId={idA} teamBId={idB} perspectiveTeamId={idA} />
     </div>

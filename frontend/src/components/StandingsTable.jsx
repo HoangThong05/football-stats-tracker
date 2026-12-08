@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { normalizeText, shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
-import { RANK_MEDALS } from '../constants'
 import { useLiveTeamIds } from '../useLiveMatches'
 import CountUp from './CountUp'
 import DataFreshness from './DataFreshness'
+import EmptyState from './EmptyState'
 import FormDots, { parseForm } from './FormDots'
+import { Icon } from './icons'
 
 // Tra ve class huy hieu vi tri theo vung (suat cup chau Au / nguy hiem)
 function posClass(position, total, zones) {
@@ -29,9 +30,23 @@ function rowClass(position, total, zones, isFullTable) {
   return classes.join(' ')
 }
 
-export default function StandingsTable({ rows, zones, onSelectTeam, fetchedAt }) {
+/** Hieu so co dau: +12 / 0 / -3 (chi trinh bay, so lieu giu nguyen). */
+function signed(n) {
+  return n > 0 ? `+${n}` : String(n)
+}
+
+/*
+ * Cot "mo rong" (T/H/B/BT/BB/Phong do): man hinh hep mac dinh AN de cot DIEM luon nhin thay
+ * ma khong phai cuon ngang. Nut "Xem du chi so" bat lai, luc do bang cuon ngang trong khung
+ * cua no va cot #/Doi dinh ben trai (van biet dang xem doi nao).
+ */
+const EXT = 'ft-col-ext'
+
+export default function StandingsTable({ rows, zones, league, onSelectTeam, fetchedAt }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
+  const [allCols, setAllCols] = useState(false)
+  const tableId = `ft-standings-${useId().replace(/:/g, '')}`
   /*
    * football-data.org CONG DIEM cho tran ngay khi bong con lan, khong doi het tran.
    * Mot doi vi the co the da nhay len 3 diem trong luc tran chua ket thuc - khong noi
@@ -91,16 +106,83 @@ export default function StandingsTable({ rows, zones, onSelectTeam, fetchedAt })
    */
   const rankByTeam = new Map(rows.map((r, i) => [r.teamId, i + 1]))
 
+  /*
+   * Dong tom tat dau bang - CHI suy ra tu chinh cac hang dang co (khong goi them API):
+   * so doi, so tran nhieu nhat da da, doi dan dau va diem.
+   */
+  const maxPlayed = rows.reduce((max, r) => Math.max(max, r.playedGames || 0), 0)
+  const leader = seasonStarted && teamsAtPosition[rows[0]?.position] === 1 ? rows[0] : null
+
+  const openTeam = (e, teamId) => {
+    if (e.type === 'keydown') {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      e.preventDefault()
+    }
+    onSelectTeam(teamId)
+  }
+
+  // Ten cot day du cho trinh doc man hinh / tooltip (tieu de cot chi 1-2 chu)
+  const th = (labelKey, fullKey, extra = '') => (
+    <th scope="col" className={`text-center ft-col-num ${extra}`.trim()}>
+      <abbr title={t(fullKey)}>{t(labelKey)}</abbr>
+    </th>
+  )
+
   return (
-    <div>
-      <input
-        type="search"
-        className="form-control mb-3"
-        style={{ maxWidth: 300 }}
-        placeholder={t('standings_search_placeholder')}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+    <div className={allCols ? 'ft-standings-block is-all-cols' : 'ft-standings-block'}>
+      {rows.length > 0 && (
+        <div className="ft-league-context" data-league={league?.code}>
+          <span className="ft-league-context-bar" aria-hidden="true" />
+          <div className="ft-league-context-main">
+            <span className="ft-league-context-name">{league?.name}</span>
+            <span className="ft-league-context-meta">
+              {t('standings_ctx_teams').replace('{n}', rows.length)}
+              {seasonStarted && <> · {t('standings_ctx_played').replace('{n}', maxPlayed)}</>}
+            </span>
+          </div>
+          {leader && (
+            <button
+              type="button"
+              className="ft-league-context-leader"
+              onClick={() => onSelectTeam(leader.teamId)}
+              title={leader.teamName}
+            >
+              <span className="ft-league-context-label">{t('standings_ctx_leader')}</span>
+              {leader.crest && <img src={leader.crest} alt="" width="20" height="20" loading="lazy" />}
+              <span className="ft-league-context-team">{shortTeamName(leader.teamName)}</span>
+              <span className="ft-league-context-pts">
+                {leader.points} <small>{t('standings_col_points')}</small>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="ft-table-toolbar">
+        <label className="ft-search">
+          <Icon name="search" size={16} className="ft-search-icon" />
+          <input
+            type="search"
+            className="form-control"
+            placeholder={t('standings_search_placeholder')}
+            aria-label={t('standings_search_label')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+        {rows.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary ft-cols-toggle"
+            aria-pressed={allCols}
+            aria-controls={tableId}
+            onClick={() => setAllCols((v) => !v)}
+          >
+            <Icon name="columns" size={16} />
+            <span>{allCols ? t('standings_cols_less') : t('standings_cols_all')}</span>
+          </button>
+        )}
+      </div>
 
       {/*
         Phan biet hai truong hop deu ra danh sach rong, nhung ly do khac han nhau:
@@ -110,88 +192,103 @@ export default function StandingsTable({ rows, zones, onSelectTeam, fetchedAt })
         - rows co nhung loc khong ra: go sai ten doi.
       */}
       {rows.length === 0 ? (
-        <div className="alert alert-secondary mb-0">{t('standings_empty_season')}</div>
+        <EmptyState icon="trophy">{t('standings_empty_season')}</EmptyState>
       ) : filtered.length === 0 ? (
-        <div className="alert alert-secondary">
+        <EmptyState icon="search">
           {t('standings_no_match_prefix')} “{query}”.
-        </div>
+        </EmptyState>
       ) : (
         <>
           {!seasonStarted && (
             <p className="text-secondary small mb-2">{t('standings_not_started')}</p>
           )}
           <div className="ft-card table-responsive ft-sticky-head">
-            <table className="table table-hover align-middle ft-standings">
+            <table id={tableId} className="table table-hover align-middle ft-standings">
+              <caption className="visually-hidden">
+                {t('view_standings')} {league?.name}
+              </caption>
               <thead>
                 <tr>
-                  <th>{t('standings_col_pos')}</th>
-                  <th>{t('standings_col_team')}</th>
-                  <th className="text-center">{t('standings_col_played')}</th>
-                  <th className="text-center">{t('standings_col_won')}</th>
-                  <th className="text-center">{t('standings_col_draw')}</th>
-                  <th className="text-center">{t('standings_col_lost')}</th>
-                  <th className="text-center">{t('standings_col_gf')}</th>
-                  <th className="text-center">{t('standings_col_ga')}</th>
-                  <th className="text-center">{t('standings_col_gd')}</th>
-                  <th className="text-center">{t('standings_col_points')}</th>
-                  {hasForm && <th className="text-center">{t('standings_col_form')}</th>}
+                  <th scope="col" className="ft-col-pos">{t('standings_col_pos')}</th>
+                  <th scope="col" className="ft-col-team">{t('standings_col_team')}</th>
+                  {th('standings_col_played', 'compare_metric_played')}
+                  {th('standings_col_won', 'compare_metric_won', EXT)}
+                  {th('standings_col_draw', 'compare_metric_draw', EXT)}
+                  {th('standings_col_lost', 'compare_metric_lost', EXT)}
+                  {th('standings_col_gf', 'compare_metric_gf', EXT)}
+                  {th('standings_col_ga', 'compare_metric_ga', EXT)}
+                  {th('standings_col_gd', 'compare_metric_gd')}
+                  <th scope="col" className="text-center ft-col-pts">{t('standings_col_points')}</th>
+                  {hasForm && (
+                    <th scope="col" className={`text-center ft-col-form ${EXT}`}>
+                      {t('standings_col_form')}
+                    </th>
+                  )}
                 </tr>
               </thead>
               <tbody className="ft-stagger">
-                {filtered.map((r) => (
-                  <tr
-                    key={r.teamId}
-                    role="button"
-                    onClick={() => onSelectTeam(r.teamId)}
-                    className={rowClass(r.position, rows.length, activeZones, isFullTable)}
-                  >
-                    <td>
-                      {/* Giu badge so (co mau vung) cho MOI doi; top 3 them huy chuong ben canh.
-                          Huy chuong nam trong cot # nen khong day logo doi - moi o cung cot
-                          co chung be rong, logo van thang hang. */}
-                      <span className="d-inline-flex align-items-center gap-1">
-                        <span className={posClass(r.position, rows.length, activeZones)}>{rankByTeam.get(r.teamId)}</span>
-                        {teamsAtPosition[r.position] === 1 && RANK_MEDALS[r.position] && (
-                          <span className="ft-rank-medal" aria-hidden="true">{RANK_MEDALS[r.position]}</span>
-                        )}
-                      </span>
-                    </td>
-                    <td className="ft-team-cell">
-                      <div className="d-flex align-items-center gap-2">
-                        {r.crest && <img src={r.crest} alt="" width="22" height="22" loading="lazy" />}
-                        <span title={r.teamName}>{shortTeamName(r.teamName)}</span>
-                        {liveTeamIds.has(r.teamId) && (
-                          <span className="ft-standings-live" title={t('standings_live_hint')}>
-                            ● {t('ticker_live')}
-                          </span>
-                        )}
-                      </div>
-                    </td>
-                    <td className="text-center ft-num">{r.playedGames}</td>
-                    <td className="text-center ft-num">{r.won}</td>
-                    <td className="text-center ft-num">{r.draw}</td>
-                    <td className="text-center ft-num">{r.lost}</td>
-                    <td className="text-center ft-num">{r.goalsFor}</td>
-                    <td className="text-center ft-num">{r.goalsAgainst}</td>
-                    <td className="text-center ft-num">{r.goalDifference}</td>
-                    {/*
-                      Chi cot DIEM dem tang dan: dem het moi cot se thanh mo mat.
-                      Thanh mo duoi con so cho thay khoang cach diem so voi doi dau bang -
-                      doc duoc ca bang trong mot cai liec, khong phai tru nham.
-                    */}
-                    <td
-                      className="text-center fw-bold ft-num fs-5 ft-points-cell"
-                      style={{ '--ft-pts-ratio': maxPoints ? r.points / maxPoints : 0 }}
+                {filtered.map((r) => {
+                  const medal = teamsAtPosition[r.position] === 1 && r.position <= 3 ? r.position : null
+                  const live = liveTeamIds.has(r.teamId)
+                  return (
+                    <tr
+                      key={r.teamId}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${rankByTeam.get(r.teamId)}. ${r.teamName}, ${r.points} ${t('standings_col_points')}`}
+                      onClick={(e) => openTeam(e, r.teamId)}
+                      onKeyDown={(e) => openTeam(e, r.teamId)}
+                      className={rowClass(r.position, rows.length, activeZones, isFullTable)}
                     >
-                      <CountUp value={r.points} />
-                    </td>
-                    {hasForm && (
-                      <td className="text-center">
-                        <FormDots form={r.form} />
+                      <td className="ft-col-pos">
+                        {/* So hang (co mau vung) cho MOI doi; top 3 (khong dong hang) them huy chuong SVG */}
+                        <span className="ft-pos-wrap">
+                          <span className={posClass(r.position, rows.length, activeZones)}>
+                            {rankByTeam.get(r.teamId)}
+                          </span>
+                          {medal && <Icon name="medal" size={18} className={`ft-medal ft-medal-${medal}`} />}
+                        </span>
                       </td>
-                    )}
-                  </tr>
-                ))}
+                      <td className="ft-team-cell ft-col-team">
+                        <div className="ft-team-line">
+                          {r.crest && <img src={r.crest} alt="" width="22" height="22" loading="lazy" />}
+                          <span className="ft-team-name" title={r.teamName}>
+                            {shortTeamName(r.teamName)}
+                          </span>
+                          {live && (
+                            <span className="ft-live-chip" title={t('standings_live_hint')}>
+                              <span className="ft-live-dot" aria-hidden="true" />
+                              <span className="ft-live-chip-label">{t('ticker_live')}</span>
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="text-center ft-num ft-col-num">{r.playedGames}</td>
+                      <td className={`text-center ft-num ft-col-num ${EXT}`}>{r.won}</td>
+                      <td className={`text-center ft-num ft-col-num ${EXT}`}>{r.draw}</td>
+                      <td className={`text-center ft-num ft-col-num ${EXT}`}>{r.lost}</td>
+                      <td className={`text-center ft-num ft-col-num ${EXT}`}>{r.goalsFor}</td>
+                      <td className={`text-center ft-num ft-col-num ${EXT}`}>{r.goalsAgainst}</td>
+                      <td className="text-center ft-num ft-col-num ft-col-gd">{signed(r.goalDifference)}</td>
+                      {/*
+                        Chi cot DIEM dem tang dan: dem het moi cot se thanh mo mat.
+                        Thanh mo duoi con so cho thay khoang cach diem so voi doi dau bang -
+                        doc duoc ca bang trong mot cai liec, khong phai tru nham.
+                      */}
+                      <td
+                        className="text-center ft-num ft-points-cell ft-col-pts"
+                        style={{ '--ft-pts-ratio': maxPoints ? r.points / maxPoints : 0 }}
+                      >
+                        <CountUp value={r.points} />
+                      </td>
+                      {hasForm && (
+                        <td className={`text-center ft-col-form ${EXT}`}>
+                          <FormDots form={r.form} />
+                        </td>
+                      )}
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

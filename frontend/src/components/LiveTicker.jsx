@@ -4,6 +4,7 @@ import { shortTeamName } from '../utils'
 import { LEAGUES } from '../constants'
 import { LIVE_STATUSES, useTodayMatches } from '../useLiveMatches'
 import { Icon } from './icons'
+import { StatusChip, statusKind } from './MatchStatus'
 
 /** Toc do chay, pixel moi giay. Doc thoai mai o muc nay, khong phai duoi mat theo. */
 const SPEED_PX_PER_S = 70
@@ -227,9 +228,11 @@ export default function LiveTicker({ onSelectMatch }) {
    * trinh doc man hinh chi gap moi tran MOT lan.
    */
   const renderItem = (m, key, clone) => {
-    const live = m.status === 'IN_PLAY' || m.status === 'LIVE'
-    const onBreak = m.status === 'PAUSED'
-    const finished = m.status === 'FINISHED'
+    // Trang thai doi chieu qua MatchStatus - cung nhan voi lich thi dau / ket qua (F-36)
+    const kind = statusKind(m.status)
+    const live = kind === 'live'
+    const onBreak = kind === 'break'
+    const finished = kind === 'ft'
     const hasScore = m.homeScore != null && m.awayScore != null
     const code = LEAGUE_CODES.has(m.competition) ? m.competition : undefined
 
@@ -264,14 +267,7 @@ export default function LiveTicker({ onSelectMatch }) {
             <img src={m.awayCrest} alt="" width="18" height="18" loading="lazy" decoding="async" />
           )}
         </span>
-        {live && (
-          <span className="ft-ticker-status is-live">
-            <span className="ft-live-dot" aria-hidden="true" />
-            {t('ticker_live')}
-          </span>
-        )}
-        {onBreak && <span className="ft-ticker-status is-break">{t('ticker_break')}</span>}
-        {finished && <span className="ft-ticker-status is-ft">{t('ticker_finished')}</span>}
+        <StatusChip status={m.status} className="ft-ticker-status" />
       </button>
     )
   }
