@@ -8,6 +8,7 @@ import MentionInput from './MentionInput'
 import { giphyEnabled } from '../giphy'
 import { renderMentions } from '../mentions'
 import { usePresence, presenceTag } from '../usePresence'
+import { Icon } from './icons'
 
 const MAX_LENGTH = 500
 const REFRESH_MS = 15_000
@@ -95,7 +96,10 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
 
   return (
     <div className="mt-4">
-      <h4 className="h6 mb-2">💬 {t('chat_title')}</h4>
+      <h4 className="ft-ml-section-title">
+        <Icon name="comment" size={16} />
+        {t('chat_title')}
+      </h4>
 
       <div className="ft-card p-3">
         <div
@@ -105,7 +109,9 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
             stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
           }}
           style={{ maxHeight: 320, overflowY: 'auto' }}
-          className="d-flex flex-column gap-1 mb-3"
+          className="d-flex flex-column gap-1 mb-3 ft-chat-log"
+          role="log"
+          aria-label={t('chat_title')}
         >
           {messages.length === 0 ? (
             <p className="text-secondary small mb-0">{t('chat_empty')}</p>
@@ -132,7 +138,7 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
                     </span>
                   )}
 
-                  <div className="ft-chat-bubble" title={when(m.createdAt)}>
+                  <div className="ft-chat-bubble">
                     {!mine && !sameAsPrev && (
                       <button type="button" className="ft-name-link fw-semibold d-block"
                         style={{ fontSize: '0.75rem' }} onClick={() => onSelectUser(m.authorId)}>
@@ -148,6 +154,7 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
                     {m.imageUrl && (
                       <img src={m.imageUrl} alt="" loading="lazy" className="ft-comment-image" />
                     )}
+                    <time className="ft-chat-time" dateTime={m.createdAt}>{when(m.createdAt)}</time>
                   </div>
                 </div>
               )
@@ -171,8 +178,8 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
               {t('gif_btn')}
             </button>
           )}
-          <button className="btn btn-success rounded-pill px-3 flex-shrink-0"
-            disabled={sending || !text.trim()}>
+          <button type="submit" className="btn btn-primary px-3 flex-shrink-0"
+            disabled={sending || !text.trim()} aria-busy={sending ? 'true' : undefined}>
             {t('chat_send')}
           </button>
         </form>

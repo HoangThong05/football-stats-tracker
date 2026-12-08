@@ -15,6 +15,7 @@ import ProfileStats from './ProfileStats'
 import StreakCard from './StreakCard'
 import FriendsList from './FriendsList'
 import PredictionPointsChart from './PredictionPointsChart'
+import { Icon } from './icons'
 
 /**
  * Trang tong hop ca nhan, dung theo loi trang ca nhan mang xa hoi: mot the "danh tinh"
@@ -148,15 +149,22 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
             </h3>
             <div className="text-secondary small text-truncate">{userEmail}</div>
             {weeklyWins > 0 && (
-              <span className="badge text-bg-warning mt-1">
-                🏆 {t('profile_weekly_wins')} ×{weeklyWins}
+              <span className="ft-lb-crown mt-1">
+                <Icon name="trophy" size={13} />
+                {t('profile_weekly_wins')} ×{weeklyWins}
               </span>
             )}
           </div>
 
           <button type="button" className="btn btn-sm btn-outline-secondary ft-profile-settings-btn"
+            aria-expanded={showSettings}
             onClick={() => setShowSettings((v) => !v)}>
-            {showSettings ? t('pw_cancel') : `⚙ ${t('profile_settings')}`}
+            {showSettings ? t('pw_cancel') : (
+              <>
+                <Icon name="gear" size={15} className="me-1" />
+                {t('profile_settings')}
+              </>
+            )}
           </button>
         </div>
 
@@ -199,11 +207,13 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
                 key={f.teamId}
                 className="list-group-item d-flex align-items-center gap-2 px-0"
                 role="button"
+                tabIndex={0}
                 onClick={() => onSelectTeam(f.teamId)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectTeam(f.teamId))}
               >
                 {f.teamCrest && <img src={f.teamCrest} alt="" width="22" height="22" loading="lazy" />}
                 <span className="fw-medium text-truncate" title={f.teamName}>{shortTeamName(f.teamName)}</span>
-                <span className="ms-auto text-secondary">›</span>
+                <Icon name="chevron-right" size={16} className="ms-auto text-secondary" />
               </li>
             )),
             t('fav_empty'),
@@ -219,7 +229,9 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
                 key={l.id}
                 className="list-group-item d-flex align-items-center gap-2 px-0"
                 role="button"
+                tabIndex={0}
                 onClick={onGoToMiniLeague}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onGoToMiniLeague())}
               >
                 <span className="fw-medium text-truncate">{l.name}</span>
                 <span className="ms-auto text-secondary small">

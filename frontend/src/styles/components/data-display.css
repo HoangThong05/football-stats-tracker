@@ -144,3 +144,68 @@
   outline: var(--ft-focus-width) solid var(--ft-focus-color);
   outline-offset: 1px;
 }
+
+/* ---------- Phase 5: thong bao noi tuyen + nut icon nho dung chung ---------- */
+.ft-inline-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ft-border);
+  border-left-width: 3px;
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-inline-alert > .ft-icon {
+  flex-shrink: 0;
+}
+
+.ft-inline-alert.is-error {
+  border-left-color: var(--ft-danger);
+}
+
+.ft-inline-alert.is-error > .ft-icon {
+  color: var(--ft-danger);
+}
+
+.ft-inline-alert.is-info {
+  border-left-color: var(--ft-accent);
+}
+
+.ft-inline-alert.is-info > .ft-icon {
+  color: var(--ft-accent-text);
+}
+
+.ft-inline-alert-x,
+.ft-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink-2);
+  cursor: pointer;
+}
+
+.ft-inline-alert-x {
+  margin-left: auto;
+}
+
+.ft-inline-alert-x:hover,
+.ft-icon-btn:hover {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}
+
+.ft-inline-alert-x:focus-visible,
+.ft-icon-btn:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 1px;
+}

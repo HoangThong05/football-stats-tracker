@@ -3,6 +3,7 @@ import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 import { toast } from '../ui/toast'
 import { computeStreaks, nextMilestone, reachedMilestone } from '../streaks'
+import { Icon } from './icons'
 
 // Moc cao nhat da an mung tren may nay -> khong mung lai cung mot moc moi lan mo ho so.
 const CELEBRATED_KEY = 'ft_streak_celebrated'
@@ -87,16 +88,22 @@ export default function StreakCard({ token, points, celebrate = false }) {
         </div>
       )}
 
-      <div className="fw-semibold mb-2">{t('streak_title')}</div>
+      <div className="ft-section-title mb-2">
+        <Icon name="flame" size={16} />
+        {t('streak_title')}
+      </div>
 
       <div className="d-flex align-items-stretch gap-3">
         <div className="ft-streak-big">
-          <span className="ft-streak-flame">🔥</span>
+          <Icon name="flame" size={26} className="ft-streak-flame" />
           <span className="ft-num fw-bold ft-streak-num">{current}</span>
           <span className="text-secondary small">{t('streak_current')}</span>
         </div>
         <div className="ft-streak-best">
-          <span className="ft-num fw-bold fs-5">🏆 {longest}</span>
+          <span className="ft-num fw-bold fs-5 ft-streak-best-num">
+            <Icon name="trophy" size={16} />
+            {longest}
+          </span>
           <span className="text-secondary small">{t('streak_best')}</span>
         </div>
       </div>

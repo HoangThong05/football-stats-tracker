@@ -43,8 +43,11 @@ export default function Avatar({ name, src, size = 36, presence }) {
           width: size,
           height: size,
           fontSize: size * 0.42,
-          // Do bao hoa vua phai de chu trang luon doc duoc tren moi goc mau
-          background: `hsl(${hash}, 45%, 42%)`,
+          /*
+           * Mau suy ra tu ten (cung nguoi = cung mau o moi noi). Do sang 32% (truoc 42%): chu
+           * trang dat >= 4.75:1 o MOI goc mau - goc vang-xanh (60 do) truoc chi con 2.93:1 (F-14).
+           */
+          background: `hsl(${hash}, 45%, 32%)`,
         }}
         aria-hidden="true"
       >

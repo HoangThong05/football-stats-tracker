@@ -350,3 +350,20 @@
     width: 100%;
   }
 }
+
+/* ---------- Phase 5: ho so ---------- */
+.ft-pub-friends-icon {
+  flex-shrink: 0;
+  color: var(--ft-accent-text);
+}
+
+.ft-profile-settings-btn .ft-icon {
+  vertical-align: -2px;
+}
+
+/* Hang danh sach bam duoc (doi yeu thich, phong): vong focus ban phim */
+.ft-profile-hero ~ * .list-group-item[role='button']:focus-visible,
+.list-group-item[role='button']:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -3px;
+}

@@ -11,6 +11,8 @@ import ReactionsModal from './ReactionsModal'
 import GifPicker from './GifPicker'
 import Lightbox from './Lightbox'
 import Loading from './Loading'
+import EmptyState from './EmptyState'
+import { Icon } from './icons'
 import MentionInput from './MentionInput'
 import { toast } from '../ui/toast'
 import { confirmDialog } from './ConfirmDialog'
@@ -296,7 +298,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
         onChange={(val) => setEditing((v) => ({ ...v, text: val }))}
       />
       <div className="d-flex gap-2 mt-2">
-        <button type="button" className="btn btn-sm btn-success"
+        <button type="button" className="btn btn-sm btn-primary"
           disabled={savingEdit || !editing.text.trim()} onClick={saveEdit}>
           {t('forum_edit_save')}
         </button>
@@ -374,8 +376,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               {c.imageUrl && (isVideoUrl(c.imageUrl) ? (
                 <video src={c.imageUrl} controls preload="metadata" className="ft-comment-image" />
               ) : (
-                <img src={c.imageUrl} alt="" loading="lazy" className="ft-comment-image"
-                  role="button" onClick={() => setLightbox(c.imageUrl)} />
+                <img src={c.imageUrl} alt={t('lightbox_zoom')} loading="lazy" className="ft-comment-image"
+                  role="button" tabIndex={0} onClick={() => setLightbox(c.imageUrl)}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setLightbox(c.imageUrl))} />
               ))}
             </div>
 
@@ -419,7 +422,10 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
     <div className="ft-fade">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
 
-      <h3 className="h5 mb-1">{t('forum_title')}</h3>
+      <h3 className="ft-page-title mb-1">
+        <Icon name="community" size={20} />
+        {t('forum_title')}
+      </h3>
       {focusPostId ? (
         <p className="text-secondary small mb-3">
           {t('forum_one_post')}
@@ -432,8 +438,12 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       )}
 
       {error && (
-        <div className="alert alert-danger py-2 small" role="button" onClick={() => setError(null)}>
-          {error}
+        <div className="ft-inline-alert is-error" role="alert">
+          <Icon name="alert" size={18} />
+          <span>{error}</span>
+          <button type="button" className="ft-inline-alert-x" onClick={() => setError(null)} aria-label={t('ann_dismiss')}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
       )}
 
@@ -460,9 +470,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               ) : (
                 <img src={imageUrl} alt="" style={{ maxHeight: 160, borderRadius: 10 }} />
               )}
-              <button type="button" className="btn btn-sm btn-dark position-absolute top-0 end-0 m-1 rounded-circle"
-                onClick={() => setImageUrl(null)} aria-label="X">
-                ✕
+              <button type="button" className="ft-media-remove"
+                onClick={() => setImageUrl(null)} aria-label={t('forum_remove_media')} title={t('forum_remove_media')}>
+                <Icon name="close" size={16} />
               </button>
             </div>
           )}
@@ -470,6 +480,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
           <div className="d-flex gap-2 align-items-center flex-wrap mt-2 pt-2 border-top">
             {imageUploadEnabled() && (
               <label className="ft-attach-btn mb-0">
+                <Icon name="image" size={16} />
                 {uploading ? t('forum_uploading') : t('forum_add_image')}
                 <input type="file" accept="image/*,video/*" hidden onChange={pickMedia} disabled={uploading} />
               </label>
@@ -482,20 +493,23 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
             {text.length >= MAX_POST * 0.8 && (
               <span className="text-secondary small">{text.length}/{MAX_POST}</span>
             )}
-            <button className="btn btn-success rounded-pill px-4 ms-auto"
-              disabled={posting || uploading || (!text.trim() && !imageUrl)}>
+            <button type="submit" className="btn btn-primary px-4 ms-auto"
+              disabled={posting || uploading || (!text.trim() && !imageUrl)} aria-busy={posting ? 'true' : undefined}>
               {posting ? t('auth_submitting') : t('forum_post')}
             </button>
           </div>
         </form>
       ) : focusPostId ? null : (
-        <div className="alert alert-secondary py-2 small">{t('forum_login_hint')}</div>
+        <div className="ft-inline-alert is-info" role="status">
+          <Icon name="lock" size={18} />
+          <span>{t('forum_login_hint')}</span>
+        </div>
       )}
 
       {posts === null ? (
         <Loading rows={4} />
       ) : posts.length === 0 ? (
-        <p className="text-secondary">{focusPostId ? t('forum_post_gone') : t('forum_empty')}</p>
+        <EmptyState icon="community">{focusPostId ? t('forum_post_gone') : t('forum_empty')}</EmptyState>
       ) : (
         posts.map((p) => (
           <article key={p.id} className="ft-card ft-post mb-3">
@@ -516,15 +530,15 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 </span>
               </div>
               {p.canEdit && (
-                <button className="ft-post-menu" title={t('forum_edit')}
+                <button type="button" className="ft-post-menu" title={t('forum_edit')} aria-label={t('forum_edit')}
                   onClick={() => startEdit('post', p.id, p.content)}>
-                  ✎
+                  <Icon name="edit" size={17} />
                 </button>
               )}
               {p.canDelete && (
-                <button className="ft-post-menu" title={t('forum_delete')}
+                <button type="button" className="ft-post-menu" title={t('forum_delete')} aria-label={t('forum_delete')}
                   onClick={() => confirmDelete('post', p.id, p.authorId)}>
-                  ✕
+                  <Icon name="trash" size={17} />
                 </button>
               )}
             </header>
@@ -546,11 +560,11 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                   <video src={p.imageUrl} controls preload="metadata" className="ft-post-image" />
                 ) : (
                   <img src={p.imageUrl} alt="" loading="lazy" className="ft-post-image"
-                    role="button" onClick={() => setLightbox(p.imageUrl)} />
+                    onClick={() => setLightbox(p.imageUrl)} />
                 )}
                 <button type="button" className="ft-media-expand" aria-label={t('lightbox_zoom')}
                   onClick={() => setLightbox(p.imageUrl)}>
-                  ⤢
+                  <Icon name="expand" size={18} />
                 </button>
               </div>
             )}
@@ -569,9 +583,10 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 onReact={(type) => react('posts', p.id, type)}
                 onShowReactors={() => setReactorsFor({ kind: 'posts', id: p.id })}
               />
-              <button className="ft-post-action" disabled={!token} title={t('forum_comment')}
+              <button type="button" className="ft-post-action" disabled={!token} title={t('forum_comment')}
+                aria-label={t('forum_comment')} aria-expanded={!!openComment[p.id]}
                 onClick={() => setOpenComment((m) => ({ ...m, [p.id]: !m[p.id] }))}>
-                <span className="ft-action-icon">💬</span>
+                <Icon name="comment" size={18} className="ft-action-icon" />
                 {p.commentCount > 0 && <span className="ft-num">{p.commentCount}</span>}
               </button>
             </div>
@@ -601,9 +616,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                   {replyTo[p.id] && (
                     <div className="small text-secondary d-flex align-items-center gap-2">
                       <span>{t('forum_replying_to')} {replyTo[p.id].authorName}</span>
-                      <button type="button" className="ft-name-link"
-                        onClick={() => setReplyTo((m) => ({ ...m, [p.id]: null }))}>
-                        ✕
+                      <button type="button" className="ft-icon-btn"
+                        onClick={() => setReplyTo((m) => ({ ...m, [p.id]: null }))} aria-label={t('forum_cancel_reply')}>
+                        <Icon name="close" size={14} />
                       </button>
                     </div>
                   )}
@@ -616,7 +631,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                         <img src={commentImage[p.id]} alt="" />
                       )}
                       <button type="button" className="ft-comment-attach-x"
-                        onClick={() => setCommentImage((m) => ({ ...m, [p.id]: null }))} aria-label="X">✕</button>
+                        onClick={() => setCommentImage((m) => ({ ...m, [p.id]: null }))} aria-label={t('forum_remove_media')}>
+                        <Icon name="close" size={14} />
+                      </button>
                     </div>
                   )}
                   <div className="d-flex gap-2 align-items-center">
@@ -638,8 +655,8 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                         <button type="button" className="ft-gif-open-btn flex-shrink-0"
                           disabled={commentUploading === p.id}
                           onClick={() => commentFileRefs.current[p.id]?.click()}
-                          title={t('forum_add_image')}>
-                          {commentUploading === p.id ? '…' : '🖼️'}
+                          title={t('forum_add_image')} aria-label={t('forum_add_image')}>
+                          {commentUploading === p.id ? '…' : <Icon name="image" size={16} />}
                         </button>
                         <input type="file" hidden
                           accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
@@ -653,7 +670,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                         {t('gif_btn')}
                       </button>
                     )}
-                    <button className="btn btn-sm btn-success rounded-pill flex-shrink-0"
+                    <button type="button" className="btn btn-sm btn-primary flex-shrink-0"
                       disabled={sendingPost === p.id || (!(commentText[p.id] || '').trim() && !commentImage[p.id])}
                       onClick={() => submitComment(p.id)}>
                       {t('chat_send')}

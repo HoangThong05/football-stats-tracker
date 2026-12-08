@@ -33,6 +33,7 @@
 @import './styles/features/match-reminders.css';
 @import './styles/features/predictions.css';
 @import './styles/features/community.css';
+@import './styles/features/mini-league.css';
 @import './styles/components/toast.css';
 @import './styles/components/buttons-forms.css';
 @import './styles/features/messages.css';

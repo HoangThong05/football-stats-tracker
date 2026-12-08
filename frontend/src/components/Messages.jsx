@@ -8,6 +8,8 @@ import DmChat from './DmChat'
 import Loading from './Loading'
 import { confirmDialog } from './ConfirmDialog'
 import { usePresence, presenceTag } from '../usePresence'
+import EmptyState from './EmptyState'
+import { Icon } from './icons'
 
 const REFRESH_MS = 10000
 
@@ -105,22 +107,35 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
     )
   }
 
+  // Hang hoi thoai la <li role=button>: Enter/Space mo nhu bam chuot (chi khi focus dung hang, khong phai nut ... ben trong)
+  const rowKey = (e, fn) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      fn()
+    }
+  }
+
   // Chon mot nguoi ban de bat dau nhan tin
   if (composing) {
     return (
       <div className="ft-fade">
         <button className="btn btn-link ps-0 mb-3" onClick={() => setComposing(false)}>{t('back')}</button>
-        <h3 className="h5 mb-3">✉️ {t('dm_new')}</h3>
+        <h3 className="ft-page-title">
+          <Icon name="mail" size={20} />
+          {t('dm_new')}
+        </h3>
         {friends === null ? (
           <Loading rows={4} />
         ) : friends.length === 0 ? (
-          <p className="text-secondary">{t('dm_no_friends')}</p>
+          <EmptyState icon="user">{t('dm_no_friends')}</EmptyState>
         ) : (
           <div className="ft-card">
             <ul className="list-group list-group-flush">
               {friends.map((f) => (
                 <li key={f.userId} className="list-group-item d-flex align-items-center gap-3 px-3 py-2 ft-dm-conv"
-                  role="button"
+                  role="button" tabIndex={0}
+                  onKeyDown={(e) => rowKey(e, () => { setComposing(false); setOpen({ userId: f.userId, name: f.name, avatarUrl: f.avatarUrl }) })}
                   onClick={() => { setComposing(false); setOpen({ userId: f.userId, name: f.name, avatarUrl: f.avatarUrl }) }}>
                   <Avatar name={f.name} src={f.avatarUrl} size={40} />
                   <span className="fw-medium text-truncate">{f.name}</span>
@@ -137,31 +152,44 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
     <div className="ft-fade">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
       <div className="d-flex align-items-center justify-content-between mb-3">
-        <h3 className="h5 mb-0">✉️ {t('dm_title')}</h3>
-        <button type="button" className="btn btn-sm btn-success" onClick={openCompose}>
-          ✏️ {t('dm_new')}
+        <h3 className="ft-page-title mb-0">
+          <Icon name="mail" size={20} />
+          {t('dm_title')}
+        </h3>
+        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={openCompose}>
+          <Icon name="edit" size={15} />
+          {t('dm_new')}
         </button>
       </div>
 
       {list === null ? (
         <Loading rows={4} />
       ) : list.length === 0 ? (
-        <p className="text-secondary">{t('dm_inbox_empty')}</p>
+        <EmptyState icon="mail">{t('dm_inbox_empty')}</EmptyState>
       ) : (
         <div className="ft-card">
           <ul className="list-group list-group-flush">
             {list.map((c) => (
               <li key={c.userId}
-                className="list-group-item d-flex align-items-center gap-3 px-3 py-2 ft-dm-conv"
-                role="button"
+                className={`list-group-item d-flex align-items-center gap-3 px-3 py-2 ft-dm-conv${c.unread > 0 ? ' is-unread' : ''}`}
+                role="button" tabIndex={0}
+                onKeyDown={(e) => rowKey(e, () => setOpen({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl }))}
                 onClick={() => setOpen({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl })}>
                 <Avatar name={c.name} src={c.avatarUrl} size={44} presence={presenceTag(presence, c.userId)} />
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                   <div className="d-flex align-items-center justify-content-between gap-2">
-                    <span className="fw-semibold text-truncate">
-                      {c.pinned && <span title={t('dm_conv_unpin')}>📌 </span>}
+                    <span className="fw-semibold text-truncate ft-dm-conv-name">
+                      {c.pinned && (
+                        <span className="ft-dm-conv-flag" title={t('dm_conv_pinned')}>
+                          <Icon name="pin" size={13} title={t('dm_conv_pinned')} />
+                        </span>
+                      )}
                       {c.name}<BadgeFlair code={c.featuredBadge} />
-                      {c.muted && <span className="ms-1" title={t('dm_conv_unmute')}>🔕</span>}
+                      {c.muted && (
+                        <span className="ft-dm-conv-flag ms-1" title={t('dm_conv_muted')}>
+                          <Icon name="bell-off" size={13} title={t('dm_conv_muted')} />
+                        </span>
+                      )}
                     </span>
                     <span className="text-secondary flex-shrink-0" style={{ fontSize: '0.72rem' }}>
                       {relativeTime(c.lastAt, t, lang)}
@@ -172,9 +200,13 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
                     {c.lastHasImage && !c.lastContent ? t('dm_sent_image') : c.lastContent}
                   </div>
                 </div>
-                {c.unread > 0 && <span className="ft-dm-unread">{c.unread}</span>}
+                {c.unread > 0 && (
+                  <span className="ft-dm-unread" aria-label={t('dm_unread_count').replace('{n}', c.unread)}>{c.unread}</span>
+                )}
                 <button type="button" className="ft-dm-conv-more flex-shrink-0"
-                  title={t('dm_more')} onClick={(e) => openMenu(e, c)}>⋯</button>
+                  title={t('dm_more')} aria-label={t('dm_more')} aria-haspopup="menu" onClick={(e) => openMenu(e, c)}>
+                  <Icon name="more" size={18} />
+                </button>
               </li>
             ))}
           </ul>
@@ -188,14 +220,17 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
             style={{ top: menu.top, left: menu.left }}>
             <button type="button"
               onClick={() => convAction(menu.userId, '/pin', 'POST', { pinned: !menu.pinned })}>
-              📌 {menu.pinned ? t('dm_conv_unpin') : t('dm_conv_pin')}
+              <Icon name="pin" size={16} />
+              {menu.pinned ? t('dm_conv_unpin') : t('dm_conv_pin')}
             </button>
             <button type="button"
               onClick={() => convAction(menu.userId, '/mute', 'POST', { muted: !menu.muted })}>
-              {menu.muted ? `🔔 ${t('dm_conv_unmute')}` : `🔕 ${t('dm_conv_mute')}`}
+              <Icon name={menu.muted ? 'bell' : 'bell-off'} size={16} />
+              {menu.muted ? t('dm_conv_unmute') : t('dm_conv_mute')}
             </button>
             <button type="button" className="text-danger" onClick={() => deleteConv(menu.userId)}>
-              🗑️ {t('dm_conv_delete')}
+              <Icon name="trash" size={16} />
+              {t('dm_conv_delete')}
             </button>
           </div>
         </>

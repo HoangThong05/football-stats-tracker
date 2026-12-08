@@ -206,3 +206,94 @@
   gap: 8px;
   color: var(--bs-secondary-color);
 }
+
+/* ============================================================
+   PHASE 5 — TIN NHAN RIENG: hang hoi thoai, bong tin, cong cu
+   ============================================================ */
+.ft-dm-conv:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -3px;
+}
+
+/* Hoi thoai chua doc: ten dam + vach accent ben trai (khong chi dua vao mau so dem) */
+.ft-dm-conv.is-unread {
+  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+.ft-dm-conv-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ft-dm-conv-flag {
+  display: inline-flex;
+  color: var(--ft-ink-2);
+}
+
+.ft-dm-conv-more {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.ft-dm-tools button {
+  display: inline-grid;
+  place-items: center;
+}
+
+.ft-dm-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft-dm-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 36px;
+  padding: 0 6px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ft-accent-text);
+  font-weight: var(--ft-fw-semibold, 600);
+}
+
+.ft-dm-back:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+  border-radius: var(--ft-r-md);
+}
+
+/* Gio gui ngay duoi bong (truoc day chi o tooltip, man hinh cam ung khong xem duoc) */
+.ft-dm-time {
+  display: block;
+  margin-top: 2px;
+  color: var(--ft-ink-2);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-dm-row.mine .ft-dm-time {
+  text-align: right;
+}
+
+.ft-dm-quote {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 575.98px) {
+  .ft-dm-back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

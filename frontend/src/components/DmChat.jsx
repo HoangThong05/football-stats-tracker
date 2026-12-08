@@ -12,6 +12,8 @@ import MentionInput from './MentionInput'
 import { confirmDialog } from './ConfirmDialog'
 import { renderMentions, stripMentions } from '../mentions'
 import { usePresence, presenceTag } from '../usePresence'
+import EmptyState from './EmptyState'
+import { Icon } from './icons'
 
 const MAX = 2000
 const REFRESH_MS = 8000
@@ -200,7 +202,10 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
   return (
     <div className="ft-dm-chat">
       <div className="ft-dm-chat-head">
-        <button type="button" className="btn btn-link p-0" onClick={onBack}>‹ {t('back')}</button>
+        <button type="button" className="ft-dm-back" onClick={onBack} aria-label={t('back')}>
+          <Icon name="chevron-left" size={20} />
+          <span className="ft-dm-back-label">{t('back')}</span>
+        </button>
         <button type="button" className="ft-avatar-btn d-flex align-items-center gap-2"
           onClick={() => onSelectUser(other.userId)}>
           <Avatar name={other.name} src={other.avatarUrl} size={30}
@@ -226,9 +231,12 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
         <div className="ft-dm-pinned">
           {pinned.map((m) => (
             <div key={m.id} className="ft-dm-pinned-row">
-              <span className="text-truncate">📌 {pinPreview(m)}</span>
-              <button type="button" className="ft-name-link flex-shrink-0"
-                onClick={() => pin(m.id, false)} aria-label={t('dm_unpin')}>✕</button>
+              <Icon name="pin" size={14} className="flex-shrink-0" />
+              <span className="text-truncate">{pinPreview(m)}</span>
+              <button type="button" className="ft-icon-btn flex-shrink-0"
+                onClick={() => pin(m.id, false)} aria-label={t('dm_unpin')} title={t('dm_unpin')}>
+                <Icon name="close" size={14} />
+              </button>
             </div>
           ))}
         </div>
@@ -238,23 +246,24 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
         {messages === null ? (
           <Loading rows={4} />
         ) : messages.length === 0 ? (
-          <p className="text-secondary small text-center py-4">{t('dm_empty')}</p>
+          <EmptyState icon="mail">{t('dm_empty')}</EmptyState>
         ) : (
           messages.map((m) => (
             m.recalled ? (
               <div key={m.id} data-mid={m.id} className={`ft-dm-row ${m.mine ? 'mine' : ''}`}>
-                <div className="ft-dm-bubble ft-dm-recalled">🚫 {t('dm_recalled')}</div>
+                <div className="ft-dm-bubble ft-dm-recalled">{t('dm_recalled')}</div>
               </div>
             ) : (
             <div key={m.id} data-mid={m.id} className={`ft-dm-row ${m.mine ? 'mine' : ''}`}>
               <div className="ft-dm-msg">
                 {m.replyToId && (
                   <button type="button" className="ft-dm-quote" onClick={() => jumpTo(m.replyToId)}>
-                    ↩ {m.replyToMine ? `${t('dm_you_prefix')} ` : ''}{m.replyToText}
+                    <Icon name="reply" size={13} className="me-1" />
+                    {m.replyToMine ? `${t('dm_you_prefix')} ` : ''}{m.replyToText}
                   </button>
                 )}
                 <div className="ft-dm-bubble-wrap">
-                  <div className="ft-dm-bubble" title={relativeTime(m.createdAt, t, lang)}>
+                  <div className="ft-dm-bubble">
                     {m.content && <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(m.content, onSelectUser)}</span>}
                     {m.imageUrl && (isVideoUrl(m.imageUrl) ? (
                       <video src={m.imageUrl} controls preload="metadata" className="ft-dm-image"
@@ -266,10 +275,16 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
                   </div>
 
                   <div className="ft-dm-tools">
-                    <button type="button" title={t('dm_more')} onClick={(e) => openMenu(e, m)}>⋯</button>
-                    <button type="button" title={t('forum_reply')} onClick={() => setReplyTo(m)}>↩</button>
-                    <button type="button" title={t('react_like')}
-                      onClick={() => setReactFor(reactFor === m.id ? null : m.id)}>🙂</button>
+                    <button type="button" title={t('dm_more')} aria-label={t('dm_more')} onClick={(e) => openMenu(e, m)}>
+                      <Icon name="more" size={16} />
+                    </button>
+                    <button type="button" title={t('forum_reply')} aria-label={t('forum_reply')} onClick={() => setReplyTo(m)}>
+                      <Icon name="reply" size={16} />
+                    </button>
+                    <button type="button" title={t('dm_react')} aria-label={t('dm_react')} aria-expanded={reactFor === m.id}
+                      onClick={() => setReactFor(reactFor === m.id ? null : m.id)}>
+                      <Icon name="smile" size={16} />
+                    </button>
                   </div>
 
                   {reactFor === m.id && (
@@ -283,6 +298,8 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
                   )}
                 </div>
 
+                {/* Gio gui: hien thang duoi bong (truoc day chi o tooltip) */}
+                <time className="ft-dm-time" dateTime={m.createdAt}>{relativeTime(m.createdAt, t, lang)}</time>
                 {m.reactions.length > 0 && (
                   <div className="ft-dm-reacts">
                     {m.reactions.map((rt) => REACTION_EMOJI[rt]).join('')}
@@ -301,11 +318,14 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
       {replyTo && (
         <div className="ft-dm-replybar">
           <span className="text-truncate">
-            ↩ {t('forum_replying_to')} {replyTo.mine ? t('dm_you_prefix') : other.name}:{' '}
+            <Icon name="reply" size={13} className="me-1" />
+            {t('forum_replying_to')} {replyTo.mine ? t('dm_you_prefix') : other.name}:{' '}
             {stripMentions(replyTo.content) || t('dm_sent_image')}
           </span>
-          <button type="button" className="ft-name-link flex-shrink-0"
-            onClick={() => setReplyTo(null)} aria-label="X">✕</button>
+          <button type="button" className="ft-icon-btn flex-shrink-0"
+            onClick={() => setReplyTo(null)} aria-label={t('forum_cancel_reply')} title={t('forum_cancel_reply')}>
+            <Icon name="close" size={14} />
+          </button>
         </div>
       )}
 
@@ -313,8 +333,8 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
         {imageUploadEnabled() && (
           <>
             <button type="button" className="ft-gif-open-btn flex-shrink-0"
-              onClick={() => fileRef.current?.click()} disabled={sending} title={t('forum_add_image')}>
-              🖼️
+              onClick={() => fileRef.current?.click()} disabled={sending} title={t('forum_add_image')} aria-label={t('forum_add_image')}>
+              <Icon name="image" size={16} />
             </button>
             <input ref={fileRef} type="file"
               accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
@@ -337,7 +357,7 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
           dropUp
           onChange={setText}
         />
-        <button className="btn btn-success rounded-pill px-3 flex-shrink-0" disabled={sending || !text.trim()}>
+        <button type="submit" className="btn btn-primary px-3 flex-shrink-0" disabled={sending || !text.trim()} aria-busy={sending ? 'true' : undefined}>
           {t('chat_send')}
         </button>
       </form>
@@ -348,14 +368,17 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
           <div className={`ft-dm-menu${menu.up ? ' up' : ''}`}
             style={{ top: menu.top, left: menu.left }}>
             <button type="button" onClick={() => pin(menu.id, !menu.pinned)}>
-              📌 {menu.pinned ? t('dm_unpin') : t('dm_pin')}
+              <Icon name="pin" size={16} />
+              {menu.pinned ? t('dm_unpin') : t('dm_pin')}
             </button>
             <button type="button" onClick={() => recall(menu.id, false)}>
-              🗑️ {t('dm_recall_me')}
+              <Icon name="trash" size={16} />
+              {t('dm_recall_me')}
             </button>
             {menu.mine && (
               <button type="button" className="text-danger" onClick={() => recall(menu.id, true)}>
-                ↩️ {t('dm_recall_all')}
+                <Icon name="reply" size={16} />
+                {t('dm_recall_all')}
               </button>
             )}
           </div>

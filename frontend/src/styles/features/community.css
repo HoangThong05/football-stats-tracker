@@ -906,3 +906,117 @@ button.ft-mention:hover { opacity: 0.8; }
 .ft-react-compact .ft-react-opt {
   font-size: 1.25rem;
 }
+
+/* ============================================================
+   PHASE 5 — CONG DONG (dien dan, binh luan, chat phong)
+   Chi giao dien; quyen sua/xoa, cam xuc, GIF, tai anh giu nguyen.
+   ============================================================ */
+
+/* The bai viet: vien token, bo goc chuan, khoang cach doc ro */
+.ft-post {
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+}
+
+.ft-post-text {
+  color: var(--ft-ink);
+  font-size: 0.97rem;
+  line-height: 1.55;
+}
+
+/* Nut sua / xoa bai: icon SVG, vung bam 32px */
+.ft-post-menu {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--ft-r-md);
+  color: var(--ft-ink-2);
+}
+
+.ft-post-menu:hover {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}
+
+.ft-post-menu:focus-visible,
+.ft-post-action:focus-visible,
+.ft-media-expand:focus-visible,
+.ft-comment-image:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-post-action .ft-action-icon {
+  flex-shrink: 0;
+}
+
+.ft-media-expand {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Nut bo anh dinh kem o o soan bai */
+.ft-media-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(7, 20, 13, 0.72);
+  color: #ffffff;
+}
+
+.ft-media-remove:hover {
+  background: rgba(7, 20, 13, 0.9);
+}
+
+.ft-attach-btn {
+  gap: 6px;
+  border-radius: var(--ft-r-md);
+  cursor: pointer;
+}
+
+.ft-gif-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border-radius: var(--ft-r-md);
+}
+
+/* Binh luan: bong nen phu, ten nho dam, tra loi thut le co vach dan */
+.ft-comment-bubble {
+  background: var(--ft-surface-2);
+  border-radius: var(--ft-r-lg);
+}
+
+.ft-comment-reply {
+  padding-left: 12px;
+  border-left: 2px solid var(--ft-border);
+}
+
+/* ---------- Chat phong Mini League ---------- */
+.ft-chat-log {
+  padding-right: 4px;
+}
+
+.ft-chat-time {
+  display: block;
+  margin-top: 2px;
+  color: var(--ft-ink-2);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}
+
+.ft-chat-row.mine .ft-chat-time {
+  color: inherit;
+  opacity: 0.8;
+}

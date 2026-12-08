@@ -5,6 +5,8 @@ import { shortTeamName } from '../utils'
 import RoomChat from './RoomChat'
 import BadgeFlair from './BadgeFlair'
 import { confirmDialog } from './ConfirmDialog'
+import EmptyState from './EmptyState'
+import { Icon } from './icons'
 
 function translateError(code, t) {
   const key = `ml_err_${code}`
@@ -151,75 +153,90 @@ if (!token) {
         <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
           {t('back_standings')}
         </button>
-        <div className="text-center text-secondary py-5">
-          <p className="fs-5">🏆 {t('ml_login_hint')}</p>
-        </div>
+        <EmptyState icon="shield">{t('ml_login_hint')}</EmptyState>
       </div>
     )
   }
 
+  /** Ket qua cham diem cua mot du doan trong phong (doc tu points backend, khong tinh lai). */
+  const pickOutcome = (pts) =>
+    pts == null ? 'pending' : pts === 3 || pts === 6 ? 'exact' : pts === 1 || pts === 2 ? 'outcome' : 'miss'
+
   return (
-    <div>
+    <div className="ft-ml">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back_standings')}
       </button>
+
+      <h3 className="ft-page-title">
+        <Icon name="shield" size={20} />
+        {t('ml_intro_title')}
+      </h3>
+
       {msg && (
-        <div className={`alert py-2 ${msg.type === 'ok' ? 'alert-success' : 'alert-danger'}`}
-          role="button" onClick={() => setMsg(null)}>
-          {msg.text} <span className="float-end opacity-50">✕</span>
+        <div className={`ft-ml-msg ${msg.type === 'ok' ? 'is-ok' : 'is-err'}`} role={msg.type === 'ok' ? 'status' : 'alert'}>
+          <Icon name={msg.type === 'ok' ? 'check' : 'alert'} size={18} />
+          <span>{msg.text}</span>
+          <button type="button" className="ft-ml-msg-x" onClick={() => setMsg(null)} aria-label={t('ann_dismiss')}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
       )}
 
-      <div className="ft-card p-3 mb-4">
-        <h5 className="h6 fw-bold mb-2">🏆 {t('ml_intro_title')}</h5>
-        <p className="mb-2 small">{t('ml_intro_what')}</p>
-        <ol className="mb-0 small text-secondary ps-3">
+      <div className="ft-ml-intro">
+        <p className="mb-2">{t('ml_intro_what')}</p>
+        <ol className="ft-ml-steps">
           <li>{t('ml_intro_step1')}</li>
           <li>{t('ml_intro_step2')}</li>
           <li>{t('ml_intro_step3')}</li>
         </ol>
       </div>
 
-      <div className="row g-3 mb-4">
-        <div className="col-12 col-md-6">
-          <div className="ft-card p-4 h-100">
-            <h6 className="fw-bold mb-3">➕ {t('ml_create_title')}</h6>
-            <input className="form-control mb-2" value={newName}
-              onChange={(e) => setNewName(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && createLeague()}
-              placeholder={t('ml_create_placeholder')} />
-            <button className="btn btn-primary w-100 fw-semibold"
-              onClick={createLeague} disabled={loading || !newName.trim()}>
-              {t('ml_create_btn')}
-            </button>
-          </div>
-        </div>
+      <div className="ft-ml-actions">
+        <section className="ft-ml-action">
+          <h4 className="ft-ml-action-title">
+            <Icon name="plus" size={16} />
+            {t('ml_create_title')}
+          </h4>
+          <input className="form-control" value={newName}
+            onChange={(e) => setNewName(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && createLeague()}
+            aria-label={t('ml_create_title')}
+            placeholder={t('ml_create_placeholder')} />
+          <button type="button" className="btn btn-primary fw-semibold"
+            onClick={createLeague} disabled={loading || !newName.trim()}>
+            {t('ml_create_btn')}
+          </button>
+        </section>
 
-        <div className="col-12 col-md-6">
-          <div className="ft-card p-4 h-100">
-            <h6 className="fw-bold mb-3">🔑 {t('ml_join_title')}</h6>
-            <input className="form-control mb-2 text-center fw-bold"
-              style={{ letterSpacing: '4px' }} value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-              onKeyDown={(e) => e.key === 'Enter' && joinLeague()}
-              placeholder={t('ml_join_placeholder')} maxLength={6} />
-            <button className="btn btn-success w-100 fw-semibold"
-              onClick={joinLeague} disabled={loading || joinCode.length !== 6}>
-              {t('ml_join_btn')}
-            </button>
-          </div>
-        </div>
+        <section className="ft-ml-action">
+          <h4 className="ft-ml-action-title">
+            <Icon name="key" size={16} />
+            {t('ml_join_title')}
+          </h4>
+          <input className="form-control ft-ml-code-input" value={joinCode}
+            onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+            onKeyDown={(e) => e.key === 'Enter' && joinLeague()}
+            aria-label={t('ml_join_title')}
+            placeholder={t('ml_join_placeholder')} maxLength={6} />
+          <button type="button" className="btn btn-primary fw-semibold"
+            onClick={joinLeague} disabled={loading || joinCode.length !== 6}>
+            {t('ml_join_btn')}
+          </button>
+        </section>
       </div>
 
       {leagues.length > 0 && (
-        <div className="mb-4">
-          <h6 className="fw-bold mb-2">🏠 {t('ml_my_rooms')}</h6>
-          <div className="ft-league-tabs">
+        <div className="mb-3">
+          <h4 className="ft-ml-section-title">{t('ml_my_rooms')}</h4>
+          <div className="ft-ml-rooms" role="group" aria-label={t('ml_my_rooms')}>
             {leagues.map((l) => (
-              <button key={l.id}
-                className={l.id === selected?.id ? 'btn btn-sm active' : 'btn btn-sm'}
+              <button key={l.id} type="button"
+                className={l.id === selected?.id ? 'ft-ml-room active' : 'ft-ml-room'}
+                aria-pressed={l.id === selected?.id}
                 onClick={() => setSelected(l)}>
-                {l.name} <span className="opacity-50">({l.memberCount} {t('ml_members_count')})</span>
+                <span className="ft-ml-room-name">{l.name}</span>
+                <span className="ft-ml-room-count">{l.memberCount} {t('ml_members_count')}</span>
               </button>
             ))}
           </div>
@@ -227,16 +244,14 @@ if (!token) {
       )}
 
       {selected && (
-        <div className="ft-card p-4">
-          <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-            <div>
-              <h5 className="fw-bold mb-2">🏆 {selected.name}</h5>
-              <div className="d-flex align-items-center gap-2 flex-wrap">
-                <span className="small text-secondary">{t('ml_invite_code')}</span>
-                <span className="badge text-bg-secondary fs-6" style={{ letterSpacing: '3px' }}>
-                  {selected.inviteCode}
-                </span>
-                <button className="btn btn-sm btn-outline-secondary"
+        <section className="ft-ml-detail">
+          <header className="ft-ml-detail-head">
+            <div className="ft-ml-detail-id">
+              <h4 className="ft-ml-detail-name" title={selected.name}>{selected.name}</h4>
+              <div className="ft-ml-invite">
+                <span className="ft-ml-invite-label">{t('ml_invite_code')}</span>
+                <code className="ft-ml-invite-code">{selected.inviteCode}</code>
+                <button type="button" className="btn btn-sm btn-outline-secondary"
                   onClick={() => {
                     navigator.clipboard.writeText(selected.inviteCode)
                     setMsg({ type: 'ok', text: t('ml_copy_success') })
@@ -247,57 +262,69 @@ if (!token) {
             </div>
             <div>
               {selected.isOwner ? (
-                <button className="btn btn-sm btn-outline-danger" onClick={() => deleteLeague(selected.id)}>
+                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => deleteLeague(selected.id)}>
                   {t('ml_delete_btn')}
                 </button>
               ) : (
-                <button className="btn btn-sm btn-outline-secondary" onClick={() => leaveLeague(selected.id)}>
+                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => leaveLeague(selected.id)}>
                   {t('ml_leave_btn')}
                 </button>
               )}
             </div>
-          </div>
+          </header>
 
           {!leaderboard ? (
-            <p className="text-secondary text-center mb-0">{t('ml_loading')}</p>
+            <p className="text-secondary text-center mb-0" role="status">{t('ml_loading')}</p>
           ) : leaderboard.entries.length === 0 ? (
-            <p className="text-secondary text-center mb-0">{t('ml_no_predictions')}</p>
+            <EmptyState icon="trophy">{t('ml_no_predictions')}</EmptyState>
           ) : (
-            <div className="table-responsive">
-              <table className="table align-middle mb-0">
+            <div className="table-responsive ft-ml-table-wrap">
+              <table className="table align-middle mb-0 ft-ml-table">
+                <caption className="visually-hidden">
+                  {t('ml_board_caption').replace('{name}', selected.name)}
+                </caption>
                 <thead>
                   <tr>
-                    <th className="text-center" style={{ width: 60 }}>{t('ml_col_rank')}</th>
-                    <th>{t('ml_col_member')}</th>
-                    <th className="text-center d-none d-sm-table-cell">{t('ml_col_played')}</th>
-                    <th className="text-center d-none d-sm-table-cell">{t('ml_col_exact')}</th>
-                    <th className="text-center">{t('ml_col_points')}</th>
+                    <th scope="col" className="ft-col-pos">{t('ml_col_rank')}</th>
+                    <th scope="col">{t('ml_col_member')}</th>
+                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('ml_col_played')}</th>
+                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('ml_col_exact')}</th>
+                    <th scope="col" className="text-center ft-ml-col-pts">{t('ml_col_points')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {leaderboard.entries.map((e) => (
-                    <tr key={e.name}>
-                      <td className="text-center fw-bold">
-                        {e.rank === 1 ? '🥇' : e.rank === 2 ? '🥈' : e.rank === 3 ? '🥉' : e.rank}
-                      </td>
-                      <td>
-                        <button type="button" className="ft-name-link"
-                          onClick={() => onSelectUser(e.userId)}>
-                          {e.name}
-                          <BadgeFlair code={e.featuredBadge} />
-                        </button>
-                      </td>
-                      <td className="text-center ft-num text-secondary d-none d-sm-table-cell">
-                        {e.scoredPredictions}
-                      </td>
-                      <td className="text-center ft-num text-secondary d-none d-sm-table-cell">
-                        {e.exactScores}
-                      </td>
-                      <td className="text-center fw-bold" style={{ color: 'var(--ft-accent-strong)' }}>
-                        {e.totalPoints} đ
-                      </td>
-                    </tr>
-                  ))}
+                  {leaderboard.entries.map((e) => {
+                    const mine = myUserId != null && Number(e.userId) === Number(myUserId)
+                    return (
+                      <tr key={e.name} className={mine ? 'is-me' : undefined}>
+                        <td className="ft-col-pos">
+                          <span className="ft-pos-wrap">
+                            <span className="ft-pos">{e.rank}</span>
+                            {e.rank <= 3 && <Icon name="medal" size={18} className={`ft-medal ft-medal-${e.rank}`} />}
+                          </span>
+                        </td>
+                        <td>
+                          <span className="ft-ml-member">
+                            <button type="button" className="ft-name-link ft-ml-member-name"
+                              onClick={() => onSelectUser(e.userId)} title={e.name}>
+                              {e.name}
+                            </button>
+                            <BadgeFlair code={e.featuredBadge} />
+                            {mine && <span className="ft-lb-you">{t('lb_you')}</span>}
+                          </span>
+                          {/* Man hinh hep: so tran / dung ti so nam duoi ten (cot rieng bi an) */}
+                          <span className="ft-ml-member-sub d-sm-none">
+                            {e.scoredPredictions} {t('ml_col_played').toLowerCase()} · {e.exactScores} {t('ml_col_exact').toLowerCase()}
+                          </span>
+                        </td>
+                        <td className="text-center ft-num d-none d-sm-table-cell">{e.scoredPredictions}</td>
+                        <td className="text-center ft-num d-none d-sm-table-cell">{e.exactScores}</td>
+                        <td className="text-center ft-ml-col-pts">
+                          <span className="ft-lb-points">{e.totalPoints}</span>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
@@ -308,58 +335,57 @@ if (!token) {
 
           {picks.length > 0 && (
             <div className="mt-4">
-              <h6 className="fw-bold mb-1">👀 {t('ml_picks_title')}</h6>
+              <h4 className="ft-ml-section-title">
+                <Icon name="eye" size={16} />
+                {t('ml_picks_title')}
+              </h4>
               <p className="text-secondary small mb-3">{t('ml_picks_note')}</p>
 
-              {picks.map((m) => (
-                <div key={m.matchId} className="ft-card p-3 mb-2">
-                  <div className="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2">
-                    <span className="fw-semibold small">
-                      {shortTeamName(m.homeTeam)} {m.actualHomeScore ?? '-'} - {m.actualAwayScore ?? '-'}{' '}
-                      {shortTeamName(m.awayTeam)}
-                    </span>
-                    <span className="text-secondary" style={{ fontSize: '0.75rem' }}>
-                      {m.competition} · {new Date(m.utcDate).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')}
-                    </span>
-                  </div>
+              <ul className="ft-ml-picks">
+                {picks.map((m) => (
+                  <li key={m.matchId} className="ft-ml-pick-match">
+                    <div className="ft-ml-pick-head">
+                      <span className="ft-ml-pick-teams">
+                        <span className="ft-ml-pick-team" title={m.homeTeam}>{shortTeamName(m.homeTeam)}</span>
+                        <span className="ft-ml-pick-score">
+                          {m.actualHomeScore ?? '-'}–{m.actualAwayScore ?? '-'}
+                        </span>
+                        <span className="ft-ml-pick-team" title={m.awayTeam}>{shortTeamName(m.awayTeam)}</span>
+                      </span>
+                      <span className="ft-ml-pick-meta" data-league={m.competition}>
+                        {m.competition} · {new Date(m.utcDate).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')}
+                      </span>
+                    </div>
 
-                  <div className="d-flex flex-column gap-1">
-                    {m.picks.map((p) => (
-                      <div key={p.name} className="d-flex align-items-center gap-2 small">
-                        <span className="text-truncate flex-grow-1" style={{ minWidth: 0 }} title={p.name}>
-                          {p.name}
-                          <BadgeFlair code={p.featuredBadge} />
-                        </span>
-                        <span className="ft-num fw-semibold flex-shrink-0">
-                          {p.homeScore} - {p.awayScore}
-                        </span>
-                        <span
-                          className={`badge flex-shrink-0 ${
-                            (p.points === 3 || p.points === 6) ? 'text-bg-success'
-                              : (p.points === 1 || p.points === 2) ? 'text-bg-warning'
-                                : p.points === 0 ? 'text-bg-secondary'
-                                  : 'text-bg-light'
-                          }`}
-                          style={{ minWidth: 34 }}
-                        >
-                          {p.points == null ? '…' : `+${p.points}`}
-                        </span>
-                        {(p.points === 2 || p.points === 6) && (
-                          <span className="ft-x2-tag flex-shrink-0" title={t('x2_earned')}>×2</span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ))}
+                    <ul className="ft-ml-pick-list">
+                      {m.picks.map((p) => {
+                        const o = pickOutcome(p.points)
+                        return (
+                          <li key={p.name} className="ft-ml-pick">
+                            <span className="ft-ml-pick-name" title={p.name}>
+                              {p.name}
+                              <BadgeFlair code={p.featuredBadge} />
+                            </span>
+                            <span className="ft-ml-pick-guess">{p.homeScore}–{p.awayScore}</span>
+                            <span className={`ft-ml-pick-pts is-${o}`}>
+                              {p.points == null ? '…' : `+${p.points}`}
+                            </span>
+                            {(p.points === 2 || p.points === 6) && (
+                              <span className="ft-x2-chip" title={t('x2_earned')}>×2</span>
+                            )}
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
-        </div>
+        </section>
       )}
 
-      {leagues.length === 0 && (
-        <p className="text-center text-secondary mt-4">{t('ml_empty')}</p>
-      )}
+      {leagues.length === 0 && <EmptyState icon="shield">{t('ml_empty')}</EmptyState>}
     </div>
   )
 }

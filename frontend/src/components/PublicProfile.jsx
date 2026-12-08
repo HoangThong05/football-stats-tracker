@@ -9,6 +9,7 @@ import CoverMedia from './CoverMedia'
 import Loading from './Loading'
 import PointsAreaChart from './PointsAreaChart'
 import StreakCard from './StreakCard'
+import { Icon } from './icons'
 
 /**
  * Ho so cong khai cua mot nguoi choi.
@@ -75,9 +76,10 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       return (
         <span className="d-flex gap-2">
           {onMessage && (
-            <button className="btn btn-sm btn-success" disabled={busy}
+            <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" disabled={busy}
               onClick={() => onMessage({ userId: profile.id, name: profile.name, avatarUrl: profile.avatarUrl })}>
-              💬 {t('dm_send_btn')}
+              <Icon name="mail" size={15} />
+              {t('dm_send_btn')}
             </button>
           )}
           <button className="btn btn-sm btn-outline-secondary" disabled={busy}
@@ -98,7 +100,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
     if (profile.relation === 'PENDING_RECEIVED') {
       return (
         <span className="d-flex gap-2">
-          <button className="btn btn-sm btn-success" disabled={busy}
+          <button type="button" className="btn btn-sm btn-primary" disabled={busy}
             onClick={() => act('POST', '/accept')}>
             {t('friend_accept')}
           </button>
@@ -110,7 +112,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       )
     }
     return (
-      <button className="btn btn-sm btn-success" disabled={busy} onClick={() => act('POST', '')}>
+      <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => act('POST', '')}>
         {t('friend_add')}
       </button>
     )
@@ -164,8 +166,9 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
               )
             })()}
             {profile.weeklyWins > 0 && (
-              <span className="badge text-bg-warning mt-1">
-                🏆 {t('profile_weekly_wins')} ×{profile.weeklyWins}
+              <span className="ft-lb-crown mt-1">
+                <Icon name="trophy" size={13} />
+                {t('profile_weekly_wins')} ×{profile.weeklyWins}
               </span>
             )}
           </div>
@@ -248,7 +251,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           /* align-self-start: the ban be chi cao theo noi dung, khong gian bang cot doi yeu thich */
           <div className="col-12 col-md-6 align-self-start">
             <div className="ft-card p-3 d-flex align-items-center gap-3">
-              <span style={{ fontSize: '1.6rem' }}>🤝</span>
+              <Icon name="user" size={26} className="ft-pub-friends-icon" />
               <div>
                 <div className="ft-num fw-bold fs-4">{profile.friendsCount}</div>
                 <div className="text-secondary small">{t('pub_friends_count')}</div>

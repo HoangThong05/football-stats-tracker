@@ -1,6 +1,7 @@
 import { BADGE_META } from '../constants'
 import { useTranslation } from '../i18n'
 import { useTilt } from '../useTilt'
+import { Icon } from './icons'
 
 /**
  * Luoi huy hieu thanh tich (trang ho so cua minh). Nhan du lieu tu Profile (controlled)
@@ -19,8 +20,9 @@ export default function Badges({ badges, onSetFeatured }) {
 
   return (
     <div className="ft-card p-3 mb-3">
-      <div className="fw-semibold mb-1">
-        🏅 {t('profile_badges_title')}{' '}
+      <div className="ft-section-title mb-1">
+        <Icon name="medal" size={16} />
+        {t('profile_badges_title')}{' '}
         <span className="text-secondary ft-num">({earnedCount}/{badges.length})</span>
       </div>
       <p className="text-secondary small mb-3">{t('badge_pick_hint')}</p>
@@ -43,11 +45,15 @@ function BadgeCard({ badge, meta, t, onSetFeatured }) {
   return (
     <div ref={tiltRef}
       className={`ft-badge ft-tilt${badge.earned ? ' earned' : ''}${badge.featured ? ' featured' : ''}`}>
-      <span className="ft-badge-icon">{meta.icon}</span>
+      <span className="ft-badge-icon" aria-hidden="true">{meta.icon}</span>
       <div className="ft-badge-body">
         <div className="ft-badge-title">
           {t(meta.titleKey)}
-          {badge.earned && <span className="ft-badge-check" title={t('badge_earned')}>✓</span>}
+          {badge.earned && (
+            <span className="ft-badge-check" title={t('badge_earned')}>
+              <Icon name="check" size={12} title={t('badge_earned')} />
+            </span>
+          )}
         </div>
         <div className="ft-badge-desc">{t(meta.descKey)}</div>
 
@@ -66,9 +72,11 @@ function BadgeCard({ badge, meta, t, onSetFeatured }) {
             <button
               type="button"
               className={`ft-badge-pin${badge.featured ? ' active' : ''}`}
+              aria-pressed={badge.featured}
               onClick={() => onSetFeatured(badge.featured ? null : badge.code)}
             >
-              📌 {badge.featured ? t('badge_pinned') : t('badge_pin')}
+              <Icon name="pin" size={13} />
+              {badge.featured ? t('badge_pinned') : t('badge_pin')}
             </button>
           )
         )}

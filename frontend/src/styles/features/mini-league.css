@@ -1,0 +1,454 @@
+/* features/mini-league.css — Mini League (Phase 5): gioi thieu, tao/tham gia phong, danh sach phong,
+   chi tiet phong, bang diem phong, du doan cua ca phong. Chi giao dien. */
+
+.ft-ml-msg {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ft-border);
+  border-left-width: 3px;
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-ml-msg.is-ok {
+  border-left-color: var(--ft-success);
+}
+
+.ft-ml-msg.is-ok > .ft-icon {
+  color: var(--ft-success);
+}
+
+.ft-ml-msg.is-err {
+  border-left-color: var(--ft-danger);
+}
+
+.ft-ml-msg.is-err > .ft-icon {
+  color: var(--ft-danger);
+}
+
+.ft-ml-msg-x {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: 0;
+  border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink-2);
+}
+
+.ft-ml-msg-x:hover {
+  background: var(--ft-surface-2);
+}
+
+.ft-ml-intro {
+  margin-bottom: 14px;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-ml-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ft-ink-2);
+}
+
+.ft-ml-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ft-ml-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'title title'
+    'input btn';
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-ml-action-title {
+  grid-area: title;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-ml-action-title .ft-icon {
+  color: var(--ft-accent-text);
+}
+
+.ft-ml-action .form-control {
+  grid-area: input;
+  min-width: 0;
+}
+
+.ft-ml-action .btn {
+  grid-area: btn;
+  min-height: 38px;
+  white-space: nowrap;
+}
+
+.ft-ml-code-input {
+  font-family: var(--ft-num-font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ft-ml-section-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ft-ml-section-title .ft-icon {
+  color: var(--ft-accent-text);
+}
+
+/* Danh sach phong: hang cuon ngang, nut chon kieu tab co gach chan */
+.ft-ml-rooms {
+  display: flex;
+  gap: 8px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.ft-ml-room {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  max-width: 16rem;
+  padding: 8px 12px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  text-align: left;
+  box-shadow: inset 0 -3px 0 transparent;
+  transition: border-color var(--ft-dur-hover) var(--ft-ease), box-shadow var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-ml-room:hover {
+  border-color: var(--ft-border-strong);
+}
+
+.ft-ml-room.active {
+  border-color: var(--ft-accent);
+  box-shadow: inset 0 -3px 0 var(--ft-accent);
+}
+
+.ft-ml-room:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-ml-room-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: var(--ft-fw-semibold, 600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-ml-room-count {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+/* Chi tiet phong */
+.ft-ml-detail {
+  padding: 14px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-ml-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.ft-ml-detail-id {
+  min-width: 0;
+}
+
+.ft-ml-detail-name {
+  margin: 0 0 6px;
+  overflow: hidden;
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ft-ml-invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ft-ml-invite-label {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+.ft-ml-invite-code {
+  padding: 3px 10px;
+  border: 1px dashed var(--ft-border-strong);
+  border-radius: var(--ft-r-md);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+}
+
+/* Bang diem phong: dung chung so hang / huy chuong / diem voi BXH du doan (Phase 4) */
+.ft-ml-table-wrap {
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  /* Khung bang chi cuon NGANG; lech 1px chieu doc (vien bo goc) khong duoc sinh thanh cuon doc */
+  overflow-y: hidden;
+}
+
+/* Vien duoi hang cuoi trung voi vien khung -> bo, neu khong bang cao hon khung 1px va hien thanh cuon doc */
+.ft-ml-table tbody tr:last-child > td {
+  border-bottom-width: 0;
+}
+
+.ft-ml-table th {
+  color: var(--ft-ink-2);
+  font-size: 0.72rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ft-ml-table td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.ft-ml-table .ft-col-pos {
+  width: 4.5rem;
+}
+
+.ft-ml-table .ft-ml-col-pts {
+  width: 5.5rem;
+}
+
+.ft-ml-table tr.is-me > td {
+  background: var(--ft-accent-soft);
+}
+
+.ft-ml-table tr.is-me > td:first-child {
+  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+.ft-ml-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.ft-ml-member-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--ft-fw-semibold, 600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-ml-member-sub {
+  display: block;
+  color: var(--ft-ink-2);
+  font-size: 0.72rem;
+}
+
+/* Du doan cua ca phong */
+.ft-ml-picks,
+.ft-ml-pick-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-ml-pick-match {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+}
+
+.ft-ml-pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin-bottom: 8px;
+}
+
+.ft-ml-pick-teams {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: var(--ft-fw-semibold, 600);
+}
+
+.ft-ml-pick-team {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-ml-pick-score {
+  padding: 1px 8px;
+  border-radius: var(--ft-r-sm);
+  background: #0f2a1d;
+  color: #ffffff;
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-bs-theme='dark'] .ft-ml-pick-score {
+  background: #ffffff;
+  color: #07140d;
+}
+
+.ft-ml-pick-meta {
+  padding-left: 6px;
+  border-left: 3px solid var(--ft-league, var(--ft-border-strong));
+  color: var(--ft-ink-2);
+  font-size: 0.75rem;
+}
+
+.ft-ml-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 3rem auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-ml-pick + .ft-ml-pick {
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-ml-pick-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-ml-pick-guess {
+  font-family: var(--ft-num-font);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-ml-pick-pts {
+  font-family: var(--ft-num-font);
+  font-weight: 600;
+  text-align: right;
+}
+
+.ft-ml-pick-pts.is-exact {
+  color: var(--ft-success);
+}
+
+.ft-ml-pick-pts.is-outcome {
+  color: var(--ft-reward-text);
+}
+
+.ft-ml-pick-pts.is-miss,
+.ft-ml-pick-pts.is-pending {
+  color: var(--ft-ink-2);
+}
+
+@media (max-width: 575.98px) {
+  .ft-ml-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ft-ml-detail {
+    padding: 12px 10px;
+  }
+
+  .ft-ml-table th,
+  .ft-ml-table td {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .ft-ml-table .ft-col-pos {
+    width: 2.75rem;
+  }
+
+  .ft-ml-table .ft-ml-col-pts {
+    width: 3.6rem;
+  }
+
+  /* Ten thanh vien dai khong duoc day cot Diem ra ngoai man hinh */
+  .ft-ml-member-name {
+    max-width: calc(100vw - 13.5rem);
+  }
+
+  .ft-ml-table .ft-medal {
+    position: absolute;
+    top: -7px;
+    right: -8px;
+    width: 14px;
+    height: 14px;
+  }
+}

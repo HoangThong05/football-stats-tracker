@@ -36,6 +36,8 @@ function buildRaw(display, map) {
 export default function MentionInput({
   as = 'input', token, value, onChange, onKeyDown,
   className, placeholder, disabled, maxLength, rows, autoFocus, dropUp = false, inputRef,
+  // Ten cho trinh doc man hinh (placeholder bien mat khi go, khong thay duoc nhan) - F-10b
+  ariaLabel,
 }) {
   const innerRef = useRef(null)
   const ref = inputRef || innerRef
@@ -126,6 +128,7 @@ export default function MentionInput({
         ref={ref}
         className={className}
         placeholder={placeholder}
+        aria-label={ariaLabel || placeholder}
         value={display}
         maxLength={maxLength}
         rows={as === 'textarea' ? rows : undefined}

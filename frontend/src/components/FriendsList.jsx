@@ -66,7 +66,7 @@ export default function FriendsList({ token, onSelectUser }) {
             {requests.map((f) => (
               <div key={f.userId} className="d-flex align-items-center gap-2">
                 <span className="flex-grow-1" style={{ minWidth: 0 }}>{person(f)}</span>
-                <button className="btn btn-sm btn-success flex-shrink-0" disabled={busy}
+                <button className="btn btn-sm btn-primary flex-shrink-0" disabled={busy}
                   onClick={() => act(f.userId, 'POST', '/accept')}>
                   {t('friend_accept')}
                 </button>

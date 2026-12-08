@@ -315,3 +315,34 @@
   --bs-btn-hover-color: var(--ft-on-reward);
   --bs-btn-hover-bg: var(--ft-reward);
 }
+
+/* ---------- Phase 5: icon SVG trong huy hieu / chuoi ---------- */
+.ft-badge-check {
+  display: inline-grid;
+  place-items: center;
+}
+
+.ft-badge-pin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ft-badge-pin:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-streak-flame {
+  color: var(--ft-reward);
+}
+
+.ft-streak-best-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ft-streak-best-num .ft-icon {
+  color: var(--ft-reward-text);
+}
