@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { RANK_MEDALS } from '../constants'
 import { useTranslation } from '../i18n'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
+import EmptyState from './EmptyState'
 import Loading from './Loading'
+import { Icon } from './icons'
 
 /**
  * Moc dau (thu 2, 00:00) va cuoi (thu 2 tuan sau) cua tuan, theo MUI GIO nguoi xem.
@@ -62,112 +63,148 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
   const weekLabel = `${dm(week.monday)} – ${dm(week.sunday)}`
 
   const emptyMessage = period === 'week' ? t('lb_week_empty') : t('lb_empty')
+  // Vi tri cua chinh minh - chi tim trong danh sach backend da tra ve (khong tinh lai)
+  const me = myName ? rows.find((r) => r.name === myName) : null
 
   return (
-    <div className="ft-fade">
+    <div className="ft-fade ft-lb">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back')}
       </button>
 
-      <h3 className="h5 mb-3">{t('lb_title')}</h3>
-      <p className="text-secondary small">
-        {t('lb_scoring_rule_prefix')} <strong>{t('lb_scoring_rule_exact')}</strong> {t('lb_scoring_rule_mid')}{' '}
-        <strong>{t('lb_scoring_rule_partial')}</strong>
-      </p>
-
-      {/* Nut chuyen Toan mua / Tuan nay */}
-      <div className="btn-group mb-3" role="group">
-        <button
-          className={`btn btn-sm ${period === 'week' ? 'btn-success' : 'btn-outline-secondary'}`}
-          onClick={() => setPeriod('week')}
-        >
-          {t('lb_period_week')}
-        </button>
-        <button
-          className={`btn btn-sm ${period === 'all' ? 'btn-success' : 'btn-outline-secondary'}`}
-          onClick={() => setPeriod('all')}
-        >
-          {t('lb_period_all')}
-        </button>
+      <h3 className="ft-page-title">
+        <Icon name="trophy" size={20} />
+        {t('lb_title')}
+      </h3>
+      <div className="ft-predict-rules">
+        <span className="ft-predict-rule is-exact">
+          <b>3</b> {t('predict_rule_exact')}
+        </span>
+        <span className="ft-predict-rule is-outcome">
+          <b>1</b> {t('predict_rule_outcome')}
+        </span>
       </div>
 
-      {/* Dieu huong tuan - chi hien khi dang xem theo tuan */}
-      {period === 'week' && (
-        <div className="d-flex align-items-center justify-content-center gap-3 mb-3">
-          <button className="btn btn-sm btn-outline-secondary"
-            title={t('lb_week_prev')}
-            onClick={() => setWeekOffset((w) => w - 1)}>
-            ‹
+      <div className="ft-lb-controls">
+        {/* Nut chuyen Tuan nay / Toan mua */}
+        <div className="ft-segmented" role="group" aria-label={t('lb_period_label')}>
+          <button type="button" aria-pressed={period === 'week'} onClick={() => setPeriod('week')}>
+            {t('lb_period_week')}
           </button>
-          <span className="fw-medium ft-num">{weekLabel}</span>
-          <button className="btn btn-sm btn-outline-secondary"
-            title={t('lb_week_next')}
-            disabled={weekOffset >= 0}
-            onClick={() => setWeekOffset((w) => Math.min(0, w + 1))}>
-            ›
+          <button type="button" aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>
+            {t('lb_period_all')}
           </button>
         </div>
-      )}
+
+        {/* Dieu huong tuan - chi hien khi dang xem theo tuan */}
+        {period === 'week' && (
+          <div className="ft-lb-week">
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              title={t('lb_week_prev')}
+              aria-label={t('lb_week_prev')}
+              onClick={() => setWeekOffset((w) => w - 1)}
+            >
+              <Icon name="chevron-left" size={16} />
+            </button>
+            <span className="ft-lb-week-label">{weekLabel}</span>
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              title={t('lb_week_next')}
+              aria-label={t('lb_week_next')}
+              disabled={weekOffset >= 0}
+              onClick={() => setWeekOffset((w) => Math.min(0, w + 1))}
+            >
+              <Icon name="chevron-right" size={16} />
+            </button>
+          </div>
+        )}
+      </div>
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger">
-          {t('error_generic')} {error}
+        <div className="alert alert-danger ft-error-state" role="alert">
+          <Icon name="alert" size={20} className="ft-error-state-icon" />
+          <span>
+            {t('error_generic')} {error}
+          </span>
         </div>
       )}
 
-      {!loading && !error && rows.length === 0 && (
-        <div className="alert alert-secondary">{emptyMessage}</div>
+      {!loading && !error && rows.length === 0 && <EmptyState icon="trophy">{emptyMessage}</EmptyState>}
+
+      {!loading && !error && me && (
+        <div className="ft-lb-me" role="status">
+          <span className="ft-lb-me-label">{t('lb_your_rank')}</span>
+          <span className="ft-lb-me-rank">#{me.rank}</span>
+          <span className="ft-lb-me-pts">
+            {me.totalPoints} <small>{t('lb_col_points')}</small>
+          </span>
+        </div>
       )}
 
       {!loading && !error && rows.length > 0 && (
         <div className="ft-card table-responsive">
-          <table className="table table-hover align-middle">
+          <table className="table align-middle mb-0 ft-lb-table">
+            <caption className="visually-hidden">
+              {t('lb_title')} — {period === 'week' ? `${t('lb_period_week')} ${weekLabel}` : t('lb_period_all')}
+            </caption>
             <thead>
               <tr>
-                <th>{t('lb_col_rank')}</th>
-                <th>{t('lb_col_player')}</th>
-                <th className="text-center">{t('lb_col_predictions')}</th>
-                <th className="text-center">{t('lb_col_points')}</th>
+                <th scope="col" className="ft-col-pos">{t('lb_col_rank')}</th>
+                <th scope="col">{t('lb_col_player')}</th>
+                <th scope="col" className="text-center ft-lb-col-preds">{t('lb_col_predictions')}</th>
+                <th scope="col" className="text-center ft-lb-col-pts">{t('lb_col_points')}</th>
               </tr>
             </thead>
             <tbody className="ft-stagger">
-              {rows.map((r) => (
-                <tr key={r.name} className={r.name === myName ? 'table-active' : ''}>
-                  <td>
-                    {RANK_MEDALS[r.rank] ? (
-                      <span className="ft-rank-medal">{RANK_MEDALS[r.rank]}</span>
-                    ) : (
-                      <span className="ft-pos">{r.rank}</span>
-                    )}
-                  </td>
-                  <td className="fw-medium">
-                    <span className="d-inline-flex align-items-center gap-2" style={{ maxWidth: '100%' }}>
-                      {/* width auto: nut khong chiem het hang nen huy hieu "Ban" nam sat canh ten, khong bi day xuong dong */}
-                      <button type="button" className="ft-lb-player" style={{ width: 'auto' }}
-                        onClick={() => onSelectUser(r.userId)}>
-                        <Avatar name={r.name} src={r.avatarUrl} size={28} />
-                        <span className="ft-name-link fw-medium text-truncate">{r.name}</span>
-                        <BadgeFlair code={r.featuredBadge} />
-                      </button>
-                      {/* Vuong mien: #1 toan mua = dan dau mua; #1 tuan DA QUA = nha vo dich tuan */}
-                      {r.rank === 1 && period === 'all' && (
-                        <span className="badge text-bg-warning flex-shrink-0" title={t('lb_season_leader')}>
-                          👑 {t('lb_season_leader')}
-                        </span>
-                      )}
-                      {r.rank === 1 && period === 'week' && weekOffset < 0 && (
-                        <span className="badge text-bg-warning flex-shrink-0" title={t('lb_week_champion')}>
-                          👑 {t('lb_week_champion')}
-                        </span>
-                      )}
-                      {r.name === myName && <span className="badge text-bg-success flex-shrink-0">{t('lb_you')}</span>}
-                    </span>
-                  </td>
-                  <td className="text-center">{r.totalPredictions}</td>
-                  <td className="text-center fw-bold fs-6">{r.totalPoints}</td>
-                </tr>
-              ))}
+              {rows.map((r) => {
+                const mine = r.name === myName
+                return (
+                  <tr key={r.name} className={mine ? 'is-me' : r.rank <= 3 ? `is-top is-top-${r.rank}` : undefined}>
+                    <td className="ft-col-pos">
+                      <span className="ft-pos-wrap">
+                        <span className="ft-pos">{r.rank}</span>
+                        {r.rank <= 3 && <Icon name="medal" size={18} className={`ft-medal ft-medal-${r.rank}`} />}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="ft-lb-player-line">
+                        {/* width auto: nut khong chiem het hang nen huy hieu "Ban" nam sat canh ten, khong bi day xuong dong */}
+                        <button type="button" className="ft-lb-player" style={{ width: 'auto' }} onClick={() => onSelectUser(r.userId)}>
+                          <Avatar name={r.name} src={r.avatarUrl} size={28} />
+                          <span className="ft-name-link fw-medium text-truncate">{r.name}</span>
+                          <BadgeFlair code={r.featuredBadge} />
+                        </button>
+                        {/* Dan dau: #1 toan mua = dan dau mua; #1 tuan DA QUA = nha vo dich tuan */}
+                        {r.rank === 1 && period === 'all' && (
+                          <span className="ft-lb-crown" title={t('lb_season_leader')}>
+                            <Icon name="trophy" size={13} />
+                            <span className="ft-lb-crown-label">{t('lb_season_leader')}</span>
+                          </span>
+                        )}
+                        {r.rank === 1 && period === 'week' && weekOffset < 0 && (
+                          <span className="ft-lb-crown" title={t('lb_week_champion')}>
+                            <Icon name="trophy" size={13} />
+                            <span className="ft-lb-crown-label">{t('lb_week_champion')}</span>
+                          </span>
+                        )}
+                        {mine && <span className="ft-lb-you">{t('lb_you')}</span>}
+                      </span>
+                      {/* Man hinh hep: cot Luot doan an di, so luot nam duoi ten (diem luon nhin thay) */}
+                      <span className="ft-lb-preds-sm">
+                        {r.totalPredictions} {t('lb_col_predictions').toLowerCase()}
+                      </span>
+                    </td>
+                    <td className="text-center ft-num ft-lb-col-preds">{r.totalPredictions}</td>
+                    <td className="text-center ft-lb-col-pts">
+                      <span className="ft-lb-points">{r.totalPoints}</span>
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>

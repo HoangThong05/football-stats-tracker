@@ -31,8 +31,6 @@ export const COMPARE_METRICS = [
   { key: 'points', labelKey: 'compare_metric_points', better: 'high' },
 ]
 
-export const RANK_MEDALS = { 1: '🥇', 2: '🥈', 3: '🥉' }
-
 // Cam xuc kieu Facebook cho bai viet + binh luan. type khop enum backend.
 export const REACTIONS = [
   { type: 'LIKE', emoji: '👍', labelKey: 'react_like' },

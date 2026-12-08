@@ -6,7 +6,21 @@ import { LEAGUES } from '../constants'
 import Loading from './Loading'
 import BarChart from './BarChart'
 import Badges from './Badges'
+import EmptyState from './EmptyState'
 import PredictionPointsChart from './PredictionPointsChart'
+import { Icon } from './icons'
+
+/*
+ * Ket qua cham diem doc tu so diem backend tra ve (KHONG tinh lai):
+ * 3 hoac 6 (x2) = dung ti so · 1 hoac 2 (x2) = dung ket qua · 0 = truot · null = chua cham.
+ * Giong het quy uoc mau cu (pointsBadgeClass).
+ */
+function outcomeOf(points) {
+  if (points == null) return null
+  if (points === 3 || points === 6) return 'exact'
+  if (points === 1 || points === 2) return 'outcome'
+  return 'miss'
+}
 
 export default function MyPredictionsHistory({ token, onBack }) {
   const { t, lang } = useTranslation()
@@ -33,6 +47,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
 
   const scored = history.filter((h) => h.points != null)
   const totalPoints = scored.reduce((sum, h) => sum + h.points, 0)
+  const countOf = (o) => scored.filter((h) => outcomeOf(h.points) === o).length
 
   // Ty le doan dung (diem > 0) theo tung giai da co du doan cham diem.
   const accuracyByLeague = LEAGUES.map((l) => {
@@ -49,40 +64,55 @@ export default function MyPredictionsHistory({ token, onBack }) {
   const pageSafe = Math.min(page, totalPages - 1)
   const pageItems = filtered.slice(pageSafe * PAGE_SIZE, (pageSafe + 1) * PAGE_SIZE)
 
-  const pointsBadgeClass = (points) => {
-    // x2: trung ti so = 3 hoac 6, dung ket qua = 1 hoac 2 (khong chi === 3 / === 1)
-    if (points === 3 || points === 6) return 'badge text-bg-success'
-    if (points === 1 || points === 2) return 'badge text-bg-warning'
-    return 'badge text-bg-secondary'
-  }
-
   return (
-    <div className="ft-fade">
+    <div className="ft-fade ft-myp">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back')}
       </button>
 
-      <h3 className="h5 mb-1">{t('myp_title')}</h3>
+      <h3 className="ft-page-title">
+        <Icon name="history" size={20} />
+        {t('myp_title')}
+      </h3>
 
       <Badges token={token} />
 
       {scored.length > 0 && (
-        <p className="text-secondary small mb-3">
-          {t('myp_scored_prefix')} <strong>{scored.length}</strong> {t('myp_scored_mid')}{' '}
-          <strong className="text-success">{totalPoints} {t('myp_scored_suffix')}</strong>
-        </p>
+        <dl className="ft-myp-stats">
+          <div className="ft-myp-stat is-total">
+            <dt>{t('myp_stat_points')}</dt>
+            <dd>{totalPoints}</dd>
+          </div>
+          <div className="ft-myp-stat">
+            <dt>{t('myp_stat_scored')}</dt>
+            <dd>{scored.length}</dd>
+          </div>
+          <div className="ft-myp-stat is-exact">
+            <dt>{t('myp_stat_exact')}</dt>
+            <dd>{countOf('exact')}</dd>
+          </div>
+          <div className="ft-myp-stat is-outcome">
+            <dt>{t('myp_stat_outcome')}</dt>
+            <dd>{countOf('outcome')}</dd>
+          </div>
+          <div className="ft-myp-stat is-miss">
+            <dt>{t('myp_stat_miss')}</dt>
+            <dd>{countOf('miss')}</dd>
+          </div>
+        </dl>
       )}
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger">
-          {t('error_generic')} {error}
+        <div className="alert alert-danger ft-error-state" role="alert">
+          <Icon name="alert" size={20} className="ft-error-state-icon" />
+          <span>
+            {t('error_generic')} {error}
+          </span>
         </div>
       )}
 
-      {!loading && !error && history.length === 0 && (
-        <div className="alert alert-secondary">{t('myp_empty')}</div>
-      )}
+      {!loading && !error && history.length === 0 && <EmptyState icon="history">{t('myp_empty')}</EmptyState>}
 
       {!loading && !error && <PredictionPointsChart token={token} />}
 
@@ -103,77 +133,117 @@ export default function MyPredictionsHistory({ token, onBack }) {
 
       {!loading && !error && history.length > 0 && (
         <>
-        <div className="d-flex flex-wrap gap-2 align-items-center mb-2">
-          <select className="form-select form-select-sm" style={{ maxWidth: 220 }}
-            value={leagueFilter} onChange={(e) => { setLeagueFilter(e.target.value); setPage(0) }}>
-            <option value="ALL">{t('myp_filter_all')}</option>
-            {leaguesInHistory.map((l) => (
-              <option key={l.code} value={l.code}>{l.name}</option>
-            ))}
-          </select>
-          <span className="text-secondary small ms-auto">{filtered.length} {t('myp_results')}</span>
-        </div>
-        <div className="ft-card">
-          <ul className="list-group list-group-flush ft-stagger">
-            {pageItems.map((h) => (
-              <li key={h.matchId} className="list-group-item py-3">
-                <div className="ft-predict-row">
-                  <small className="text-secondary ft-predict-time">
-                    <span className="d-block ft-predict-when">{formatKickoff(h.utcDate, lang)}</span>
-                    <span className="d-block text-body-tertiary">{h.competition}</span>
-                  </small>
+          <div className="ft-myp-toolbar">
+            <label className="ft-myp-filter">
+              <span className="visually-hidden">{t('myp_filter_label')}</span>
+              <select
+                className="form-select form-select-sm"
+                value={leagueFilter}
+                onChange={(e) => {
+                  setLeagueFilter(e.target.value)
+                  setPage(0)
+                }}
+              >
+                <option value="ALL">{t('myp_filter_all')}</option>
+                {leaguesInHistory.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="text-secondary small ms-auto">
+              {filtered.length} {t('myp_results')}
+            </span>
+          </div>
 
-                  <div className="ft-predict-home d-flex align-items-center justify-content-end gap-2">
-                    <span className="text-truncate fw-medium" title={h.homeTeam}>{shortTeamName(h.homeTeam)}</span>
-                    {h.homeCrest && <img src={h.homeCrest} alt="" width="20" height="20" loading="lazy" />}
+          <ul className="ft-myp-list ft-stagger">
+            {pageItems.map((h) => {
+              const o = outcomeOf(h.points)
+              const pending = h.points == null
+              const past = new Date(h.utcDate) < new Date()
+              const doubled = h.points === 2 || h.points === 6
+              return (
+                <li key={h.matchId} className={`ft-myp-row is-${o || (past ? 'awaiting' : 'upcoming')}`}>
+                  <div className="ft-myp-meta" data-league={h.competition}>
+                    <span className="ft-myp-comp">{h.competition}</span>
+                    <span className="ft-myp-date">{formatKickoff(h.utcDate, lang)}</span>
                   </div>
 
-                  <div className="ft-predict-score text-center">
-                    <div className="small text-secondary">{t('myp_your_guess')}</div>
-                    <div className="fw-bold">
-                      {h.predictedHomeScore} - {h.predictedAwayScore}
-                    </div>
+                  <div className="ft-myp-team ft-myp-home">
+                    <span className="ft-myp-name" title={h.homeTeam}>{shortTeamName(h.homeTeam)}</span>
+                    {h.homeCrest && <img src={h.homeCrest} alt="" width="22" height="22" loading="lazy" />}
                   </div>
 
-                  <div className="ft-predict-away d-flex align-items-center gap-2">
-                    {h.awayCrest && <img src={h.awayCrest} alt="" width="20" height="20" loading="lazy" />}
-                    <span className="text-truncate fw-medium" title={h.awayTeam}>{shortTeamName(h.awayTeam)}</span>
-                  </div>
-
-                  <div className="ft-predict-btn text-center">
-                    {h.points != null ? (
-                      <>
-                        <div className="small text-secondary">
-                          {t('myp_result_prefix')} {h.actualHomeScore}-{h.actualAwayScore}
-                        </div>
-                        <span className={pointsBadgeClass(h.points)}>+{h.points} {t('myp_points_suffix')}</span>
-                        {(h.points === 2 || h.points === 6) && (
-                          <span className="ft-x2-tag" title={t('x2_earned')}>×2</span>
-                        )}
-                      </>
-                    ) : new Date(h.utcDate) < new Date() ? (
-                      // Da qua gio nhung chua cham diem -> tran chua duoc dong bo ket qua
-                      // (vd dong bo tung chet luc het quota). Job sua tran cu se cham bu.
-                      <span className="badge text-bg-secondary">{t('myp_awaiting_result')}</span>
-                    ) : (
-                      <span className="badge text-bg-secondary">{t('myp_not_played')}</span>
+                  <div className="ft-myp-scores">
+                    <span className="ft-myp-score is-guess" title={t('myp_your_guess')}>
+                      <span className="ft-myp-score-label">{t('myp_your_guess')}</span>
+                      <span className="ft-myp-score-num">
+                        {h.predictedHomeScore}–{h.predictedAwayScore}
+                      </span>
+                    </span>
+                    {!pending && (
+                      <span className="ft-myp-score is-actual" title={t('myp_result_prefix')}>
+                        <span className="ft-myp-score-label">{t('myp_result_prefix')}</span>
+                        <span className="ft-myp-score-num">
+                          {h.actualHomeScore}–{h.actualAwayScore}
+                        </span>
+                      </span>
                     )}
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
 
-        {totalPages > 1 && (
-          <div className="d-flex justify-content-center align-items-center gap-3 mt-3">
-            <button type="button" className="btn btn-sm btn-outline-secondary"
-              disabled={pageSafe === 0} onClick={() => setPage(pageSafe - 1)}>‹</button>
-            <span className="small">{t('myp_page')} {pageSafe + 1}/{totalPages}</span>
-            <button type="button" className="btn btn-sm btn-outline-secondary"
-              disabled={pageSafe >= totalPages - 1} onClick={() => setPage(pageSafe + 1)}>›</button>
-          </div>
-        )}
+                  <div className="ft-myp-team ft-myp-away">
+                    {h.awayCrest && <img src={h.awayCrest} alt="" width="22" height="22" loading="lazy" />}
+                    <span className="ft-myp-name" title={h.awayTeam}>{shortTeamName(h.awayTeam)}</span>
+                  </div>
+
+                  <div className="ft-myp-result">
+                    {pending ? (
+                      // Da qua gio nhung chua cham diem -> tran chua duoc dong bo ket qua
+                      // (vd dong bo tung chet luc het quota). Job sua tran cu se cham bu.
+                      <span className="ft-pstatus is-none">{past ? t('myp_awaiting_result') : t('myp_not_played')}</span>
+                    ) : (
+                      <>
+                        <span className={`ft-myp-points is-${o}`}>
+                          +{h.points} <small>{t('myp_points_suffix')}</small>
+                        </span>
+                        <span className="ft-myp-outcome">{t(`myp_stat_${o}`)}</span>
+                        {doubled && (
+                          <span className="ft-x2-chip" title={t('x2_earned')}>×2</span>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+
+          {totalPages > 1 && (
+            <div className="ft-pager">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                disabled={pageSafe === 0}
+                onClick={() => setPage(pageSafe - 1)}
+                aria-label={t('myp_page_prev')}
+              >
+                <Icon name="chevron-left" size={16} />
+              </button>
+              <span className="small">
+                {t('myp_page')} {pageSafe + 1}/{totalPages}
+              </span>
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                disabled={pageSafe >= totalPages - 1}
+                onClick={() => setPage(pageSafe + 1)}
+                aria-label={t('myp_page_next')}
+              >
+                <Icon name="chevron-right" size={16} />
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

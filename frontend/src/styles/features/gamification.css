@@ -277,3 +277,41 @@
   color: var(--bs-body-color);
   margin-bottom: 10px;
 }
+
+/* ---------- Phase 4: luot nhan doi x2 (lop thuong - L4 reward) ---------- */
+.ft-x2-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--ft-r-sm);
+  background: var(--ft-reward);
+  color: var(--ft-on-reward);
+  font-family: var(--ft-num-font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+}
+
+.btn.ft-x2-btn {
+  --bs-btn-color: var(--ft-reward-text);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: var(--ft-reward);
+  --bs-btn-hover-color: var(--ft-reward-text);
+  --bs-btn-hover-bg: var(--ft-reward-soft);
+  --bs-btn-hover-border-color: var(--ft-reward);
+  --bs-btn-active-color: var(--ft-on-reward);
+  --bs-btn-active-bg: var(--ft-reward);
+  --bs-btn-active-border-color: var(--ft-reward);
+  --bs-btn-disabled-color: var(--ft-reward-text);
+  --bs-btn-disabled-border-color: var(--ft-reward);
+  font-family: var(--ft-num-font);
+  font-weight: 600;
+}
+
+.btn.ft-x2-btn.is-on {
+  --bs-btn-color: var(--ft-on-reward);
+  --bs-btn-bg: var(--ft-reward);
+  --bs-btn-hover-color: var(--ft-on-reward);
+  --bs-btn-hover-bg: var(--ft-reward);
+}
