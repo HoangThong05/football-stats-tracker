@@ -18,3 +18,20 @@ frontend/dist/
 # File tam luc debug
 commits.json
 *.tmp.json
+# ==========================================
+# Internal AI development files
+# ==========================================
+
+/CLAUDE.md
+/AGENTS.md
+/.claude/
+/.agents/
+/.codex/
+/.cursor/
+/.github/copilot-instructions.md
+
+# ==========================================
+# Internal UI/UX development documentation
+# ==========================================
+
+/docs/ui/
