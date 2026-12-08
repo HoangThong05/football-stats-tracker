@@ -647,7 +647,7 @@ New findings from the Phase 1 mock-data baseline (data views were not visible in
 | F-30 | P2 | An invalid `ft_accent` value broke accent rendering (active league tab 1.44:1, NaN colours) | rendered probe, before build | **RESOLVED** in Phase 1 (ignored at read time, storage kept) |
 | F-31 | P2 | `.btn-primary` rendered Bootstrap blue `#0d6efd` (session-expired login, Mini League create, statue) because Bootstrap 5.3 hard-codes it | Bootstrap CSS | **RESOLVED** in Phase 1 |
 | F-32 | P3 | Nav-button hover/group overlay on the header gradient's light end ≈ 4.0:1 (pre-existing) | computed | 2 |
-| F-33 | P1 | After an admin logs in **from the maintenance screen**, the first data load and the live ticker are answered by the fetch wrapper's synthetic 503 ("Không tải được dữ liệu: Loi 503", no ticker) until the view changes. Cause (source): child/earlier effects (`loadViewData` effect `App.jsx:260`, `LiveTicker`, `useForumUnread`) run before the effect that calls `setMaintenanceBlocked(false)` (`App.jsx:334`) in the same commit. Identical on the pre-Phase-1 build | runtime matrix M9 on both builds (P1-MOCK) | **APPROVED for a separate hotfix** (owner, 2026-12-07) — analysis §24; not implemented |
+| F-33 | P1 | After an admin logs in **from the maintenance screen**, the first data load and the live ticker are answered by the fetch wrapper's synthetic 503 ("Không tải được dữ liệu: Loi 503", no ticker) until the view changes. Cause (source): child/earlier effects (`loadViewData` effect `App.jsx:260`, `LiveTicker`, `useForumUnread`) run before the effect that calls `setMaintenanceBlocked(false)` (`App.jsx:334`) in the same commit. Identical on the pre-Phase-1 build | runtime matrix M9 on both builds (P1-MOCK) | **RESOLVED by Hotfix F-33 (2026-12-08)** — §25; both scenarios verified on the local MOCK runtime |
 
 ## 23. Owner visual review of Phase 1 (2026-12-07)
 
@@ -686,7 +686,7 @@ Diagnosis at 390 px (CDP, guest):
 
 ## 24. F-33 hotfix investigation (approved for a separate hotfix — NOT implemented)
 
-**Status:** APPROVED BY OWNER for a separate hotfix · NOT STARTED · no maintenance/auth code changed.
+**Status:** IMPLEMENTED and verified — see §25 (2026-12-08). The analysis below is kept as the pre-implementation record; §25 corrects it where the implementation found more.
 
 ### 24.1 Source locations (current `main` working tree)
 
@@ -764,3 +764,61 @@ with token and the ticker request reach the network, no "Loi 503"; M11 — after
 request + ticker request, no stale error; M10 — still only `/maintenance` while blocked over 66 s; M2/M5 — grace
 57–60 s then block after 20 s; cold-load request tally (guest, maintenance on) compared with the current build;
 `?admin`, 5-tap, `?token`, `?dm`; frontend build; backend tests untouched.
+
+## 25. Hotfix F-33 — maintenance data loading and recovery (2026-12-08)
+
+Separate from Phase 1 (`b1a0a0a`) and Phase 2 (not started). Base: `main` @ `b1a0a0a`. Changed file:
+`frontend/src/App.jsx` only (+32/−4). `api.js`, auth, polling, backend, packages untouched.
+
+### 25.1 Failure scenarios (reproduced on the pre-hotfix build, LOCAL MOCK)
+
+- **A — admin login from the maintenance screen** (over an ordinary user session, 5-tap entry): 13 calls answered by
+  the wrapper's synthetic 503 — standings, ticker (`/matches/range`), forum/DM unread, pending predictions and **six
+  `MatchReminders` calls** (forum notifications, friend requests/accepted, favourites upcoming, moderation notices,
+  champions, recent badges) plus one announcements call. UI: "Không tải được dữ liệu: Loi 503", 0 standings rows,
+  no ticker. Only effects declared after the flag sync (presence, favorites, announcements) reached the network.
+- **B — recovery when maintenance ends** (guest and ordinary user, real 60 s poll, recovered after ≈ 57 s):
+  ticker + `MatchReminders` calls synthetic; **no standings request at all**; stale "Loi 503" visible, 0 rows.
+
+### 25.2 Verified root cause
+
+1. **Effect-order dependency.** The wrapper's module flag was synced by a passive `useEffect`. In the commit where
+   `blockedByMaintenance` changes, React runs child passive effects (LiveTicker, MatchReminders mounts) and earlier
+   App hooks before that effect, so they ran with the stale flag.
+2. **Missing reload trigger.** The view-data effect depended on `[league, view, token, season]`; recovery without a
+   token change never re-ran it, leaving the error stored during the blocked period.
+3. **(Found during implementation) Transient blocked render when maintenance turns ON.** `setMaintenance({enabled:
+   true})` renders once with `graceLeft === null` (the grace effect runs after render), so a live, non-admin user was
+   "blocked" for one render: the whole app unmounted and remounted (pre-existing; before the hotfix the remount calls
+   were synthetic and the ticker disappeared during grace). With only fixes 1+2, those remount calls and an extra
+   standings call reached the backend (guest +3, user +11 requests per maintenance start) and showed "Loi 503"
+   during the grace countdown — so the originally proposed correction (§24.5) was **insufficient** on its own.
+
+### 25.3 Correction (exact source changes, `frontend/src/App.jsx`)
+
+| Line(s) | Change |
+|---|---|
+| 1 | import `useLayoutEffect` |
+| 260 | old view-data effect removed (comment points to its new place) |
+| 336–338 | `graceStarting` = `maintenance.enabled && role !== ADMIN && graceLeft == null && sawAppLive.current`; `inMaintGrace` also true while `graceStarting` (same conditions as the existing grace effect; countdown length, start condition and blocking after 20 s unchanged) |
+| 348 | flag sync `useEffect` → **`useLayoutEffect`** (all layout effects of a commit run before any passive effect) |
+| 357–362 | view-data effect moved below the gate: `if (blockedByMaintenance) return; loadViewData();` deps `[league, view, token, season, blockedByMaintenance]` |
+
+No timers, retries, reloads, remounts or new requests were added; `loadViewData` (which clears the old error and shows
+genuine backend errors) is unchanged.
+
+### 25.4 Before / after (MOCK runtime, trace with synthetic-vs-network detection)
+
+| Scenario | Before | After |
+|---|---|---|
+| A admin login | 13 synthetic 503, error, 0 rows, no ticker | 0 synthetic, 1 standings 200, ticker 200, 20 rows, no error |
+| B guest recovery | ticker synthetic, standings never requested, stale error | 1 standings 200, ticker 200, 20 rows, no error |
+| B user recovery | 10 synthetic, standings never requested, stale error | 1 standings 200, ticker + MatchReminders 200, 20 rows, no error (only synthetic: one presence ping that fired while still blocked — correct) |
+| Maintenance turns ON for a live user | remount: 2 (guest) / 10 (user) synthetic calls, ticker lost during grace | **0 calls**, data and ticker stay during grace |
+| Admin logs out during maintenance | 2 real requests leaked (standings, forum unread) | 0 |
+| Cold load while maintenance is on (backend hits, 3 runs each) | user 19, guest 5 | user 19, guest 5 (identical) |
+| Normal startup (browser requests) | guest 6, user 36, admin 36 | identical |
+
+Remaining by design: the cold-load burst before `/maintenance` answers (F-28); duplicate `/matches/range` from
+LiveTicker + StandingsTable (F-12); `usePendingPredictions` has no poll, so after a token-less recovery the
+"predict" badge refreshes on the next league/token change (pre-existing, not in hotfix scope).

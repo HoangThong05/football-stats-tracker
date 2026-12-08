@@ -65,15 +65,16 @@ area per step, and screenshot-diff after each step.
 
 ## Hotfix F-33 — Maintenance unblock data load (separate from the redesign phases)
 
-- **Objective:** after an admin logs in from the maintenance screen, and after a blocked user is released when
-  maintenance ends, the first data load and ticker must reach the backend instead of the wrapper's synthetic 503.
-- **Status:** **APPROVED BY OWNER (2026-12-07) · NOT STARTED.** Not to be bundled with Phase 2.
-- **Scope (proposed, `UI_AUDIT.md` §24.5):** `App.jsx` only — flag sync `useEffect` → `useLayoutEffect`
-  (`App.jsx:334`); gate the view-data load on `blockedByMaintenance` (`App.jsx:260`, placed after line 330).
-  No change to `api.js`, polling, grace, auth or rendering conditions.
-- **Acceptance:** full M1–M11 PASS including M9 and recovery (no stale "Loi 503", one standings + one ticker request);
-  cold-load request tally unchanged; build PASS.
-- **Risks:** maintenance/auth regression (critical area) — see §24.6. **Dependencies:** owner go-ahead to start.
+- **Objective:** after an admin logs in from the maintenance screen, and after a blocked guest/user is released when
+  maintenance ends, the first data load and ticker reach the backend instead of the wrapper's synthetic 503.
+- **Status:** **IMPLEMENTED · VERIFIED ON LOCAL MOCK RUNTIME · AWAITING OWNER HOTFIX REVIEW** (2026-12-08).
+  Not bundled with Phase 1 or Phase 2. Not verified against production.
+- **Change:** `frontend/src/App.jsx` only (+32/−4): flag sync `useLayoutEffect` (line 348); view-data effect gated
+  on `blockedByMaintenance` and moved below it (357–362); `graceStarting` removes the transient blocked render when
+  maintenance turns on (336–338). Details `UI_AUDIT.md` §25.
+- **Evidence:** M1–M11 all PASS (M9 was FAIL); F33-01…F33-29 PASS (`VISUAL_QA.md` §19); startup and cold-load request
+  counts identical; build PASS; backend 163/0/0/0.
+- **Dependencies:** owner review and commit before Phase 2 (both touch `App.jsx`).
 
 ## Phase 2 — Global Components
 
@@ -94,8 +95,8 @@ area per step, and screenshot-diff after each step.
   dependency — `Pitch3D`/`Statue3D` currently use it); broadcast-style live ticker; semantic LIVE colour independent
   of the user accent; underline-based functional tabs; wider desktop content; mobile header height/navigation;
   light-theme pitch contrast; standardised buttons, cards, tabs, dialogs.
-- **Risks:** F-01. **Status:** NOT STARTED. **Dependencies:** Phase 1 acceptance; Hotfix F-33 recommended first
-  (both touch `App.jsx`).
+- **Risks:** F-01. **Status:** NOT STARTED. **Dependencies:** Phase 1 acceptance (done); Hotfix F-33 owner review/commit
+  first (both touch `App.jsx`).
 
 ## Phase 3 — Football Data UI
 

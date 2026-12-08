@@ -106,7 +106,7 @@ Evidence sources:
 | Admin login from maintenance screen over a user session | PASS | 1 | M6/M8 |
 | Admin entry via `?admin` | PASS | 1 | M6 (during maintenance, user signed in) |
 | Token injection on backend requests | PASS | 1 | Mock log shows `Authorization` on user/admin requests (M8, M10 user) |
-| Admin can load data during maintenance | PASS (preset) / FAIL (right after login, pre-existing) | 1 | M7 PASS; M9 FAIL identical before/after — F-33, approved for a separate hotfix |
+| Admin can load data during maintenance | PASS | F-33 | M7 PASS; M9 PASS after Hotfix F-33 (was FAIL, pre-existing) — §19 |
 | Blocked users: only `/maintenance` and `/auth/` reach network | PASS | 1 | M10 guest and user: exactly 1 `GET /api/maintenance` in 66 s |
 | No repeated HTTP 503 | PASS | 1 | No data requests while blocked over 66 s (M10) |
 | Poll interval unchanged (60 s) | PASS | 1 | M2/M5 grace appeared ~57 s after enabling; M11 recovery 51 s; source unchanged |
@@ -204,9 +204,9 @@ pitch gradient 5.05–7.75 (light) / 11.47 (dark header); nav-button overlay at 
 | M6 | User, active | PASS | Blocked; `?admin` and 5-tap both open login over the maintenance screen |
 | M7 | Admin, active | PASS | App + admin bar |
 | M8 | Admin login during maintenance (over user session) | PASS | App + admin bar after login |
-| M9 | Admin API access right after M8 login | **FAIL (pre-existing)** | Data/ticker requests never reach network; page shows "Không tải được dữ liệu: Loi 503" until the view changes. Identical on the pre-change build → F-33 |
+| M9 | Admin API access right after M8 login | **FAIL (pre-existing) → PASS after Hotfix F-33 (§19)** | Data/ticker requests never reach network; page shows "Không tải được dữ liệu: Loi 503" until the view changes. Identical on the pre-change build → F-33 |
 | M10 | Background requests while blocked (guest and user, 66 s) | PASS | Exactly 1 `GET /api/maintenance` each; user's carries the token |
-| M11 | Maintenance turned off | PASS (app returns) / FAIL (content, pre-existing) | Blocked guest recovered after 51.4 s (next poll). Verification run: recovered page shows stale "Loi 503", 0 standings rows, no ticker, and no data request is sent — part of F-33 |
+| M11 | Maintenance turned off | PASS (app returns) / FAIL (content, pre-existing) → content PASS after Hotfix F-33 (§19) | Blocked guest recovered after 51.4 s (next poll). Verification run: recovered page shows stale "Loi 503", 0 standings rows, no ticker, and no data request is sent — part of F-33 |
 | — | `?token=` opens auth modal | PASS | |
 | — | `?dm` opens Messages and clears query | PASS | |
 | — | `?post=` | BLOCKED | Mock fidelity (see §5) |
@@ -295,3 +295,65 @@ Recommended **tracked** evidence (9 files, ≈ 0.84 MB) in `docs/ui/baseline/pha
 
 The other 26 files in that folder and every image in the scratchpad (`shots-before`, `shots-after`,
 `shots-after-extra`, `shots-accentui`) stay local and untracked; none were deleted. The owner decides what to commit.
+
+## 19. Hotfix F-33 verification (2026-12-08)
+
+Verification types: **source** (diff review), **mock browser runtime** (headless Chrome + CDP against the local
+MOCK backend; pre-hotfix build `dist-f33-before` = `b1a0a0a`, bundle `index-lmhVCASs.js`; final build
+`index-D7v6fix2.js`), **automated** (backend unit tests). **No production verification** was performed.
+Request traces separate **synthetic** 503s (fetch wrapper, never on the network) from **network** responses via an
+inner/outer fetch hook inside the test browser only (no app code). Event-driven transitions use the app's existing
+`ft-maintenance-changed` event (same path as the admin toggle); poll-driven transitions use the real 60 s poll.
+
+### 19.1 Build and tests
+
+| Command | Result |
+|---|---|
+| `cd frontend && npm run build` | exit 0; JS 417.02 → 417.09 kB (gzip 123.87 → 123.91); CSS hash unchanged (`index-Dh8DLSCF.css`, Phase 1 visuals untouched); three.js chunk warning pre-existing |
+| `cd backend && mvn -q -B test` | exit 0; 163 run, 0 failures, 0 errors, 0 skipped (backend untouched; does not test the React lifecycle) |
+
+### 19.2 M1–M11 (final build, poll-driven)
+
+All PASS: M1, M2 (grace after 57.7 s, blocked 20.3 s later), M3, M4, M5 (57.7 s / 20.3 s), M6 (`?admin`, 5-tap), M7,
+M8, **M9 (was FAIL)**, M10 guest + user (1 `/maintenance` call in 66 s), M11 (recovered after 51.6 s; content now
+loads — trace B), `?token`, `?dm`. `?post=` BLOCKED (mock fidelity, unchanged).
+
+### 19.3 F33 matrix (final build)
+
+| ID | Scenario | Result | Evidence |
+|---|---|---|---|
+| F33-01 | Guest opens during maintenance | PASS | Maintenance screen; cold-load network identical to before (5 backend hits) |
+| F33-02 | User opens during maintenance | PASS | Maintenance screen; backend hits 19 = before (3 runs each) |
+| F33-03 | Admin signed in when maintenance begins | PASS | App + admin bar, no grace, no new requests, 20 rows kept |
+| F33-04 | Admin logs in from maintenance screen (no prior session) | PASS | 0 synthetic, 1 standings, ticker, 20 rows |
+| F33-05 | Admin logs in over an ordinary user session | PASS | Trace A + M8 |
+| F33-06 | Admin data without switching tabs | PASS | Trace A: standings 200, 20 rows |
+| F33-07 | Ticker after admin login | PASS | Trace A: `/matches/range` 200, ticker rendered |
+| F33-08 | Invalid admin login | PASS | 401 "Bad credentials" in modal, still blocked, no data requests |
+| F33-09 | Expired admin token | PASS | App clears token at load, maintenance screen |
+| F33-09b | Stored `ft_role=ADMIN` with a USER token | PASS (server refuses data) | UI shell renders (client role is UI-only, pre-existing) but the backend gate returns 503 — no data shown |
+| F33-10 | Admin logs out during maintenance | PASS | Maintenance screen; 0 requests (before: 2 leaked) |
+| F33-11/12 | Guest / user wait on maintenance screen | PASS | Trace B, M3/M6, M10 |
+| F33-13 | Data loads after maintenance ends, token unchanged | PASS | Trace B guest + user: 1 standings 200 |
+| F33-14 | Ticker loads after maintenance ends | PASS | Trace B: `/matches/range` 200 |
+| F33-15 | Obsolete error cleared | PASS | Trace B: error null after recovery |
+| F33-16 | Maintenance active again after recovery | PASS | Grace shown, blocked after 20 s, 0 requests in 5 s after re-block |
+| F33-17 | Maintenance changes with a standings request in flight | PASS | 1 standings request (no extra), blocked after grace, no app content after block. The "Loi 503" seen during grace came from the delayed mock evaluating its maintenance gate at response time — a genuine backend error, correctly displayed |
+| F33-18 | Maintenance ends during an admin login | PASS | Final: app, 20 rows, no error; 2 standings (user unblock, then token change — expected) |
+| F33-19/20 | `?admin`, 5-tap | PASS | M6 |
+| F33-21 | `?token`, `?dm` | PASS | M matrix |
+| F33-22 | League switch | PASS | `/standings/PD` |
+| F33-23 | View switch | PASS | `/matches/PD/upcoming` |
+| F33-24 | Season change | PASS | `/standings/PD?season=2025` |
+| F33-25 | Normal startup request counts | PASS | guest 6, user 36, admin 36 — identical before/after |
+| F33-26 | Blocked users don't request protected data | PASS | M10 guest + user |
+| F33-27 | 60 s polling unchanged | PASS | Grace/recovery timings 51–58 s; interval code untouched |
+| F33-28 | Real backend errors not hidden | PASS | Injected 500 on recovery → "Loi 500" shown |
+| F33-29 | Repeated login/logout cycles | PASS | 3 cycles: exactly 1 standings per login, 20 rows, no error, ends blocked |
+| — | Maintenance turns ON for a live user (transient) | PASS | 0 requests, data + ticker kept during grace (before: 2/10 synthetic calls, ticker lost) |
+
+### 19.4 Limitations
+
+MOCK backend only (gate emulated: non-admin data → 503 while on); real Render/Neon not exercised. Development-mode
+StrictMode double effects not measured (production build only). `?post=` blocked. Keyboard/screen-reader paths not
+part of this hotfix.

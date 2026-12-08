@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   API_BASE,
   endpointFor,
@@ -257,7 +257,7 @@ export default function App() {
       .finally(() => { if (!silent) setLoading(false); });
   };
 
-  useEffect(() => { loadViewData(); }, [league, view, token, season]);
+  // (Effect tai du lieu view nam BEN DUOI, sau khi tinh blockedByMaintenance - xem F-33.)
 
   /*
    * Hoan hien spinner ~250ms: tai nhanh (thuong <250ms) thi KHONG kip hien spinner,
@@ -326,12 +326,40 @@ export default function App() {
     return () => clearTimeout(id);
   }, [graceLeft]);
 
-  const inMaintGrace = maintenance.enabled && userRole !== "ADMIN" && graceLeft != null && graceLeft > 0;
+  /*
+   * graceStarting (F-33): bao tri vua bat ma effect dem nguoc o tren CHUA kip dat graceLeft (effect
+   * chay sau render). Khong tinh truong hop nay thi co dung MOT lan render "bi chan" thoang qua:
+   * ca app bi go ra roi gan lai (LiveTicker, MatchReminders... goi lai API) va effect tai du lieu
+   * ben duoi chay them mot lan. Dieu kien y het effect dem nguoc - chi nguoi DA thay app hoat dong
+   * moi duoc dem nguoc; vao app luc dang bao tri van bi chan ngay nhu cu.
+   */
+  const graceStarting = maintenance.enabled && userRole !== "ADMIN" && graceLeft == null && sawAppLive.current;
+  const inMaintGrace = maintenance.enabled && userRole !== "ADMIN" &&
+    (graceStarting || (graceLeft != null && graceLeft > 0));
   const blockedByMaintenance = maintenance.enabled && userRole !== "ADMIN" && !inMaintGrace;
 
   // Bao cho lop boc fetch (api.js) biet dang bi chan -> cat cac request du lieu (khong cham
   // mang), de khong spam request + console do + goi Render suot thoi gian bao tri.
-  useEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance]);
+  //
+  // PHAI la useLayoutEffect (F-33): React chay MOI layout effect cua mot lan commit truoc MOI
+  // passive effect (useEffect) - ke ca effect mount cua component con (LiveTicker, MatchReminders...)
+  // va cac hook khai bao phia tren. Dung useEffect thi khi admin vua dang nhap / bao tri vua tat,
+  // cac request do chay LUC CO VAN CON BAT -> nhan 503 gia, app hien loi du da duoc phep vao.
+  useLayoutEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance]);
+
+  /*
+   * Tai du lieu view (BXH / lich / ket qua / vua pha luoi / du doan).
+   *
+   * Phu thuoc ca blockedByMaintenance (F-33): khi bao tri vua tat (token khong doi) hoac admin
+   * vua dang nhap, effect chay lai MOT lan va tai du lieu that - loadViewData() tu xoa loi cu.
+   * Dang bi chan thi KHONG goi gi (khong co request nao, ke ca request gia). Loi that tu backend
+   * (500, 503 that...) van hien binh thuong vi loadViewData xu ly nhu cu.
+   */
+  useEffect(() => {
+    if (blockedByMaintenance) return;
+    loadViewData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [league, view, token, season, blockedByMaintenance]);
 
   // Banner thong bao he thong moi nhat, chay ngang dau trang (khong chan app, tat duoc).
   const [latestAnn, setLatestAnn] = useState(null);
