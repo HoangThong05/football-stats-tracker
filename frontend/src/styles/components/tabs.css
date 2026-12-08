@@ -8,56 +8,6 @@
   flex-wrap: wrap;
 }
 
-.ft-league-tabs .btn {
-  --bs-btn-border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-.ft-league-tabs .btn:not(.active):hover {
-  transform: translateY(-2px);
-}
-
-.ft-league-tabs .btn.active {
-  transform: translateY(-1px);
-}
-
-/*
- * Mau GIAI (L3): moi nut mang data-league -> --ft-league cua rieng giai do (xem dau file).
- * Chi tab giai doi mau theo giai; accent nguoi dung (tab che do xem, nut...) giu nguyen.
- */
-.ft-league-tabs .btn:not(.active) {
-  --bs-btn-color: var(--bs-secondary-color);
-  --bs-btn-bg: var(--ft-surface);
-  --bs-btn-border-color: var(--bs-border-color);
-  --bs-btn-hover-color: var(--bs-body-color);
-  --bs-btn-hover-border-color: var(--ft-league);
-  --bs-btn-hover-bg: var(--ft-surface);
-}
-
-.ft-league-tabs .btn.active {
-  color: var(--ft-on-league);
-  background: var(--ft-league);
-  border-color: transparent;
-  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.45);
-}
-
-/* Cham nho nhan dien giai, dung truoc ten giai */
-.ft-league-tabs .btn[data-league]::before {
-  content: '';
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 6px;
-  border-radius: 50%;
-  background: var(--ft-league);
-  vertical-align: 1px;
-}
-
-.ft-league-tabs .btn.active[data-league]::before {
-  background: var(--ft-on-league);
-}
-
 /* ============================================================
    TAB GIAI DAU + TAB MUC DU LIEU (Phase 2F)
    - Giai: nut gon, cham mau giai; dang chon = vach mau giai o mep duoi + chu dam.

@@ -337,3 +337,35 @@
     grid-area: date;
   }
 }
+
+/* ---------- Phase 6: bang gia tri radar (cam ung / ban phim) ---------- */
+.ft-radar-values {
+  width: 100%;
+  max-width: 420px;
+  margin: 8px auto 0;
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-radar-values summary {
+  width: max-content;
+  margin: 0 auto;
+  padding: 4px 10px;
+  border-radius: var(--ft-r-md);
+  color: var(--ft-accent-text);
+  font-weight: var(--ft-fw-semibold, 600);
+  cursor: pointer;
+}
+
+.ft-radar-values summary:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-radar-values table {
+  margin-top: 6px;
+}
+
+.ft-radar-values th[scope='row'] {
+  color: var(--ft-ink-2);
+  font-weight: var(--ft-fw-medium, 500);
+}

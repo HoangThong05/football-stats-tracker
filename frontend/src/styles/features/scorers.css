@@ -186,3 +186,22 @@
     font-size: 1.2rem;
   }
 }
+
+/* ---------- Phase 6: tieu de cot dinh khi cuon (giong bang xep hang) ----------
+   Chi >= 992px: .ft-sticky-head tra overflow ve visible nen sticky bam theo TRANG, ngay duoi header
+   dinh (--ft-navbar-h). Man hinh hep giu bang gon khong cuon ngang nhu cu. */
+@media (min-width: 992px) {
+  .ft-scorers thead th {
+    position: sticky;
+    top: var(--ft-navbar-h, 0px);
+    z-index: 2;
+  }
+
+  .ft-sticky-head .ft-scorers thead th:first-child {
+    border-top-left-radius: var(--ft-radius);
+  }
+
+  .ft-sticky-head .ft-scorers thead th:last-child {
+    border-top-right-radius: var(--ft-radius);
+  }
+}

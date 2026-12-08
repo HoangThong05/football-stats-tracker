@@ -26,8 +26,12 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState(null)
 
+  /*
+   * F-49 (Phase 6): truoc day co them mot effect [] goi lai fetchMyLeagues luc mount -> /leagues/my
+   * goi 2 lan, moi lan dat `selected` moi -> bang diem + du doan cua phong cung bi goi 2 lan.
+   * Effect [token] nay da chay luc mount va chay lai khi doi tai khoan - du cho moi truong hop.
+   */
   useEffect(() => { if (token) fetchMyLeagues() }, [token])
-  useEffect(() => { if (token) fetchMyLeagues() }, [])
 
   useEffect(() => { if (selected) fetchLeaderboard(selected.id) }, [selected])
 

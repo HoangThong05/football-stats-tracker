@@ -252,7 +252,9 @@ export function useStadiumSound() {
 
     const ctx = ctxRef.current
     const master = masterRef.current
-    ctx.resume?.()
+    // F-34 (Phase 6): resume() tren context da dong tra ve promise bi tu choi - truoc day khong ai
+    // bat nen hien "Uncaught InvalidStateError: AudioContext is closed".
+    ctx.resume?.()?.catch?.(() => {})
 
     /*
      * Mo lai sau khi tat: keo am luong ve muc thuong.
@@ -266,6 +268,10 @@ export function useStadiumSound() {
     if (sampleRef.current === undefined) {
       sampleRef.current = await loadSample(ctx)
     }
+
+    // Trong luc cho tai file, nguoi dung co the da dong ngan tuong (component go ra -> context bi
+    // dong o cleanup). Khong tao nguon am tren context da dong - dung lai lang le.
+    if (ctxRef.current !== ctx || ctx.state === 'closed') return 0
 
     /*
      * Bam lai khi tieng cu con dang chay -> CAT tieng cu di.

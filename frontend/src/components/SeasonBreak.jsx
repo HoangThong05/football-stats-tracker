@@ -136,7 +136,9 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
               <div
                 className="ft-season-break-item"
                 role="button"
+                tabIndex={0}
                 onClick={() => onSelectTeam?.(champion.teamId)}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectTeam?.(champion.teamId))}
               >
                 <span className="ft-season-break-icon">🏆</span>
                 <div>

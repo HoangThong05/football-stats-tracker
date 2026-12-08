@@ -15,36 +15,68 @@ function dayRange() {
   return { from: start.toISOString(), to: end.toISOString() }
 }
 
+/*
+ * MOT nguon chung cho moi noi can "tran hom nay" (F-12, Phase 6).
+ *
+ * Truoc day moi component goi hook (thanh ty so + bang xep hang qua useLiveTeamIds) tu fetch
+ * va tu dat interval rieng -> cung mot /matches/range bi goi 2 lan moi chu ky, va bang xep
+ * hang mount lai (doi tab, doi giai) la goi them lan nua. Gio:
+ * - cac subscriber dung chung du lieu, MOT request dang bay, MOT interval (van 120 giay,
+ *   van bo qua khi tab an) - chi chay khi con it nhat mot subscriber;
+ * - mount moi chi goi lai khi du lieu da cu hon REFRESH_MS (do moi giu nguyen <= 120 giay);
+ * - chi phan hoi THANH CONG moi duoc tinh la "moi": loi / bi chan luc bao tri thi lan mount
+ *   sau goi lai ngay (giu dung cach phuc hoi sau bao tri - F-33).
+ */
+const store = { data: [], fetchedAt: 0, inflight: null, subs: new Set(), timer: null }
+
+function loadShared() {
+  if (store.inflight) return store.inflight
+  const { from, to } = dayRange()
+  store.inflight = fetch(`${API_BASE}/matches/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (Array.isArray(data)) {
+        store.data = data
+        store.fetchedAt = Date.now()
+      } else {
+        // Giong hanh vi cu (loi -> danh sach rong) nhung KHONG danh dau la moi
+        store.data = []
+        store.fetchedAt = 0
+      }
+    })
+    // Chi la thong tin phu: hong thi im lang, khong bao loi lam phien nguoi dung
+    .catch(() => {})
+    .finally(() => {
+      store.inflight = null
+      store.subs.forEach((notify) => notify(store.data))
+    })
+  return store.inflight
+}
+
 /**
- * Cac tran cua ngay hom nay, lam moi moi 60 giay.
+ * Cac tran cua ngay hom nay, lam moi moi 120 giay (dung chung giua cac component).
  *
  * Khong co endpoint "live" rieng - dung /api/matches/range giong trang Hom nay. Du lieu
  * doc tu DB (MatchSyncService dong bo ve) nen goi lai o day KHONG ton request cua
  * football-data.org: backend tra tu DB chu khong goi thang len API.
  */
 export function useTodayMatches() {
-  const [matches, setMatches] = useState([])
+  const [matches, setMatches] = useState(store.data)
 
   useEffect(() => {
-    let cancelled = false
-
-    const load = () => {
-      const { from, to } = dayRange()
-      fetch(`${API_BASE}/matches/range?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
-        .then((res) => (res.ok ? res.json() : []))
-        .then((data) => {
-          if (!cancelled) setMatches(Array.isArray(data) ? data : [])
-        })
-        // Chi la thong tin phu: hong thi im lang, khong bao loi lam phien nguoi dung
-        .catch(() => {})
+    store.subs.add(setMatches)
+    setMatches(store.data)
+    if (Date.now() - store.fetchedAt >= REFRESH_MS) loadShared()
+    if (!store.timer) {
+      // Bo qua khi tab an -> khong goi DB suot ngay khi nguoi dung khong nhin (do compute Neon)
+      store.timer = setInterval(() => { if (!document.hidden) loadShared() }, REFRESH_MS)
     }
-
-    load()
-    // Bo qua khi tab an -> khong goi DB suot ngay khi nguoi dung khong nhin (do compute Neon)
-    const timer = setInterval(() => { if (!document.hidden) load() }, REFRESH_MS)
     return () => {
-      cancelled = true
-      clearInterval(timer)
+      store.subs.delete(setMatches)
+      if (store.subs.size === 0) {
+        clearInterval(store.timer)
+        store.timer = null
+      }
     }
   }, [])
 

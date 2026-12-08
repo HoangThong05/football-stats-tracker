@@ -20,7 +20,12 @@ import { API_BASE, authHeaders } from './api'
  */
 const WINDOW_HOURS = 72
 
-export function usePendingPredictions(league, token) {
+/**
+ * @param paused true khi app dang bi chan vi bao tri: KHONG goi (request cung chi nhan 503 gia).
+ *               Het bi chan (paused -> false) thi tu goi lai - truoc day huy hieu "Du doan" dung o 0
+ *               sau khi het bao tri cho toi khi doi giai / doi tai khoan.
+ */
+export function usePendingPredictions(league, token, paused = false) {
   const [count, setCount] = useState(0)
 
   const refresh = useCallback(() => {
@@ -29,6 +34,7 @@ export function usePendingPredictions(league, token) {
       setCount(0)
       return undefined
     }
+    if (paused) return undefined
 
     let cancelled = false
 
@@ -55,7 +61,7 @@ export function usePendingPredictions(league, token) {
     return () => {
       cancelled = true
     }
-  }, [league, token])
+  }, [league, token, paused])
 
   useEffect(refresh, [refresh])
 

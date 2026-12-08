@@ -297,3 +297,23 @@
     white-space: nowrap;
   }
 }
+
+/* ---------- Phase 6 (F-59): chieu cao khung chat theo vung nhin THAT ----------
+   70vh co dinh khong doi khi ban phim ao bat len (o nhap bi che). dvh co ban du phong vh;
+   index.html dat interactive-widget=resizes-content de Chromium thu nho vung nhin khi ban phim mo. */
+.ft-dm-chat {
+  height: 70vh;
+  height: min(70dvh, 760px);
+}
+
+@media (max-width: 575.98px) {
+  .ft-dm-chat {
+    height: calc(100vh - var(--ft-navbar-h, 54px) - 16px);
+    height: calc(100dvh - var(--ft-navbar-h, 54px) - 16px);
+    min-height: 320px;
+  }
+
+  .ft-dm-input {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

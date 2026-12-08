@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useTranslation } from '../i18n'
 import Modal from './Modal'
-import Statue3D from './Statue3D'
+import Loading from './Loading'
 import { Icon } from './icons'
+
+// Phase 6: ma tuong 3D chi tai khi mo ngan keo (three.js va .glb von da tai theo nhu cau)
+const Statue3D = lazy(() => import('./Statue3D'))
 
 /**
  * Ngan keo chua tuong CR7 3D: mot nut nho o goc, bam moi mo ra.
@@ -18,43 +21,40 @@ import { Icon } from './icons'
 export default function StatueDrawer() {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  /*
-   * Man hinh hep (Phase 3): nut tron nam de len cot DIEM cua bang xep hang. Khi da cuon xuong
-   * thi tam an nut (CSS truot ra ngoai + visibility:hidden -> khong con trong thu tu Tab),
-   * cuon ve dau trang la hien lai. Chi doc vi tri cuon - khong goi mang, khong timer.
-   */
-  const [tucked, setTucked] = useState(false)
 
+  /*
+   * F-38 (Phase 6): man hinh < 1400px khong con nut noi (CSS an .ft-statue-fab) - mo tu nut o
+   * chan trang, nut do phat su kien nay. Mot ngan keo duy nhat, khong nhan doi Statue3D.
+   */
   useEffect(() => {
-    const mq = window.matchMedia?.('(max-width: 575.98px)')
-    const update = () => setTucked(!!mq?.matches && window.scrollY > 160)
-    window.addEventListener('scroll', update, { passive: true })
-    mq?.addEventListener?.('change', update)
-    update()
-    return () => {
-      window.removeEventListener('scroll', update)
-      mq?.removeEventListener?.('change', update)
-    }
+    const openDrawer = () => setOpen(true)
+    window.addEventListener('ft-open-statue', openDrawer)
+    return () => window.removeEventListener('ft-open-statue', openDrawer)
   }, [])
 
   return (
     <>
-      {!open && (
-        <button
-          type="button"
-          className={tucked ? 'ft-statue-fab is-tucked' : 'ft-statue-fab'}
-          onClick={() => setOpen(true)}
-          title={t('statue_open')}
-          aria-label={t('statue_open')}
-        >
-          <Icon name="trophy" size={22} />
-        </button>
-      )}
+      {/*
+        F-35 (Phase 6): KHONG go nut khi ngan keo dang mo - go ra thi dong hop thoai xong focus
+        roi ve <body>. Nut van nam duoi lop phu cua hop thoai nen khong bam nham duoc.
+      */}
+      <button
+        type="button"
+        className="ft-statue-fab"
+        onClick={() => setOpen(true)}
+        title={t('statue_open')}
+        aria-label={t('statue_open')}
+        aria-haspopup="dialog"
+      >
+        <Icon name="trophy" size={22} />
+      </button>
 
       {open && (
         <Modal onClose={() => setOpen(false)} label={t('statue_open')} size="lg">
           {/* Chi den day Statue3D moi ton tai -> den day three.js va .glb moi duoc tai */}
-          <Statue3D height={340} />
+          <Suspense fallback={<Loading rows={3} />}>
+            <Statue3D height={340} />
+          </Suspense>
         </Modal>
       )}
     </>

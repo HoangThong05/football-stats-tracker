@@ -39,8 +39,17 @@ export default function RoomChat({ token, leagueId, myUserId, onSelectUser }) {
 
   useEffect(() => {
     load()
-    const timer = setInterval(load, REFRESH_MS)
-    return () => clearInterval(timer)
+    /*
+     * F-26 (Phase 6): tab an thi khong hoi nua (cung khuon voi dien dan / tin nhan / huy hieu);
+     * quay lai tab thi lam moi ngay. Chu ky 15 giay giu nguyen.
+     */
+    const tick = () => { if (!document.hidden) load() }
+    const timer = setInterval(tick, REFRESH_MS)
+    document.addEventListener('visibilitychange', tick)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', tick)
+    }
   }, [load])
 
   useEffect(() => {

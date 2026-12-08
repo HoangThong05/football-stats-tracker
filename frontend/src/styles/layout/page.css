@@ -151,30 +151,52 @@
   color: var(--ft-ink-2);
 }
 
-/* ---------- Nut noi tren man hinh hep: khong de len so lieu ---------- */
-@media (max-width: 575.98px) {
-  /* Nut tuong tam an khi da cuon (StatueDrawer them .is-tucked) */
-  .ft-statue-fab.is-tucked {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(16px) scale(0.85);
-    pointer-events: none;
-    transition: opacity var(--ft-dur-state) var(--ft-ease), transform var(--ft-dur-state) var(--ft-ease),
-      visibility 0s linear var(--ft-dur-state);
-  }
+/* ---------- Nut noi: khong de len so lieu (F-38, Phase 6) ----------
+   Mot quy tac cho moi man hinh thay vi vi tri rieng tung trang:
+   - Nut tuong CR7 chi noi khi trang con le trong hai ben (>= 1400px: noi dung toi da 1280/1360px).
+     Hep hon thi mo tu nut o chan trang (.ft-footer-statue) - khong bao gio che bang / o nhap.
+   - Nut len dau trang chi hien khi dang cuon LEN (ScrollTopButton) - luc doc (cuon xuong) khong che gi. */
+.ft-footer-statue {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-md);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold, 600);
+}
 
-  /* Goc TRAI duoi (cung cho voi nut len dau trang; hai nut khong bao gio hien cung luc):
-     cot Diem nam ben phai nen khong bao gio bi che */
+.ft-footer-statue .ft-icon {
+  color: var(--ft-reward-text);
+}
+
+.ft-footer-statue:hover {
+  border-color: var(--ft-border-strong);
+}
+
+.ft-footer-statue:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1399.98px) {
   .ft-statue-fab {
-    right: auto;
-    left: 12px;
-    bottom: 14px;
-    width: 42px;
-    height: 42px;
-    transition: opacity var(--ft-dur-state) var(--ft-ease), transform var(--ft-dur-state) var(--ft-ease);
+    display: none;
   }
+}
 
-  /* Nut len dau trang sang goc TRAI duoi: cot Diem (ben phai) khong bi che */
+@media (min-width: 1400px) {
+  .ft-footer-statue {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  /* Nut len dau trang o goc TRAI duoi: cot Diem (ben phai) khong bi che */
   .ft-scrolltop {
     right: auto;
     left: 12px;
@@ -183,7 +205,7 @@
     height: 40px;
   }
 
-  /* Du cho de hang cuoi cuon len tren cac nut noi (them o chan trang, khong ghi de pb-4) */
+  /* Du cho de hang cuoi cuon len tren nut noi (them o chan trang, khong ghi de pb-4) */
   .ft-main > .ft-footer {
     margin-bottom: 56px;
   }

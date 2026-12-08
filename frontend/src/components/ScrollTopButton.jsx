@@ -11,7 +11,18 @@ export default function ScrollTopButton() {
   const [show, setShow] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setShow(window.scrollY > 600)
+    /*
+     * F-38 (Phase 6): chi hien khi da cuon xa (> 600px) VA dang cuon LEN - luc nguoi dung muon quay
+     * lai dau trang. Dang doc (cuon xuong) thi an, khong de len bang / o nhap / nut cuoi trang.
+     */
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (y <= 600) setShow(false)
+      else if (y < lastY - 4) setShow(true)
+      else if (y > lastY + 4) setShow(false)
+      lastY = y
+    }
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     return () => window.removeEventListener('scroll', onScroll)

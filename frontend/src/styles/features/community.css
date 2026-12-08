@@ -443,7 +443,6 @@ button.ft-mention:hover { opacity: 0.8; }
 }
 .ft-ptr-spin { display: inline-block; line-height: 1; }
 .ft-ptr-spin.spinning { animation: ft-spin 0.7s linear infinite; }
-@keyframes ft-spin { to { transform: rotate(360deg); } }
 
 @keyframes ft-rise-in {
   from { opacity: 0; transform: translateY(12px); }
@@ -452,10 +451,6 @@ button.ft-mention:hover { opacity: 0.8; }
 @keyframes ft-fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-@keyframes ft-pop-in {
-  from { opacity: 0; transform: scale(0.94); }
-  to { opacity: 1; transform: scale(1); }
 }
 
 /* Hai nut Thich / Binh luan chia deu, co duong ke tach khoi noi dung */

@@ -38,7 +38,7 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
   )
 
   return (
-    <div className="ft-card table-responsive">
+    <div className="ft-card table-responsive ft-sticky-head">
       <table className="table align-middle mb-0 ft-scorers">
         <caption className="visually-hidden">{t('view_scorers')}</caption>
         <thead>

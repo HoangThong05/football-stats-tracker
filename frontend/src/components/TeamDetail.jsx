@@ -58,7 +58,13 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
         }
         return res.json()
       })
-      .then((data) => setTeam(data))
+      .then((data) => {
+        // F-37 (Phase 6): phan hoi khong phai doi bong (rong / sai dang) -> bao "chua co du lieu" nhu 404
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
+          throw new Error('Đội bóng này chưa có dữ liệu chi tiết')
+        }
+        setTeam(data)
+      })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false))
   }, [teamId])
@@ -165,7 +171,12 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
 
           <TeamMatches teamId={teamId} teamName={team.name} onSelectMatch={onSelectMatch} />
 
-          {team.squad.length === 0 ? (
+          {/*
+            F-37 (Phase 6): API co the khong tra `squad` (thieu du lieu) - truoc day doc .length cua
+            undefined lam vo ca trang. Thieu du lieu va doi hinh rong deu hien cung thong bao
+            "chua co doi hinh" (nguon du lieu khong co), khong bia cau thu.
+          */}
+          {!Array.isArray(team.squad) || team.squad.length === 0 ? (
             <>
               <h3 className="h5 mb-3">{t('team_squad')}</h3>
               <div className="alert alert-secondary d-flex align-items-start gap-2">

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   API_BASE,
   endpointFor,
@@ -17,25 +17,13 @@ import Loading from "./components/Loading";
 import AuthPanel from "./components/AuthPanel";
 import MaintenanceScreen from "./components/MaintenanceScreen";
 import { applyAccent, savedAccent } from "./theme";
-import AdminUsers from "./components/AdminUsers";
-import FavoritesList from "./components/FavoritesList";
-import LeaderboardView from "./components/LeaderboardView";
-import MyPredictionsHistory from "./components/MyPredictionsHistory";
 import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
 import MatchReminders from "./components/MatchReminders";
-import PublicProfile from "./components/PublicProfile";
-import Messages from "./components/Messages";
 import { useDmUnread } from "./useDmUnread";
-import Forum from "./components/Forum";
 import ScorersTable from "./components/ScorersTable";
-import TeamDetail from "./components/TeamDetail";
-import MatchDetail from "./components/MatchDetail";
 import MatchList from "./components/MatchList";
 import PredictionsView from "./components/PredictionsView";
-import MiniLeague from "./components/MiniLeague";
-import Profile from "./components/Profile";
-import TodayMatches from "./components/TodayMatches";
 import FootballMark from "./components/FootballMark";
 import DisplayControls from "./components/DisplayControls";
 import TabStrip from "./components/TabStrip";
@@ -51,6 +39,24 @@ import ScrollTopButton from "./components/ScrollTopButton";
 import PullToRefresh from "./components/PullToRefresh";
 import SeasonBreak from "./components/SeasonBreak";
 import DataFreshness from "./components/DataFreshness";
+
+/*
+ * Phase 6 (6D): cac trang phu tai theo nhu cau (code-splitting). Trang chu (bang xep hang, lich,
+ * vua pha luoi, so sanh, du doan), header, thanh ty so, bao tri va dang nhap van nap ngay - chi cac
+ * trang mo khi nguoi dung bam vao moi tai them file JS cua rieng no (file tinh, khong goi backend).
+ */
+const AdminUsers = lazy(() => import("./components/AdminUsers"));
+const FavoritesList = lazy(() => import("./components/FavoritesList"));
+const LeaderboardView = lazy(() => import("./components/LeaderboardView"));
+const MyPredictionsHistory = lazy(() => import("./components/MyPredictionsHistory"));
+const PublicProfile = lazy(() => import("./components/PublicProfile"));
+const Messages = lazy(() => import("./components/Messages"));
+const Forum = lazy(() => import("./components/Forum"));
+const TeamDetail = lazy(() => import("./components/TeamDetail"));
+const MatchDetail = lazy(() => import("./components/MatchDetail"));
+const MiniLeague = lazy(() => import("./components/MiniLeague"));
+const Profile = lazy(() => import("./components/Profile"));
+const TodayMatches = lazy(() => import("./components/TodayMatches"));
 
 export default function App() {
   const [league, setLeague] = useState("PL");
@@ -130,10 +136,6 @@ export default function App() {
   // Vien truot trong thanh chon che do xem. Do lai khi doi tab HOAC doi ngon ngu
   // (nhan tieng Anh dai ngan khac tieng Viet -> nut rong khac -> vien phai chinh theo).
   const viewTabsRef = useSlidingIndicator(`${view}-${lang}`);
-
-  // So tran sap da ma chua du doan -> huy hieu tren tab "Du doan"
-  const { count: pendingPredictions, refresh: refreshPendingPredictions } =
-    usePendingPredictions(league, token);
 
   // Bootstrap 5.3 doi giao dien toi khi <html data-bs-theme="dark">
   useEffect(() => {
@@ -352,6 +354,11 @@ export default function App() {
   // va cac hook khai bao phia tren. Dung useEffect thi khi admin vua dang nhap / bao tri vua tat,
   // cac request do chay LUC CO VAN CON BAT -> nhan 503 gia, app hien loi du da duoc phep vao.
   useLayoutEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance]);
+
+  // So tran sap da ma chua du doan -> huy hieu tren tab "Du doan". Dat SAU khi co blockedByMaintenance
+  // (Phase 6): dang bi chan thi khong goi, het bi chan thi tu dem lai (khong doi logic bao tri).
+  const { count: pendingPredictions, refresh: refreshPendingPredictions } =
+    usePendingPredictions(league, token, blockedByMaintenance);
 
   /*
    * Tai du lieu view (BXH / lich / ket qua / vua pha luoi / du doan).
@@ -711,7 +718,7 @@ export default function App() {
    *   dung trang dang doc do, y het khi xem ho so nguoi khac
    */
   const renderMyProfile = (onBack) => (
-    <Profile
+    <Suspense fallback={<Loading />}><Profile
       token={token}
       userEmail={userEmail}
       hasPassword={hasPassword}
@@ -730,7 +737,7 @@ export default function App() {
         closeAllPages();
         setShowMiniLeague(true);
       }}
-    />
+    /></Suspense>
   );
 
   return (
@@ -1010,63 +1017,63 @@ export default function App() {
             selectedUserId === userId ? (
               renderMyProfile(() => setSelectedUserId(null))
             ) : (
-              <PublicProfile
+              <Suspense fallback={<Loading />}><PublicProfile
                 userId={selectedUserId}
                 token={token}
                 onBack={() => setSelectedUserId(null)}
                 onMessage={openMessages}
-              />
+              /></Suspense>
             )
           ) : selectedTeamId != null ? (
-            <TeamDetail
+            <Suspense fallback={<Loading />}><TeamDetail
               teamId={selectedTeamId}
               onBack={() => setSelectedTeamId(null)}
               token={token}
               favorites={favorites}
               onFavoritesChange={() => refreshFavorites(token)}
               onSelectMatch={goToMatch}
-            />
+            /></Suspense>
           ) : selectedMatchId != null ? (
-            <MatchDetail
+            <Suspense fallback={<Loading />}><MatchDetail
               matchId={selectedMatchId}
               onBack={() => setSelectedMatchId(null)}
               token={token}
-            />
+            /></Suspense>
           ) : showFavorites ? (
-            <FavoritesList
+            <Suspense fallback={<Loading />}><FavoritesList
               favorites={favorites}
               onSelectTeam={goToTeam}
               onBack={() => setShowFavorites(false)}
-            />
+            /></Suspense>
           ) : showAdmin ? (
-            <AdminUsers
+            <Suspense fallback={<Loading />}><AdminUsers
               token={token}
               currentEmail={userEmail}
               onBack={() => setShowAdmin(false)}
-            />
+            /></Suspense>
           ) : showLeaderboard ? (
-            <LeaderboardView
+            <Suspense fallback={<Loading />}><LeaderboardView
               token={token}
               myName={displayName}
               onSelectUser={goToUser}
               onBack={() => setShowLeaderboard(false)}
-            />
+            /></Suspense>
           ) : showMyPredictions ? (
-            <MyPredictionsHistory
+            <Suspense fallback={<Loading />}><MyPredictionsHistory
               token={token}
               onBack={() => setShowMyPredictions(false)}
-            />
+            /></Suspense>
           ) : showMessages ? (
-            <Messages
+            <Suspense fallback={<Loading />}><Messages
               token={token}
               myName={displayName}
               myAvatar={avatarUrl}
               initialUser={dmInitialUser}
               onBack={() => { setShowMessages(false); dmUnread.refresh(); }}
               onSelectUser={goToUser}
-            />
+            /></Suspense>
           ) : showForum ? (
-            <Forum
+            <Suspense fallback={<Loading />}><Forum
               token={token}
               myName={displayName}
               myAvatar={avatarUrl}
@@ -1076,18 +1083,18 @@ export default function App() {
               onClearFocus={() => setFocusPostId(null)}
               onBack={() => setShowForum(false)}
               onSelectUser={goToUser}
-            />
+            /></Suspense>
           ) : showMiniLeague ? (
-            <MiniLeague token={token} onBack={() => setShowMiniLeague(false)}
-              onSelectUser={goToUser} myUserId={userId} />
+            <Suspense fallback={<Loading />}><MiniLeague token={token} onBack={() => setShowMiniLeague(false)}
+              onSelectUser={goToUser} myUserId={userId} /></Suspense>
           ) : showProfile ? (
             renderMyProfile(() => setShowProfile(false))
           ) : showToday ? (
-            <TodayMatches
+            <Suspense fallback={<Loading />}><TodayMatches
               onBack={() => setShowToday(false)}
               onSelectMatch={goToMatch}
               favorites={favorites}
-            />
+            /></Suspense>
           ) : (
             <>
               {/* Chon giai: moi nut mang data-league -> mau rieng cua giai (L3), khong theo accent */}
@@ -1241,7 +1248,13 @@ export default function App() {
           )}
 
           <footer className="ft-footer mt-5 pt-4 border-top">
-            © {new Date().getFullYear()} Football Stats Tracker
+            {/* F-38: man hinh < 1400px mo tuong 3D tu day (nut noi chi hien khi co le trong) */}
+            <button type="button" className="ft-footer-statue" aria-haspopup="dialog"
+              onClick={() => window.dispatchEvent(new Event("ft-open-statue"))}>
+              <Icon name="trophy" size={16} />
+              {t("statue_open")}
+            </button>
+            <div>© {new Date().getFullYear()} Football Stats Tracker</div>
           </footer>
         </main>
 

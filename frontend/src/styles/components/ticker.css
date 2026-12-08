@@ -322,10 +322,3 @@
     animation: none;
   }
 }
-
-/* Nhip nhay cua nhan "TRUC TIEP" trong bang xep hang (.ft-standings-live) */
-@keyframes ft-ticker-blink {
-  50% {
-    opacity: 0.25;
-  }
-}

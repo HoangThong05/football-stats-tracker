@@ -175,6 +175,32 @@ export default function CompareTeams({ rows, onSelectTeam }) {
               </span>
             </div>
           </div>
+          {/*
+            Phase 6: gia tri that cua tung truc - truoc day chi xem duoc bang ro chuot vao dinh (tooltip
+            <title>), man hinh cam ung va ban phim khong toi duoc. So lieu y het tooltip (radar.build).
+          */}
+          <details className="ft-radar-values">
+            <summary>{t('radar_values')}</summary>
+            <table className="table table-sm mb-0">
+              <caption className="visually-hidden">{t('radar_title')}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{t('compare_metric_col')}</th>
+                  <th scope="col" className="text-end">{shortTeamName(teamA.teamName)}</th>
+                  <th scope="col" className="text-end">{shortTeamName(teamB.teamName)}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {radar.axes.map((axis, i) => (
+                  <tr key={axis.key}>
+                    <th scope="row">{axis.label}</th>
+                    <td className="text-end ft-num">{radarA.raw[i]}</td>
+                    <td className="text-end ft-num">{radarB.raw[i]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
           <p className="ft-legend text-secondary mb-0 mt-1">{t('radar_note')}</p>
         </div>
       )}

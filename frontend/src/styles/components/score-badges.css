@@ -23,14 +23,16 @@
 }
 
 /* ---------- The tran dau ---------- */
+/* Dinh nghia DUY NHAT (Phase 6, C-02): truoc day features/community.css dinh nghia lai cung ten va
+   ban do (scale 0.94) la ban co hieu luc - giu nguyen gia tri do. */
 @keyframes ft-pop-in {
   from {
-    transform: scale(0.85);
     opacity: 0;
+    transform: scale(0.94);
   }
   to {
-    transform: scale(1);
     opacity: 1;
+    transform: scale(1);
   }
 }
 

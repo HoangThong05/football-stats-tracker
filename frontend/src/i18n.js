@@ -541,6 +541,8 @@ export const translations = {
     matches_matchday_prefix: '· Vòng',
     matchday_label: 'Vòng',
     matches_vs: 'VS',
+    // Phase 6
+    radar_values: 'Xem số liệu từng trục',
     // Phase 5: cong dong / phong / tin nhan
     ml_board_caption: 'Bảng điểm phòng {name}',
     forum_remove_media: 'Bỏ ảnh/video đính kèm',
@@ -1216,6 +1218,8 @@ export const translations = {
     matches_matchday_prefix: '· Matchday',
     matchday_label: 'Matchday',
     matches_vs: 'VS',
+    // Phase 6
+    radar_values: 'Show values per axis',
     // Phase 5: cong dong / phong / tin nhan
     ml_board_caption: 'Room standings: {name}',
     forum_remove_media: 'Remove attachment',

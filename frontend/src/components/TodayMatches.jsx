@@ -149,7 +149,9 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
                         key={`mine-${m.id}`}
                         className="list-group-item ft-match-row py-3"
                         role="button"
+                        tabIndex={0}
                         onClick={() => onSelectMatch(m.id)}
+                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
                       >
                         <small className="text-secondary ft-num">
                           {timeOf(m.utcDate)}
@@ -191,7 +193,9 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
                       key={m.id}
                       className="list-group-item ft-match-row py-3"
                       role="button"
+                      tabIndex={0}
                       onClick={() => onSelectMatch(m.id)}
+                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
                     >
                       <small className="text-secondary ft-num">
                         {mine && <span className="ft-day-star" title={t('today_my_teams')}>★</span>}

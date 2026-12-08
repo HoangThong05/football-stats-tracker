@@ -131,13 +131,14 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
         </div>
         <div className="ft-card table-responsive">
           <table className="table table-hover align-middle">
+            <caption className="visually-hidden">{t('admin_title')}</caption>
             <thead>
               <tr>
-                <th>{t('admin_col_id')}</th>
-                <th>{t('admin_col_email')}</th>
-                <th>{t('admin_col_role')}</th>
-                <th>{t('admin_col_created')}</th>
-                <th className="text-end">{t('admin_col_action')}</th>
+                <th scope="col">{t('admin_col_id')}</th>
+                <th scope="col">{t('admin_col_email')}</th>
+                <th scope="col">{t('admin_col_role')}</th>
+                <th scope="col">{t('admin_col_created')}</th>
+                <th scope="col" className="text-end">{t('admin_col_action')}</th>
               </tr>
             </thead>
             <tbody className="ft-stagger">

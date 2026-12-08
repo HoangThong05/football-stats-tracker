@@ -19,7 +19,13 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch }) {
     fetch(`${API_BASE}/teams/${teamId}/matches`)
       .then((res) => (res.ok ? res.json() : { recent: [], upcoming: [] }))
       .then((d) => {
-        if (!cancelled) setData(d)
+        // F-37 (Phase 6): thieu truong / sai dang -> coi nhu khong co tran (khong lam vo trang doi)
+        if (!cancelled) {
+          setData({
+            recent: Array.isArray(d?.recent) ? d.recent : [],
+            upcoming: Array.isArray(d?.upcoming) ? d.upcoming : [],
+          })
+        }
       })
       .catch(() => {})
     return () => {
@@ -51,7 +57,9 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch }) {
         key={m.id}
         className="list-group-item d-flex align-items-center gap-2 py-2"
         role="button"
+        tabIndex={0}
         onClick={() => onSelectMatch(m.id)}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
       >
         <small className="text-secondary ft-num flex-shrink-0" style={{ minWidth: 88 }}>
           {when(m.utcDate)}
