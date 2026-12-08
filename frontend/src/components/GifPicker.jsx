@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { trendingGifs, searchGifs } from '../giphy'
 import { uploadFromUrl } from '../cloudinary'
 import { useTranslation } from '../i18n'
+import { useDialogA11y } from '../useDialogA11y'
+import { Icon } from './icons'
 
 /**
  * O chon GIF kieu Messenger: go tu khoa -> luoi GIF; mac dinh hien trending.
@@ -18,6 +20,7 @@ export default function GifPicker({ onPick, onClose }) {
   const [items, setItems] = useState(null) // null = dang tai
   const [error, setError] = useState(false)
   const [uploadingId, setUploadingId] = useState(null)
+  const dialogRef = useDialogA11y({ onClose, initialFocus: 'input' })
 
   // Cho go xong (350ms) moi goi - tiet kiem luot API. Trong rong -> trending.
   useEffect(() => {
@@ -48,7 +51,8 @@ export default function GifPicker({ onPick, onClose }) {
 
   return (
     <div className="ft-gif-overlay" onClick={onClose}>
-      <div className="ft-gif-panel" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div ref={dialogRef} className="ft-gif-panel ft-dialog-in" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
+        aria-label={t('gif_search_placeholder')}>
         <div className="ft-gif-head">
           <input
             className="form-control form-control-sm"
@@ -57,7 +61,9 @@ export default function GifPicker({ onPick, onClose }) {
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="ft-gif-close" aria-label="X" onClick={onClose}>✕</button>
+          <button type="button" className="ft-gif-close" aria-label={t('modal_close')} onClick={onClose}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
 
         <div className="ft-gif-grid">

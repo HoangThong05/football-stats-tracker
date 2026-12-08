@@ -4,6 +4,8 @@ import { REACTION_EMOJI } from '../constants'
 import { useTranslation } from '../i18n'
 import Avatar from './Avatar'
 import Loading from './Loading'
+import { useDialogA11y } from '../useDialogA11y'
+import { Icon } from './icons'
 
 /**
  * Hop "ai da tha cam xuc" kieu Facebook: mo khi bam vao phan tom tat cam xuc.
@@ -19,6 +21,7 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
   const { t } = useTranslation()
   const [reactors, setReactors] = useState(null)
   const [tab, setTab] = useState('ALL')
+  const dialogRef = useDialogA11y({ onClose })
 
   useEffect(() => {
     fetch(`${API_BASE}/forum/${kind}/${id}/reactions`, { headers: authHeaders(token) })
@@ -41,7 +44,8 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
 
   return (
     <div className="ft-reactors-overlay" onClick={onClose}>
-      <div className="ft-reactors" onClick={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} className="ft-reactors ft-dialog-in" onClick={(e) => e.stopPropagation()}
+        role="dialog" aria-modal="true" aria-label={t('reactors_title')}>
         <div className="ft-reactors-head">
           <div className="ft-reactors-tabs">
             <button type="button" className={`ft-reactors-tab ${tab === 'ALL' ? 'active' : ''}`}
@@ -55,7 +59,9 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
               </button>
             ))}
           </div>
-          <button type="button" className="ft-reactors-close" onClick={onClose} aria-label="X">✕</button>
+          <button type="button" className="ft-reactors-close" onClick={onClose} aria-label={t('modal_close')}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
 
         <div className="ft-reactors-list">

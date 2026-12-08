@@ -36,7 +36,11 @@ import PredictionsView from "./components/PredictionsView";
 import MiniLeague from "./components/MiniLeague";
 import Profile from "./components/Profile";
 import TodayMatches from "./components/TodayMatches";
-import Football3D from "./components/Football3D";
+import FootballMark from "./components/FootballMark";
+import DisplayControls from "./components/DisplayControls";
+import TabStrip from "./components/TabStrip";
+import { Icon } from "./components/icons";
+import { handleMenuKeys } from "./ui/menuKeys";
 import StatueDrawer from "./components/StatueDrawer";
 import Modal from "./components/Modal";
 import PitchBackdrop from "./components/PitchBackdrop";
@@ -141,6 +145,8 @@ export default function App() {
 
   useEffect(() => {
     localStorage.setItem("ft_lang", lang);
+    // Trinh doc man hinh / tach tu / dau tieng Viet doc theo <html lang> (F-25)
+    document.documentElement.lang = lang;
   }, [lang]);
 
   // Navbar do bong sau hon khi cuon trang xuong, cho cam giac "noi" tren noi dung
@@ -599,6 +605,101 @@ export default function App() {
     setSelectedMatchId(matchId);
   };
 
+  /*
+   * Muc dang mo tren thanh dieu huong chinh. CHI SUY RA tu cac co hien trang san co, theo
+   * DUNG thu tu uu tien cua khoi hien noi dung ben duoi (ho so/doi/tran/... de len truoc) -
+   * khong them state moi, khong doi cach chuyen trang.
+   */
+  const activeNav =
+    selectedUserId != null || selectedTeamId != null || selectedMatchId != null ||
+    showFavorites || showAdmin
+      ? null
+      : showLeaderboard
+        ? "leaderboard"
+        : showMyPredictions || showMessages
+          ? null
+          : showForum
+            ? "forum"
+            : showMiniLeague
+              ? "mini"
+              : showProfile
+                ? null
+                : showToday
+                  ? "today"
+                  : null;
+
+  // Trang chu du lieu (khong mo trang con nao) hoac trang Hom nay -> khung noi dung rong
+  const onHomeViews =
+    selectedUserId == null && selectedTeamId == null && selectedMatchId == null &&
+    !showFavorites && !showAdmin && !showLeaderboard && !showMyPredictions &&
+    !showMessages && !showForum && !showMiniLeague && !showProfile && !showToday;
+  const wideLayout = onHomeViews || activeNav === "today";
+
+  // Bon trang chinh: handler giu nguyen y het cac nut cu
+  const primaryNav = [
+    {
+      key: "today",
+      icon: "today",
+      label: t("nav_today"),
+      onClick: () => {
+        closeAllPages();
+        setShowToday(true);
+      },
+    },
+    {
+      key: "leaderboard",
+      icon: "trophy",
+      label: t("nav_leaderboard"),
+      onClick: () => {
+        closeAllPages();
+        setShowLeaderboard(true);
+      },
+    },
+    {
+      key: "mini",
+      icon: "shield",
+      label: t("nav_mini_league"),
+      onClick: () => {
+        closeAllPages();
+        setShowMiniLeague(true);
+      },
+    },
+    {
+      key: "forum",
+      icon: "community",
+      label: t("nav_forum"),
+      badge: forumUnread.count,
+      onClick: () => {
+        closeAllPages();
+        setShowForum(true);
+        // Mo ra la coi nhu da xem - so tat ngay, khong doi tai xong
+        forumUnread.markSeen();
+      },
+    },
+  ];
+
+  /* variant "bar": nam tren hang dinh (man hinh rong); "row": hang rieng ben duoi (man hinh hep).
+     Hai ban khong bao gio cung hien - CSS an mot ban bang display:none. */
+  const renderPrimaryNav = (variant) => (
+    <ul className={`ft-pnav ft-pnav-${variant}`}>
+      {primaryNav.map((item) => (
+        <li key={item.key}>
+          <button
+            type="button"
+            className={activeNav === item.key ? "ft-pnav-btn active" : "ft-pnav-btn"}
+            aria-current={activeNav === item.key ? "page" : undefined}
+            data-nav={item.key}
+            onClick={item.onClick}
+          >
+            <Icon name={item.icon} size={18} />
+            <span className="ft-pnav-label">{item.label}</span>
+            {item.badge > 0 && <span className="ft-tab-badge">{item.badge}</span>}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+
   const currentLeague = LEAGUES.find((l) => l.code === league);
   // Vd 2025 -> "2025/26"
   const formatSeasonRange = (startYear) => `${startYear}/${String(startYear + 1).slice(2)}`;
@@ -660,240 +761,215 @@ export default function App() {
 
         {/* Dem nguoc bao truoc khi phu kin - cho nguoi dang thao tac kip hoan tat */}
         {inMaintGrace && (
-          <div className="ft-maint-grace">⚠️ {t("maint_grace").replace("{s}", graceLeft)}</div>
+          <div className="ft-maint-grace" role="status">
+            <Icon name="alert" size={17} />
+            <span>{t("maint_grace").replace("{s}", graceLeft)}</span>
+          </div>
         )}
 
         {/* Dai canh bao cho ADMIN khi dang bat bao tri (admin van dung app binh thuong) */}
         {maintenance.enabled && userRole === "ADMIN" && (
-          <div className="ft-maint-adminbar">🛠️ {t("maint_admin_active")}</div>
+          <div className="ft-maint-adminbar">
+            <Icon name="wrench" size={16} />
+            <span>{t("maint_admin_active")}</span>
+          </div>
         )}
 
         {/* Banner thong bao he thong moi nhat - noi bat, chay ngang dau trang, tat duoc */}
         {showAnnBanner && (
           <div className="ft-ann-banner">
+            <Icon name="megaphone" size={18} className="ft-ann-icon" />
             <div className="ft-ann-marquee">
               <span className="ft-ann-marquee-text">
-                📢 <strong>{latestAnn.title}</strong>
+                <strong>{latestAnn.title}</strong>
                 {latestAnn.body ? ` — ${latestAnn.body}` : ""}
               </span>
             </div>
-            <button type="button" className="ft-ann-banner-x" onClick={dismissAnn} aria-label="X">
-              ✕
+            <button type="button" className="ft-ann-banner-x" onClick={dismissAnn}
+              aria-label={t("ann_dismiss")} title={t("ann_dismiss")}>
+              <Icon name="close" size={16} />
             </button>
           </div>
         )}
 
-        {/* ===== Thanh dieu huong ===== */}
+        {/* ===== Thanh dieu huong =====
+            Hang DINH (sticky) chi gom thuong hieu + nut dieu khien, de tren dien thoai no con
+            ~56px. Bon trang chinh nam ngay tren hang (man hinh rong) hoac tren mot hang rieng
+            KHONG dinh ngay ben duoi (man hinh hep) - van thay ngay, khong phai mo menu.
+            navbarRef do DUNG phan dinh -> --ft-navbar-h cho tieu de bang dinh. */}
         <nav
           ref={navbarRef}
-          className={
-            scrolled ? "ft-navbar py-2 scrolled" : "ft-navbar py-2"
-          }
+          className={scrolled ? "ft-navbar scrolled" : "ft-navbar"}
+          aria-label={t("nav_main_label")}
         >
-          <div className="container" style={{ maxWidth: 960 }}>
-            {/*
-             * Hai ben ro rang: BEN TRAI la moi thu thuoc ve trang web (thuong hieu,
-             * cac trang con, tuy chon hien thi), BEN PHAI chi danh cho tai khoan.
-             * Nut cung nhom duoc gop thanh mot cum lien mach de bot vien vun vat.
-             */}
-            <div className="ft-navbar-row">
-              <div className="ft-navbar-left">
-                <div className="ft-navbar-brand d-flex align-items-center gap-2">
-                  <span className="ft-ball">
-                    <Football3D size={26} />
-                  </span>
-                  <div className="ft-brand-text">
-                    <div className="ft-brand">Football Stats Tracker</div>
-                    <div className="ft-brand-sub">{t("app_subtitle")}</div>
-                  </div>
+          <div className="ft-container ft-navbar-row">
+            <div className="ft-navbar-brand">
+              <span className="ft-ball">
+                <FootballMark size={30} />
+              </span>
+              <div className="ft-brand-text">
+                <div className="ft-brand">
+                  <span className="ft-brand-l1">Football Stats</span>{" "}
+                  <span className="ft-brand-l2">Tracker</span>
                 </div>
-
-                {/* Cum 1: cac trang con */}
-                <div className="ft-nav-group ft-nav-tabs">
-                  <button
-                    className="ft-nav-btn"
-                    onClick={() => {
-                      closeAllPages();
-                      setShowToday(true);
-                    }}
-                  >
-                    {t("nav_today")}
-                  </button>
-                  <button
-                    className="ft-nav-btn"
-                    onClick={() => {
-                      closeAllPages();
-                      setShowLeaderboard(true);
-                    }}
-                  >
-                    {t("nav_leaderboard")}
-                  </button>
-                  <button
-                    className="ft-nav-btn"
-                    onClick={() => {
-                      closeAllPages();
-                      setShowMiniLeague(true);
-                    }}
-                  >
-                    {t("nav_mini_league")}
-                  </button>
-                  <button
-                    className="ft-nav-btn"
-                    onClick={() => {
-                      closeAllPages();
-                      setShowForum(true);
-                      // Mo ra la coi nhu da xem - so tat ngay, khong doi tai xong
-                      forumUnread.markSeen();
-                    }}
-                  >
-                    {t("nav_forum")}
-                    {forumUnread.count > 0 && (
-                      <span className="ft-tab-badge">{forumUnread.count}</span>
-                    )}
-                  </button>
-                </div>
-
-                {/* Cum 2: tuy chon hien thi (ngon ngu + sang/toi) */}
-                <div className="ft-nav-group">
-                  <button
-                    className="ft-nav-btn"
-                    onClick={() => setLang((l) => (l === "vi" ? "en" : "vi"))}
-                    title={t("lang_toggle_title")}
-                  >
-                    {lang === "vi" ? "🇻🇳 VI" : "🇬🇧 EN"}
-                  </button>
-                  <button
-                    className="ft-nav-btn ft-nav-btn-icon"
-                    onClick={() =>
-                      setTheme((th) => (th === "dark" ? "light" : "dark"))
-                    }
-                    title={t("theme_toggle_title")}
-                  >
-                    {theme === "dark" ? "☀️" : "🌙"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="ft-navbar-right">
-                {/* Nhac tran cua doi dang theo doi - thay cho email nhac tran */}
-                <MatchReminders token={token} myUserId={userId} onSelectMatch={goToMatch}
-                  onSelectUser={goToUser} onSelectPost={goToPost} />
-                {userEmail ? (
-                  <div
-                    className="ft-user-menu"
-                    tabIndex={-1}
-                    onBlur={(e) => {
-                      if (!e.currentTarget.contains(e.relatedTarget)) {
-                        setShowUserMenu(false);
-                      }
-                    }}
-                  >
-                    {/*
-                     * Email dai lam phinh ca thanh nav -> chi hien avatar o day,
-                     * dia chi day du nam trong dau muc cua menu khi mo ra.
-                     */}
-                    <button
-                      className="ft-user-btn"
-                      style={{ position: "relative" }}
-                      onClick={() => setShowUserMenu((v) => !v)}
-                      title={userEmail}
-                    >
-                      <span className="ft-user-avatar" style={{ position: "relative" }}>
-                        {avatarUrl ? (
-                          <img src={avatarUrl} alt="" width="26" height="26" />
-                        ) : (
-                          userEmail.charAt(0).toUpperCase()
-                        )}
-                        {/* Cham xanh khi minh dang online (an neu tat trong cai dat) */}
-                        {myStatusOn && <span className="ft-online-dot ft-user-online" />}
-                      </span>
-                      {/* Cham do khi co tin nhan chua doc - thay cho nut Tin nhan rieng */}
-                      {dmUnread.count > 0 && <span className="ft-user-dot" />}
-                      {userRole === "ADMIN" && (
-                        <span className="ft-user-role">ADMIN</span>
-                      )}
-                      <span className="ft-user-caret">▾</span>
-                    </button>
-
-                    {showUserMenu && (
-                      <div className="ft-user-menu-panel ft-fade">
-                        <div className="ft-user-menu-header" title={userEmail}>
-                          {userEmail}
-                        </div>
-                        <button
-                          className="ft-user-menu-item"
-                          onClick={() => {
-                            setShowUserMenu(false);
-                            openMessages();
-                          }}
-                        >
-                          ✉️ {t("dm_nav")}
-                          {dmUnread.count > 0 && (
-                            <span className="ft-tab-badge ms-2">{dmUnread.count}</span>
-                          )}
-                        </button>
-                        <button
-                          className="ft-user-menu-item"
-                          onClick={() => {
-                            closeAllPages();
-                            setShowProfile(true);
-                          }}
-                        >
-                          {t("nav_profile")}
-                        </button>
-                        <button
-                          className="ft-user-menu-item"
-                          onClick={() => {
-                            closeAllPages();
-                            setShowFavorites(true);
-                          }}
-                        >
-                          {t("nav_favorites")} ({favorites.length})
-                        </button>
-                        <button
-                          className="ft-user-menu-item"
-                          onClick={() => {
-                            closeAllPages();
-                            setShowMyPredictions(true);
-                          }}
-                        >
-                          {t("nav_history")}
-                        </button>
-                        {userRole === "ADMIN" && (
-                          <button
-                            className="ft-user-menu-item"
-                            onClick={() => {
-                              closeAllPages();
-                              setShowAdmin(true);
-                            }}
-                          >
-                            {t("nav_admin")}
-                          </button>
-                        )}
-                        <div className="ft-user-menu-divider" />
-                        <button
-                          className="ft-user-menu-item ft-user-menu-item-danger"
-                          onClick={() => {
-                            setShowUserMenu(false);
-                            handleLogout();
-                          }}
-                        >
-                          {t("nav_logout")}
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <button
-                    className="btn btn-nav-solid btn-sm"
-                    onClick={() => setShowAuthForm((v) => !v)}
-                  >
-                    {t("nav_login")}
-                  </button>
-                )}
+                <div className="ft-brand-sub">{t("app_subtitle")}</div>
               </div>
             </div>
+
+            {renderPrimaryNav("bar")}
+
+            <div className="ft-navbar-tools">
+              <DisplayControls lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} />
+              <span className="ft-navbar-sep" aria-hidden="true" />
+              {/* Nhac tran cua doi dang theo doi - thay cho email nhac tran */}
+              <MatchReminders token={token} myUserId={userId} onSelectMatch={goToMatch}
+                onSelectUser={goToUser} onSelectPost={goToPost} />
+              {userEmail ? (
+                <div
+                  className="ft-user-menu"
+                  tabIndex={-1}
+                  onBlur={(e) => {
+                    if (!e.currentTarget.contains(e.relatedTarget)) {
+                      setShowUserMenu(false);
+                    }
+                  }}
+                  onKeyDown={(e) =>
+                    handleMenuKeys(e, {
+                      open: showUserMenu,
+                      close: () => setShowUserMenu(false),
+                      trigger: e.currentTarget.querySelector(".ft-user-btn"),
+                      panel: e.currentTarget.querySelector(".ft-user-menu-panel"),
+                    })
+                  }
+                >
+                  {/*
+                   * Email dai lam phinh ca thanh nav -> chi hien avatar o day,
+                   * dia chi day du nam trong dau muc cua menu khi mo ra.
+                   */}
+                  <button
+                    type="button"
+                    className="ft-user-btn"
+                    onClick={() => setShowUserMenu((v) => !v)}
+                    title={userEmail}
+                    aria-label={`${t("account_menu")}: ${userEmail}`}
+                    aria-expanded={showUserMenu}
+                    aria-controls="ft-account-menu"
+                  >
+                    <span className="ft-user-avatar">
+                      {avatarUrl ? (
+                        <img src={avatarUrl} alt="" width="30" height="30" />
+                      ) : (
+                        userEmail.charAt(0).toUpperCase()
+                      )}
+                      {/* Cham xanh khi minh dang online (an neu tat trong cai dat) */}
+                      {myStatusOn && <span className="ft-online-dot ft-user-online" />}
+                      {/* Cham do khi co tin nhan chua doc - thay cho nut Tin nhan rieng */}
+                      {dmUnread.count > 0 && <span className="ft-user-dot" />}
+                    </span>
+                    {userRole === "ADMIN" && (
+                      <span className="ft-user-role">ADMIN</span>
+                    )}
+                    <Icon name="chevron-down" size={14} className="ft-user-caret" />
+                  </button>
+
+                  {showUserMenu && (
+                    <div id="ft-account-menu" className="ft-user-menu-panel ft-fade">
+                      <div className="ft-user-menu-header" title={userEmail}>
+                        {userEmail}
+                      </div>
+                      <button
+                        type="button"
+                        className="ft-user-menu-item"
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          openMessages();
+                        }}
+                      >
+                        <Icon name="mail" size={17} />
+                        <span>{t("dm_nav")}</span>
+                        {dmUnread.count > 0 && (
+                          <span className="ft-tab-badge ms-auto">{dmUnread.count}</span>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        className="ft-user-menu-item"
+                        onClick={() => {
+                          closeAllPages();
+                          setShowProfile(true);
+                        }}
+                      >
+                        <Icon name="user" size={17} />
+                        <span>{t("nav_profile")}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ft-user-menu-item"
+                        onClick={() => {
+                          closeAllPages();
+                          setShowFavorites(true);
+                        }}
+                      >
+                        <Icon name="star" size={17} />
+                        <span>{t("nav_favorites")}</span>
+                        <span className="ft-user-menu-count ms-auto">{favorites.length}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="ft-user-menu-item"
+                        onClick={() => {
+                          closeAllPages();
+                          setShowMyPredictions(true);
+                        }}
+                      >
+                        <Icon name="history" size={17} />
+                        <span>{t("nav_history")}</span>
+                      </button>
+                      {userRole === "ADMIN" && (
+                        <button
+                          type="button"
+                          className="ft-user-menu-item"
+                          onClick={() => {
+                            closeAllPages();
+                            setShowAdmin(true);
+                          }}
+                        >
+                          <Icon name="admin" size={17} />
+                          <span>{t("nav_admin")}</span>
+                        </button>
+                      )}
+                      <div className="ft-user-menu-divider" />
+                      <button
+                        type="button"
+                        className="ft-user-menu-item ft-user-menu-item-danger"
+                        onClick={() => {
+                          setShowUserMenu(false);
+                          handleLogout();
+                        }}
+                      >
+                        <Icon name="logout" size={17} />
+                        <span>{t("nav_logout")}</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="ft-login-btn"
+                  onClick={() => setShowAuthForm((v) => !v)}
+                >
+                  <Icon name="user" size={17} />
+                  <span>{t("nav_login")}</span>
+                </button>
+              )}
+            </div>
           </div>
+        </nav>
+
+        {/* Hang dieu huong thu hai cho man hinh hep (KHONG dinh). Man hinh rong da co ban tren hang dinh. */}
+        <nav className="ft-subnav" aria-label={t("nav_main_label")}>
+          <div className="ft-container">{renderPrimaryNav("row")}</div>
         </nav>
 
         {/* Dan ngay duoi navbar, khong co khe ho - navbar da bo mb-4 de nhuong cho.
@@ -901,10 +977,20 @@ export default function App() {
             nho mt-4 cua khoi noi dung ben duoi. */}
         <LiveTicker onSelectMatch={goToMatch} />
 
-        <div className="container mt-4 pb-4" style={{ maxWidth: 960 }}>
+        {/* Trang du lieu (BXH, lich, ket qua, vua pha luoi, so sanh, du doan, Hom nay) duoc rong
+            theo man hinh; cac trang doc/nhap lieu (dien dan, tin nhan, ho so...) giu khung 960px
+            nhu cu de dong chu khong dai qua. Chi doi be rong, khong doi noi dung. */}
+        <main
+          id="ft-main"
+          className={
+            wideLayout
+              ? "container ft-container ft-main mt-4 pb-4"
+              : "container ft-container ft-main ft-main-narrow mt-4 pb-4"
+          }
+        >
           {sessionExpired && !userEmail && (
             <div className="alert alert-warning d-flex align-items-center gap-2 ft-fade">
-              <span style={{ fontSize: "1.2rem" }}>🔒</span>
+              <Icon name="lock" size={20} />
               <span className="flex-grow-1">{t("session_expired")}</span>
               <button
                 className="btn btn-sm btn-primary"
@@ -1004,29 +1090,40 @@ export default function App() {
             />
           ) : (
             <>
-              <div className="ft-league-tabs mb-3">
+              {/* Chon giai: moi nut mang data-league -> mau rieng cua giai (L3), khong theo accent */}
+              <TabStrip
+                className="ft-league-tabs ft-comp-tabs"
+                activeKey={league}
+                label={t("league_tabs_label")}
+              >
                 {LEAGUES.map((l) => (
                   <button
+                    type="button"
                     key={l.code}
                     data-league={l.code}
-                    className={
-                      l.code === league ? "btn btn-sm active" : "btn btn-sm"
-                    }
+                    className={l.code === league ? "ft-comp-tab active" : "ft-comp-tab"}
+                    aria-pressed={l.code === league}
                     onClick={() => changeLeague(l.code)}
                   >
+                    <span className="ft-comp-dot" aria-hidden="true" />
                     {l.name}
                   </button>
                 ))}
-              </div>
+              </TabStrip>
 
-              <div className="d-flex align-items-center flex-wrap gap-2 mb-4">
-                <div className="ft-view-tabs" ref={viewTabsRef}>
+              <div className="ft-view-bar">
+                <TabStrip
+                  className="ft-view-tabs"
+                  innerRef={viewTabsRef}
+                  activeKey={view}
+                  label={t("view_tabs_label")}
+                >
                   {VIEWS.map((v) => (
                     <button
+                      type="button"
                       key={v.key}
-                      className={
-                        v.key === view ? "btn btn-sm active" : "btn btn-sm"
-                      }
+                      className={v.key === view ? "ft-vtab active" : "ft-vtab"}
+                      aria-pressed={v.key === view}
                       onClick={() => setView(v.key)}
                     >
                       {t(v.nameKey)}
@@ -1041,23 +1138,28 @@ export default function App() {
                       )}
                     </button>
                   ))}
-                </div>
+                </TabStrip>
                 {autoSeasonYear != null &&
                   (view === "standings" || view === "scorers" || view === "compare") && (
-                  <select
-                    className="ft-season-badge"
-                    value={season ?? ""}
-                    onChange={(e) =>
-                      setSeason(e.target.value ? Number(e.target.value) : null)
-                    }
-                    title={t("season_label_prefix")}
-                  >
-                    <option value="">
-                      🗓 {formatSeasonRange(autoSeasonYear)} ({t("season_current_suffix")})
-                    </option>
-                    <option value={autoSeasonYear - 1}>{formatSeasonRange(autoSeasonYear - 1)}</option>
-                    <option value={autoSeasonYear - 2}>{formatSeasonRange(autoSeasonYear - 2)}</option>
-                  </select>
+                  <label className="ft-season-select">
+                    <Icon name="calendar" size={16} />
+                    <span className="visually-hidden">{t("season_label_prefix")}</span>
+                    <select
+                      className="ft-season-badge"
+                      value={season ?? ""}
+                      onChange={(e) =>
+                        setSeason(e.target.value ? Number(e.target.value) : null)
+                      }
+                      title={t("season_label_prefix")}
+                    >
+                      <option value="">
+                        {formatSeasonRange(autoSeasonYear)} ({t("season_current_suffix")})
+                      </option>
+                      <option value={autoSeasonYear - 1}>{formatSeasonRange(autoSeasonYear - 1)}</option>
+                      <option value={autoSeasonYear - 2}>{formatSeasonRange(autoSeasonYear - 2)}</option>
+                    </select>
+                    <Icon name="chevron-down" size={14} className="ft-season-caret" />
+                  </label>
                 )}
               </div>
 
@@ -1070,16 +1172,17 @@ export default function App() {
 
               {showLoading && <Loading />}
               {showLoading && slowLoading && (
-                <div className="text-center text-secondary small mt-2 ft-fade">
-                  Đang tải… chờ xíu nhé ⚽
-                  <div className="mt-1" style={{ opacity: 0.75 }}>
-                    Lần đầu máy chủ khởi động có thể hơi lâu một chút.
-                  </div>
+                <div className="ft-loading-note ft-fade" role="status">
+                  <span className="ft-loading-note-title">{t("loading_slow")}</span>
+                  <span className="ft-loading-note-hint">{t("loading_slow_hint")}</span>
                 </div>
               )}
               {error && (
-                <div className="alert alert-danger">
-                  {t("error_prefix")} {error}
+                <div className="alert alert-danger ft-error-state" role="alert">
+                  <Icon name="alert" size={20} className="ft-error-state-icon" />
+                  <span>
+                    {t("error_prefix")} {error}
+                  </span>
                 </div>
               )}
 
@@ -1139,7 +1242,7 @@ export default function App() {
           <footer className="ft-footer mt-5 pt-4 border-top">
             © {new Date().getFullYear()} Football Stats Tracker
           </footer>
-        </div>
+        </main>
 
         {/*
           Tuong CR7 nam trong ngan keo, mac dinh DONG.

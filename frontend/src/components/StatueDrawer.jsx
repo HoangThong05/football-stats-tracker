@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from '../i18n'
 import Modal from './Modal'
 import Statue3D from './Statue3D'
+import { Icon } from './icons'
 
 /**
  * Ngan keo chua tuong CR7 3D: mot nut nho o goc, bam moi mo ra.
@@ -22,12 +23,13 @@ export default function StatueDrawer() {
     <>
       {!open && (
         <button
+          type="button"
           className="ft-statue-fab"
           onClick={() => setOpen(true)}
           title={t('statue_open')}
           aria-label={t('statue_open')}
         >
-          <span aria-hidden="true">🏆</span>
+          <Icon name="trophy" size={22} />
         </button>
       )}
 

@@ -1,4 +1,6 @@
 import { useTranslation } from '../i18n'
+import { useDialogA11y } from '../useDialogA11y'
+import { Icon } from './icons'
 
 /**
  * Hop chon anh bia kieu Discord: 2 o - "Tai len anh" va "Chon GIF".
@@ -6,12 +8,16 @@ import { useTranslation } from '../i18n'
  */
 export default function CoverAddDialog({ title, onUpload, onGif, onClose }) {
   const { t } = useTranslation()
+  const ref = useDialogA11y({ onClose })
   return (
     <div className="ft-gif-overlay" onClick={onClose}>
-      <div className="ft-cover-dialog" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+      <div ref={ref} className="ft-cover-dialog ft-dialog-in" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
+        aria-label={title || t('cover_pick_title')}>
         <div className="ft-cover-dialog-head">
           <span className="fw-bold">{title || t('cover_pick_title')}</span>
-          <button type="button" className="ft-gif-close" aria-label="X" onClick={onClose}>✕</button>
+          <button type="button" className="ft-gif-close" aria-label={t('modal_close')} onClick={onClose}>
+            <Icon name="close" size={16} />
+          </button>
         </div>
 
         <div className="ft-cover-dialog-cards">

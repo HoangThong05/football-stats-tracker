@@ -4,6 +4,8 @@ import { useTranslation } from '../i18n'
 import { relativeTime, shortTeamName } from '../utils'
 import { REACTION_EMOJI, BADGE_META } from '../constants'
 import Avatar from './Avatar'
+import { Icon } from './icons'
+import { handleMenuKeys } from '../ui/menuKeys'
 
 /*
  * Con so tren chuong chi dem tran trong 48 gio toi.
@@ -500,9 +502,20 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}
+      onKeyDown={(e) =>
+        handleMenuKeys(e, {
+          open,
+          close: () => setOpen(false),
+          trigger: e.currentTarget.querySelector('.ft-bell-btn'),
+          panel: null, // bang thong bao co nut long nhau (ket ban...) -> chi ho tro Esc, Tab di binh thuong
+        })
+      }
     >
       <button
-        className="ft-nav-btn ft-nav-btn-icon"
+        type="button"
+        className="ft-hbtn ft-bell-btn"
+        aria-label={badgeCount > 0 ? `${t('rem_title')} (${badgeCount})` : t('rem_title')}
+        aria-expanded={open}
         onClick={() => {
           const next = !open
           setOpen(next)
@@ -516,10 +529,9 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
           }
         }}
         title={t('rem_title')}
-        style={{ position: 'relative' }}
       >
-        🔔
-        {badgeCount > 0 && <span className="ft-rem-badge">{badgeCount}</span>}
+        <Icon name="bell" />
+        {badgeCount > 0 && <span className="ft-rem-badge" aria-hidden="true">{badgeCount}</span>}
       </button>
 
       {open && (

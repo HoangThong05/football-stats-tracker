@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { useTranslation } from '../i18n'
+import { useDialogA11y } from '../useDialogA11y'
 
 /*
  * Hop xac nhan trong app, thay cho confirm()/prompt() goc trinh duyet (trong lac que
@@ -25,9 +27,19 @@ export function confirmDialog(options = {}) {
 }
 
 export default function ConfirmDialog() {
+  const { t } = useTranslation()
   const [opts, setOpts] = useState(null)
   const [value, setValue] = useState('')
   const inputRef = useRef(null)
+  const titleId = `ft-confirm-${useId().replace(/:/g, '')}`
+  // Esc, giu focus, khoa cuon, tra focus: dung chung voi moi hop thoai khac (useDialogA11y).
+  // Focus dau tien: o nhap (che do nhap) hoac nut HUY - an toan hon cho thao tac xoa.
+  const dialogRef = useDialogA11y({
+    open: !!opts,
+    onClose: () => closeRef.current?.(null),
+    initialFocus: opts?.input ? 'textarea' : '.ft-confirm-cancel',
+  })
+  const closeRef = useRef(null)
 
   useEffect(() => {
     openExternal = (options) => {
@@ -39,18 +51,6 @@ export default function ConfirmDialog() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!opts) return undefined
-    // Focus o nhap / nut khi mo; Esc de dong
-    const onKey = (e) => {
-      if (e.key === 'Escape') close(null)
-    }
-    document.addEventListener('keydown', onKey)
-    if (opts.input && inputRef.current) inputRef.current.focus()
-    return () => document.removeEventListener('keydown', onKey)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opts])
-
   if (!opts) return null
 
   const close = (result) => {
@@ -60,12 +60,22 @@ export default function ConfirmDialog() {
     if (r) r(result)
   }
 
+  closeRef.current = close
+
   const onConfirm = () => close(opts.input ? value.trim() : true)
 
   return (
     <div className="ft-confirm-overlay" onClick={() => close(null)}>
-      <div className="ft-confirm" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-        {opts.title && <h3 className="ft-confirm-title">{opts.title}</h3>}
+      <div
+        ref={dialogRef}
+        className="ft-confirm ft-dialog-in"
+        onClick={(e) => e.stopPropagation()}
+        role={opts.danger ? 'alertdialog' : 'dialog'}
+        aria-modal="true"
+        aria-labelledby={opts.title ? titleId : undefined}
+        aria-label={opts.title ? undefined : opts.message}
+      >
+        {opts.title && <h3 id={titleId} className="ft-confirm-title">{opts.title}</h3>}
         {opts.message && <p className="ft-confirm-msg">{opts.message}</p>}
 
         {opts.input && (
@@ -81,15 +91,15 @@ export default function ConfirmDialog() {
         )}
 
         <div className="ft-confirm-actions">
-          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => close(null)}>
-            {opts.cancelText || 'Huỷ'}
+          <button type="button" className="btn btn-sm btn-outline-secondary ft-confirm-cancel" onClick={() => close(null)}>
+            {opts.cancelText || t('confirm_cancel')}
           </button>
           <button
             type="button"
             className={`btn btn-sm ${opts.danger ? 'btn-danger' : 'btn-success'}`}
             onClick={onConfirm}
           >
-            {opts.confirmText || 'Đồng ý'}
+            {opts.confirmText || t('confirm_ok')}
           </button>
         </div>
       </div>

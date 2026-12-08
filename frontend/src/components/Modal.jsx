@@ -1,50 +1,39 @@
-import { useEffect } from 'react'
 import { useTranslation } from '../i18n'
+import { useDialogA11y } from '../useDialogA11y'
+import { Icon } from './icons'
 
 /**
  * Hop thoai phu len trang: nen mo, bam ra ngoai hoac nhan Esc de dong.
  *
- * Gom mot cho vi app co nhieu hop thoai (dang nhap, tuong 3D). Viet rieng tung cai
- * thi phan khoa cuon nen va bat phim Esc bi lap lai, va som muon cung lech nhau -
- * cai nay dong duoc bang Esc, cai kia thi khong.
+ * Gom mot cho vi app co nhieu hop thoai (dang nhap, tuong 3D). Esc, khoa cuon nen, giu
+ * focus ben trong va tra focus khi dong deu do useDialogA11y lo - dung chung voi cac lop
+ * phu khac nen mo chong nhau van dung.
+ *
+ * Focus dau tien: o nhap dau tien neu co (vd email dang nhap), khong thi nut dau tien.
  *
  * @param {string} label ten hop thoai cho trinh doc man hinh
  * @param {'md'|'lg'} size do rong toi da
  */
 export default function Modal({ onClose, label, size = 'md', children }) {
   const { t } = useTranslation()
-
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKey)
-
-    /*
-     * Khoa cuon nen trong luc mo. Nho giu lai gia tri CU roi tra ve dung no khi dong,
-     * khong gan cung 'auto' - nho trang dang dat gia tri khac thi se lam hong.
-     */
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = previousOverflow
-    }
-  }, [onClose])
+  const panelRef = useDialogA11y({
+    onClose,
+    initialFocus: 'input:not([type="hidden"]), select, textarea',
+  })
 
   return (
     <div className="ft-modal" role="dialog" aria-modal="true" aria-label={label}>
       <div className="ft-modal-backdrop" onClick={onClose} />
 
-      <div className={`ft-modal-panel ft-modal-${size} ft-fade`}>
+      <div ref={panelRef} className={`ft-modal-panel ft-modal-${size} ft-dialog-in`}>
         <button
+          type="button"
           className="ft-modal-close"
           onClick={onClose}
           aria-label={t('modal_close')}
           title={t('modal_close')}
         >
-          ✕
+          <Icon name="close" size={18} />
         </button>
 
         {children}

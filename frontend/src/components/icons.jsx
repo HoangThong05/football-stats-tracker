@@ -1,0 +1,144 @@
+/*
+ * Bo icon SVG tu ve cua app (khong dung thu vien icon).
+ *
+ * Quy uoc chung: khung 24x24, net 1.75, dau net tron, mau = currentColor -> icon tu an
+ * theo mau chu cua nut chua no, sang/toi hay accent nao cung dung.
+ * Mac dinh la HINH TRANG TRI (aria-hidden): ten cua nut nam o chu hoac aria-label cua nut.
+ * Chi khi icon dung mot minh ma mang nghia thi truyen `title` -> thanh role="img" co ten.
+ */
+const PATHS = {
+  today: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4" />
+      <circle cx="12" cy="15" r="1.7" fill="currentColor" stroke="none" />
+    </>
+  ),
+  calendar: (
+    <>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M3.5 9.5h17M8 3v4M16 3v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M7 4h10v4.5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6H4.5a2.6 2.6 0 0 0 2.9 3.6M17 6h2.5a2.6 2.6 0 0 1-2.9 3.6M12 13.5v3.5M8.5 20.5h7M10 17h4l.6 3.5h-5.2L10 17Z" />
+    </>
+  ),
+  shield: (
+    <>
+      <path d="M12 3 19.5 6v5.6c0 4.4-3.1 8-7.5 9.4-4.4-1.4-7.5-5-7.5-9.4V6L12 3Z" />
+      <path d="m12 8.2 1.15 2.35 2.6.38-1.88 1.83.44 2.58L12 14.12l-2.31 1.22.44-2.58-1.88-1.83 2.6-.38L12 8.2Z" />
+    </>
+  ),
+  community: (
+    <>
+      <path d="M4.5 4.5h9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-3.5 2.8V13.5h-1a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z" />
+      <path d="M18 9h1.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2h-1v2.7L15 17.5h-3.5" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2h-15l1.5-2Z" />
+      <path d="M10 20.5a2.1 2.1 0 0 0 4 0" />
+    </>
+  ),
+  sun: (
+    <>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55" />
+    </>
+  ),
+  moon: <path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1Z" />,
+  globe: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5s1.2-6.1 3.5-8.5Z" />
+    </>
+  ),
+  'chevron-down': <path d="m6.5 9.5 5.5 5.5 5.5-5.5" />,
+  'chevron-left': <path d="m14.5 6.5-5.5 5.5 5.5 5.5" />,
+  'chevron-right': <path d="m9.5 6.5 5.5 5.5-5.5 5.5" />,
+  'arrow-up': <path d="M12 19V5.5M6.5 11 12 5.5l5.5 5.5" />,
+  more: (
+    <>
+      <circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none" />
+      <circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
+    </>
+  ),
+  close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
+  logout: <path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5M10 8l-4 4 4 4M6 12h10" />,
+  mail: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="m3.8 7 8.2 6.2L20.2 7" />
+    </>
+  ),
+  user: (
+    <>
+      <circle cx="12" cy="8.5" r="3.8" />
+      <path d="M4.5 20.5c1.2-3.6 4.1-5.4 7.5-5.4s6.3 1.8 7.5 5.4" />
+    </>
+  ),
+  star: <path d="m12 3.6 2.55 5.2 5.75.85-4.15 4.05.98 5.7L12 16.7l-5.13 2.7.98-5.7L3.7 9.65l5.75-.85L12 3.6Z" />,
+  history: <path d="M3.8 12a8.2 8.2 0 1 0 2.4-5.8M3.8 4.5V8h3.5M12 7.8V12l2.9 1.9" />,
+  admin: (
+    <>
+      <path d="M12 3 19.5 6v5.6c0 4.4-3.1 8-7.5 9.4-4.4-1.4-7.5-5-7.5-9.4V6L12 3Z" />
+      <path d="m8.8 12.1 2.2 2.2 4.2-4.4" />
+    </>
+  ),
+  play: <path d="M8 5.8v12.4l9.6-6.2L8 5.8Z" fill="currentColor" />,
+  pause: (
+    <>
+      <rect x="6.5" y="5.5" width="3.6" height="13" rx="1" fill="currentColor" stroke="none" />
+      <rect x="13.9" y="5.5" width="3.6" height="13" rx="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 3.8 2.8 19.8h18.4L12 3.8Z" />
+      <path d="M12 10v4.3" />
+      <circle cx="12" cy="17" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  wrench: (
+    <path d="M14.6 3.9a4.6 4.6 0 0 0-5.1 6.2L3.9 15.7a1.9 1.9 0 0 0 2.7 2.7l5.6-5.6a4.6 4.6 0 0 0 6.2-5.1l-2.8 2.8-2.6-.4-.4-2.6 2-3.6Z" />
+  ),
+  megaphone: <path d="M4 9.8v4.4h3l7.5 4.3V5.5L7 9.8H4ZM7 14.2l1.2 5h2.3l-1-4.4M18 9.2a3.8 3.8 0 0 1 0 5.6" />,
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" />
+    </>
+  ),
+}
+
+/**
+ * @param {string} name   ten icon trong PATHS
+ * @param {number} size   be rong/cao (px)
+ * @param {string} title  co ten -> icon mang nghia (role="img"); bo trong -> trang tri
+ */
+export function Icon({ name, size = 18, className = '', title }) {
+  const content = PATHS[name]
+  if (!content) return null
+  return (
+    <svg
+      className={`ft-icon ${className}`.trim()}
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      focusable="false"
+      {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': 'true' })}
+    >
+      {content}
+    </svg>
+  )
+}
