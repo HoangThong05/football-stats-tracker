@@ -1,0 +1,128 @@
+/* components/cards-tables.css — The noi dung (.ft-card), hieu ung nghieng, bang va hang bam duoc.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Khung noi dung dang card ---------- */
+.ft-card {
+  position: relative; /* moc cho lop anh sang ::before cua .ft-tilt */
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: var(--ft-radius);
+  box-shadow: var(--ft-shadow-rest);
+  overflow: hidden;
+  transition: box-shadow var(--ft-base) var(--ft-ease), transform var(--ft-base) var(--ft-ease);
+}
+
+/**
+ * The nghieng 3D theo vi tri chuot. JS chi ghi 2 bien --rx/--ry (goc xoay),
+ * con lai CSS lo -> khong dung lai layout, chay tren GPU.
+ * Chi bat o may CO CHUOT that (hover: hover) de dien thoai khong bi ke.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .ft-tilt {
+    position: relative; /* moc cho lop anh sang ::before ben duoi */
+    will-change: transform;
+  }
+
+  .ft-tilt:hover {
+    box-shadow: var(--ft-shadow-lift);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+      translateY(-2px) scale(1.006);
+  }
+
+  /* Anh sang "luot" theo chuot, tang cam giac be mat co do bong */
+  .ft-tilt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.14),
+      transparent 42%
+    );
+    opacity: 0;
+    transition: opacity var(--ft-base) var(--ft-ease);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ft-tilt:hover::before {
+    opacity: 1;
+  }
+}
+
+.ft-card .table {
+  margin-bottom: 0;
+}
+
+/* Card body-level padding cho danh sach tran/doi hinh */
+.ft-card > .list-group {
+  border: 0;
+}
+
+.ft-card > .list-group .list-group-item {
+  border-left: 0;
+  border-right: 0;
+}
+
+.ft-card > .list-group .list-group-item:first-child {
+  border-top: 0;
+}
+
+.ft-card > .list-group .list-group-item:last-child {
+  border-bottom: 0;
+}
+
+/* ---------- Bang: tieu de gradient + hang hover ---------- */
+.ft-card thead th {
+  background: var(--ft-header-stripe), var(--ft-header-grad);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 0;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  white-space: nowrap;
+}
+
+.ft-card tbody tr {
+  transition: background-color var(--ft-fast) var(--ft-ease), transform var(--ft-base) var(--ft-ease),
+    box-shadow var(--ft-base) var(--ft-ease);
+}
+
+/* Hang duoc ro chuot: truot nhe + co vien sang ben trai lam "diem neo" thi giac */
+.ft-card tbody tr[role='button']:hover {
+  background: var(--ft-accent-soft);
+  transform: translateX(4px);
+  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+.ft-card td {
+  vertical-align: middle;
+}
+
+/* Hang/the co the bam: nang nhe + doi mau khi hover, anh logo phong to theo */
+.ft-card .list-group-item[role='button'] {
+  transition: background-color var(--ft-fast) var(--ft-ease), transform var(--ft-base) var(--ft-ease),
+    box-shadow var(--ft-base) var(--ft-ease);
+}
+
+.ft-card .list-group-item[role='button']:hover {
+  background: var(--ft-accent-soft);
+  transform: translateX(4px);
+  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+/* Logo doi: phong to + lat 3D nhe, tao chieu sau khi ro chuot vao hang */
+tr[role='button'] img,
+.list-group-item[role='button'] img {
+  transition: transform var(--ft-base) var(--ft-spring), filter var(--ft-base) var(--ft-ease);
+}
+
+tr[role='button']:hover img,
+.list-group-item[role='button']:hover img {
+  transform: perspective(320px) rotateY(18deg) scale(1.22);
+  filter: drop-shadow(0 4px 8px rgba(18, 38, 27, 0.35));
+}

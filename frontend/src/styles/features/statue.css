@@ -1,0 +1,213 @@
+/* features/statue.css — Tuong 3D: nut mo ngan keo, the kinh, the chi so FUT.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Ngan keo chua tuong 3D ---------- */
+
+/* Nut nho o goc man hinh, la thu duy nhat con lai tren giao dien khi ngan dang dong */
+.ft-statue-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1035; /* duoi navbar (1030) thi bi che khi cuon -> phai cao hon */
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--ft-stage-border);
+  background: var(--ft-stage-grad);
+  box-shadow: var(--ft-shadow-rest);
+  cursor: pointer;
+  transition: transform var(--ft-fast) var(--ft-spring), box-shadow var(--ft-base) var(--ft-ease);
+}
+
+.ft-statue-fab:hover {
+  transform: scale(1.08);
+  box-shadow: var(--ft-shadow-lift);
+}
+
+.ft-statue-fab:active {
+  transform: scale(0.94);
+}
+
+/* ---------- Tuong cau thu 3D (the kinh mo) ---------- */
+/*
+ * Khung san khau 3D. PHAI TOI o ca hai giao dien, khong the sang theo trang:
+ * luong den pha va vong neon dung AdditiveBlending - phep CONG anh sang. Nen sang
+ * thi cong them sang nua khong ra gi, ca hai hieu ung se bien mat sach.
+ *
+ * Nen chi chinh duoc SAC do: giao dien sang dung xanh san co dam (cung ho mau voi
+ * trang) thay vi troi ve den, de khung khong nhu mot lo thung khoet tren mat co.
+ */
+.ft-statue-card {
+  position: relative;
+  border-radius: var(--ft-radius);
+  overflow: hidden;
+  border: 1px solid var(--ft-stage-border);
+  background: var(--ft-stage-grad);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-statue3d {
+  position: relative;
+  width: 100%;
+}
+
+.ft-statue3d-canvas {
+  position: absolute;
+  inset: 0;
+  line-height: 0;
+  /* Chuot keo de xoay tuong -> bao hieu bang con tro nam keo */
+  cursor: grab;
+}
+
+.ft-statue3d-canvas:active {
+  cursor: grabbing;
+}
+
+.ft-statue-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  align-content: center;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+
+@keyframes ft-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ft-statue-spinner {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: var(--ft-accent-bright);
+  animation: ft-spin 0.7s linear infinite;
+}
+
+/* ---------- The chi so kieu FUT de goc canvas 3D ---------- */
+.ft-fut-card {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  /*
+   * Rong theo NOI DUNG chu khong dat cung 132px. Ban cu dat cung nen ba cot chi so
+   * can ~138px bi overflow:hidden xen cut duoi ("81 PAS" mat duoi).
+   * min-width giu the khong qua gay khi ten ngan.
+   */
+  min-width: 118px;
+  padding: 10px 14px 9px;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: none;
+  color: #2a1e05;
+  background: linear-gradient(155deg, #f7e08a 0%, #d9a441 42%, #b8801f 72%, #f0d078 100%);
+  border: 1px solid rgba(255, 240, 190, 0.75);
+  box-shadow: 0 8px 22px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+/* Vet sang quet cheo qua the, lap lai - tao cam giac be mat kim loai */
+@keyframes ft-fut-shine {
+  0% {
+    transform: translateX(-140%) rotate(18deg);
+  }
+  55%,
+  100% {
+    transform: translateX(240%) rotate(18deg);
+  }
+}
+
+.ft-fut-shine {
+  position: absolute;
+  top: -30%;
+  left: 0;
+  width: 45%;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  animation: ft-fut-shine 4.5s var(--ft-ease) infinite;
+}
+
+.ft-fut-number {
+  font-family: var(--ft-num-font);
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 0.95;
+}
+
+.ft-fut-name {
+  display: flex;
+  flex-direction: column;
+  margin: 5px 0 5px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(90, 62, 10, 0.35);
+  letter-spacing: 0.04em;
+}
+
+/* Ten goi nho va nhat hon HO, dung thu bac giong the cau thu that */
+.ft-fut-name-first {
+  font-size: 0.62rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.ft-fut-name-last {
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.ft-fut-country {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  opacity: 0.78;
+}
+
+/* Man hinh hep: canvas 3D da nho, the se che mat tuong -> bo di */
+@media (max-width: 575.98px) {
+  .ft-fut-card {
+    display: none;
+  }
+}
+
+.ft-statue-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.ft-statue-hint {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.6);
+  margin-left: auto;
+}
+
+/* ---------- Nut noi (tuong 3D, len dau trang): icon SVG, vung bam 44-46px ---------- */
+.ft-statue-fab {
+  color: var(--ft-reward-bright);
+}
+
+.ft-statue-fab:focus-visible,
+.ft-scrolltop:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 3px;
+}

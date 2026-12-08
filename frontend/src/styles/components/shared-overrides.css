@@ -1,0 +1,44 @@
+/* components/shared-overrides.css — Lop phu Phase 2 PHAI nap sau cac file ma no ghi de: vien .ft-card, hieu ung mo hop thoai, nut dong hop thoai thong nhat. Khong chuyen len tren.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- The / bang: vien token thay cho vien trong suot cua Bootstrap ---------- */
+.ft-card {
+  border-color: var(--ft-border);
+}
+
+/* ---------- Hop thoai (Phase 2I): hien len bang scale + opacity ---------- */
+@keyframes ft-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ft-dialog-in {
+  animation: ft-dialog-in var(--ft-dur-overlay) var(--ft-ease);
+}
+
+/* Nut dong hop thoai: vuong bo goc nhu moi nut icon khac */
+.ft-modal-close,
+.ft-gif-close,
+.ft-reactors-close {
+  border-radius: var(--ft-r-lg);
+  color: var(--ft-ink);
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-modal-close {
+  background: var(--ft-elevated);
+  border-color: var(--ft-border);
+}
+
+.ft-modal-close:hover,
+.ft-gif-close:hover,
+.ft-reactors-close:hover {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}

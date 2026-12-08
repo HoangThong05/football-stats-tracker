@@ -1,0 +1,86 @@
+/* components/data-display.css — Thanh phan hien thi du lieu dung chung: tieu de muc, trang thai rong, chip trang thai tran.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Tieu de muc nho trong the (radar, doi dau) ---------- */
+.ft-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-bold);
+  font-size: var(--ft-fs-sm);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.ft-section-title .ft-icon {
+  color: var(--ft-accent-text);
+}
+
+/* ---------- Trang thai rong ---------- */
+.ft-empty-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px dashed var(--ft-border-strong);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink-2);
+}
+
+.ft-empty-state-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--ft-accent-text);
+}
+
+.ft-empty-state-text {
+  color: var(--ft-ink);
+}
+
+/* ---------- Trang thai tran (dung chung danh sach tran; thanh ty so co bien the rieng) ---------- */
+.ft-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--ft-r-sm);
+  font-size: 0.66rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.ft-status.is-live {
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+}
+
+.ft-status.is-live .ft-live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.ft-status.is-break {
+  box-shadow: inset 0 0 0 1px var(--ft-live-strong);
+  color: var(--ft-ink);
+}
+
+.ft-status.is-ft {
+  box-shadow: inset 0 0 0 1px var(--ft-border-strong);
+  color: var(--ft-ink-2);
+}
+
+/* Hoan / tam dung / huy: vien net dut mau canh bao + chu (khong chi dua vao mau) */
+.ft-status.is-off {
+  box-shadow: inset 0 0 0 1px var(--ft-warning);
+  color: var(--ft-warning-text);
+}
+
+.ft-ticker-status.is-off {
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.7);
+  color: #fbbf24;
+}

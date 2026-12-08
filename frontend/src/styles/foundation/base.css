@@ -1,0 +1,144 @@
+/* foundation/base.css — Nen tang dung chung: so Oswald, bang, mau chu phu, focus, o nhap, .btn-primary, chuyen theme, nhan nut.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* So lieu/ty so: Oswald condensed, dung font-variant-numeric cho cot thang hang */
+.ft-num {
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Nen tang dung chung (Phase 1): noi Bootstrap vao he token ---------- */
+
+/* Moi bang so lieu: chu so cung be rong de cot thang hang (ke ca bang chua dung .ft-num) */
+.table {
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * .text-secondary cua Bootstrap doc --bs-secondary-rgb CO DINH (#6c757d) o ca hai theme ->
+ * chi 3.45:1 tren be mat toi. Dat lai bien NGAY tren phan tu (khong can !important) thay vi
+ * doi bien goc - vi .text-bg-secondary (badge chu trang) cung doc bien goc do.
+ */
+.text-secondary {
+  --bs-secondary-rgb: var(--ft-ink-2-rgb);
+}
+
+/* Vien focus mac dinh cho moi thanh phan tuong tac chua co kieu focus rieng (do uu tien thap) */
+:where(a, button, [role='button'], [tabindex], select, summary, input[type='checkbox'], input[type='radio']):focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: var(--ft-focus-offset);
+}
+
+/* O nhap: vien >= 3:1 voi be mat; focus theo accent thay cho xanh duong mac dinh cua Bootstrap */
+.form-control,
+.form-select {
+  border-color: var(--ft-border-strong);
+}
+
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+  border-color: var(--ft-accent);
+  box-shadow: var(--ft-focus-ring);
+}
+
+.form-check-input:checked {
+  background-color: var(--ft-accent);
+  border-color: var(--ft-accent);
+}
+
+/* .btn-primary cua Bootstrap 5.3 dung mau xanh duong CO DINH (#0d6efd), khong doc --bs-primary */
+.btn-primary {
+  --bs-btn-color: var(--ft-on-accent);
+  --bs-btn-bg: var(--ft-accent);
+  --bs-btn-border-color: var(--ft-accent);
+  --bs-btn-hover-color: var(--ft-on-accent);
+  --bs-btn-hover-bg: var(--ft-accent-strong);
+  --bs-btn-hover-border-color: var(--ft-accent-strong);
+  --bs-btn-active-color: var(--ft-on-accent);
+  --bs-btn-active-bg: var(--ft-accent-strong);
+  --bs-btn-active-border-color: var(--ft-accent-strong);
+  --bs-btn-disabled-color: var(--ft-on-accent);
+  --bs-btn-disabled-bg: var(--ft-accent);
+  --bs-btn-disabled-border-color: var(--ft-accent);
+  --bs-btn-focus-shadow-rgb: var(--ft-accent-rgb);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--ft-accent-text);
+  --bs-btn-border-color: var(--ft-accent);
+  --bs-btn-hover-color: var(--ft-on-accent);
+  --bs-btn-hover-bg: var(--ft-accent);
+  --bs-btn-hover-border-color: var(--ft-accent);
+  --bs-btn-active-color: var(--ft-on-accent);
+  --bs-btn-active-bg: var(--ft-accent-strong);
+  --bs-btn-active-border-color: var(--ft-accent-strong);
+  --bs-btn-focus-shadow-rgb: var(--ft-accent-rgb);
+}
+
+/* Chuyen theme sang/toi mem mai thay vi doi mau dot ngot */
+body,
+.ft-card,
+.ft-navbar,
+.ft-team-hero,
+.btn,
+.form-control,
+.form-select,
+.table,
+.list-group-item,
+.badge {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Nhan nut: nhun nhe khi bam, giu cam giac "vat ly" */
+.btn {
+  transition: transform var(--ft-fast) var(--ft-spring), box-shadow var(--ft-fast) var(--ft-ease),
+    background-color var(--ft-fast) var(--ft-ease), border-color var(--ft-fast) var(--ft-ease),
+    color var(--ft-fast) var(--ft-ease);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active {
+  transform: scale(0.96);
+}
+
+/**
+ * Quang sang lan toa tu DUNG DIEM BAM (ripple).
+ *
+ * --ft-rx/--ft-ry do App.jsx ghi vao luc pointerdown; chua bam bao gio thi mac dinh
+ * 50% 50%, tuc lan toa tu tam - dung nhu cu, nen ban phim/cham deu khong bi vo.
+ *
+ * aspect-ratio giu quang luon TRON: neu dat ca width lan height theo % thi nut chu
+ * nhat se cho ra hinh bau duc.
+ */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: var(--ft-ry, 50%);
+  left: var(--ft-rx, 50%);
+  width: 0;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn:active::after {
+  width: 260%;
+  opacity: 0.16;
+  transition: width var(--ft-slow) var(--ft-ease), opacity var(--ft-slow) var(--ft-ease);
+}
+
+:root {
+  /* Vong focus cua Bootstrap: dam hon ban cu (accent-soft 12% gan nhu khong thay) */
+  --bs-focus-ring-color: rgba(var(--ft-accent-rgb), 0.32);
+}
+
+/* Bootstrap khong tu dat con tro pointer cho phan tu role="button" khong phai the <button> */
+[role='button'] {
+  cursor: pointer;
+}

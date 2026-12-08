@@ -1,0 +1,352 @@
+/* features/profile.css — Ho so: chon mau nhan, hero/bia/avatar, so lieu, cai dat, ban be.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* Bang chon mau chu dao (accent) */
+.ft-accent-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.ft-accent-swatch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--bs-border-color-translucent);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--ft-fast) var(--ft-ease);
+}
+.ft-accent-swatch:hover { transform: scale(1.12); }
+.ft-accent-swatch.active { border-color: var(--bs-body-color); box-shadow: 0 0 0 3px var(--ft-accent-soft); }
+
+/* O tu chon mau: nen cau vong bao "chon mau bat ky", input color an trong suot ben tren */
+.ft-accent-custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(from 0deg, #ef4444, #f59e0b, #eab308, #22c55e, #06b6d4, #3b82f6, #a855f7, #ef4444);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+.ft-accent-custom input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.ft-accent-default {
+  padding: 6px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--bs-border-color-translucent);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.ft-accent-default.active {
+  border-color: var(--ft-accent);
+  background: var(--ft-accent-soft);
+  font-weight: 600;
+}
+/* Cham xanh tren avatar trang ho so cua chinh minh (goc duoi-phai, tren vong tron anh) */
+.ft-profile-avatar-wrap { position: relative; display: inline-block; }
+.ft-profile-online {
+  right: 10px;
+  bottom: 10px;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  min-height: 22px;
+  border-width: 3px;
+}
+.ft-online-text {
+  font-size: 0.72rem;
+  color: #22c55e;
+  font-weight: 600;
+}
+.ft-away-text {
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+}
+
+/* ============================================================
+   Trang Ho so - dung theo loi trang ca nhan mang xa hoi
+   ============================================================ */
+
+/* .ft-card da co overflow:hidden -> bia va dai so lieu tu bo goc theo the */
+.ft-profile-hero {
+  padding: 0;
+}
+
+/*
+ * Bia: VE bang chinh gradient + soc cat co cua app, khong tai anh ve.
+ * Cho nguoi dung tu chon anh bia thi phai them mot luong tai len nua, ma mot mang mau
+ * dep san khong hut thoi gian cua ai ca.
+ */
+.ft-profile-cover {
+  position: relative;
+  height: 320px; /* bia lon, kieu Facebook - thay nhieu anh hon */
+  background-image: var(--ft-header-stripe), var(--ft-header-grad);
+  overflow: hidden;
+}
+
+/* Lop anh/video bia lap day khung, cat kieu cover. object-position + transform scale
+   dat inline (vi tri x/y + zoom). pointer-events none de con tro keo do container xu ly. */
+.ft-cover-media-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Thanh truot phong to khi dang chinh vi tri anh bia */
+.ft-cover-zoombar {
+  position: absolute;
+  left: 50%;
+  bottom: 44px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.ft-cover-zoombar input[type="range"] { width: 150px; cursor: pointer; }
+
+/* Dang keo chinh vi tri anh bia */
+.ft-profile-cover.repositioning {
+  outline: 2px solid var(--ft-accent-strong);
+  outline-offset: -2px;
+}
+.ft-cover-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+/* Nut doi/go anh bia, goc phai tren cua bia */
+.ft-cover-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.ft-cover-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 12px;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+}
+.ft-cover-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.68); }
+.ft-cover-btn:disabled { opacity: 0.6; cursor: default; }
+
+.ft-cover-error {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  color: #fff;
+  background: rgba(180, 40, 40, 0.85);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+
+/*
+ * Anh dai dien de len bia (nhu Facebook), ten va nut nam duoi bia.
+ * align-items: flex-end -> ten tut xuong day hang, khong bay lo lung giua avatar.
+ */
+.ft-profile-id {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 0 18px 14px;
+}
+
+.ft-profile-id .ft-avatar-upload {
+  /* Keo hon nua vong tron len tren bia; 104px anh - 54px = 50px con lai o duoi */
+  margin-top: -54px;
+}
+
+.ft-profile-id-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ft-profile-settings-btn {
+  flex-shrink: 0;
+}
+
+.ft-avatar-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/*
+ * Vien trang quanh anh: tach anh khoi bia dam ben duoi. Khong dat width/height o day -
+ * de no om lay anh, vi box-sizing: border-box se an vien vao trong kich thuoc anh.
+ */
+.ft-avatar-upload-ring {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  border-radius: 50%;
+  border: 4px solid var(--ft-surface);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-card-shadow);
+}
+
+/* Ca anh la mot nut: bam thang vao de doi (kieu Facebook) */
+.ft-avatar-upload-btn {
+  padding: 0;
+  cursor: pointer;
+  overflow: hidden;
+}
+.ft-avatar-upload-btn:disabled { cursor: progress; }
+
+/* Lop may anh mo phu len anh, hien ro khi re chuot / dang tai */
+.ft-avatar-cam-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: 1.4rem;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+.ft-avatar-upload-btn:hover .ft-avatar-cam-overlay,
+.ft-avatar-upload-btn:focus-visible .ft-avatar-cam-overlay,
+.ft-avatar-upload-btn:disabled .ft-avatar-cam-overlay { opacity: 1; }
+
+/*
+ * Anh that thay cho vong tron chu cai. object-fit: cover la bat buoc - anh nguoi dung
+ * tai len hiem khi vuong, khong co dong nay thi mat bi keo bep hoac keo dai ra.
+ */
+.ft-avatar-img {
+  object-fit: cover;
+}
+
+/* Dai so lieu chia deu duoi phan danh tinh */
+.ft-profile-stats {
+  display: flex;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.ft-profile-stat {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  min-width: 0;
+}
+
+.ft-profile-stat + .ft-profile-stat {
+  border-left: 1px solid var(--bs-border-color-translucent);
+}
+
+.ft-profile-stat .ft-num {
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+
+.ft-profile-stat-label {
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+  text-align: center;
+}
+
+/* Hai o cai dat, chi hien khi bam nut "Cai dat" */
+.ft-profile-settings {
+  border-top: 1px solid var(--bs-border-color-translucent);
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+/*
+ * Moi o mot mang nen mo. Khong co no thi hai o xep chong tren dien thoai dinh lien
+ * thanh mot khoi chu, khong biet o nao het o nao bat dau.
+ */
+.ft-profile-settings > * {
+  background: var(--bs-secondary-bg);
+  border-radius: 10px;
+}
+
+@media (min-width: 768px) {
+  .ft-profile-settings {
+    /* align-items: start -> mo form doi mat khau khong lam o ben canh phinh theo */
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+/* Anh + ten thanh MOT nut: bam vao dau cung mo ho so cong khai cua nguoi do */
+.ft-friend-person,
+.ft-lb-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.ft-friend-person:hover .ft-name-link,
+.ft-lb-player:hover .ft-name-link {
+  text-decoration: underline;
+  color: var(--ft-accent-strong);
+}
+
+@media (max-width: 575.98px) {
+  .ft-profile-cover {
+    height: 200px;
+  }
+
+  /* Man hep: nut "Cai dat" xuong hang rieng thay vi bop ten con vai ky tu */
+  .ft-profile-id {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .ft-profile-settings-btn {
+    width: 100%;
+  }
+}

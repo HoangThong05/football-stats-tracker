@@ -1,0 +1,726 @@
+/* layout/header.css — Header: hang dinh, thuong hieu, 4 trang chinh, cum dieu khien, menu tai khoan/hien thi/chuong, hang dieu huong phu, dien thoai, avatar nut tai khoan, hieu ung mo menu.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ============================================================
+   HEADER — Stadium Data UI 2.0 (Phase 2A/2D)
+   Hang DINH: thuong hieu | 4 trang chinh (man hinh rong) | dieu khien.
+   Man hinh hep: 4 trang chinh xuong .ft-subnav (khong dinh) ngay ben duoi.
+   Header la dai co toi o CA HAI theme (giong bang ty so truyen hinh) nen mau chu dung
+   bo token --ft-header-* rieng, khong doc --ft-ink cua theme.
+   ============================================================ */
+.ft-navbar {
+  background: var(--ft-header-stripe), var(--ft-header-grad);
+  color: var(--ft-header-ink);
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+  transition: box-shadow var(--ft-dur-state) var(--ft-ease);
+}
+
+/* Cuon xuong: bong do xuong noi dung de hang dinh tach lop (nen da duc, khong can kinh mo) */
+.ft-navbar.scrolled {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), 0 8px 22px -6px rgba(6, 22, 14, 0.5);
+}
+
+/**
+ * Vet sang "den pha" di theo con tro tren dai san co.
+ * JS chi ghi --ft-glow-x/y (xem App.jsx); tat o may khong co chuot that.
+ */
+.ft-navbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--ft-glow-x, 50%) var(--ft-glow-y, 50%),
+    rgba(255, 255, 255, 0.1),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--ft-dur-state) var(--ft-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft-navbar:hover::after {
+    opacity: 1;
+  }
+}
+
+/* Khung noi dung dung chung cho header va trang (Phase 2G) */
+.ft-container {
+  width: 100%;
+  max-width: var(--ft-content-max);
+  margin-inline: auto;
+  padding-inline: var(--ft-gutter);
+}
+
+/* Ghi de max-width theo breakpoint cua Bootstrap CHI tren phan tu mang ca hai class */
+.container.ft-container {
+  max-width: var(--ft-content-max);
+}
+
+/* Trang doc/nhap lieu (dien dan, tin nhan, ho so...) giu khung cu cho dong chu vua mat */
+.container.ft-main-narrow {
+  max-width: min(var(--ft-content-max), var(--ft-container));
+}
+
+.ft-navbar-row {
+  position: relative; /* nam tren lop vet sang ::after */
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  min-height: var(--ft-header-h);
+}
+
+/* ---------- Thuong hieu ---------- */
+.ft-navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.ft-ball {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+/* Qua bong lan 72 do khi ro chuot vao thuong hieu: ngu giac doi xung nen dung lai van "khop" */
+.ft-football-mark-spin {
+  transform-origin: 16px 16px;
+  transition: transform 620ms var(--ft-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft-navbar-brand:hover .ft-football-mark-spin {
+    transform: rotate(72deg);
+  }
+}
+
+.ft-brand-text {
+  min-width: 0;
+}
+
+/* Wordmark kieu bang ty so: Oswald in hoa, "Tracker" mau co non */
+.ft-brand {
+  font-family: var(--ft-num-font);
+  font-weight: 600;
+  font-size: 1.15rem;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+  line-height: 1.05;
+  color: var(--ft-header-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ft-brand-l2 {
+  color: var(--ft-header-accent);
+}
+
+.ft-brand-sub {
+  margin-top: 2px;
+  color: var(--ft-header-ink-2);
+  font-size: var(--ft-fs-caption);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 4 trang chinh ---------- */
+.ft-pnav {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-pnav > li {
+  display: flex;
+}
+
+.ft-pnav-bar {
+  align-self: stretch;
+  gap: 2px;
+}
+
+.ft-pnav-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ft-header-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ft-dur-hover) var(--ft-ease), background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+/* Vach chon o mep duoi: hien bang scaleX (transform) -> muot, khong doi bo cuc */
+.ft-pnav-btn::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ft-header-active);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--ft-dur-state) var(--ft-ease);
+}
+
+.ft-pnav-btn:hover {
+  color: var(--ft-header-ink);
+  background: var(--ft-header-hover);
+}
+
+.ft-pnav-btn:active {
+  background: var(--ft-header-press);
+}
+
+.ft-pnav-btn.active {
+  color: var(--ft-header-ink);
+}
+
+.ft-pnav-btn.active::after {
+  transform: scaleX(1);
+}
+
+.ft-pnav-btn:focus-visible {
+  outline: 2px solid var(--ft-header-ink);
+  outline-offset: -5px;
+  border-radius: var(--ft-r-lg);
+}
+
+.ft-pnav-btn .ft-tab-badge {
+  margin-left: 0;
+}
+
+/* ---------- Cum dieu khien ben phai ---------- */
+.ft-navbar-tools {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.ft-display-inline {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Them .ft-user-menu vao selector: quy tac .ft-user-menu { display:flex } dat sau trong file
+   se de len neu chi dung mot class -> nut "..." hien thua o man hinh rong. */
+.ft-display-more.ft-user-menu {
+  display: none;
+}
+
+.ft-navbar-sep {
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--ft-header-line);
+}
+
+/* Nut icon tren header: vuong bo 8px, khong vien - nen chi hien khi ro/bam */
+.ft-hbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--ft-r-lg);
+  background: none;
+  color: var(--ft-header-ink);
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-hbtn:hover {
+  background: var(--ft-header-hover);
+}
+
+.ft-hbtn:active {
+  background: var(--ft-header-press);
+  transform: scale(0.94);
+}
+
+.ft-hbtn[aria-expanded='true'] {
+  background: var(--ft-header-press);
+}
+
+.ft-hbtn:focus-visible,
+.ft-user-btn:focus-visible,
+.ft-login-btn:focus-visible {
+  outline: 2px solid var(--ft-header-ink);
+  outline-offset: 2px;
+}
+
+.ft-hbtn-text span {
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+}
+
+/* Nut Dang nhap: nut DAC duy nhat tren header (lop thuong hieu, khong doi theo accent) */
+.ft-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-left: 4px;
+  padding: 0 14px 0 11px;
+  border: 0;
+  border-radius: var(--ft-r-lg);
+  background: #ffffff;
+  color: var(--ft-pitch-strong);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-login-btn:hover {
+  background: #e3f2ea;
+}
+
+.ft-login-btn:active {
+  transform: scale(0.96);
+}
+
+/* ---------- Menu tai khoan / tuy chon hien thi / chuong (bang tha xuong dung chung) ---------- */
+.ft-user-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  outline: none;
+}
+
+.ft-user-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  margin-left: 2px;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: var(--ft-r-lg);
+  background: none;
+  color: var(--ft-header-ink);
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-user-btn:hover,
+.ft-user-btn[aria-expanded='true'] {
+  background: var(--ft-header-hover);
+}
+
+/* Cham do bao tin nhan chua doc, o goc phai tren cua avatar tren thanh nav */
+.ft-user-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ft-live-strong);
+  box-shadow: 0 0 0 2px var(--ft-pitch-strong);
+}
+
+.ft-user-role {
+  font-size: 0.62rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  padding: 2px 5px;
+  border-radius: var(--ft-r-sm);
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+}
+
+.ft-user-caret {
+  opacity: 0.8;
+  transition: transform var(--ft-dur-state) var(--ft-ease);
+}
+
+.ft-user-btn[aria-expanded='true'] .ft-user-caret {
+  transform: rotate(180deg);
+}
+
+.ft-user-avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-bold);
+  flex-shrink: 0;
+}
+
+.ft-user-menu-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 248px;
+  background: var(--ft-elevated);
+  color: var(--ft-ink);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  box-shadow: var(--ft-shadow-lift);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 1040;
+  transform-origin: top right;
+}
+
+/* Dia chi email da bi day khoi nut tren navbar -> hien o dau menu */
+.ft-user-menu-header {
+  padding: 6px 10px 8px;
+  font-size: var(--ft-fs-meta);
+  color: var(--ft-ink-2);
+  border-bottom: 1px solid var(--ft-border);
+  margin-bottom: 4px;
+  /*
+   * Gon mot dong, dai qua thi cat bang dau ba cham.
+   * Dia chi day du van xem duoc: no nam o thuoc tinh title cua chinh dong nay.
+   */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ft-user-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 8px 10px;
+  border-radius: var(--ft-r-md);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-medium);
+  color: var(--ft-ink);
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-user-menu-item > .ft-icon {
+  flex-shrink: 0;
+  color: var(--ft-ink-2);
+}
+
+.ft-user-menu-item:hover {
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent-text);
+}
+
+.ft-user-menu-item:hover > .ft-icon {
+  color: currentColor;
+}
+
+/*
+ * Bam chuot vao mot muc roi cuon -> muc do GIU vien focus, nhin nhu bi "dinh" lai.
+ * Bo vien khi bam bang chuot, chi giu khi di chuyen bang ban phim (focus-visible).
+ */
+.ft-user-menu-item:focus {
+  outline: none;
+}
+
+.ft-user-menu-item:focus-visible {
+  outline: 2px solid var(--ft-focus-color);
+  outline-offset: -2px;
+}
+
+.ft-user-menu-item-danger:hover {
+  background: var(--ft-zone-relegate-soft);
+  color: var(--ft-zone-relegate-text);
+}
+
+.ft-user-menu-count {
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ft-ink-2);
+}
+
+.ft-user-menu-divider {
+  height: 1px;
+  background: var(--ft-border);
+  margin: 4px 2px;
+}
+
+/* Bang tuy chon hien thi (ngon ngu, sang/toi) tren dien thoai */
+.ft-display-panel {
+  min-width: 232px;
+  padding: 8px;
+  gap: 8px;
+}
+
+.ft-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px;
+}
+
+.ft-display-row-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-medium);
+  color: var(--ft-ink);
+}
+
+.ft-display-row-label .ft-icon {
+  color: var(--ft-ink-2);
+}
+
+/* Cong tac 2 lua chon (VI/EN, Sang/Toi) */
+.ft-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2);
+  border: 1px solid var(--ft-border);
+}
+
+.ft-seg-btn {
+  min-width: 44px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-seg-btn[aria-pressed='true'] {
+  background: var(--ft-elevated);
+  color: var(--ft-ink);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+/* Nut chuong: so dem do o goc */
+.ft-bell-btn .ft-rem-badge {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+}
+
+/* ---------- Hang dieu huong thu hai (man hinh hep, KHONG dinh) ---------- */
+.ft-subnav {
+  display: none;
+  background: var(--ft-subnav-bg);
+  color: var(--ft-header-ink);
+  border-top: 1px solid var(--ft-header-line);
+}
+
+.ft-pnav-row {
+  gap: 4px;
+}
+
+.ft-pnav-row .ft-pnav-btn {
+  min-height: 42px;
+  font-size: var(--ft-fs-meta);
+}
+
+/* Duoi 1200px: 4 trang chinh xuong hang rieng ben duoi, hang dinh chi con thuong hieu + nut */
+@media (max-width: 1199.98px) {
+  .ft-pnav-bar {
+    display: none;
+  }
+
+  .ft-subnav {
+    display: block;
+  }
+}
+
+/* 768–1199: con cho -> giu phu de */
+@media (min-width: 1200px) {
+  .ft-navbar-brand {
+    margin-right: 8px;
+  }
+}
+
+/* Man rat hep (360-399): bo mui ten menu tai khoan de thuong hieu khong bi cat chu */
+@media (max-width: 399.98px) {
+  .ft-user-btn .ft-user-caret {
+    display: none;
+  }
+
+  .ft-navbar-tools {
+    gap: 0;
+  }
+}
+
+/* ---------- Dien thoai ---------- */
+@media (max-width: 575.98px) {
+  .ft-navbar-row {
+    gap: 8px;
+    min-height: var(--ft-header-h-mobile);
+  }
+
+  .ft-ball {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ft-ball svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  /* Wordmark xep 2 dong: "FOOTBALL STATS" / "TRACKER" - gon ma van du ten */
+  .ft-brand {
+    font-size: 0.95rem;
+    line-height: 1;
+  }
+
+  .ft-brand-l1,
+  .ft-brand-l2 {
+    display: block;
+  }
+
+  .ft-brand-sub {
+    display: none;
+  }
+
+  .ft-display-inline,
+  .ft-navbar-sep {
+    display: none;
+  }
+
+  .ft-display-more.ft-user-menu {
+    display: flex;
+  }
+
+  .ft-hbtn {
+    min-width: 38px;
+    height: 40px;
+    padding: 0 7px;
+  }
+
+  .ft-login-btn {
+    padding: 0 11px 0 9px;
+    font-size: var(--ft-fs-meta);
+  }
+
+  .ft-user-role {
+    font-size: 0.58rem;
+    padding: 2px 4px;
+  }
+
+  /* Bang tha xuong khong duoc tran man hinh hep */
+  .ft-user-menu-panel {
+    max-width: calc(100vw - 2 * var(--ft-gutter));
+  }
+
+  /*
+   * 4 o deu nhau, icon tren - chu duoi: ca 4 trang HIEN DU tren 360px, khong phai vuot,
+   * khong xuong dong. Cao ~44px (vung cham du lon).
+   */
+  .ft-pnav-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .ft-pnav-row > li {
+    min-width: 0;
+  }
+
+  .ft-pnav-row .ft-pnav-btn {
+    width: 100%;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    min-height: 40px;
+    padding: 3px 2px 4px;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    text-align: center;
+  }
+
+  .ft-pnav-row .ft-pnav-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ft-pnav-row .ft-pnav-btn::after {
+    left: 18%;
+    right: 18%;
+  }
+
+  /* So chua doc noi o goc icon thay vi day chu sang ngang */
+  .ft-pnav-row .ft-tab-badge {
+    position: absolute;
+    top: 3px;
+    left: calc(50% + 6px);
+  }
+}
+
+/* Anh dai dien trong nut tai khoan o thanh nav */
+.ft-user-avatar {
+  overflow: hidden;
+}
+
+.ft-user-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* ---------- Bang tha xuong tren header: hien bang scale nho tu goc ---------- */
+@keyframes ft-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ft-user-menu-panel.ft-fade {
+  animation: ft-menu-in var(--ft-dur-state) var(--ft-ease);
+}

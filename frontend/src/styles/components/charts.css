@@ -1,0 +1,275 @@
+/* components/charts.css — Bieu do: radar, cot, vung (SVG/CSS, khong thu vien).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Bieu do radar so sanh 2 doi (SVG thuan) ---------- */
+.ft-radar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ft-radar {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+  overflow: visible; /* nhan truc nam ngoai vung ve, cat di la mat chu */
+}
+
+.ft-radar-grid {
+  fill: none;
+  stroke: var(--bs-border-color-translucent);
+  stroke-width: 1;
+}
+
+.ft-radar-spoke {
+  stroke: var(--bs-border-color-translucent);
+  stroke-width: 1;
+}
+
+/*
+ * Hai da giac PHAI trong suot de nhin duoc phan chong nhau - do moi la cho
+ * dang xem: hai doi hon kem nhau o truc nao.
+ */
+.ft-radar-area {
+  fill: var(--ft-radar-color);
+  fill-opacity: 0.22;
+  stroke: var(--ft-radar-color);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ft-radar-dot {
+  fill: var(--ft-radar-color);
+  stroke: var(--ft-surface);
+  stroke-width: 1.5;
+  cursor: help; /* bao hieu co tooltip khi ro chuot */
+}
+
+.ft-radar-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--bs-secondary-color);
+}
+
+.ft-radar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ft-radar-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ft-radar-key::before {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--ft-radar-color);
+}
+
+/* ---------- Bieu do cot don gian (HTML/CSS, khong dung thu vien) ---------- */
+
+/*
+ * Chua cho tooltip o TREN cac cot.
+ *
+ * Tooltip hien phia tren dinh vung ve (bottom: 100% cua cot). Khong chua san khoang nay
+ * thi no de len tieu de bieu do ngay phia tren. 3.25rem vua du cho tooltip 2 dong.
+ */
+.ft-barchart {
+  /* Chua cho tooltip MOT DONG o tren cac cot, khong de len tieu de. */
+  padding-top: 2rem;
+}
+
+/*
+ * Card CHUA bieu do phai cho tooltip tran ra ngoai theo be ngang.
+ *
+ * .ft-card mac dinh overflow:hidden (bo goc + hieu ung nghieng). Voi bieu do thi no cat
+ * cut tooltip dai o cac cot sat mep - "Manchester United..." bi mat dau chu. Cac card nay
+ * khong dung hieu ung nghieng nen mo overflow an toan.
+ */
+.ft-chart-card {
+  overflow: visible;
+}
+
+.ft-barchart-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  position: relative;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.ft-barchart-gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--bs-border-color-translucent);
+  opacity: 0.6;
+}
+
+.ft-barchart-gridline span {
+  position: absolute;
+  left: -1.6em;
+  top: -0.6em;
+  font-size: 0.68rem;
+  color: var(--bs-secondary-color);
+}
+
+.ft-bar-col {
+  /* Khong gioi han be rong cot -> cot chia deu het be ngang, cac cot (moi cot canh giua
+     mot thanh 22px) trai deu ra thay vi don cum ben trai khi it cot. */
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  position: relative;
+  outline: none;
+}
+
+.ft-bar {
+  width: 100%;
+  max-width: 22px;
+  min-height: 1px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease, opacity 0.15s ease;
+}
+
+.ft-bar-col:hover .ft-bar,
+.ft-bar-col:focus-visible .ft-bar {
+  opacity: 0.82;
+}
+
+.ft-bar-col:focus-visible {
+  box-shadow: 0 0 0 2px var(--ft-accent-soft);
+  border-radius: 4px;
+}
+
+.ft-bar-value-cap {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--bs-secondary-color);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.ft-bar-axis-label {
+  font-size: 0.68rem;
+  color: var(--bs-secondary-color);
+  margin-top: 6px;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.ft-bar-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  box-shadow: var(--ft-card-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+  z-index: 5;
+}
+
+.ft-bar-tooltip strong {
+  color: var(--ft-accent-strong);
+}
+
+/* margin-left tach khoi so o truoc; ca hai nam tren MOT dong nen tooltip thap, chi
+   can chua it cho o tren (padding-top cua .ft-barchart). */
+.ft-bar-tooltip span {
+  margin-left: 6px;
+  color: var(--bs-secondary-color);
+}
+
+.ft-bar-col:hover .ft-bar-tooltip,
+.ft-bar-col:focus-visible .ft-bar-tooltip {
+  opacity: 1;
+}
+
+/*
+ * Cot dau tien: neo tooltip vao mep TRAI (thay vi can giua) de no khong tran qua le trai.
+ * Cot cuoi cung: neo vao mep PHAI. Cac cot giua van can giua nhu mac dinh.
+ */
+.ft-bar-col-first .ft-bar-tooltip {
+  left: 0;
+  transform: translateX(0) translateY(-6px);
+}
+
+.ft-bar-col-last .ft-bar-tooltip {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(-6px);
+}
+
+/* ---------- Bieu do vung: tong diem tich luy theo thoi gian ---------- */
+.ft-area-chart {
+  position: relative;
+}
+
+/*
+ * Keo dan het be ngang, cao co dinh 150px = 150 don vi viewBox nen truc doc khong meo.
+ * overflow visible de nhan truc Y o mep trai khong bi cat.
+ */
+.ft-area-svg {
+  display: block;
+  width: 100%;
+  height: 150px;
+}
+
+.ft-area-fill {
+  fill: var(--ft-reward);
+  opacity: 0.14;
+  stroke: none;
+}
+
+.ft-area-line {
+  fill: none;
+  stroke: var(--ft-reward);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.ft-area-grid {
+  stroke: var(--bs-border-color-translucent);
+  stroke-width: 1;
+}
+
+/* Nhan so o dau moi duong ke ngang, nam de len mep trai bieu do */
+.ft-area-ylabel {
+  position: absolute;
+  left: 0;
+  transform: translateY(-50%);
+  padding-right: 4px;
+  font-size: 0.68rem;
+  color: var(--bs-secondary-color);
+  background: var(--ft-surface);
+}
+
+/* ---------- Radar: nhan doc duoc (viewBox da co le, khong tran khung) ---------- */
+.ft-radar {
+  max-width: 400px;
+  overflow: hidden;
+}
+
+.ft-radar-label {
+  font-size: 10.5px;
+}

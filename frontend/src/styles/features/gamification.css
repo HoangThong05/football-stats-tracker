@@ -1,0 +1,279 @@
+/* features/gamification.css — Huy hieu thanh tich, the chuoi du doan, phao giay, x2, chuc mung huy hieu.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Huy hieu thanh tich du doan ---------- */
+.ft-badge-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* Chip huy hieu da dat - dung o ho so cong khai (chi khoe cai da mo khoa, co icon) */
+.ft-badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--bs-border-color-translucent);
+  background: var(--ft-surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--bs-body-color);
+}
+.ft-badge-chip-icon { font-size: 1.05rem; line-height: 1; }
+
+/* Luoi huy hieu: tu lap day theo be ngang, thu gon, deu hang */
+.ft-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.ft-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--ft-radius);
+  border: 1px solid var(--bs-border-color-translucent);
+  background: var(--ft-surface);
+  min-width: 0;
+  opacity: 0.55;
+  filter: grayscale(0.7);
+  transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ft-badge-body { min-width: 0; flex: 1; }
+
+/* Dau tich cho huy hieu da dat - thay cho thanh tien do "x/y" thua */
+.ft-badge-check {
+  margin-left: 6px;
+  color: var(--ft-reward-text);
+  font-weight: 700;
+}
+
+/* Nut ghim huy hieu canh ten */
+.ft-badge-pin {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bs-secondary-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ft-badge-pin:hover { background: var(--bs-tertiary-bg); }
+.ft-badge-pin.active {
+  color: var(--ft-reward-text);
+  border-color: var(--ft-reward);
+  background: var(--ft-reward-soft);
+}
+
+/* The huy hieu dang duoc ghim - vien noi bat hon "earned" thuong (dat SAU .earned de thang) */
+.ft-badge.featured {
+  border-color: var(--ft-reward);
+  box-shadow: 0 0 0 2px var(--ft-reward-soft), var(--ft-card-shadow);
+}
+
+/* Chip huy hieu ghim hien canh ten (o hero ho so) */
+.ft-name-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  padding: 2px 10px 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ft-reward-text);
+  background: var(--ft-reward-soft);
+  border: 1px solid var(--ft-reward);
+  white-space: nowrap;
+}
+.ft-name-badge-icon { font-size: 0.85rem; line-height: 1; }
+
+/* Icon huy hieu ghim, hien gon canh ten o dien dan (ten day o tooltip) */
+.ft-name-flair {
+  margin-left: 5px;
+  font-size: 0.9rem;
+  vertical-align: middle;
+}
+
+.ft-badge.earned {
+  opacity: 1;
+  filter: none;
+  border-color: var(--ft-reward);
+  box-shadow: 0 0 0 1px var(--ft-reward-soft), var(--ft-card-shadow);
+}
+
+.ft-badge-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.ft-badge-title {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.ft-badge-desc {
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+}
+
+.ft-badge-progress-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bs-tertiary-bg);
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.ft-badge-progress-fill {
+  height: 100%;
+  background: var(--ft-reward);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+/* ================= The chuoi du doan (StreakCard) ================= */
+.ft-streak-card { position: relative; overflow: hidden; }
+
+.ft-streak-big {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--ft-reward-soft);
+}
+.ft-streak-flame { font-size: 1.6rem; line-height: 1; }
+.ft-streak-num {
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--ft-reward-text);
+}
+.ft-streak-best {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: var(--ft-surface-2);
+}
+
+.ft-streak-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ft-border);
+  overflow: hidden;
+}
+.ft-streak-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--ft-reward), var(--ft-reward-bright));
+  transition: width 0.6s ease;
+}
+
+.ft-streak-hint {
+  margin-top: 8px;
+  font-size: 0.72rem;
+  opacity: 0.7;
+  color: var(--ft-text-muted);
+}
+
+/* Nhip "pop" nhe khi dat moc moi */
+.ft-streak-pop { animation: ft-streak-pop 0.5s ease; }
+@keyframes ft-streak-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.025); }
+  100% { transform: scale(1); }
+}
+
+/* Phao giay: cac manh roi tu tren xuong, tu bien mat sau ~2s */
+.ft-confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+.ft-confetti-bit {
+  position: absolute;
+  top: -10%;
+  line-height: 1;
+  animation: ft-confetti-fall 1.8s ease-in forwards;
+}
+@keyframes ft-confetti-fall {
+  0% { transform: translateY(-10%) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(260%) rotate(320deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-streak-pop { animation: none; }
+  .ft-confetti-bit { animation-duration: 0.01s; opacity: 0; }
+}
+
+/* Dau hieu diem duoc NHAN DOI nho luot x2 - gan canh so diem o chuong/lich su/mini league */
+.ft-x2-tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  font-size: 0.72em;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--ft-on-reward);
+  background: var(--ft-reward);
+  vertical-align: middle;
+}
+
+/* Banner chuc mung khi bam vao thong bao huy hieu trong chuong */
+.ft-badge-celebrate-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.5);
+}
+.ft-badge-celebrate {
+  width: 100%;
+  max-width: 340px;
+  padding: 24px 20px;
+  text-align: center;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+.ft-badge-celebrate-icon {
+  font-size: 3.4rem;
+  line-height: 1;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+}
+.ft-badge-celebrate-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ft-reward-text);
+  margin-bottom: 6px;
+}
+.ft-badge-celebrate-desc {
+  font-size: 0.9rem;
+  color: var(--bs-body-color);
+  margin-bottom: 10px;
+}

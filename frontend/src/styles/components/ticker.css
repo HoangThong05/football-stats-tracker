@@ -1,0 +1,331 @@
+/* components/ticker.css — Thanh ty so truc tiep (LiveTicker).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ============================================================
+   THANH TY SO (Phase 2E) — kieu bang dien truyen hinh
+   Luon la dai toi (data-bs-theme="dark" tren chinh no) o ca hai theme, nen doc token toi:
+   mau giai sang, chu sang. Mau TRUC TIEP la --ft-live-strong, khong theo accent nguoi dung.
+   ============================================================ */
+.ft-ticker {
+  display: flex;
+  align-items: stretch;
+  min-height: 46px;
+  background: #07140d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-ticker-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 0 16px;
+  background: var(--ft-brand);
+  color: var(--ft-on-brand);
+  font-family: var(--ft-num-font);
+  font-weight: 600;
+  font-size: var(--ft-fs-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  /* Goc cat cheo kieu bang ten truyen hinh */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  padding-right: 24px;
+  z-index: 1;
+}
+
+/* Co tran dang da: nhan do (mau quy uoc "truc tiep" o moi trang the thao) */
+.ft-ticker-label.live {
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+}
+
+/* Cham "dang phat": nhap nhay nhe bang opacity, tat khi giam chuyen dong */
+.ft-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+  animation: ft-live-blink 1.6s ease-in-out infinite;
+}
+
+@keyframes ft-live-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* Khung nhin: vung cuon ngang that (an thanh cuon), mep mo dan */
+.ft-ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+
+.ft-ticker-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * Diem dau/cuoi do JS tinh bang PIXEL, vi hai kieu chay can quang duong khac han nhau:
+ *   - Noi dung dai hon khung: 0 -> -(be rong mot ban sao), lap vong lien tuc
+ *   - Noi dung ngan hon khung: +(be rong khung) -> -(be rong noi dung), di ngang qua
+ */
+@keyframes ft-ticker-scroll {
+  from {
+    transform: translateX(var(--ft-ticker-from, 0));
+  }
+  to {
+    transform: translateX(var(--ft-ticker-to, -50%));
+  }
+}
+
+.ft-ticker-track {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  width: max-content;
+  /* Thoi luong cung do JS dat, de toc do luon la 70px/giay du it hay nhieu tran */
+  animation: ft-ticker-scroll var(--ft-ticker-duration, 30s) linear infinite;
+}
+
+/* Ro chuot: dung tam (khong doi che do) */
+.ft-ticker.is-hover .ft-ticker-track {
+  animation-play-state: paused;
+}
+
+/* Cuon tay: tat animation, noi dung dung yen, khung cuon duoc bang chuot/cham/phim */
+.ft-ticker.is-manual .ft-ticker-track {
+  animation: none;
+}
+
+/* Khong dung scroll-snap: no keo vi tri vua giu lai (luc bam Tam dung) ve mep tran gan nhat
+   -> bang nhay toi 200px. Nut truoc/sau va vuot tay van cuon muot khong can snap. */
+
+/* Moi ban sao la mot cum phang, khong tao them cap flex long nhau */
+.ft-ticker-set {
+  display: flex;
+  align-items: stretch;
+}
+
+/* ---------- Mot tran: [giai] [doi nha] [ty so] [doi khach] [trang thai] ---------- */
+.ft-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+  background: none;
+  color: var(--ft-ink);
+  font: inherit;
+  font-weight: var(--ft-fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-ticker-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.ft-ticker-item:focus-visible {
+  outline: 2px solid var(--ft-ink);
+  outline-offset: -4px;
+  border-radius: var(--ft-r-md);
+}
+
+/* Ma giai + vach mau giai (L3, ban sang vi dai toi) */
+.ft-ticker-comp {
+  min-width: 30px;
+  padding-left: 7px;
+  border-left: 3px solid var(--ft-league, var(--ft-ink-2));
+  color: var(--ft-ink-2);
+  font-size: 0.68rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
+.ft-ticker-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ft-ticker-team img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ft-ticker-name {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Khoi ty so: Oswald, be rong toi thieu co dinh -> doi so khong lam xo lech hang */
+.ft-ticker-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 58px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ft-r-sm);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.ft-ticker-sep {
+  opacity: 0.6;
+}
+
+/* Tran chua da: gio bat dau, nhat hon ty so */
+.ft-ticker-kickoff {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: var(--ft-ink-2);
+  font-size: 0.95rem;
+}
+
+/* Dang da / nghi: khoi ty so noi bat bang nen trang, chu toi (khong dung accent) */
+.ft-ticker-item.is-live .ft-ticker-score {
+  background: #ffffff;
+  color: #07140d;
+}
+
+.ft-ticker-item.is-ft .ft-ticker-score {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.82);
+}
+
+/* Chip trang thai: chu + mau, khong chi dua vao mau */
+.ft-ticker-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: var(--ft-r-sm);
+  font-size: 0.66rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+}
+
+.ft-ticker-status.is-live {
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+}
+
+.ft-ticker-status.is-live .ft-live-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.ft-ticker-status.is-break {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  color: var(--ft-ink);
+}
+
+.ft-ticker-status.is-ft {
+  color: var(--ft-ink-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Nut dieu khien: truoc / sau (khi cuon tay) + tam dung ---------- */
+.ft-ticker-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ft-ticker-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--ft-r-lg);
+  background: none;
+  color: var(--ft-ink);
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-ticker-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ft-ticker-btn:active {
+  transform: scale(0.92);
+}
+
+.ft-ticker-btn[aria-pressed='true'] {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ft-ticker-btn:focus-visible {
+  outline: 2px solid var(--ft-ink);
+  outline-offset: -2px;
+}
+
+@media (max-width: 575.98px) {
+  .ft-ticker {
+    min-height: 44px;
+  }
+
+  .ft-ticker-label {
+    padding: 0 18px 0 10px;
+    font-size: var(--ft-fs-meta);
+  }
+
+  .ft-ticker-item {
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .ft-ticker-name {
+    max-width: 12ch;
+  }
+
+  .ft-ticker-controls {
+    padding: 0 2px;
+  }
+}
+
+/*
+ * Giam chuyen dong: JS mac dinh cho ve che do cuon tay (khong chay). Neu nguoi dung tu bam
+ * "chay" thi ton trong lua chon do. Cham nhap nhay thi tat han.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ft-live-dot {
+    animation: none;
+  }
+}
+
+/* Nhip nhay cua nhan "TRUC TIEP" trong bang xep hang (.ft-standings-live) */
+@keyframes ft-ticker-blink {
+  50% {
+    opacity: 0.25;
+  }
+}

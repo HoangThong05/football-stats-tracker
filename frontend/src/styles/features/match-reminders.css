@@ -1,0 +1,67 @@
+/* features/match-reminders.css — Chuong nhac tran: so dem, cham chua xem, dau sao, dong thong bao, vung cuon.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* Huy hieu so tren chuong nhac tran */
+.ft-rem-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+  box-shadow: 0 0 0 2px var(--ft-pitch-strong);
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* Cham danh dau tran chua xem trong bang nhac tran */
+.ft-rem-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ft-accent, #ffc107);
+  vertical-align: middle;
+}
+
+/* Dau sao truoc gio dau: danh dau tran co doi nguoi dung theo doi */
+.ft-day-star {
+  color: var(--ft-accent);
+  margin-right: 4px;
+}
+
+/* Mot dong trong chuong: anh dai dien ben trai, cau mo ta + trich dan ben phai */
+.ft-notif-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+/*
+ * Mot vung cuon duy nhat cho ca chuong thong bao.
+ *
+ * Truoc day tung khoi (bai viet, tran dau) tu cuon rieng -> hai thanh cuon chong nhau
+ * trong mot menu, nhin roi mat. Gio gop lam mot: cac tieu de chi la vach ngan, ca danh
+ * sach truot chung mot thanh.
+ *
+ * 70vh de menu khong bao gio cao qua man hinh (nhieu tran + nhieu thong bao), va van con
+ * thay dat de biet la menu dang noi tren trang chu khong phai chiem het.
+ */
+.ft-bell-scroll {
+  max-height: 70vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  /* Am ra bang padding cua panel de thanh cuon sat mep, khong lo mot vien trong */
+  margin: -6px;
+  padding: 6px;
+}

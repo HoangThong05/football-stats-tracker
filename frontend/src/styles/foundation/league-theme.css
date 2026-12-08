@@ -1,0 +1,22 @@
+/* foundation/league-theme.css — L3 - mau rieng tung giai theo [data-league] (sang/toi).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- L3 · Mau rieng tung giai (chi tab giai / header giai / cham nho) ---------- */
+[data-league='PL'] { --ft-league: #5b2a86; --ft-on-league: #ffffff; }
+[data-league='PD'] { --ft-league: #c2410c; --ft-on-league: #ffffff; }
+[data-league='BL1'] { --ft-league: #c8102e; --ft-on-league: #ffffff; }
+[data-league='SA'] { --ft-league: #1d4ed8; --ft-on-league: #ffffff; }
+[data-league='FL1'] { --ft-league: #0f766e; --ft-on-league: #ffffff; }
+[data-league='CL'] { --ft-league: #1e3a8a; --ft-on-league: #ffffff; }
+[data-bs-theme='dark'] [data-league='PL'] { --ft-league: #b48ce0; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='PD'] { --ft-league: #fb923c; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='BL1'] { --ft-league: #fca5a5; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='SA'] { --ft-league: #60a5fa; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='FL1'] { --ft-league: #2dd4bf; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='CL'] { --ft-league: #93c5fd; --ft-on-league: #091710; }
+
+body {
+  position: relative;
+  background: var(--ft-body-bg);
+  font-family: var(--ft-font-sans);
+}

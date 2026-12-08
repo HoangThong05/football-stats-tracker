@@ -1,0 +1,188 @@
+/* features/scorers.css — Vua pha luoi va avatar cau thu (Phase 3).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Avatar cau thu (chu cai, khong anh) ---------- */
+.ft-pavatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--ft-avatar-size, 34px);
+  height: var(--ft-avatar-size, 34px);
+  border: 1px solid var(--ft-border);
+  border-radius: 50%;
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: calc(var(--ft-avatar-size, 34px) * 0.38);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+/* ---------- Vua pha luoi ---------- */
+.ft-scorers .ft-col-pos {
+  width: 4.75rem;
+}
+
+.ft-scorers .ft-col-num {
+  width: 4.5rem;
+}
+
+.ft-scorers .ft-col-goals {
+  width: 8rem;
+}
+
+.ft-scorers abbr[title] {
+  text-decoration: none;
+  cursor: help;
+}
+
+.ft-player-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ft-player-text {
+  min-width: 0;
+}
+
+.ft-player-name {
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-semibold, 600);
+  line-height: 1.3;
+}
+
+.ft-scorer-top .ft-player-name {
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-player-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+/* Doi nam duoi ten cau thu chi o man hinh hep (cot Doi da an) */
+.ft-player-club-sm {
+  display: none;
+}
+
+/* Nut ten doi: giu mau chu, chi gach chan khi re chuot (giong ten nguoi choi) */
+.ft-team-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ft-ink);
+  font: inherit;
+  font-weight: var(--ft-fw-medium, 500);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ft-team-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-team-link:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ft-team-link-sm {
+  gap: 5px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+/* So ban thang: noi bat nhat hang + thanh mo so voi nguoi dan dau */
+.ft-scorers td.ft-col-goals {
+  position: relative;
+}
+
+.ft-goals {
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-scorers td.ft-col-goals::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ft-accent);
+  opacity: 0.85;
+  transform-origin: left center;
+  transform: scaleX(var(--ft-goals-ratio, 0));
+}
+
+@media (max-width: 575.98px) {
+  .ft-scorers .ft-col-club,
+  .ft-scorers .ft-col-played {
+    display: none;
+  }
+
+  .ft-player-club-sm {
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ft-scorers th,
+  .ft-scorers td {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .ft-scorers .ft-col-pos {
+    width: 2.75rem;
+  }
+
+  .ft-scorers .ft-col-goals {
+    width: 4.25rem;
+  }
+
+  .ft-scorers .ft-col-num {
+    width: 3.4rem;
+  }
+
+  .ft-scorers .ft-medal {
+    position: absolute;
+    top: -7px;
+    right: -8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ft-player-line {
+    gap: 8px;
+  }
+
+  .ft-player-line .ft-pavatar {
+    --ft-avatar-size: 30px;
+  }
+
+  .ft-player-name {
+    font-size: var(--ft-fs-sm);
+  }
+
+  .ft-goals {
+    font-size: 1.2rem;
+  }
+}

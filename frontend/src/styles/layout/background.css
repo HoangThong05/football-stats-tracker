@@ -1,0 +1,121 @@
+/* layout/background.css — Nen trang: quang sang mo + san bong chim phia sau.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/**
+ * Hai quang sang rat mo troi cham phia sau toan trang, cho nen bot phang.
+ *
+ * position:fixed + z-index:-1 -> nam duoi moi noi dung, khong an chuot, khong cuon theo.
+ * Chu ky 32s va bien do nho: de mat cam nhan duoc chieu sau chu khong thay no "dang chay".
+ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -25%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 32% at 18% 22%, var(--ft-aurora-1), transparent 70%),
+    radial-gradient(34% 30% at 82% 14%, var(--ft-aurora-2), transparent 70%);
+  animation: ft-aurora 32s var(--ft-ease) infinite alternate;
+}
+
+@keyframes ft-aurora {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 2.5%, 0) scale(1.08);
+  }
+}
+
+/* ---------- San bong chim phia sau toan trang ---------- */
+
+/*
+ * Lop nen: soc cat co chay doc, kieu san van dong nhin tu tren xuong.
+ * z-index -1 -> nam duoi moi noi dung; the .ft-card co nen duc se che phan giua,
+ * chi con hai ben le lo ra vach san.
+ */
+.ft-pitch-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ft-mow-stripe) 0 96px,
+    transparent 96px 192px
+  );
+}
+
+.ft-pitch-backdrop > * {
+  position: absolute;
+  border: 2px solid var(--ft-pitch-line);
+}
+
+/* Vach giua san */
+.ft-pitch-halfway {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-width: 0 0 0 2px;
+}
+
+/* Vong tron giua san */
+.ft-pitch-circle {
+  top: 50%;
+  left: 50%;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  border-radius: 50%;
+}
+
+.ft-pitch-spot {
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--ft-pitch-line);
+}
+
+/* Vong cam - mo ra ngoai man hinh de chi thay phan cung nhu san that */
+.ft-pitch-box {
+  top: 50%;
+  width: 240px;
+  height: 460px;
+  margin-top: -230px;
+}
+
+.ft-pitch-box-left {
+  left: -2px;
+}
+
+.ft-pitch-box-right {
+  right: -2px;
+}
+
+/* Vong 5m50 */
+.ft-pitch-goal {
+  top: 50%;
+  width: 110px;
+  height: 220px;
+  margin-top: -110px;
+}
+
+.ft-pitch-goal-left {
+  left: -2px;
+}
+
+.ft-pitch-goal-right {
+  right: -2px;
+}
+
+/* Man hinh hep: le hai ben khong con -> vach chi lam roi mat, an di */
+@media (max-width: 1199.98px) {
+  .ft-pitch-backdrop > * {
+    display: none;
+  }
+}

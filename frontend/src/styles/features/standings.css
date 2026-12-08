@@ -1,0 +1,569 @@
+/* features/standings.css — Bang xep hang: tieu de dinh, ke soc, vung, phong do, so hang, cot diem, nhan TRUC TIEP cu, Phase 3 (dong boi canh giai, thanh cong cu, cot, mobile).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Bang xep hang: tieu de dinh + ranh gioi vung + phong do ---------- */
+
+/**
+ * Tieu de cot DINH lai khi cuon giua bang, de luon biet cot nao la BT/BB/HS.
+ *
+ * LUU Y: position:sticky chi an theo "khoi cuon gan nhat". Ma .ft-card co
+ * overflow:hidden va .table-responsive co overflow-x:auto - CA HAI deu tao khoi cuon
+ * rieng, lam sticky dinh trong the bang thay vi theo trang. Vi vay o man hinh rong
+ * (khong can cuon ngang) ta tra overflow ve visible de sticky an theo TRANG.
+ */
+@media (min-width: 992px) {
+  .ft-sticky-head {
+    overflow: visible;
+  }
+
+  .ft-standings thead th {
+    position: sticky;
+    /* Navbar cung sticky o tren -> chua cho no, neu khong tieu de se chui xuong duoi navbar */
+    top: var(--ft-navbar-h, 0px);
+    z-index: 2;
+  }
+
+  /* overflow:visible lam mat bo goc cua card -> bo goc lai trực tiep tren o dau/cuoi */
+  .ft-sticky-head .ft-standings thead th:first-child {
+    border-top-left-radius: var(--ft-radius);
+  }
+
+  .ft-sticky-head .ft-standings thead th:last-child {
+    border-top-right-radius: var(--ft-radius);
+  }
+}
+
+/*
+ * Ke soc: bang 20 doi x 11 cot toan so rat de lac dong khi do ngang.
+ *
+ * To o TR chu khong phai TD - co chu y: nen vung nguy hiem va nen hover deu to o
+ * cap cao hon (td) hoac thay the (tr), nen ke soc nam duoi cung, khong tranh cho.
+ */
+.ft-standings tbody tr:nth-child(even) {
+  background: rgba(18, 38, 27, 0.028);
+}
+
+[data-bs-theme='dark'] .ft-standings tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/*
+ * Duong ke danh dau ranh gioi vung (suat cup / xuong hang).
+ * Mau lay tu token NGU NGHIA (L5), khong tu accent nguoi dung - chon accent do hong cung khong
+ * lam vung du cup giong vung xuong hang. Ngoai mau con khac KIEU NET: du cup net lien, xuong hang
+ * net dut (phan biet duoc ca khi khong nhin ra mau).
+ */
+.ft-standings tbody tr.ft-zone-edge-top > td {
+  border-bottom: 2px solid var(--ft-zone-qualify);
+}
+
+.ft-standings tbody tr.ft-zone-edge-bottom > td {
+  border-bottom: 2px dashed var(--ft-zone-relegate);
+}
+
+/* Doi trong vung nguy hiem: nen do rat mo, du de nhan ra ma khong lam kho doc so */
+.ft-standings tbody tr.ft-zone-danger > td {
+  background: var(--ft-zone-relegate-row);
+}
+
+/* --- Phong do 5 tran gan nhat --- */
+.ft-form {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.ft-form-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--ft-r-sm);
+  font-family: var(--ft-num-font);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--ft-on-form);
+  /* Xuat hien nay nhe khi bang duoc ve */
+  animation: ft-pop-in var(--ft-base) var(--ft-spring) both;
+}
+
+/* Mau chi la kenh phu: chu cai ben trong moi la thong tin chinh (an toan cho nguoi mu mau) */
+.ft-form-w {
+  background: var(--ft-win);
+}
+
+.ft-form-d {
+  background: var(--ft-draw);
+}
+
+.ft-form-l {
+  background: var(--ft-loss);
+}
+
+/* ---------- Huy hieu vi tri tren BXH ---------- */
+.ft-pos {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: var(--ft-r-md);
+  font-weight: 700;
+  font-size: 0.88rem;
+  font-family: var(--ft-num-font);
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+}
+
+/* Du cup: vien LIEN */
+.ft-pos-top {
+  background: var(--ft-zone-qualify-soft);
+  color: var(--ft-zone-qualify-text);
+  box-shadow: inset 0 0 0 1px var(--ft-zone-qualify);
+}
+
+/* Xuong hang / bi loai: vien NET DUT */
+.ft-pos-bottom {
+  background: var(--ft-zone-relegate-soft);
+  color: var(--ft-zone-relegate-text);
+  outline: 1px dashed var(--ft-zone-relegate);
+  outline-offset: -1px;
+}
+
+/* Chu thich vung mau duoi bang */
+.ft-legend {
+  font-size: 0.78rem;
+}
+
+.ft-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 4px;
+  vertical-align: -1px;
+}
+
+/* Cham chu thich lap lai dung kieu cua huy hieu vi tri (vien lien / net dut) */
+.ft-legend .dot.ft-legend-qualify {
+  background: var(--ft-zone-qualify);
+}
+
+.ft-legend .dot.ft-legend-relegate {
+  background: var(--ft-zone-relegate-soft);
+  outline: 1.5px dashed var(--ft-zone-relegate);
+  outline-offset: -1.5px;
+}
+
+/* ---------- Ten doi trong bang ---------- */
+.ft-team-cell {
+  font-weight: 600;
+}
+
+.ft-team-cell img {
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.2));
+}
+
+/* ---------- Thanh diem duoi con so o cot DIEM ----------
+   Ty le --ft-pts-ratio (0..1) do JSX ghi vao: diem doi / diem doi dau bang.
+   Ve bang scaleX chu khong doi width -> chay tren GPU, khong gay reflow ca bang. */
+.ft-points-cell {
+  position: relative;
+}
+
+.ft-points-cell::before,
+.ft-points-cell::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  height: 3px;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Rai nen mo lam "duong ray" de thay ro phan con thieu */
+.ft-points-cell::before {
+  background: var(--bs-tertiary-bg);
+}
+
+.ft-points-cell::after {
+  background: linear-gradient(90deg, var(--ft-accent) 0%, var(--ft-accent-bright) 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--ft-pts-ratio, 0));
+  animation: ft-pts-grow var(--ft-slow) var(--ft-ease) both;
+}
+
+@keyframes ft-pts-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/*
+ * Nhan "TRUC TIEP" trong bang xep hang.
+ *
+ * Nguon du lieu cong diem cho tran NGAY KHI bong con lan, nen mot doi co the da nhay
+ * len 3 diem trong luc tran chua xong. Nhan nay noi ro hang do con doi duoc.
+ *
+ * Dung mau do va nhip nhay CUNG BO voi bang ron ty so (.ft-ticker-live) de mat nhan
+ * ra ngay day la cung mot y nghia, khong phai hai thu khac nhau.
+ */
+.ft-standings-live {
+  flex-shrink: 0;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ft-live);
+  white-space: nowrap;
+  animation: ft-ticker-blink 1.4s ease-in-out infinite;
+}
+
+[data-bs-theme='dark'] .ft-standings-live {
+  color: var(--ft-live);
+}
+
+/* ---------- Dong boi canh giai (dau bang xep hang) ---------- */
+.ft-league-context {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-league-context-bar {
+  align-self: stretch;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--ft-league, var(--ft-brand));
+}
+
+.ft-league-context-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ft-league-context-name {
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.ft-league-context-meta {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+.ft-league-context-leader {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 60%;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-md);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-semibold, 600);
+  cursor: pointer;
+  transition: border-color var(--ft-dur-hover) var(--ft-ease), background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-league-context-leader:hover {
+  border-color: var(--ft-league, var(--ft-border-strong));
+}
+
+.ft-league-context-label {
+  color: var(--ft-ink-2);
+  font-size: 0.7rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.ft-league-context-team {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-league-context-pts {
+  flex-shrink: 0;
+  font-family: var(--ft-num-font);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ft-league-context-pts small {
+  color: var(--ft-ink-2);
+  font-family: var(--ft-font-sans);
+  font-size: 0.7rem;
+  font-weight: var(--ft-fw-medium, 500);
+}
+
+/* ---------- Thanh cong cu tren bang: o tim + nut xem du cot ---------- */
+.ft-table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ft-search {
+  position: relative;
+  flex: 0 1 300px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ft-search-icon {
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  color: var(--ft-ink-2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ft-search .form-control {
+  padding-left: 34px;
+}
+
+/* Nut chi can o man hinh hep (rong thi da du cot) */
+.ft-cols-toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ---------- Bang xep hang ---------- */
+.ft-standings td {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+.ft-standings .ft-col-pos {
+  width: 4.75rem;
+}
+
+.ft-standings .ft-col-num {
+  width: 3.1rem;
+}
+
+.ft-standings .ft-col-pts {
+  width: 4.5rem;
+}
+
+.ft-standings .ft-col-form {
+  width: 10rem;
+}
+
+.ft-standings abbr[title] {
+  text-decoration: none;
+  cursor: help;
+}
+
+.ft-standings td.ft-col-pts {
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+/* Hieu so: so am nhat hon mot bac, khong doi mau (mau danh cho vung / phong do) */
+.ft-standings td.ft-col-gd {
+  color: var(--ft-ink-2);
+}
+
+.ft-standings tbody tr[role='button']:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -2px;
+}
+
+.ft-pos-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ft-medal {
+  flex-shrink: 0;
+}
+
+.ft-medal-1 {
+  color: var(--ft-medal-1);
+}
+
+.ft-medal-2 {
+  color: var(--ft-medal-2);
+}
+
+.ft-medal-3 {
+  color: var(--ft-medal-3);
+}
+
+.ft-team-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ft-team-line img {
+  flex-shrink: 0;
+}
+
+.ft-team-name {
+  display: block;
+  min-width: 0;
+  max-width: 15rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Doi dang da: chip do (cung mau truc tiep voi thanh ty so), khong theo accent nguoi dung */
+.ft-live-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: var(--ft-r-sm);
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+  font-size: 0.62rem;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+}
+
+.ft-live-chip .ft-live-dot {
+  width: 5px;
+  height: 5px;
+}
+
+@media (max-width: 575.98px) {
+  .ft-cols-toggle {
+    display: inline-flex;
+  }
+
+  .ft-league-context {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  .ft-league-context-name {
+    font-size: 1rem;
+  }
+
+  .ft-league-context-label {
+    display: none;
+  }
+
+  .ft-league-context-leader {
+    max-width: 52%;
+    padding: 5px 8px;
+  }
+
+  .ft-standings th,
+  .ft-standings td {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+  }
+
+  .ft-standings .ft-col-pos {
+    width: 2.6rem;
+  }
+
+  .ft-standings .ft-col-num {
+    width: 2.2rem;
+  }
+
+  .ft-standings .ft-col-pts {
+    width: 2.9rem;
+  }
+
+  /* Huy chuong thanh dau nho goc tren so hang -> khong lam rong cot # */
+  .ft-standings .ft-medal {
+    position: absolute;
+    top: -7px;
+    right: -8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .ft-team-name {
+    max-width: max(6.5rem, calc(100vw - 236px));
+  }
+
+  .ft-live-chip {
+    padding: 0;
+    width: 14px;
+    height: 14px;
+    justify-content: center;
+  }
+
+  .ft-live-chip-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Mac dinh gon: #, Doi, Tran, HS, Diem - cot Diem luon nhin thay, khong cuon ngang */
+  .ft-standings-block:not(.is-all-cols) .ft-col-ext {
+    display: none;
+  }
+
+  /* Xem du cot: bang cuon ngang trong the, cot # + Doi dinh ben trai */
+  .ft-standings-block.is-all-cols .ft-standings .ft-col-pos,
+  .ft-standings-block.is-all-cols .ft-standings .ft-col-team {
+    position: sticky;
+    z-index: 1;
+    background-color: var(--ft-surface);
+  }
+
+  .ft-standings-block.is-all-cols .ft-standings .ft-col-pos {
+    left: 0;
+    min-width: 2.6rem;
+  }
+
+  .ft-standings-block.is-all-cols .ft-standings .ft-col-team {
+    left: 2.6rem;
+    box-shadow: 1px 0 0 var(--ft-border);
+  }
+
+  .ft-standings-block.is-all-cols .ft-standings thead .ft-col-pos,
+  .ft-standings-block.is-all-cols .ft-standings thead .ft-col-team {
+    z-index: 3;
+    background: var(--ft-header-stripe), var(--ft-header-grad);
+  }
+
+  .ft-standings-block.is-all-cols .ft-standings tr.ft-zone-danger > .ft-col-pos,
+  .ft-standings-block.is-all-cols .ft-standings tr.ft-zone-danger > .ft-col-team {
+    background: linear-gradient(var(--ft-zone-relegate-row), var(--ft-zone-relegate-row)), var(--ft-surface);
+  }
+
+  .ft-standings-block.is-all-cols .ft-team-name {
+    max-width: 7rem;
+  }
+}

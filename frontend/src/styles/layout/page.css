@@ -1,0 +1,190 @@
+/* layout/page.css — Khung trang: footer, hieu ung xuat hien/so le, skeleton, dong cap nhat, nut len dau trang, trang thai tai/loi, khung noi dung chinh, nut noi tren man hinh hep.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Footer ---------- */
+.ft-footer {
+  padding-bottom: 10px;
+  color: var(--bs-secondary-color);
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+/* ---------- Hieu ung xuat hien nhe khi doi tab ---------- */
+@keyframes ft-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.ft-fade {
+  animation: ft-fade-up var(--ft-base) var(--ft-ease);
+}
+
+/* ---------- Xuat hien so le cho tung hang trong bang/danh sach ---------- */
+.ft-stagger > * {
+  animation: ft-fade-up var(--ft-slow) var(--ft-ease) both;
+}
+
+.ft-stagger > *:nth-child(1) { animation-delay: 0.01s; }
+.ft-stagger > *:nth-child(2) { animation-delay: 0.03s; }
+.ft-stagger > *:nth-child(3) { animation-delay: 0.05s; }
+.ft-stagger > *:nth-child(4) { animation-delay: 0.07s; }
+.ft-stagger > *:nth-child(5) { animation-delay: 0.09s; }
+.ft-stagger > *:nth-child(6) { animation-delay: 0.11s; }
+.ft-stagger > *:nth-child(7) { animation-delay: 0.13s; }
+.ft-stagger > *:nth-child(8) { animation-delay: 0.15s; }
+.ft-stagger > *:nth-child(9) { animation-delay: 0.17s; }
+.ft-stagger > *:nth-child(10) { animation-delay: 0.19s; }
+.ft-stagger > *:nth-child(n + 11) { animation-delay: 0.2s; }
+
+/* ---------- Skeleton loading: thay spinner kho khan bang khung xuong shimmer ---------- */
+@keyframes ft-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.ft-skeleton-row {
+  height: 42px;
+  border-radius: 10px;
+  background: linear-gradient(
+    90deg,
+    var(--bs-tertiary-bg) 25%,
+    var(--ft-accent-soft) 42%,
+    var(--bs-tertiary-bg) 60%
+  );
+  background-size: 300% 100%;
+  animation: ft-shimmer 1.6s ease-in-out infinite;
+}
+
+/* ---------- Dong "Cap nhat luc..." duoi noi dung ---------- */
+.ft-freshness {
+  margin: 8px 2px 0;
+  font-size: 0.72rem;
+  color: var(--bs-secondary-color);
+  text-align: right;
+}
+
+.ft-freshness-ago {
+  opacity: 0.7;
+}
+
+/* Khi "cap nhat luc" nam CHUNG hang voi chu thich mau (BXH): bo le rieng de thang hang */
+.ft-legend .ft-freshness {
+  margin: 0;
+}
+
+/* ================= Nut cuon len dau ================= */
+.ft-scrolltop {
+  position: fixed;
+  right: 20px;
+  bottom: 88px; /* cao hon nut cup o goc phai duoi */
+  z-index: 1030;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 50%;
+  background: var(--ft-surface);
+  color: var(--bs-body-color);
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--ft-card-shadow);
+  animation: ft-rise-in 0.25s ease;
+}
+.ft-scrolltop:hover { background: var(--ft-accent-soft); color: var(--ft-accent-strong); }
+
+/* ---------- Trang thai tai / loi (khung du lieu chinh) ---------- */
+.ft-skeleton-row {
+  border-radius: var(--ft-r-md);
+}
+
+.ft-loading-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--ft-space-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  text-align: center;
+}
+
+.ft-loading-note-title {
+  font-weight: var(--ft-fw-semibold);
+  color: var(--ft-ink);
+}
+
+.ft-error-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-left: 4px solid var(--ft-danger);
+}
+
+.ft-error-state-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ft-scrolltop {
+  border-color: var(--ft-border);
+  background: var(--ft-elevated);
+  color: var(--ft-ink);
+}
+
+/* ---------- Khung noi dung chinh ---------- */
+.ft-main {
+  outline: none;
+}
+
+.ft-footer {
+  color: var(--ft-ink-2);
+}
+
+/* ---------- Nut noi tren man hinh hep: khong de len so lieu ---------- */
+@media (max-width: 575.98px) {
+  /* Nut tuong tam an khi da cuon (StatueDrawer them .is-tucked) */
+  .ft-statue-fab.is-tucked {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(16px) scale(0.85);
+    pointer-events: none;
+    transition: opacity var(--ft-dur-state) var(--ft-ease), transform var(--ft-dur-state) var(--ft-ease),
+      visibility 0s linear var(--ft-dur-state);
+  }
+
+  /* Goc TRAI duoi (cung cho voi nut len dau trang; hai nut khong bao gio hien cung luc):
+     cot Diem nam ben phai nen khong bao gio bi che */
+  .ft-statue-fab {
+    right: auto;
+    left: 12px;
+    bottom: 14px;
+    width: 42px;
+    height: 42px;
+    transition: opacity var(--ft-dur-state) var(--ft-ease), transform var(--ft-dur-state) var(--ft-ease);
+  }
+
+  /* Nut len dau trang sang goc TRAI duoi: cot Diem (ben phai) khong bi che */
+  .ft-scrolltop {
+    right: auto;
+    left: 12px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Du cho de hang cuoi cuon len tren cac nut noi (them o chan trang, khong ghi de pb-4) */
+  .ft-main > .ft-footer {
+    margin-bottom: 56px;
+  }
+}

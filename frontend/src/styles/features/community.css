@@ -1,0 +1,908 @@
+/* features/community.css — Cong dong: dien dan, bai viet, binh luan, GIF, anh bia, nhac ten, keo lam moi, chat phong, cam xuc.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* Mot dong cai dat trong the "Tai khoan" o trang Ho so */
+.ft-account-row {
+  padding: 12px 14px;
+}
+
+
+/*
+ * Ten nguoi choi bam duoc (mo ho so cong khai).
+ *
+ * Dung btn-link cua Bootstrap thi ten nao cung gach chan va doi mau xanh - bang xep hang
+ * day nhung dong nhu vay nhin rat roi. O day giu nguyen mau chu, chi gach chan khi re
+ * chuot vao de nguoi dung van biet la bam duoc.
+ */
+.ft-name-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.ft-name-link:hover,
+.ft-name-link:focus-visible {
+  text-decoration: underline;
+  color: var(--ft-accent-strong);
+}
+
+/* ---------- Dien dan: bo cuc kieu bang tin mang xa hoi ---------- */
+
+/* Anh dai dien bang chu cai - xem ghi chu trong Avatar.jsx */
+.ft-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+.ft-avatar-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  line-height: 0;
+}
+
+.ft-post {
+  padding: 0;
+  overflow: hidden;
+}
+
+/*
+ * Anh trai het be ngang the.
+ *
+ * Chua le hai ben thi anh nhin nhu mot tep dinh kem; trai het thi no thanh noi dung
+ * chinh cua bai - dung cach moi bang tin mang xa hoi deu lam.
+ */
+.ft-post-image {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+
+/* Video: hien tron khung, khong cat xen nhu anh - nen den cho phan thua hai ben */
+video.ft-post-image {
+  object-fit: contain;
+  background: #000;
+}
+
+/* Nut bat/tat thong bao day trong o cai dat ho so */
+.ft-push-toggle {
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+/* The bai viet noi nhe khi ro chuot len */
+.ft-post { transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.ft-post:hover { box-shadow: var(--ft-card-shadow); }
+
+/* ================= O chon GIF (Giphy) ================= */
+.ft-gif-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1095;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 8, 5, 0.62);
+  backdrop-filter: blur(3px);
+}
+.ft-gif-panel {
+  width: 100%;
+  max-width: 460px;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 14px;
+  box-shadow: var(--ft-card-shadow);
+  overflow: hidden;
+}
+.ft-gif-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+.ft-gif-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  cursor: pointer;
+}
+.ft-gif-grid {
+  overflow-y: auto;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  align-content: start;
+  /* Giu chieu cao on dinh: khong co no thi luc tai/it ket qua hop bi co lai nhin ki */
+  min-height: 300px;
+}
+
+/* O khung xuong luc dang tai GIF */
+.ft-gif-skel {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--bs-tertiary-bg);
+  animation: ft-gif-shimmer 1.1s ease-in-out infinite;
+}
+@keyframes ft-gif-shimmer {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.85; }
+}
+.ft-gif-msg {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--bs-secondary-color);
+  padding: 24px 0;
+}
+.ft-gif-item {
+  position: relative;
+  border: 0;
+  padding: 0;
+  /* Meo padding: cao = 100% be ngang -> o VUONG, chac chan chay o moi trinh duyet ke ca
+     tren the <button> (noi aspect-ratio hay bi bo qua). height:0 de anh khong day cao them. */
+  height: 0;
+  padding-bottom: 100%;
+  background: var(--bs-tertiary-bg);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+}
+/* Anh phu tuyet doi trong o vuong, cat kieu cover */
+.ft-gif-item img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ft-gif-item:hover { outline: 2px solid var(--ft-accent-strong); }
+.ft-gif-item:disabled { opacity: 0.6; cursor: default; }
+.ft-gif-uploading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 1.3rem;
+}
+.ft-gif-foot {
+  padding: 6px 10px;
+  font-size: 0.68rem;
+  color: var(--bs-secondary-color);
+  text-align: right;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+/* Hop chon anh bia kieu Discord (2 o) */
+.ft-cover-dialog {
+  width: 100%;
+  max-width: 460px;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 14px;
+  box-shadow: var(--ft-card-shadow);
+  overflow: hidden;
+}
+.ft-cover-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+.ft-cover-dialog-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 14px;
+}
+.ft-cover-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 120px;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 12px;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.ft-cover-card:hover {
+  border-color: var(--ft-accent-strong);
+  background: var(--ft-accent-soft);
+}
+.ft-cover-card-icon { font-size: 1.8rem; line-height: 1; }
+.ft-cover-card-badge {
+  font-size: 0.9rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--ft-accent-strong);
+  color: #fff;
+  letter-spacing: 0.5px;
+}
+.ft-cover-dialog-note {
+  margin: 0;
+  padding: 0 14px 14px;
+  font-size: 0.78rem;
+  color: var(--bs-secondary-color);
+}
+
+/* Nut mo o chon GIF - dung nhip voi nut them anh */
+.ft-gif-open-btn {
+  border: 1px solid var(--bs-border-color-translucent);
+  background: none;
+  color: var(--bs-secondary-color);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ft-gif-open-btn:hover:not(:disabled) { background: var(--bs-tertiary-bg); }
+
+/* Anh/GIF trong binh luan + chat, va o xem truoc dinh kem */
+.ft-comment-image {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+img.ft-comment-image { cursor: zoom-in; }
+.ft-comment-attach {
+  position: relative;
+  display: inline-block;
+}
+.ft-comment-attach img,
+.ft-comment-attach video {
+  max-height: 120px;
+  max-width: 100%;
+  border-radius: 10px;
+  display: block;
+}
+.ft-comment-attach-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 0.7rem;
+  cursor: pointer;
+}
+
+/* O nhap co goi y nhac ten (@) */
+.ft-mention-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
+.ft-mention-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  padding: 4px;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
+  z-index: 1055;
+}
+.ft-mention-menu.up { top: auto; bottom: 100%; margin: 0 0 4px; }
+.ft-mention-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--bs-body-color);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+.ft-mention-item.active,
+.ft-mention-item:hover { background: var(--bs-tertiary-bg); }
+
+/* The @Ten trong noi dung - ke thua mau chu de doc duoc ca tren bong tin mau nhan */
+.ft-mention {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+button.ft-mention:hover { opacity: 0.8; }
+.ft-dm-unread {
+  flex-shrink: 0;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ft-accent-strong);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.ft-dm-chat {
+  display: flex;
+  flex-direction: column;
+  height: 70vh;
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 14px;
+  background: var(--ft-surface);
+  overflow: hidden;
+}
+.ft-dm-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+.ft-dm-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ft-dm-row { display: flex; }
+.ft-dm-row.mine { justify-content: flex-end; }
+.ft-dm-bubble {
+  max-width: 78%;
+  padding: 7px 12px;
+  border-radius: 16px;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.ft-dm-row.mine .ft-dm-bubble {
+  background: var(--ft-accent-strong);
+  color: #fff;
+}
+.ft-dm-image {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 10px;
+}
+.ft-dm-seen {
+  text-align: right;
+  font-size: 0.7rem;
+  color: var(--bs-secondary-color);
+  padding-right: 4px;
+}
+.ft-dm-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+/* ================= Keo de lam moi ================= */
+.ft-ptr {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  z-index: 1035;
+  margin-top: -46px; /* nam an tren dinh, keo xuong moi lo ra */
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  box-shadow: var(--ft-card-shadow);
+  color: var(--ft-accent-strong);
+  font-size: 1.3rem;
+}
+.ft-ptr-spin { display: inline-block; line-height: 1; }
+.ft-ptr-spin.spinning { animation: ft-spin 0.7s linear infinite; }
+@keyframes ft-spin { to { transform: rotate(360deg); } }
+
+@keyframes ft-rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ft-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ft-pop-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Hai nut Thich / Binh luan chia deu, co duong ke tach khoi noi dung */
+.ft-post-actions {
+  display: flex;
+  gap: 4px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--bs-border-color-translucent);
+}
+
+.ft-post-action {
+  /* Khong flex: 1 - nut chi rong bang noi dung, dung sat trai nhu bang tin Facebook */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+  /* To ngang chu noi dung: hang nay la cho de bam, nho qua thi vua kho trung vua lech
+     ti le voi anh o tren */
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.ft-post-action:hover:not(:disabled) {
+  background: var(--bs-tertiary-bg);
+}
+
+.ft-post-action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ft-post-action.liked {
+  color: #dc3545;
+}
+
+/* Nut xoa: mo di, chi ro khi re chuot vao the bai viet */
+.ft-post-menu {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--bs-secondary-color);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.ft-post:hover .ft-post-menu,
+.ft-post-menu:focus-visible {
+  opacity: 1;
+}
+
+.ft-post-menu:hover {
+  background: var(--bs-tertiary-bg);
+  color: #dc3545;
+}
+
+/* Binh luan trong bong bo goc, tach khoi noi dung bai */
+.ft-comment-bubble {
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--bs-tertiary-bg);
+  min-width: 0;
+}
+
+/* O soan bai khong co vien, nhin nhu mot dong chu cho san */
+.ft-composer {
+  border: 0;
+  background: var(--bs-tertiary-bg);
+  border-radius: 16px;
+  resize: none;
+}
+
+.ft-composer:focus {
+  background: var(--bs-tertiary-bg);
+  box-shadow: none;
+}
+
+/* ---------- Chat trong phong: bong hoi thoai ---------- */
+.ft-chat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+/* Tin cua chinh minh: day sang phai, khong avatar - nhin la biet ai noi */
+.ft-chat-row.mine {
+  flex-direction: row-reverse;
+}
+
+/*
+ * O trong giu cho avatar khi nhieu tin lien tiep cung mot nguoi.
+ * Khong giu cho thi cac bong se so le nhau, doan hoi thoai nhin nhu bi vo.
+ */
+.ft-chat-avatar {
+  width: 28px;
+  flex-shrink: 0;
+}
+
+.ft-chat-bubble {
+  max-width: 78%;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: var(--bs-tertiary-bg);
+  font-size: 0.875rem;
+}
+
+.ft-chat-row.mine .ft-chat-bubble {
+  background: var(--ft-accent-soft, rgba(25, 135, 84, 0.18));
+}
+
+/* Tra loi thut vao mot bac so voi binh luan goc */
+.ft-comment-reply {
+  padding-left: 36px;
+}
+
+/* Chu trong bai to hon mac dinh - doc mot doan van, khong phai doc nhan */
+.ft-post-text {
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+
+/*
+ * Nut chon anh: mot nut nho gon.
+ *
+ * Truoc day dung chung lop .ft-post-action (co flex: 1) nen no keo dai het hang,
+ * nhin nhu mot thanh cong cu chu khong phai mot nut phu.
+ */
+.ft-attach-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 999px;
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.ft-attach-btn:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+/* Bieu tuong to hon con so ben canh - mat bat vao hinh truoc, roi moi doc so */
+.ft-action-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* Hang cong cu duoi moi binh luan: Tra loi / Sua / Xoa / nhan "da chinh sua" */
+.ft-comment-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 8px;
+  margin-top: 2px;
+  font-size: 0.72rem;
+}
+
+/* O sua bai/binh luan tai cho, thay cho phan chu trong luc dang sua */
+.ft-edit-box textarea {
+  font-size: 0.9rem;
+}
+
+/*
+ * Phong do 2 doi o trang chi tiet tran: luoi 2 cot (ten | chuoi form).
+ *
+ * justify-content:start -> don sat trai; cot ten rong dung bang ten dai nhat, nen form
+ * cua ca hai doi thang cot voi nhau va nam ngay sat sau ten - khong bi day ra mep phai
+ * de trong khoang giua nhu khi dung justify-content:between.
+ */
+
+/* ============================================================
+   Thanh cam xuc kieu Facebook (bai viet + binh luan)
+   ============================================================ */
+.ft-react {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Tom tat cam xuc bam duoc -> mo hop "ai da tha" */
+.ft-react-summary {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+
+.ft-react-summary:hover .ft-num {
+  text-decoration: underline;
+}
+
+/* ---------- Hop "ai da tha cam xuc" ---------- */
+.ft-reactors-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 8, 5, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.ft-reactors {
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 14px;
+  box-shadow: var(--ft-card-shadow);
+  overflow: hidden;
+}
+
+.ft-reactors-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.ft-reactors-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  flex: 1;
+}
+
+.ft-reactors-tab {
+  border: 0;
+  background: none;
+  padding: 8px 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--bs-secondary-color);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ft-reactors-tab.active {
+  color: var(--ft-accent-strong);
+  border-bottom-color: var(--ft-accent-strong);
+}
+
+.ft-reactors-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-body-color);
+  cursor: pointer;
+}
+
+.ft-reactors-close:hover {
+  background: var(--ft-accent-soft);
+}
+
+.ft-reactors-list {
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.ft-reactors-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: none;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--bs-body-color);
+  cursor: pointer;
+}
+
+.ft-reactors-row:hover {
+  background: var(--bs-tertiary-bg);
+}
+
+.ft-reactors-avatar {
+  position: relative;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+/* Bieu tuong cam xuc nho o goc anh dai dien, kieu Facebook */
+.ft-reactors-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  font-size: 0.85rem;
+  line-height: 1;
+  background: var(--ft-surface);
+  border-radius: 50%;
+  padding: 1px;
+}
+
+/* Nut chinh - dung nhip voi .ft-post-action ben canh */
+.ft-react-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 0;
+  background: none;
+  color: var(--bs-secondary-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.ft-react-btn:hover:not(:disabled) {
+  background: var(--bs-tertiary-bg);
+}
+
+.ft-react-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ft-react-btn-emoji {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+/* Ngon cai vien rong khi chua tha cam xuc - theo currentColor = xam cua nut */
+.ft-react-thumb {
+  width: 17px;
+  height: 17px;
+}
+
+.ft-react-compact .ft-react-thumb {
+  width: 13px;
+  height: 13px;
+}
+
+/* Da tha cam xuc: chu doi mau theo loai cho de nhan */
+.ft-react-btn.reacted-like { color: #1877f2; }
+.ft-react-btn.reacted-love { color: #e0245e; }
+.ft-react-btn.reacted-haha,
+.ft-react-btn.reacted-wow { color: #f7b125; }
+.ft-react-btn.reacted-sad { color: #f7b125; }
+.ft-react-btn.reacted-angry { color: #e0603a; }
+
+/* Bang chon 6 cam xuc, noi len tren nut */
+.ft-react-picker {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 6px;
+  display: flex;
+  gap: 2px;
+  padding: 4px 6px;
+  background: var(--ft-surface);
+  border: 1px solid var(--bs-border-color-translucent);
+  border-radius: 999px;
+  box-shadow: var(--ft-card-shadow);
+  z-index: 20;
+}
+
+/* Cau noi trong suot lap khoang trong giua nut va bang: khong co no, ro chuot
+   len bang se bang qua vung trong, mouseleave ban ra va dong bang truoc khi kip bam */
+.ft-react-picker::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.ft-react-opt {
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: transform 0.12s ease;
+}
+
+.ft-react-opt:hover {
+  transform: scale(1.35);
+}
+
+.ft-react-opt.active {
+  background: var(--ft-accent-soft);
+}
+
+/* Tom tat: cac bieu tuong nhieu nhat + tong so */
+.ft-react-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.82rem;
+  color: var(--bs-secondary-color);
+  letter-spacing: -2px;
+}
+
+.ft-react-summary .ft-num {
+  letter-spacing: 0;
+  margin-left: 3px;
+}
+
+/* Ban gon cho binh luan: nut nho, chu nho, hoa vao hang cong cu */
+.ft-react-compact .ft-react-btn {
+  padding: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--bs-secondary-color);
+  background: none;
+}
+
+.ft-react-compact .ft-react-btn:hover:not(:disabled) {
+  background: none;
+  text-decoration: underline;
+}
+
+.ft-react-compact .ft-react-btn-emoji {
+  font-size: 0.9rem;
+}
+
+.ft-react-compact .ft-react-summary {
+  font-size: 0.72rem;
+}
+
+.ft-react-compact .ft-react-opt {
+  font-size: 1.25rem;
+}

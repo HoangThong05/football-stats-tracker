@@ -1,0 +1,111 @@
+/* components/buttons-forms.css — Trang thai nut (transition, nhan, mau ngu nghia, ghost, busy, focus) va o nhap.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ================= Vi tuong tac ================= */
+/* Giu nguyen transition cua Bootstrap, chi THEM transform de nut hoi lun khi bam */
+.btn {
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.08s ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* ============================================================
+   PHASE 2H/2I/2J — THANH PHAN DUNG CHUNG
+   Chi doi giao dien (mau, bo goc, trang thai, chuyen dong); khong doi hanh vi nut/form.
+   Dat cuoi file de thang cac khai bao cu cung do uu tien, khong can !important.
+   ============================================================ */
+
+/* ---------- Nut: mau ngu nghia theo token (Bootstrap mac dinh dung mau co dinh) ---------- */
+.btn-success {
+  --bs-btn-color: var(--ft-on-success);
+  --bs-btn-bg: var(--ft-success);
+  --bs-btn-border-color: var(--ft-success);
+  --bs-btn-hover-color: var(--ft-on-success);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--ft-success) 86%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--ft-success) 86%, #000);
+  --bs-btn-active-color: var(--ft-on-success);
+  --bs-btn-active-bg: color-mix(in srgb, var(--ft-success) 78%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--ft-success) 78%, #000);
+  --bs-btn-disabled-color: var(--ft-on-success);
+  --bs-btn-disabled-bg: var(--ft-success);
+  --bs-btn-disabled-border-color: var(--ft-success);
+}
+
+.btn-danger {
+  --bs-btn-color: var(--ft-on-danger);
+  --bs-btn-bg: var(--ft-danger);
+  --bs-btn-border-color: var(--ft-danger);
+  --bs-btn-hover-color: var(--ft-on-danger);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--ft-danger) 86%, #000);
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--ft-danger) 86%, #000);
+  --bs-btn-active-color: var(--ft-on-danger);
+  --bs-btn-active-bg: color-mix(in srgb, var(--ft-danger) 78%, #000);
+  --bs-btn-active-border-color: color-mix(in srgb, var(--ft-danger) 78%, #000);
+  --bs-btn-disabled-color: var(--ft-on-danger);
+  --bs-btn-disabled-bg: var(--ft-danger);
+  --bs-btn-disabled-border-color: var(--ft-danger);
+}
+
+/* Nut phu (Huy, Quay lai...): vien >= 3:1, chu phu dat AA ca hai theme */
+.btn-outline-secondary {
+  --bs-btn-color: var(--ft-ink);
+  --bs-btn-border-color: var(--ft-border-strong);
+  --bs-btn-hover-color: var(--ft-ink);
+  --bs-btn-hover-bg: var(--ft-surface-2);
+  --bs-btn-hover-border-color: var(--ft-ink-2);
+  --bs-btn-active-color: var(--ft-ink);
+  --bs-btn-active-bg: var(--ft-surface-2);
+  --bs-btn-active-border-color: var(--ft-ink-2);
+  --bs-btn-disabled-color: var(--ft-ink-2);
+  --bs-btn-disabled-border-color: var(--ft-border);
+}
+
+/* Nut "ma" (chi chu): dung cho thao tac phu tren the/bang */
+.btn-ghost {
+  --bs-btn-color: var(--ft-ink-2);
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--ft-ink);
+  --bs-btn-hover-bg: var(--ft-surface-2);
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--ft-ink);
+  --bs-btn-active-bg: var(--ft-surface-2);
+}
+
+/* Nut dang xu ly: giu kich thuoc, mo nhe, khong nhan bam lap */
+.btn[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.btn:disabled,
+.btn.disabled {
+  cursor: not-allowed;
+}
+
+/* Vong focus ban phim nhin thay ro tren moi nut Bootstrap (khong chi bong mo) */
+.btn:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: var(--ft-focus-offset);
+}
+
+/* ---------- O nhap: trang thai khoa va loi doc token ngu nghia ---------- */
+:root,
+[data-bs-theme='dark'] {
+  --bs-form-invalid-color: var(--ft-danger);
+  --bs-form-invalid-border-color: var(--ft-danger);
+  --bs-form-valid-color: var(--ft-success);
+  --bs-form-valid-border-color: var(--ft-success);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  background-color: var(--ft-surface-2);
+  color: var(--ft-ink-2);
+  cursor: not-allowed;
+}
+
+.form-control::placeholder {
+  color: var(--ft-ink-2);
+  opacity: 0.85;
+}

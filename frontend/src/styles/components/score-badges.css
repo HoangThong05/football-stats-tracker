@@ -1,0 +1,58 @@
+/* components/score-badges.css — Huy chuong hang (.ft-rank-medal), o ty so (.ft-score-badge), hieu ung pop-in.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Vua pha luoi: 3 hang dau ---------- */
+@keyframes ft-medal-pop {
+  0% {
+    transform: scale(0.4) rotate(-15deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.2) rotate(6deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.ft-rank-medal {
+  font-size: 1.15rem;
+  display: inline-block;
+  animation: ft-medal-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- The tran dau ---------- */
+@keyframes ft-pop-in {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ft-score-badge {
+  min-width: 56px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-family: var(--ft-num-font);
+  letter-spacing: 0.02em;
+  padding: 0.4em 0.6em;
+  border-radius: 8px;
+  display: inline-block;
+  animation: ft-pop-in 0.25s ease-out;
+}
+
+.ft-score-badge.played {
+  background: var(--ft-header-grad);
+  color: #fff;
+}
+
+.ft-score-badge.upcoming {
+  background: var(--bs-tertiary-bg);
+  color: var(--bs-secondary-color);
+  border: 1px dashed var(--bs-border-color);
+}

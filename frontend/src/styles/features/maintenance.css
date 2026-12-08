@@ -1,0 +1,130 @@
+/* features/maintenance.css — Che do bao tri, banner thong bao, dem nguoc, dai ADMIN.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ===== Che do bao tri ===== */
+.ft-maint {
+  position: fixed;
+  inset: 0;
+  /* Duoi hop thoai dang nhap (.ft-modal = 1060) de form dang nhap kin dao cua admin
+     noi len tren man bao tri. Man bao tri da thay the toan bo app nen khong can cao hon. */
+  z-index: 1040;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #0b1f17;
+  background: radial-gradient(1200px 600px at 50% -10%, #123a2a 0%, #0b1f17 60%, #071410 100%);
+}
+.ft-maint-card {
+  max-width: 460px;
+  text-align: center;
+  color: #eaf4ee;
+}
+.ft-maint-icon { font-size: 4rem; line-height: 1; margin-bottom: 12px; }
+.ft-maint-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 10px; }
+.ft-maint-msg {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #b9d4c6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 4px;
+}
+/* Banner thong bao he thong (cho moi nguoi) - noi bat, chay ngang dau trang */
+/* Nen ho phach co dinh (khong theo accent): accent tim/xanh dam truoc day lam chu toi kho doc */
+.ft-ann-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--ft-warning);
+  color: #1a1200;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+/* Chu chay ngang lien tuc (marquee) giong ticker tran dau */
+.ft-ann-marquee {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.ft-ann-marquee-text {
+  display: inline-block;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: ft-ann-scroll 22s linear infinite;
+  will-change: transform;
+}
+.ft-ann-marquee-text strong { font-weight: 800; }
+.ft-ann-marquee:hover .ft-ann-marquee-text { animation-play-state: paused; }
+@keyframes ft-ann-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-ann-marquee-text { animation: none; padding-left: 0; }
+  .ft-ann-marquee { text-overflow: ellipsis; }
+}
+.ft-ann-banner-x {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: rgba(0, 0, 0, 0.12);
+  color: #1a1200;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--ft-r-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+.ft-ann-banner-x:focus-visible { outline: 2px solid #1a1200; outline-offset: 1px; }
+.ft-ann-icon { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  /* Khong chay chu: hien nguyen dong, dai qua thi cat bang dau ba cham */
+  .ft-ann-marquee-text { animation: none; padding-left: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+}
+.ft-ann-banner-x:hover { background: rgba(0, 0, 0, 0.26); }
+
+/* Banner dem nguoc truoc khi bao tri phu kin (cho nguoi dang thao tac) */
+.ft-maint-grace {
+  position: sticky;
+  top: 0;
+  z-index: 1092;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 9px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+  background: #d97706;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+  animation: ft-grace-pulse 1s ease-in-out infinite;
+}
+@keyframes ft-grace-pulse {
+  0%, 100% { background: #d97706; }
+  50% { background: #b45309; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-maint-grace { animation: none; }
+}
+
+/* Dai canh bao mong tren dau danh cho ADMIN */
+.ft-maint-adminbar {
+  position: sticky;
+  top: 0;
+  z-index: 1091;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  background: #b91c1c;
+}

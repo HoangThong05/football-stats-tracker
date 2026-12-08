@@ -1,0 +1,318 @@
+/* components/tabs.css — Tab giai dau, tab muc du lieu, o chon mua giai.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Tab chon giai dau ---------- */
+.ft-league-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ft-league-tabs .btn {
+  --bs-btn-border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.ft-league-tabs .btn:not(.active):hover {
+  transform: translateY(-2px);
+}
+
+.ft-league-tabs .btn.active {
+  transform: translateY(-1px);
+}
+
+/*
+ * Mau GIAI (L3): moi nut mang data-league -> --ft-league cua rieng giai do (xem dau file).
+ * Chi tab giai doi mau theo giai; accent nguoi dung (tab che do xem, nut...) giu nguyen.
+ */
+.ft-league-tabs .btn:not(.active) {
+  --bs-btn-color: var(--bs-secondary-color);
+  --bs-btn-bg: var(--ft-surface);
+  --bs-btn-border-color: var(--bs-border-color);
+  --bs-btn-hover-color: var(--bs-body-color);
+  --bs-btn-hover-border-color: var(--ft-league);
+  --bs-btn-hover-bg: var(--ft-surface);
+}
+
+.ft-league-tabs .btn.active {
+  color: var(--ft-on-league);
+  background: var(--ft-league);
+  border-color: transparent;
+  box-shadow: 0 3px 10px -4px rgba(0, 0, 0, 0.45);
+}
+
+/* Cham nho nhan dien giai, dung truoc ten giai */
+.ft-league-tabs .btn[data-league]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ft-league);
+  vertical-align: 1px;
+}
+
+.ft-league-tabs .btn.active[data-league]::before {
+  background: var(--ft-on-league);
+}
+
+/* ============================================================
+   TAB GIAI DAU + TAB MUC DU LIEU (Phase 2F)
+   - Giai: nut gon, cham mau giai; dang chon = vach mau giai o mep duoi + chu dam.
+   - Muc du lieu: gach chan truot (useSlidingIndicator) thay cho khung "pill" long nhau.
+   - Man hinh hep: ca hai la MOT hang vuot ngang (TabStrip giu tab dang chon trong tam nhin).
+   ============================================================ */
+.ft-comp-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-bottom: var(--ft-space-3);
+  padding: 4px;
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  border: 1px solid var(--ft-border);
+  box-shadow: var(--ft-shadow-rest);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ft-comp-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.ft-comp-tab {
+  position: relative;
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
+}
+
+/* Vach mau giai o mep duoi - chi hien khi dang chon (scaleX -> khong doi bo cuc) */
+.ft-comp-tab::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--ft-league);
+  transform: scaleX(0);
+  transition: transform var(--ft-dur-state) var(--ft-ease);
+}
+
+.ft-comp-tab:hover {
+  color: var(--ft-ink);
+  background: var(--ft-surface-2);
+}
+
+.ft-comp-tab.active {
+  color: var(--ft-ink);
+  background: color-mix(in srgb, var(--ft-league) 10%, var(--ft-surface));
+}
+
+.ft-comp-tab.active::after {
+  transform: scaleX(1);
+}
+
+.ft-comp-tab:focus-visible {
+  outline: 2px solid var(--ft-league);
+  outline-offset: -2px;
+}
+
+/* Cham nhan dien giai (mau L3 cua tung giai) */
+.ft-comp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--ft-league);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+/* Hang tab muc du lieu + o chon mua */
+.ft-view-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ft-space-3);
+  margin-bottom: var(--ft-space-4);
+  border-bottom: 1px solid var(--ft-border-strong);
+}
+
+.ft-view-tabs {
+  position: relative; /* moc cho vach truot ::before */
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ft-view-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+/**
+ * Vach gach chan truot tu tab cu sang tab moi. Vi tri/kich thuoc do useSlidingIndicator do
+ * va ghi vao --ft-ind-*; o day ve mot vach 3px sat mep duoi cua tab dang chon.
+ */
+.ft-view-tabs::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ft-ind-w, 0);
+  height: 3px;
+  transform: translate(var(--ft-ind-x, 0), calc(var(--ft-ind-y, 0px) + var(--ft-ind-h, 0px) - 3px));
+  opacity: var(--ft-ind-o, 0);
+  border-radius: 3px 3px 0 0;
+  background: var(--ft-accent);
+  pointer-events: none;
+  transition: transform var(--ft-dur-state) var(--ft-ease), width var(--ft-dur-state) var(--ft-ease),
+    opacity var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-vtab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: var(--ft-r-md) var(--ft-r-md) 0 0;
+  transition: color var(--ft-dur-hover) var(--ft-ease), background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-vtab:hover {
+  color: var(--ft-ink);
+  background: rgba(var(--ft-ink-2-rgb), 0.08);
+}
+
+.ft-vtab.active {
+  color: var(--ft-accent-text);
+}
+
+.ft-vtab:focus-visible {
+  outline: 2px solid var(--ft-focus-color);
+  outline-offset: -3px;
+}
+
+/*
+ * Huy hieu dem (tab Du doan, so chua doc tren dieu huong).
+ * Mau NGUY HIEM (viec sap het han), khong dung accent - accent la mau "dang chon".
+ */
+.ft-tab-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ft-danger);
+  color: var(--ft-on-danger);
+  font-family: var(--ft-num-font);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.7rem;
+  font-weight: var(--ft-fw-bold);
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* ---------- O chon mua giai (canh tab muc du lieu) ---------- */
+.ft-season-select {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 6px auto;
+  color: var(--ft-ink-2);
+}
+
+.ft-season-select > .ft-icon:first-of-type {
+  position: absolute;
+  left: 10px;
+  pointer-events: none;
+}
+
+.ft-season-caret {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+
+.ft-season-badge {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 0 30px 0 34px;
+  border: 1px solid var(--ft-border-strong);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-family: var(--ft-num-font);
+  font-size: var(--ft-fs-sm);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-season-badge:hover {
+  border-color: var(--ft-accent);
+}
+
+.ft-season-badge:focus-visible {
+  outline: 2px solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+  /* Hang tab chiem tron be ngang; o chon mua xuong dong rieng, can trai */
+  .ft-view-bar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+    border-bottom: 0;
+  }
+
+  .ft-view-tabs {
+    flex: 1 1 100%;
+    border-bottom: 1px solid var(--ft-border-strong);
+  }
+
+  .ft-season-select {
+    margin: 0;
+  }
+
+  .ft-comp-tab {
+    flex: 0 0 auto;
+    padding: 0 12px;
+  }
+
+  .ft-vtab {
+    padding: 0 12px;
+  }
+}

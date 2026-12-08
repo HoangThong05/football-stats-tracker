@@ -1,0 +1,31 @@
+/* utilities/reduced-motion.css — Giam chuyen dong toan cuc + rieng cho toast/hop thoai/nut. Nap sau cac quy tac no vo hieu hoa.
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* Nguoi dung yeu cau giam chuyen dong: tat toan bo hieu ung */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  /*
+   * Hai lop trang tri thuan tuy: tat han thay vi de dung yen.
+   * Quy tac tren chi lam chung DUNG LAI - quang sang nen se ket o khung cuoi,
+   * con vet sang navbar thanh dom sang chet cung giua thanh, nhin nhu loi hien thi.
+   */
+  body::before,
+  .ft-navbar::after {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-toast, .ft-confirm, .ft-confirm-overlay, .ft-lightbox, .ft-lightbox-media, .ft-scrolltop {
+    animation: none;
+  }
+  .btn:active:not(:disabled) { transform: none; }
+  .ft-post:hover { transform: none; }
+}

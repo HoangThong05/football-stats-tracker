@@ -1,0 +1,224 @@
+/* features/fixtures.css — Lich thi dau / Ket qua (MatchList, Phase 3).
+   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+
+/* ---------- Lich thi dau / Ket qua: nhom theo ngay ---------- */
+.ft-fx-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.ft-fx-group {
+  overflow: hidden;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-fx-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-fx-group-date {
+  color: var(--ft-ink);
+  text-transform: capitalize;
+}
+
+.ft-fx-group-md {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-medium, 500);
+  white-space: nowrap;
+}
+
+.ft-fx-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-fx-rows > li + li {
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-fx-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 5.5rem;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ft-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-fx-row:hover {
+  background: var(--ft-accent-soft);
+}
+
+.ft-fx-row:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -3px;
+}
+
+.ft-fx-team {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-weight: var(--ft-fw-semibold, 600);
+}
+
+.ft-fx-home {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.ft-fx-team img {
+  flex-shrink: 0;
+}
+
+.ft-fx-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Khoi ty so kieu bang dien: Oswald, be rong co dinh, so khong lam xo lech hang */
+.ft-fx-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 64px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--ft-r-md);
+  background: #0f2a1d;
+  color: #ffffff;
+  font-family: var(--ft-num-font);
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-bs-theme='dark'] .ft-fx-score {
+  background: #ffffff;
+  color: #07140d;
+}
+
+.ft-fx-score-sep {
+  opacity: 0.55;
+}
+
+/* Tran chua da: gio bong lan, vien manh (khong to dac) */
+.ft-fx-score.is-kickoff,
+[data-bs-theme='dark'] .ft-fx-score.is-kickoff {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ft-border-strong);
+  color: var(--ft-ink);
+  font-size: 1.02rem;
+}
+
+/* Dang da: khoi ty so do (giong chip truc tiep) */
+.ft-fx-row.is-live .ft-fx-score,
+.ft-fx-row.is-break .ft-fx-score {
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+}
+
+.ft-fx-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ft-fx-time {
+  color: var(--ft-ink-2);
+  font-family: var(--ft-num-font);
+  font-size: var(--ft-fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 575.98px) {
+  .ft-fx-group-head {
+    padding: 8px 12px;
+  }
+
+  .ft-fx-row {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      'home score away'
+      'meta meta meta';
+    row-gap: 4px;
+    column-gap: 8px;
+    padding: 10px 10px;
+  }
+
+  .ft-fx-home {
+    grid-area: home;
+  }
+
+  .ft-fx-score {
+    grid-area: score;
+    min-width: 58px;
+    height: 32px;
+    font-size: 1.05rem;
+  }
+
+  .ft-fx-away {
+    grid-area: away;
+  }
+
+  .ft-fx-meta {
+    grid-area: meta;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .ft-fx-meta:empty {
+    display: none;
+  }
+
+  .ft-fx-team {
+    gap: 6px;
+    font-size: var(--ft-fs-sm);
+  }
+
+  .ft-fx-team img {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Ten doi xuong toi da 2 dong thay vi cat "..." (o 360px moi ben chi con ~120px) */
+  .ft-fx-name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
