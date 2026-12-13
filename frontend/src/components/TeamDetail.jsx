@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 import Loading from './Loading'
+import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import TeamMatches from './TeamMatches'
 
 const POSITION_LABELS = {
@@ -197,21 +198,9 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                       <div key={p.id} className="col-6 col-md-3">
                         <a href={playerSearchUrl(p.name, team.name)} target="_blank" rel="noreferrer" className="text-decoration-none">
                           <div className="ft-card p-3 text-center h-100">
-                            {p.photoUrl ? (
-                              <img
-                                src={p.photoUrl}
-                                alt={p.name}
-                                className="rounded-circle mb-2"
-                                style={{ width: 72, height: 72, objectFit: 'cover' }}
-                                loading="lazy"
-                              />
-                            ) : (
-                              /* Nguon du lieu hien tai khong co anh cau thu -> dung chu cai dau ten,
-                                 nhin gon hon la mot loat o xam giong het nhau */
-                              <div className="ft-player-avatar mb-2" aria-hidden="true">
-                                {p.name.charAt(0).toUpperCase()}
-                              </div>
-                            )}
+                            {/* Phase 7: avatar dung chung - anh Commons da xac minh (id + ten) hoac chu cai dau.
+                                p.photoUrl cua backend (ghep theo ten, P-07c) co chu dich khong dung. */}
+                            <PlayerAvatar name={p.name} playerId={p.id} size={72} className="mb-2" />
                             {p.jerseyNumber != null && (
                               <div className="fw-bold small text-secondary mb-1">#{p.jerseyNumber}</div>
                             )}
@@ -231,6 +220,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                   </div>
                 </div>
               ))}
+              <PhotoCredits players={team.squad.map((p) => ({ id: p.id, name: p.name }))} />
             </>
           )}
         </>

@@ -44,21 +44,8 @@
   animation: ft-follow-ring 0.55s var(--ft-ease) forwards;
 }
 
-/* Anh dai dien cau thu khi nguon du lieu khong co anh: dung chu cai dau ten */
-.ft-player-avatar {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-inline: auto;
-  border-radius: 50%;
-  font-family: var(--ft-num-font);
-  font-size: 1.9rem;
-  font-weight: 600;
-  color: #fff;
-  background: linear-gradient(135deg, var(--ft-pitch) 0%, var(--ft-pitch-strong) 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-}
+/* Phase 7: the squad uses the shared PlayerAvatar (features/scorers.css); the old letter-only
+   .ft-player-avatar is no longer rendered and was removed. */
 
 /* ---------- Trang chi tiet doi ---------- */
 .ft-team-hero {

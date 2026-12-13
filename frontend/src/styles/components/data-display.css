@@ -209,3 +209,35 @@
   outline: var(--ft-focus-width) solid var(--ft-focus-color);
   outline-offset: 1px;
 }
+
+/* ---------- Ghi cong anh cau thu (Phase 7, Wikimedia Commons: tac gia + giay phep + nguon) ---------- */
+.ft-photo-credits {
+  margin: 8px 0 0;
+  font-size: var(--ft-fs-xs, 0.75rem);
+  color: var(--ft-ink-2);
+}
+
+.ft-photo-credits summary {
+  width: max-content;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: var(--ft-r-md);
+  cursor: pointer;
+}
+
+.ft-photo-credits summary:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-photo-credits ul {
+  margin: 6px 0 0;
+  padding-left: 1.25rem;
+  max-height: 14rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+.ft-photo-credits a {
+  color: var(--ft-accent-text);
+}

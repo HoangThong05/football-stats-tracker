@@ -1,8 +1,10 @@
 /* features/scorers.css — Vua pha luoi va avatar cau thu (Phase 3).
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
-/* ---------- Avatar cau thu (chu cai, khong anh) ---------- */
+/* ---------- Avatar cau thu (Phase 7: anh Commons da xac minh, chu cai lam nen/du phong) ---------- */
 .ft-pavatar {
+  position: relative;
+  overflow: hidden;
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -17,6 +19,23 @@
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1;
+}
+
+/* Anh phu len chu cai trong cung o co dinh: dang tai / loi -> chu cai van hien, khong xo lech.
+   Anh Commons thuong la anh nua nguoi hoac toan than -> lay nua tren (mat) khi cat tron. */
+.ft-pavatar-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  opacity: 0;
+  transition: opacity var(--ft-fast) var(--ft-ease);
+}
+
+.ft-pavatar.has-photo .ft-pavatar-img {
+  opacity: 1;
 }
 
 /* ---------- Vua pha luoi ---------- */
