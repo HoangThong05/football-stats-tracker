@@ -60,8 +60,8 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
     )
   }
 
-  const stat = (label, value, note) => (
-    <div className="ft-profile-stat">
+  const stat = (label, value, note, key) => (
+    <div className={`ft-profile-stat${key ? ' is-key' : ''}`}>
       <span className="ft-num fw-bold">{value}</span>
       <span className="ft-profile-stat-label">{label}</span>
       {note && <span className="ft-profile-stat-note">{note}</span>}
@@ -124,7 +124,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
 
       <div className="ft-card ft-profile-hero mb-3">
-        <div className="ft-profile-cover">
+        <div className={`ft-profile-cover${profile.coverUrl ? '' : ' is-default'}`}>
           <CoverMedia url={profile.coverUrl} x={profile.coverX ?? 50}
             y={profile.coverPos ?? 50} zoom={profile.coverZoom ?? 100} />
         </div>
@@ -138,14 +138,14 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           </div>
 
           <div className="ft-profile-id-text">
-            <h3 className="h4 mb-0 text-truncate">
-              {profile.name}
-              {profile.isAdmin && <span className="ft-admin-tag ms-2">{t('role_admin')}</span>}
+            <h3 className="ft-profile-name">
+              <span>{profile.name}</span>
+              {profile.isAdmin && <span className="ft-admin-tag">{t('role_admin')}</span>}
               {(() => {
                 const f = profile.badges?.find((b) => b.featured)
                 const meta = f ? BADGE_META[f.code] : null
                 return meta ? (
-                  <span className="ft-name-badge ms-2" title={t(meta.descKey)}>
+                  <span className="ft-name-badge" title={t(meta.descKey)}>
                     <span className="ft-name-badge-icon">{meta.icon}</span>
                     {t(meta.titleKey)}
                   </span>
@@ -180,7 +180,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
 
         {!profile.isAdmin && (
           <div className="ft-profile-stats">
-            {stat(t('stats_points'), profile.totalPoints)}
+            {stat(t('stats_points'), profile.totalPoints, null, true)}
             {stat(t('stats_predicted'), profile.totalPredictions)}
             {stat(t('stats_exact'), profile.exactScores)}
             {/* pointsTimeline = dung tap du doan da cham ma backend dung de tinh hitRate; thieu no thi khong ghi co mau */}
@@ -198,9 +198,12 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       </div>
 
       {!profile.isAdmin && profile.badges?.some((b) => b.earned) && (
-        <div className="ft-card p-3">
-          <h4 className="h6 mb-2">{t('pub_badges')}</h4>
-          <div className="d-flex gap-2 flex-wrap">
+        <div className="ft-card p-3 mb-3">
+          <h4 className="ft-section-title">
+            <Icon name="medal" size={16} />
+            {t('pub_badges')}
+          </h4>
+          <div className="ft-badge-chips">
             {profile.badges.filter((b) => b.earned).map((b) => {
               const meta = BADGE_META[b.code]
               if (!meta) return null
@@ -215,14 +218,10 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
         </div>
       )}
 
-      {!profile.isAdmin && (
-        <div className="mt-3">
-          <StreakCard points={profile.pointsTimeline || []} />
-        </div>
-      )}
+      {!profile.isAdmin && <StreakCard points={profile.pointsTimeline} />}
 
       {!profile.isAdmin && (profile.pointsTimeline?.length ?? 0) >= 3 && (
-        <div className="ft-card p-3 mt-3">
+        <div className="ft-card p-3 mb-3">
           <div className="fw-semibold mb-1">{t('myp_chart_points_title')}</div>
           <PointsAreaChart points={profile.pointsTimeline} ariaLabel={t('myp_chart_points_title')} />
           <div className="text-secondary small mt-2">
@@ -235,7 +234,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       )}
 
       {!profile.isAdmin && (
-      <div className="row g-3 mt-0">
+      <div className="row g-3">
         {profile.favorites?.length > 0 && (
           <div className="col-12 col-md-6">
             <div className="ft-card p-3 h-100">

@@ -69,13 +69,13 @@
   border-width: 3px;
 }
 .ft-online-text {
-  font-size: 0.72rem;
-  color: #22c55e;
-  font-weight: 600;
+  font-size: var(--ft-fs-caption);
+  color: var(--ft-success);
+  font-weight: var(--ft-fw-semibold);
 }
 .ft-away-text {
-  font-size: 0.72rem;
-  color: var(--bs-secondary-color);
+  font-size: var(--ft-fs-caption);
+  color: var(--ft-ink-2);
 }
 
 /* ============================================================
@@ -94,9 +94,14 @@
  */
 .ft-profile-cover {
   position: relative;
-  height: 320px; /* bia lon, kieu Facebook - thay nhieu anh hon */
+  height: 320px; /* bia tu chon: giu nguyen de vi tri (x, y) va zoom da luu van cat dung nhu nguoi dung da chinh */
   background-image: var(--ft-header-stripe), var(--ft-header-grad);
   overflow: hidden;
+}
+
+/* Bia mac dinh chi la soc co, khong co gi de xem -> dai thap, nhuong cho cho ten va so lieu */
+.ft-profile-cover.is-default {
+  height: 168px;
 }
 
 /* Lop anh/video bia lap day khung, cat kieu cover. object-position + transform scale
@@ -120,7 +125,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--ft-r-lg);
   background: rgba(0, 0, 0, 0.55);
   color: #fff;
 }
@@ -136,11 +141,14 @@
   left: 50%;
   bottom: 10px;
   transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 20px);
   padding: 4px 12px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
+  border-radius: var(--ft-r-md);
+  background: rgba(0, 0, 0, 0.62);
   color: #fff;
-  font-size: 0.78rem;
+  font-size: var(--ft-fs-caption);
+  text-align: center;
   pointer-events: none;
 }
 
@@ -150,7 +158,10 @@
   top: 10px;
   right: 10px;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 6px;
+  max-width: calc(100% - 20px);
 }
 
 .ft-cover-btn {
@@ -176,7 +187,7 @@
   bottom: 8px;
   color: #fff;
   background: rgba(180, 40, 40, 0.85);
-  border-radius: 6px;
+  border-radius: var(--ft-r-md);
   padding: 2px 8px;
 }
 
@@ -199,6 +210,30 @@
 .ft-profile-id-text {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* Ten dai xuong dong thay vi bi cat (cat thi mat luon huy hieu dung sau ten) */
+.ft-profile-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--ft-space-2);
+  margin: 0;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-page);
+  font-weight: var(--ft-fw-bold);
+  line-height: 1.35;
+}
+
+.ft-profile-name > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Ten dai trong the danh sach: xuong dong, khong day chu ben phai */
+.ft-wrap {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ft-profile-settings-btn {
@@ -264,7 +299,7 @@
 /* Dai so lieu chia deu duoi phan danh tinh */
 .ft-profile-stats {
   display: flex;
-  border-top: 1px solid var(--bs-border-color-translucent);
+  border-top: 1px solid var(--ft-border);
 }
 
 .ft-profile-stat {
@@ -273,22 +308,27 @@
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 10px 6px;
+  padding: var(--ft-space-3) var(--ft-space-1);
   min-width: 0;
 }
 
 .ft-profile-stat + .ft-profile-stat {
-  border-left: 1px solid var(--bs-border-color-translucent);
+  border-left: 1px solid var(--ft-border);
 }
 
 .ft-profile-stat .ft-num {
-  font-size: 1.3rem;
-  line-height: 1.1;
+  font-size: var(--ft-fs-score);
+  line-height: var(--ft-lh-tight);
+}
+
+/* So lieu chinh (tong diem) mang mau phan thuong nhu o BXH du doan; ba o con lai mau chu thuong */
+.ft-profile-stat.is-key .ft-num {
+  color: var(--ft-reward-text);
 }
 
 .ft-profile-stat-label {
-  font-size: 0.7rem;
-  color: var(--bs-secondary-color);
+  font-size: var(--ft-fs-caption);
+  color: var(--ft-ink-2);
   text-align: center;
 }
 
@@ -302,7 +342,7 @@
 
 /* Hai o cai dat, chi hien khi bam nut "Cai dat" */
 .ft-profile-settings {
-  border-top: 1px solid var(--bs-border-color-translucent);
+  border-top: 1px solid var(--ft-border);
   padding: 10px;
   display: grid;
   gap: 10px;
@@ -313,8 +353,8 @@
  * thanh mot khoi chu, khong biet o nao het o nao bat dau.
  */
 .ft-profile-settings > * {
-  background: var(--bs-secondary-bg);
-  border-radius: 10px;
+  background: var(--ft-surface-2);
+  border-radius: var(--ft-r-lg);
 }
 
 @media (min-width: 768px) {
@@ -351,10 +391,19 @@
     height: 200px;
   }
 
+  .ft-profile-cover.is-default {
+    height: 120px;
+  }
+
   /* Man hep: nut "Cai dat" xuong hang rieng thay vi bop ten con vai ky tu */
   .ft-profile-id {
     flex-wrap: wrap;
     gap: 12px;
+  }
+
+  /* Ten luon nam duoi avatar: khong nhay cho khi huy hieu canh ten tai ve lam dong dai ra */
+  .ft-profile-id-text {
+    flex-basis: 100%;
   }
 
   .ft-profile-settings-btn {

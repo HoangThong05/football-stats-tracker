@@ -15,8 +15,9 @@ const clamp = (v) => Math.max(0, Math.min(100, v))
  * Anh bia kem doi anh + chinh vi tri kieu Facebook: KEO 2 chieu (trai/phai + len/xuong)
  * va THANH TRUOT phong to. File di thang len Cloudinary, backend luu URL + vi tri (x,y) +
  * zoom. Nhan ca GIF. Chua co anh -> vach san co mac dinh.
+ * isDefault: khung thap hon cho bia mac dinh; bia tu chon giu nguyen chieu cao cu de vi tri/zoom da luu cat y het.
  */
-export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZoom, onSaved }) {
+export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZoom, isDefault, onSaved }) {
   const { t } = useTranslation()
   const fileRef = useRef(null)
   const [busy, setBusy] = useState(false)
@@ -121,7 +122,7 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
 
   return (
     <div
-      className={`ft-profile-cover${moving ? ' repositioning' : ''}`}
+      className={`ft-profile-cover${isDefault ? ' is-default' : ''}${moving ? ' repositioning' : ''}`}
       style={moving ? { cursor: 'grab', touchAction: 'none' } : undefined}
       onPointerDown={onDown}
       onPointerMove={onMove}
@@ -170,7 +171,7 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
           <div className="ft-cover-hint">{t('profile_cover_drag_hint')}</div>
           <div className="ft-cover-zoombar">
             <Icon name="search" size={16} />
-            <input type="range" min="100" max="300" value={zoom}
+            <input type="range" min="100" max="300" value={zoom} aria-label={t('profile_cover_zoom')}
               onChange={(e) => setZoom(Number(e.target.value))} />
           </div>
         </>

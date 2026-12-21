@@ -11,7 +11,8 @@ import { useTranslation } from '../i18n'
  * @param onReact  (type) => void: tha loai do; bam lai dung loai dang co = go
  * @param compact  ban gon cho binh luan
  *
- * Bam nut mo bang chon 6 cam xuc; may co chuot thi ro chuot vao cung mo.
+ * Bam nut mo bang chon 6 cam xuc; may co chuot thi ro chuot vao cung mo. Chi nghe con tro CHUOT: tren man
+ * hinh cam ung, mot cai cham cung sinh su kien "ro chuot" ngay truoc click -> bang vua mo da bi click dong lai.
  */
 export default function ReactionBar({ current, counts, total, onReact, onShowReactors, disabled, compact }) {
   const { t } = useTranslation()
@@ -30,13 +31,17 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
     .map(([type]) => REACTION_EMOJI[type] || '👍')
 
   return (
-    <span className={`ft-react ${compact ? 'ft-react-compact' : ''}`} onMouseLeave={() => setOpen(false)}>
+    <span className={`ft-react ${compact ? 'ft-react-compact' : ''}`} onMouseLeave={() => setOpen(false)}
+      onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+      onBlur={(e) => e.relatedTarget && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}>
       <button
         type="button"
         className={`ft-react-btn ${cur ? `reacted reacted-${cur.type.toLowerCase()}` : ''}`}
         disabled={disabled}
+        aria-expanded={open}
+        aria-label={cur ? t('react_mine').replace('{r}', t(cur.labelKey)) : t('react_like')}
         onClick={() => setOpen((o) => !o)}
-        onMouseEnter={() => !disabled && setOpen(true)}
+        onPointerEnter={(e) => !disabled && e.pointerType === 'mouse' && setOpen(true)}
       >
         {cur ? (
           <span className="ft-react-btn-emoji">{cur.emoji}</span>
@@ -52,12 +57,14 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
       </button>
 
       {open && !disabled && (
-        <span className="ft-react-picker">
+        <span className="ft-react-picker" role="group" aria-label={t('react_pick')}>
           {REACTIONS.map((r) => (
             <button
               key={r.type}
               type="button"
               title={t(r.labelKey)}
+              aria-label={t(r.labelKey)}
+              aria-pressed={current === r.type}
               className={`ft-react-opt ${current === r.type ? 'active' : ''}`}
               onClick={() => pick(r.type)}
             >
@@ -69,8 +76,9 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
 
       {total > 0 && (
         <button type="button" className="ft-react-summary" title={t('reactors_see')}
+          aria-label={`${t('reactors_see')} (${total})`}
           onClick={onShowReactors}>
-          {topEmojis.join('')} <span className="ft-num">{total}</span>
+          <span className="ft-react-top">{topEmojis.join('')}</span> <span className="ft-num">{total}</span>
         </button>
       )}
     </span>

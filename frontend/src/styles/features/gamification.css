@@ -2,25 +2,24 @@
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
 /* ---------- Huy hieu thanh tich du doan ---------- */
-.ft-badge-row {
+/* Chip huy hieu da dat - dung o ho so cong khai (chi khoe cai da mo khoa, co icon) */
+.ft-badge-chips {
   display: flex;
-  gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  gap: var(--ft-space-2);
 }
 
-/* Chip huy hieu da dat - dung o ho so cong khai (chi khoe cai da mo khoa, co icon) */
 .ft-badge-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px 5px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--bs-border-color-translucent);
-  background: var(--ft-surface);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--bs-body-color);
+  padding: 5px 10px;
+  border-radius: var(--ft-r-md);
+  border: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
+  color: var(--ft-ink);
 }
 .ft-badge-chip-icon { font-size: 1.05rem; line-height: 1; }
 
@@ -35,14 +34,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
-  border-radius: var(--ft-radius);
-  border: 1px solid var(--bs-border-color-translucent);
-  background: var(--ft-surface);
+  padding: var(--ft-space-3);
+  border-radius: var(--ft-r-lg);
+  border: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
   min-width: 0;
-  opacity: 0.55;
-  filter: grayscale(0.7);
-  transition: opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Chua dat: chi BIEU TUONG mo di; chu va tien do van du tuong phan de doc con bao xa */
+.ft-badge:not(.earned) .ft-badge-icon {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.ft-badge:not(.earned) .ft-badge-title {
+  color: var(--ft-ink-2);
 }
 
 .ft-badge-body { min-width: 0; flex: 1; }
@@ -51,34 +57,30 @@
 .ft-badge-check {
   margin-left: 6px;
   color: var(--ft-reward-text);
-  font-weight: 700;
 }
 
 /* Nut ghim huy hieu canh ten */
 .ft-badge-pin {
-  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
   margin-top: 6px;
-  padding: 3px 10px;
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 999px;
+  padding: 0 10px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-md);
   background: transparent;
-  color: var(--bs-secondary-color);
-  font-size: 0.72rem;
-  font-weight: 600;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-semibold);
   cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
 }
-.ft-badge-pin:hover { background: var(--bs-tertiary-bg); }
+.ft-badge-pin:hover { background: var(--ft-surface-2); }
 .ft-badge-pin.active {
   color: var(--ft-reward-text);
   border-color: var(--ft-reward);
   background: var(--ft-reward-soft);
-}
-
-/* The huy hieu dang duoc ghim - vien noi bat hon "earned" thuong (dat SAU .earned de thang) */
-.ft-badge.featured {
-  border-color: var(--ft-reward);
-  box-shadow: 0 0 0 2px var(--ft-reward-soft), var(--ft-card-shadow);
 }
 
 /* Chip huy hieu ghim hien canh ten (o hero ho so) */
@@ -87,10 +89,10 @@
   align-items: center;
   gap: 4px;
   vertical-align: middle;
-  padding: 2px 10px 2px 7px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--ft-r-md);
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-semibold);
   color: var(--ft-reward-text);
   background: var(--ft-reward-soft);
   border: 1px solid var(--ft-reward);
@@ -105,11 +107,14 @@
   vertical-align: middle;
 }
 
+/* Da dat: nen sang + vach phan thuong ben trai. Dang ghim: them vien phan thuong quanh the */
 .ft-badge.earned {
-  opacity: 1;
-  filter: none;
+  border-left: 3px solid var(--ft-reward);
+  background: var(--ft-surface);
+}
+
+.ft-badge.featured {
   border-color: var(--ft-reward);
-  box-shadow: 0 0 0 1px var(--ft-reward-soft), var(--ft-card-shadow);
 }
 
 .ft-badge-icon {
@@ -118,19 +123,19 @@
 }
 
 .ft-badge-title {
-  font-weight: 700;
-  font-size: 0.85rem;
+  font-weight: var(--ft-fw-bold);
+  font-size: var(--ft-fs-sm);
 }
 
 .ft-badge-desc {
-  font-size: 0.72rem;
-  color: var(--bs-secondary-color);
+  font-size: var(--ft-fs-caption);
+  color: var(--ft-ink-2);
 }
 
 .ft-badge-progress-track {
   height: 4px;
   border-radius: 2px;
-  background: var(--bs-tertiary-bg);
+  background: var(--ft-border);
   margin-top: 5px;
   overflow: hidden;
 }
@@ -139,60 +144,65 @@
   height: 100%;
   background: var(--ft-reward);
   border-radius: 2px;
-  transition: width 0.3s ease;
 }
 
 /* ================= The chuoi du doan (StreakCard) ================= */
 .ft-streak-card { position: relative; overflow: hidden; }
 
-.ft-streak-big {
-  flex: 1 1 0;
+.ft-streak-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--ft-space-3);
+}
+
+/* Hai o ngang hang: so + nhan. Chi khi DANG co chuoi thi o "hien tai" moi co nen phan thuong */
+.ft-streak-cell {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 10px 8px;
-  border-radius: 12px;
-  background: var(--ft-reward-soft);
-}
-.ft-streak-flame { font-size: 1.6rem; line-height: 1; }
-.ft-streak-num {
-  font-size: 2.4rem;
-  line-height: 1;
-  color: var(--ft-reward-text);
-}
-.ft-streak-best {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 10px 8px;
-  border-radius: 12px;
+  gap: 0 var(--ft-space-3);
+  padding: var(--ft-space-3) var(--ft-space-2);
+  border-radius: var(--ft-r-lg);
   background: var(--ft-surface-2);
+}
+.ft-streak-cell.is-on { background: var(--ft-reward-soft); }
+
+.ft-streak-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-score);
+  font-weight: var(--ft-fw-bold);
+  line-height: var(--ft-lh-tight);
+}
+.ft-streak-flame { color: var(--ft-ink-2); }
+.ft-streak-cell.is-on .ft-streak-num,
+.ft-streak-cell.is-on .ft-streak-flame { color: var(--ft-reward-text); }
+
+.ft-streak-label {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
 }
 
 .ft-streak-bar {
-  height: 8px;
-  border-radius: 999px;
+  height: 6px;
+  border-radius: var(--ft-r-pill);
   background: var(--ft-border);
   overflow: hidden;
 }
 .ft-streak-bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--ft-reward), var(--ft-reward-bright));
-  transition: width 0.6s ease;
+  border-radius: var(--ft-r-pill);
+  background: var(--ft-reward);
 }
 
 .ft-streak-hint {
   margin-top: 8px;
-  font-size: 0.72rem;
-  opacity: 0.7;
-  color: var(--ft-text-muted);
+  font-size: var(--ft-fs-caption);
+  color: var(--ft-ink-2);
 }
 
 /* Nhip "pop" nhe khi dat moc moi */
@@ -231,9 +241,9 @@
   display: inline-block;
   margin-left: 4px;
   padding: 0 5px;
-  border-radius: 6px;
+  border-radius: var(--ft-r-sm);
   font-size: 0.72em;
-  font-weight: 800;
+  font-weight: var(--ft-fw-bold);
   line-height: 1.5;
   color: var(--ft-on-reward);
   background: var(--ft-reward);
@@ -274,8 +284,8 @@
   margin-bottom: 6px;
 }
 .ft-badge-celebrate-desc {
-  font-size: 0.9rem;
-  color: var(--bs-body-color);
+  font-size: var(--ft-fs-sm);
+  color: var(--ft-ink);
   margin-bottom: 10px;
 }
 
@@ -317,33 +327,13 @@
   --bs-btn-hover-bg: var(--ft-reward);
 }
 
-/* ---------- Phase 5: icon SVG trong huy hieu / chuoi ---------- */
+/* ---------- Icon SVG trong huy hieu ---------- */
 .ft-badge-check {
   display: inline-grid;
   place-items: center;
 }
 
-.ft-badge-pin {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
 .ft-badge-pin:focus-visible {
   outline: var(--ft-focus-width) solid var(--ft-focus-color);
   outline-offset: 2px;
-}
-
-.ft-streak-flame {
-  color: var(--ft-reward);
-}
-
-.ft-streak-best-num {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.ft-streak-best-num .ft-icon {
-  color: var(--ft-reward-text);
 }

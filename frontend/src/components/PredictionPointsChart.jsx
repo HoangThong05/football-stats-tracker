@@ -1,30 +1,13 @@
-import { useEffect, useState } from 'react'
-import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 import EmptyState from './EmptyState'
 import PointsAreaChart from './PointsAreaChart'
 
 /**
  * Bieu do tong diem tich luy cua CHINH MINH.
- * @param history danh sach /predictions/mine ma trang cha DA tai (trang Lich su) -> khong goi lai API;
- *                bo trong (trang Ho so) -> tu tai theo token.
+ * @param history danh sach /predictions/mine ma trang cha (Lich su, Ho so) DA tai - khong tu goi API.
  */
-export default function PredictionPointsChart({ token, history: loaded }) {
+export default function PredictionPointsChart({ history }) {
   const { t } = useTranslation()
-  const [own, setOwn] = useState([])
-  const history = loaded ?? own
-
-  useEffect(() => {
-    if (loaded) return
-    if (!token) {
-      setOwn([])
-      return
-    }
-    fetch(`${API_BASE}/predictions/mine`, { headers: authHeaders(token) })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setOwn(data))
-      .catch(() => setOwn([]))
-  }, [token, loaded])
 
   // Diem tung du doan da cham, cu -> moi
   const scored = [...history]

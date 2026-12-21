@@ -13,6 +13,7 @@ import GifPicker from './GifPicker'
 import Lightbox from './Lightbox'
 import Loading from './Loading'
 import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
 import { Icon } from './icons'
 import MentionInput from './MentionInput'
 import { toast } from '../ui/toast'
@@ -44,6 +45,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
   onBack, onSelectUser }) {
   const { t, lang } = useTranslation()
   const [posts, setPosts] = useState(null)
+  // Khong tai duoc bang tin va chua co bai nao de hien -> bao loi (khac "chua co bai viet nao")
+  const [loadError, setLoadError] = useState(null)
+  const loadSeq = useRef(0)
   // Cham trang thai hoat dong cho tac gia bai + binh luan dang hien
   const presence = usePresence(token, (posts || []).flatMap(
     (p) => [p.authorId, ...(p.comments || []).map((c) => c.authorId)]))
@@ -77,6 +81,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
   const [commentImage, setCommentImage] = useState({})
   const [commentUploading, setCommentUploading] = useState(null) // postId dang tai media
   const commentFileRefs = useRef({}) // input file an, moi bai mot cai
+  const postFileRef = useRef(null)
 
   const errMap = {
     post_empty: t('forum_err_empty'),
@@ -109,14 +114,28 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       : `${API_BASE}/forum/posts`
     // no-store: sau khi xoa/sua, tai lai PHAI lay ban moi - khong thi trinh duyet tra
     // ban cache cu (bao "da xoa" ma cmt van con, F5 mot luc moi mat)
+    const seq = ++loadSeq.current
     fetch(url, { headers: authHeaders(token), cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      // Bai da bi xoa -> mang rong, o duoi hien cau "bai nay khong con nua"
-      .then((data) => setPosts(data == null ? [] : (focusPostId ? [data] : data)))
-      .catch(() => setPosts([]))
+      .then(async (res) => {
+        if (res.ok) return res.json()
+        // Bai da bi xoa -> mang rong, o duoi hien cau "bai nay khong con nua"
+        if (focusPostId && res.status === 404) return null
+        throw await responseError(res)
+      })
+      .then((data) => {
+        // Cau tra loi cu ve muon (da doi bai / tai khoan, hoac da co lan tai moi hon) -> bo
+        if (seq !== loadSeq.current) return
+        setPosts(data == null ? [] : (focusPostId ? [data] : data))
+        setLoadError(null)
+      })
+      // Dang co bai tren man hinh thi giu nguyen, lan lam moi sau se thu lai
+      .catch((err) => { if (seq === loadSeq.current) setLoadError(err) })
   }, [token, focusPostId])
 
   useEffect(() => {
+    // Doi tai khoan hoac doi giua mot bai va bang tin: bo danh sach cu, khong hien nham quyen sua/xoa
+    setPosts(null)
+    setLoadError(null)
     load()
     /*
      * Tab bi an thi khong hoi nua. Mot tab bo quen mo ca ngay ma cu 20 giay lai goi
@@ -297,7 +316,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       />
       <div className="d-flex gap-2 mt-2">
         <button type="button" className="btn btn-sm btn-primary"
-          disabled={savingEdit || !editing.text.trim()} onClick={saveEdit}>
+          disabled={savingEdit || !editing.text.trim()} aria-busy={savingEdit ? 'true' : undefined} onClick={saveEdit}>
           {t('forum_edit_save')}
         </button>
         <button type="button" className="btn btn-sm btn-outline-secondary"
@@ -355,7 +374,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
   /** Mot binh luan - dung chung cho ca binh luan goc lan tra loi. */
   const renderComment = (post, c) => (
     <div className="d-flex gap-2">
-      <button type="button" className="ft-avatar-btn" onClick={() => onSelectUser(c.authorId)}>
+      <button type="button" className="ft-avatar-btn" aria-label={c.authorName} onClick={() => onSelectUser(c.authorId)}>
         <Avatar name={c.authorName} src={c.authorAvatar} size={28} presence={presenceTag(presence, c.authorId)} />
       </button>
       <div className="flex-grow-1" style={{ minWidth: 0 }}>
@@ -364,13 +383,19 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
         ) : (
           <>
             <div className="ft-comment-bubble">
-              <button type="button" className="ft-name-link fw-semibold d-block"
-                style={{ fontSize: '0.8rem' }} onClick={() => onSelectUser(c.authorId)}>
-                {c.authorName}
-                {c.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('role_admin')}</span>}
-                <BadgeFlair code={c.authorBadge} />
-              </button>
-              {c.content && <span className="small" style={{ overflowWrap: 'anywhere' }}>{renderMentions(c.content, onSelectUser)}</span>}
+              <div className="ft-comment-head">
+                <button type="button" className="ft-name-link ft-comment-name"
+                  onClick={() => onSelectUser(c.authorId)}>
+                  {c.authorName}
+                  {c.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('role_admin')}</span>}
+                  <BadgeFlair code={c.authorBadge} />
+                </button>
+                <span className="ft-comment-when">
+                  {when(c.createdAt)}
+                  {c.editedAt && ` · ${t('forum_edited')}`}
+                </span>
+              </div>
+              {c.content && <div className="ft-comment-text">{renderMentions(c.content, onSelectUser)}</div>}
               {c.imageUrl && (isVideoUrl(c.imageUrl) ? (
                 <video src={c.imageUrl} controls preload="metadata" className="ft-comment-image" />
               ) : (
@@ -381,12 +406,6 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
             </div>
 
             <div className="ft-comment-tools">
-              {token && (
-                <button type="button" className="ft-name-link text-secondary"
-                  onClick={() => startReply(post.id, c)}>
-                  {t('forum_reply')}
-                </button>
-              )}
               <ReactionBar
                 compact
                 current={c.myReaction}
@@ -396,19 +415,24 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 onReact={(type) => react('comments', c.id, type)}
                 onShowReactors={() => setReactorsFor({ kind: 'comments', id: c.id })}
               />
+              {token && (
+                <button type="button" className="ft-comment-tool"
+                  onClick={() => startReply(post.id, c)}>
+                  {t('forum_reply')}
+                </button>
+              )}
               {c.canEdit && (
-                <button type="button" className="ft-name-link text-secondary"
+                <button type="button" className="ft-comment-tool"
                   onClick={() => startEdit('comment', c.id, c.content)}>
                   {t('forum_edit')}
                 </button>
               )}
               {c.canDelete && (
-                <button type="button" className="ft-name-link text-secondary"
+                <button type="button" className="ft-comment-tool"
                   onClick={() => confirmDelete('comment', c.id, c.authorId)}>
                   {t('forum_delete')}
                 </button>
               )}
-              {c.editedAt && <span className="text-secondary">{t('forum_edited')}</span>}
             </div>
           </>
         )}
@@ -446,7 +470,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       )}
 
       {token && !focusPostId ? (
-        <form onSubmit={submitPost} className="ft-card p-3 mb-4">
+        <form onSubmit={submitPost} className="ft-card ft-compose">
           <div className="d-flex gap-2">
             <Avatar name={myName} src={myAvatar} size={40} />
             <MentionInput
@@ -462,12 +486,8 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
           </div>
 
           {imageUrl && (
-            <div className="position-relative d-inline-block mt-2">
-              {isVideoUrl(imageUrl) ? (
-                <video src={imageUrl} controls style={{ maxHeight: 160, borderRadius: 10 }} />
-              ) : (
-                <img src={imageUrl} alt="" style={{ maxHeight: 160, borderRadius: 10 }} />
-              )}
+            <div className="ft-compose-media">
+              {isVideoUrl(imageUrl) ? <video src={imageUrl} controls /> : <img src={imageUrl} alt="" />}
               <button type="button" className="ft-media-remove"
                 onClick={() => setImageUrl(null)} aria-label={t('forum_remove_media')} title={t('forum_remove_media')}>
                 <Icon name="close" size={16} />
@@ -475,23 +495,28 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
             </div>
           )}
 
-          <div className="d-flex gap-2 align-items-center flex-wrap mt-2 pt-2 border-top">
+          {text.length >= MAX_POST * 0.8 && (
+            <div className="ft-compose-count">{text.length}/{MAX_POST}</div>
+          )}
+
+          <div className="ft-compose-bar">
             {imageUploadEnabled() && (
-              <label className="ft-attach-btn mb-0">
-                <Icon name="image" size={16} />
-                {uploading ? t('forum_uploading') : t('forum_add_image')}
-                <input type="file" accept="image/*,video/*" hidden onChange={pickMedia} disabled={uploading} />
-              </label>
+              <>
+                <button type="button" className="ft-attach-btn" disabled={uploading}
+                  aria-busy={uploading ? 'true' : undefined} title={t('forum_add_image')}
+                  onClick={() => postFileRef.current?.click()}>
+                  <Icon name="image" size={16} />
+                  <span className="ft-attach-label">{uploading ? t('forum_uploading') : t('forum_add_image')}</span>
+                </button>
+                <input ref={postFileRef} type="file" accept="image/*,video/*" hidden onChange={pickMedia} />
+              </>
             )}
             {giphyEnabled() && (
               <button type="button" className="ft-gif-open-btn" onClick={() => setGifTarget('post')}>
                 {t('gif_btn')}
               </button>
             )}
-            {text.length >= MAX_POST * 0.8 && (
-              <span className="text-secondary small">{text.length}/{MAX_POST}</span>
-            )}
-            <button type="submit" className="btn btn-primary px-4 ms-auto"
+            <button type="submit" className="btn btn-primary ft-compose-submit"
               disabled={posting || uploading || (!text.trim() && !imageUrl)} aria-busy={posting ? 'true' : undefined}>
               {posting ? t('auth_submitting') : t('forum_post')}
             </button>
@@ -504,25 +529,28 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
         </div>
       )}
 
-      {posts === null ? (
+      {posts === null && loadError ? (
+        /* Bang tin tu hoi lai moi 20 giay (REFRESH_MS) nen khong can nut thu lai */
+        <ErrorState error={loadError} />
+      ) : posts === null ? (
         <Loading rows={4} />
       ) : posts.length === 0 ? (
         <EmptyState icon="community">{focusPostId ? t('forum_post_gone') : t('forum_empty')}</EmptyState>
       ) : (
         posts.map((p) => (
           <article key={p.id} className="ft-card ft-post mb-3">
-            <header className="d-flex align-items-center gap-2 p-3 pb-2">
-              <button type="button" className="ft-avatar-btn" onClick={() => onSelectUser(p.authorId)}>
+            <header className="ft-post-head">
+              <button type="button" className="ft-avatar-btn" aria-label={p.authorName} onClick={() => onSelectUser(p.authorId)}>
                 <Avatar name={p.authorName} src={p.authorAvatar} size={40} presence={presenceTag(presence, p.authorId)} />
               </button>
               <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                <button type="button" className="ft-name-link fw-semibold d-block text-truncate"
+                <button type="button" className="ft-name-link ft-post-author"
                   onClick={() => onSelectUser(p.authorId)}>
                   {p.authorName}
                   {p.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('role_admin')}</span>}
                   <BadgeFlair code={p.authorBadge} />
                 </button>
-                <span className="text-secondary" style={{ fontSize: '0.75rem' }}>
+                <span className="ft-post-when">
                   {when(p.createdAt)}
                   {p.editedAt && ` · ${t('forum_edited')}`}
                 </span>
@@ -545,7 +573,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               <div className="px-3 pb-2">{editBox(3, MAX_POST)}</div>
             ) : (
               p.content && (
-                <p className="px-3 mb-2 ft-post-text" style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+                <p className="ft-post-text">
                   {renderMentions(p.content, onSelectUser)}
                 </p>
               )
@@ -584,21 +612,21 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               <button type="button" className="ft-post-action" disabled={!token} title={t('forum_comment')}
                 aria-label={t('forum_comment')} aria-expanded={!!openComment[p.id]}
                 onClick={() => setOpenComment((m) => ({ ...m, [p.id]: !m[p.id] }))}>
-                <Icon name="comment" size={18} className="ft-action-icon" />
+                <Icon name="comment" size={18} />
                 {p.commentCount > 0 && <span className="ft-num">{p.commentCount}</span>}
               </button>
             </div>
 
             {(p.comments.length > 0 || openComment[p.id]) && (
-              <div className="px-3 pb-3 pt-2 d-flex flex-column gap-2">
+              <div className="ft-comments">
                 {p.commentCount > p.comments.length && (
-                  <button type="button" className="ft-name-link text-secondary align-self-start small"
+                  <button type="button" className="ft-comment-tool align-self-start"
                     onClick={() => loadAllComments(p.id)}>
                     {t('forum_view_more_comments').replace('{n}', p.commentCount - p.comments.length)}
                   </button>
                 )}
                 {p.comments.filter((c) => c.parentId == null).map((root) => (
-                  <div key={root.id} className="d-flex flex-column gap-2">
+                  <div key={root.id} className="ft-comment-thread">
                     {renderComment(p, root)}
                     {/* Tra loi thut vao mot bac, du de thay quan he ma khong be nho o chu */}
                     {p.comments.filter((r) => r.parentId === root.id).map((reply) => (
@@ -612,8 +640,8 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 {token && openComment[p.id] && (
                   <>
                   {replyTo[p.id] && (
-                    <div className="small text-secondary d-flex align-items-center gap-2">
-                      <span>{t('forum_replying_to')} {replyTo[p.id].authorName}</span>
+                    <div className="ft-reply-to">
+                      <span>{t('forum_replying_to')} <strong>{replyTo[p.id].authorName}</strong></span>
                       <button type="button" className="ft-icon-btn"
                         onClick={() => setReplyTo((m) => ({ ...m, [p.id]: null }))} aria-label={t('forum_cancel_reply')}>
                         <Icon name="close" size={14} />
@@ -634,12 +662,12 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                       </button>
                     </div>
                   )}
-                  <div className="d-flex gap-2 align-items-center">
+                  <div className="ft-comment-form">
                     <Avatar name={myName} src={myAvatar} size={28} />
                     <MentionInput
                       as="input"
                       token={token}
-                      className="form-control form-control-sm rounded-pill"
+                      className="form-control ft-comment-input"
                       maxLength={MAX_COMMENT}
                       placeholder={t('forum_comment_placeholder')}
                       value={commentText[p.id] || ''}
@@ -650,8 +678,8 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                     />
                     {imageUploadEnabled() && (
                       <>
-                        <button type="button" className="ft-gif-open-btn flex-shrink-0"
-                          disabled={commentUploading === p.id}
+                        <button type="button" className="ft-gif-open-btn ft-comment-form-first"
+                          disabled={commentUploading === p.id} aria-busy={commentUploading === p.id ? 'true' : undefined}
                           onClick={() => commentFileRefs.current[p.id]?.click()}
                           title={t('forum_add_image')} aria-label={t('forum_add_image')}>
                           {commentUploading === p.id ? '…' : <Icon name="image" size={16} />}
@@ -663,12 +691,13 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                       </>
                     )}
                     {giphyEnabled() && (
-                      <button type="button" className="ft-gif-open-btn flex-shrink-0"
+                      <button type="button" className="ft-gif-open-btn"
                         onClick={() => setGifTarget(p.id)}>
                         {t('gif_btn')}
                       </button>
                     )}
-                    <button type="button" className="btn btn-sm btn-primary flex-shrink-0"
+                    <button type="button" className="btn btn-sm btn-primary ft-comment-send"
+                      aria-busy={sendingPost === p.id ? 'true' : undefined}
                       disabled={sendingPost === p.id || (!(commentText[p.id] || '').trim() && !commentImage[p.id])}
                       onClick={() => submitComment(p.id)}>
                       {t('chat_send')}

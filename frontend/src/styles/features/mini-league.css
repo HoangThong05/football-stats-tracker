@@ -4,6 +4,7 @@
 .ft-ml-msg {
   display: flex;
   align-items: center;
+  scroll-margin-top: 170px; /* header + dieu huong + dai truc tiep dinh o dau trang */
   gap: 10px;
   margin-bottom: 12px;
   padding: 10px 12px;
@@ -43,14 +44,34 @@
   color: var(--ft-ink-2);
 }
 
+.ft-ml-msg .btn {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.ft-ml-msg .btn + .ft-ml-msg-x {
+  margin-left: 0;
+}
+
+.ft-ml-error .alert {
+  margin-bottom: var(--ft-space-2);
+}
+
 .ft-ml-msg-x:hover {
   background: var(--ft-surface-2);
 }
 
 .ft-ml-intro {
-  margin-bottom: 14px;
+  margin-bottom: var(--ft-space-4);
   color: var(--ft-ink);
   font-size: var(--ft-fs-sm);
+}
+
+.ft-ml-intro summary {
+  width: fit-content;
+  padding: var(--ft-space-1) 0;
+  color: var(--ft-accent-text);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-ml-steps {
@@ -112,11 +133,20 @@
 
 .ft-ml-code-input {
   font-family: var(--ft-num-font);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-body);
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.3em;
   text-align: center;
   text-transform: uppercase;
+}
+
+/* Cau goi y la chu thuong, khong phai ma: gian chu nhu ma thi bi cat o man hinh hep */
+.ft-ml-code-input::placeholder {
+  font-family: var(--ft-font-sans);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-regular);
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 .ft-ml-section-title {
@@ -174,12 +204,16 @@
   outline-offset: 2px;
 }
 
+/* Ten phong dai: toi da hai dong o the chon; ten day du nam o dau phong va tooltip */
 .ft-ml-room-name {
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  font-weight: var(--ft-fw-semibold, 600);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: var(--ft-fw-semibold);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .ft-ml-room-count {
@@ -189,20 +223,20 @@
 
 /* Chi tiet phong */
 .ft-ml-detail {
-  padding: 14px;
+  padding: var(--ft-space-4);
   border: 1px solid var(--ft-border);
   border-radius: var(--ft-r-lg);
   background: var(--ft-surface);
   box-shadow: var(--ft-shadow-rest);
 }
 
+/* Hang 1: ten + so nguoi | roi/xoa phong. Hang 2: ma moi */
 .ft-ml-detail-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--ft-space-3);
+  margin-bottom: var(--ft-space-4);
 }
 
 .ft-ml-detail-id {
@@ -210,23 +244,23 @@
 }
 
 .ft-ml-detail-name {
-  margin: 0 0 6px;
-  overflow: hidden;
+  margin: 0;
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-page);
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.02em;
-  text-overflow: ellipsis;
+  line-height: 1.35; /* du cho dau tieng Viet khi ten xuong dong */
+  overflow-wrap: anywhere;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .ft-ml-invite {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 8px 6px;
 }
 
 .ft-ml-invite-label {
@@ -241,9 +275,25 @@
   background: var(--ft-surface-2);
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
-  font-size: 1.05rem;
-  font-weight: 600;
-  letter-spacing: 0.25em;
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-semibold);
+  letter-spacing: 0.2em;
+}
+
+/* "Sao chep" <-> "Da sao chep": giu be rong de hang ma moi khong nhay */
+.ft-ml-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 8rem;
+  min-height: 34px;
+}
+
+/* Do cua Bootstrap khong du tuong phan tren nen toi (3.6:1) */
+.ft-ml-detail-act .btn-outline-danger {
+  --bs-btn-color: var(--ft-danger);
+  --bs-btn-border-color: var(--ft-danger);
 }
 
 /* Bang diem phong: dung chung so hang / huy chuong / diem voi BXH du doan (Phase 4) */
@@ -261,7 +311,7 @@
 
 .ft-ml-table th {
   color: var(--ft-ink-2);
-  font-size: 0.72rem;
+  font-size: var(--ft-fs-caption);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -299,16 +349,14 @@
 
 .ft-ml-member-name {
   min-width: 0;
-  overflow: hidden;
-  font-weight: var(--ft-fw-semibold, 600);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
 }
 
 .ft-ml-member-sub {
   display: block;
   color: var(--ft-ink-2);
-  font-size: 0.72rem;
+  font-size: var(--ft-fs-caption);
 }
 
 /* Du doan cua ca phong */
@@ -341,22 +389,22 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  font-weight: var(--ft-fw-semibold, 600);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-ml-pick-team {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3; /* xuong dong giua hai tu, khong cat giua tu */
 }
 
 .ft-ml-pick-score {
+  flex-shrink: 0;
   padding: 1px 8px;
   border-radius: var(--ft-r-sm);
   background: #0f2a1d;
   color: #ffffff;
   font-family: var(--ft-num-font);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 [data-bs-theme='dark'] .ft-ml-pick-score {
@@ -368,7 +416,7 @@
   padding-left: 6px;
   border-left: 3px solid var(--ft-league, var(--ft-border-strong));
   color: var(--ft-ink-2);
-  font-size: 0.75rem;
+  font-size: var(--ft-fs-caption);
 }
 
 .ft-ml-pick {
@@ -386,20 +434,18 @@
 
 .ft-ml-pick-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .ft-ml-pick-guess {
   font-family: var(--ft-num-font);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 
 .ft-ml-pick-pts {
   font-family: var(--ft-num-font);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   text-align: right;
 }
 
@@ -417,12 +463,41 @@
 }
 
 @media (max-width: 575.98px) {
+  /* Nut tai lai xuong hang duoi, canh theo cau thong bao */
+  .ft-ml-msg {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .ft-ml-msg-x {
+    grid-area: 1 / 3;
+  }
+
+  .ft-ml-msg .btn {
+    grid-area: 2 / 2;
+    justify-self: start;
+    min-height: 40px;
+    margin-left: 0;
+  }
+
+  .ft-ml-error .btn {
+    min-height: 36px;
+  }
+
   .ft-ml-actions {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .ft-ml-detail {
-    padding: 12px 10px;
+    padding: var(--ft-space-3);
+  }
+
+  .ft-ml-detail-name {
+    font-size: var(--ft-fs-title);
+  }
+
+  .ft-ml-pick-teams {
+    font-size: var(--ft-fs-sm);
   }
 
   .ft-ml-table th,
@@ -437,11 +512,6 @@
 
   .ft-ml-table .ft-ml-col-pts {
     width: 3.6rem;
-  }
-
-  /* Ten thanh vien dai khong duoc day cot Diem ra ngoai man hinh */
-  .ft-ml-member-name {
-    max-width: calc(100vw - 13.5rem);
   }
 
   .ft-ml-table .ft-medal {

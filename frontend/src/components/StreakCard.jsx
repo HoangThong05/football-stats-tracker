@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 import { toast } from '../ui/toast'
 import { computeStreaks, nextMilestone, reachedMilestone } from '../streaks'
@@ -11,36 +10,15 @@ const CELEBRATED_KEY = 'ft_streak_celebrated'
 /**
  * The "Chuoi du doan dung" tren trang Ho so.
  *
- * Nguon diem (xep CU -> MOI):
- *  - points: truyen thang (ho so cong khai da co san pointsTimeline) -> KHONG goi mang.
- *  - token: tu tai /predictions/mine roi tu sap xep (ho so cua chinh minh).
+ * @param points diem cac du doan DA CHAM, xep CU -> MOI (ho so cong khai: pointsTimeline; ho so cua minh:
+ *               lay tu /predictions/mine ma trang Ho so da tai). Mang phai giu nguyen tham chieu giua cac lan ve.
  *
  * Tinh toan hoan toan o client tu du lieu da co -> khong them truy van/polling nao,
  * khong dung them compute cua DB. celebrate=true (ho so cua minh) thi ban phao giay +
  * toast khi chuoi cham mot moc MOI.
  */
-export default function StreakCard({ token, points, celebrate = false }) {
+export default function StreakCard({ points: series, celebrate = false }) {
   const { t } = useTranslation()
-  const [fetched, setFetched] = useState(null)
-
-  useEffect(() => {
-    if (points || !token) return undefined
-    let cancelled = false
-    fetch(`${API_BASE}/predictions/mine`, { headers: authHeaders(token) })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((rows) => {
-        if (cancelled) return
-        const ordered = (Array.isArray(rows) ? rows : [])
-          .filter((r) => r.points != null)
-          .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
-          .map((r) => r.points)
-        setFetched(ordered)
-      })
-      .catch(() => {})
-    return () => { cancelled = true }
-  }, [token, points])
-
-  const series = points || fetched
   const { current, longest } = useMemo(() => computeStreaks(series || []), [series])
 
   const [burst, setBurst] = useState(false)
@@ -69,7 +47,7 @@ export default function StreakCard({ token, points, celebrate = false }) {
   const pct = next ? Math.round(((current - base) / (next - base)) * 100) : 100
 
   return (
-    <div className={`ft-card p-3 ft-streak-card${burst ? ' ft-streak-pop' : ''}`}>
+    <div className={`ft-card p-3 mb-3 ft-streak-card${burst ? ' ft-streak-pop' : ''}`}>
       {burst && (
         <div className="ft-confetti" aria-hidden="true">
           {Array.from({ length: 28 }).map((_, i) => (
@@ -93,18 +71,20 @@ export default function StreakCard({ token, points, celebrate = false }) {
         {t('streak_title')}
       </div>
 
-      <div className="d-flex align-items-stretch gap-3">
-        <div className="ft-streak-big">
-          <Icon name="flame" size={26} className="ft-streak-flame" />
-          <span className="ft-num fw-bold ft-streak-num">{current}</span>
-          <span className="text-secondary small">{t('streak_current')}</span>
+      <div className="ft-streak-pair">
+        <div className={`ft-streak-cell${current > 0 ? ' is-on' : ''}`}>
+          <span className="ft-num ft-streak-num">
+            <Icon name="flame" size={22} className="ft-streak-flame" />
+            {current}
+          </span>
+          <span className="ft-streak-label">{t('streak_current')}</span>
         </div>
-        <div className="ft-streak-best">
-          <span className="ft-num fw-bold fs-5 ft-streak-best-num">
-            <Icon name="trophy" size={16} />
+        <div className="ft-streak-cell">
+          <span className="ft-num ft-streak-num">
+            <Icon name="trophy" size={20} className="ft-streak-flame" />
             {longest}
           </span>
-          <span className="text-secondary small">{t('streak_best')}</span>
+          <span className="ft-streak-label">{t('streak_best')}</span>
         </div>
       </div>
 

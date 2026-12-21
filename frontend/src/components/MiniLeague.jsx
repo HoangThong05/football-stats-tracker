@@ -1,159 +1,209 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { describeError } from '../errors'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 import { shortTeamName } from '../utils'
 import RoomChat from './RoomChat'
 import BadgeFlair from './BadgeFlair'
 import { confirmDialog } from './ConfirmDialog'
+import { toast } from '../ui/toast'
 import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
+import Loading from './Loading'
 import { Icon } from './icons'
 
-function translateError(code, t) {
-  if (!code) return null
-  const key = `ml_err_${code}`
-  const translated = t(key)
-  return translated !== key ? translated : describeError(code, t)
-}
+// Ma loi nghiep vu cua API phong -> cau rieng. Con lai (mat mang, 5xx...) errors.js phan theo ma HTTP
+const ERROR_CODES = ['already_joined', 'rate_limited', 'invite_code_invalid', 'league_not_found', 'owner_cannot_leave',
+  'not_a_member', 'not_owner', 'room_name_blank', 'user_not_found']
+const knownErrors = (t) => Object.fromEntries(ERROR_CODES.map((c) => [c, t(`ml_err_${c}`)]))
 
 export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   const { t, lang } = useTranslation()
   const [leagues, setLeagues] = useState([])
+  const [loaded, setLoaded] = useState(false) // chua tai xong thi khong noi "chua tham gia phong nao"
+  const [listError, setListError] = useState(null)
   const [selected, setSelected] = useState(null)
   const [leaderboard, setLeaderboard] = useState(null)
+  const [boardError, setBoardError] = useState(null)
+  const boardSeq = useRef(0)
   // Du doan cua ca phong - backend chi tra ve tran DA lan banh
   const [picks, setPicks] = useState([])
   const [newName, setNewName] = useState('')
   const [joinCode, setJoinCode] = useState('')
   const [loading, setLoading] = useState(false)
+  const busy = useRef(false) // chan bam/Enter lap truoc khi giao dien kip khoa nut
+  const msgRef = useRef(null)
   const [msg, setMsg] = useState(null)
+  const [copiedCode, setCopiedCode] = useState(null) // ma moi vua sao chep - doi phong thi nut tu ve nhu cu
 
   /*
    * F-49 (Phase 6): truoc day co them mot effect [] goi lai fetchMyLeagues luc mount -> /leagues/my
    * goi 2 lan, moi lan dat `selected` moi -> bang diem + du doan cua phong cung bi goi 2 lan.
    * Effect [token] nay da chay luc mount va chay lai khi doi tai khoan - du cho moi truong hop.
    */
-  useEffect(() => { if (token) fetchMyLeagues() }, [token])
+  useEffect(() => { if (token) loadRooms().then((data) => { if (data) keepSelection(data) }) }, [token])
 
   useEffect(() => { if (selected) fetchLeaderboard(selected.id) }, [selected])
 
-  async function fetchMyLeagues() {
-    const res = await fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
-    if (res.ok) {
+  // Nut roi/xoa nam xa dau trang tren dien thoai: keo thong bao vao tam nhin. Nut vua bam da bien mat
+  // (tai lai xong) thi dua tieu diem ban phim ve thong bao thay vi roi ve dau trang
+  useEffect(() => {
+    msgRef.current?.scrollIntoView({ block: 'nearest' })
+    if (document.activeElement === document.body) msgRef.current?.focus({ preventScroll: true })
+  }, [msg])
+
+  /** Tai danh sach phong. Loi -> null va giu nguyen danh sach dang hien. */
+  async function loadRooms() {
+    try {
+      const res = await fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
+      if (!res.ok) throw await responseError(res)
       const data = await res.json()
       setLeagues(data)
-      if (data.length > 0 && !selected) {
-        setSelected(data[0])
-      }
+      setListError(null)
+      return data
+    } catch (err) {
+      setListError(err)
+      return null
+    } finally {
+      setLoaded(true)
     }
   }
 
+  // Phong dang xem khong con trong danh sach (hoac chua chon phong nao) -> phong dau
+  function keepSelection(data) {
+    if (!data.some((l) => l.id === selected?.id)) setSelected(data[0] || null)
+  }
+
+  /** Nguoi dung bam "Tai lai danh sach phong" / "Thu lai". */
+  async function reloadRooms() {
+    if (busy.current) return
+    busy.current = true
+    setLoading(true)
+    const data = await loadRooms()
+    if (data) {
+      keepSelection(data)
+      setMsg({ type: 'ok', text: t('ml_rooms_reloaded') })
+    } else if (leagues.length > 0) {
+      setMsg({ type: 'err', text: t('ml_rooms_reload_failed'), reload: true })
+    }
+    busy.current = false
+    setLoading(false)
+  }
+
   async function fetchLeaderboard(id) {
+    const seq = ++boardSeq.current // doi phong giua chung: cau tra loi cua phong truoc bi bo
+    const current = () => seq === boardSeq.current
     setLeaderboard(null)
+    setBoardError(null)
     setPicks([])
-    const res = await fetch(`${API_BASE}/leagues/${id}/leaderboard`, { headers: authHeaders(token) })
-    if (res.ok) setLeaderboard(await res.json())
+    try {
+      const res = await fetch(`${API_BASE}/leagues/${id}/leaderboard`, { headers: authHeaders(token) })
+      if (!res.ok) throw await responseError(res)
+      const data = await res.json()
+      if (current()) setLeaderboard(data)
+    } catch (err) {
+      if (current()) setBoardError(err)
+    }
+    if (!current()) return
 
     // Phan phu: hong thi bang diem van hien binh thuong
     fetch(`${API_BASE}/leagues/${id}/picks`, { headers: authHeaders(token) })
       .then((r) => (r.ok ? r.json() : []))
-      .then(setPicks)
+      .then((data) => { if (current()) setPicks(data) })
       .catch(() => {})
   }
 
-  async function refreshAndSelect(targetId) {
-    const res = await fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
-    if (res.ok) {
-      const data = await res.json()
-      setLeagues(data)
-      const target = data.find(l => l.id === targetId)
-      if (target) setSelected(target)
+  /**
+   * Gui MOT thao tac ghi (tao / tham gia / roi / xoa): khoa nut trong luc cho va LUON mo lai (F-63).
+   * Khong bao gio tu gui lai. Loi khong co ma HTTP = khong nhan duoc cau tra loi: may chu co the DA lam xong,
+   * nen khong noi "that bai" ma de nguoi dung tai lai danh sach phong de kiem tra truoc khi thu lai.
+   */
+  async function mutate(path, options, onDone) {
+    if (busy.current) return
+    busy.current = true
+    setLoading(true)
+    setMsg(null)
+    try {
+      const res = await fetch(`${API_BASE}/leagues${path}`, options)
+      if (!res.ok) throw await responseError(res)
+      await onDone(res)
+    } catch (err) {
+      const text = explainError(err, t, knownErrors(t))
+      setMsg(err.status ? { type: 'err', text } : { type: 'err', text: t('ml_unsure'), reload: true })
+    } finally {
+      busy.current = false
+      setLoading(false)
     }
+  }
+
+  const postJson = (body) => ({
+    method: 'POST',
+    headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+  // Vao phong vua tao / vua tham gia. Tai lai danh sach hong thi them thang phong backend vua tra ve
+  async function showNewRoom(league) {
+    const data = await loadRooms()
+    if (!data) setLeagues((list) => [...list.filter((l) => l.id !== league.id), league])
+    setSelected(data?.find((l) => l.id === league.id) || league)
   }
 
   async function createLeague() {
     if (!newName.trim()) return
-    setLoading(true)
-    const res = await fetch(`${API_BASE}/leagues`, {
-      method: 'POST',
-      headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newName.trim() })
-    })
-    if (res.ok) {
+    await mutate('', postJson({ name: newName.trim() }), async (res) => {
       const league = await res.json()
       setMsg({ type: 'ok', text: `${t('ml_create_success')} ${league.inviteCode}` })
       setNewName('')
-      await refreshAndSelect(league.id)
-    } else {
-      const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) || t('ml_create_error') })
-    }
-    setLoading(false)
+      await showNewRoom(league)
+    })
   }
 
   async function joinLeague() {
     if (!joinCode.trim()) return
-    setLoading(true)
-    const res = await fetch(`${API_BASE}/leagues/join`, {
-      method: 'POST',
-      headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
-      body: JSON.stringify({ inviteCode: joinCode.trim().toUpperCase() })
-    })
-    if (res.ok) {
+    await mutate('/join', postJson({ inviteCode: joinCode.trim().toUpperCase() }), async (res) => {
       const league = await res.json()
       setMsg({ type: 'ok', text: `${t('ml_join_success')} "${league.name}"` })
       setJoinCode('')
-      await refreshAndSelect(league.id)
-    } else {
-      const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) || t('ml_join_error') })
-    }
-    setLoading(false)
+      await showNewRoom(league)
+    })
+  }
+
+  // Roi / xoa xong: bo phong do khoi danh sach roi tai lai; tai lai hong thi van con danh sach dung
+  async function dropRoom(id, path, success) {
+    await mutate(path, { method: 'DELETE', headers: authHeaders(token) }, async () => {
+      const rest = leagues.filter((l) => l.id !== id)
+      setMsg({ type: 'ok', text: success })
+      setLeagues(rest)
+      setSelected(null)
+      setLeaderboard(null)
+      const data = await loadRooms()
+      setSelected((data || rest)[0] || null)
+    })
   }
 
   async function leaveLeague(id) {
     if (!(await confirmDialog({ message: t('ml_confirm_leave'), confirmText: t('ml_leave_btn'), danger: true }))) return
-    const res = await fetch(`${API_BASE}/leagues/${id}/leave`, {
-      method: 'DELETE', headers: authHeaders(token)
-    })
-    if (res.ok) {
-      setMsg({ type: 'ok', text: t('ml_leave_success') })
-      setSelected(null)
-      setLeaderboard(null)
-      const res2 = await fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
-      if (res2.ok) {
-        const data = await res2.json()
-        setLeagues(data)
-        if (data.length > 0) setSelected(data[0])
-      }
-    } else {
-      const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) || t('err_unknown') })
-    }
+    await dropRoom(id, `/${id}/leave`, t('ml_leave_success'))
   }
 
   async function deleteLeague(id) {
     if (!(await confirmDialog({ message: t('ml_confirm_delete'), confirmText: t('ml_delete_btn'), danger: true }))) return
-    const res = await fetch(`${API_BASE}/leagues/${id}`, {
-      method: 'DELETE', headers: authHeaders(token)
-    })
-    if (res.ok) {
-      setMsg({ type: 'ok', text: t('ml_delete_success') })
-      setSelected(null)
-      setLeaderboard(null)
-      const res2 = await fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
-      if (res2.ok) {
-        const data = await res2.json()
-        setLeagues(data)
-        if (data.length > 0) setSelected(data[0])
-      }
-    } else {
-      const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) || t('err_unknown') })
+    await dropRoom(id, `/${id}`, t('ml_delete_success'))
+  }
+
+  // Bao bang toast: hien ngay ca khi dang cuon xa dau trang. Trinh duyet chan bo nho tam -> noi ro de chep tay
+  async function copyInvite(code) {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopiedCode(code)
+      toast.success(t('ml_copy_success'))
+    } catch {
+      toast.error(t('ml_copy_failed'))
     }
   }
 
-if (!token) {
+  if (!token) {
     return (
       <div>
         <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
@@ -176,27 +226,33 @@ if (!token) {
 
       <h3 className="ft-page-title">
         <Icon name="shield" size={20} />
-        {t('ml_intro_title')}
+        {t('nav_mini_league')}
       </h3>
 
       {msg && (
-        <div className={`ft-ml-msg ${msg.type === 'ok' ? 'is-ok' : 'is-err'}`} role={msg.type === 'ok' ? 'status' : 'alert'}>
+        <div ref={msgRef} tabIndex={-1} className={`ft-ml-msg ${msg.type === 'ok' ? 'is-ok' : 'is-err'}`} role={msg.type === 'ok' ? 'status' : 'alert'}>
           <Icon name={msg.type === 'ok' ? 'check' : 'alert'} size={18} />
           <span>{msg.text}</span>
+          {msg.reload && (
+            <button type="button" className="btn btn-sm btn-outline-secondary" aria-busy={loading || undefined} onClick={reloadRooms}>
+              {t('ml_reload_rooms')}
+            </button>
+          )}
           <button type="button" className="ft-ml-msg-x" onClick={() => setMsg(null)} aria-label={t('ann_dismiss')}>
             <Icon name="close" size={16} />
           </button>
         </div>
       )}
 
-      <div className="ft-ml-intro">
+      <details className="ft-ml-intro">
+        <summary>{t('ml_intro_title')}</summary>
         <p className="mb-2">{t('ml_intro_what')}</p>
         <ol className="ft-ml-steps">
           <li>{t('ml_intro_step1')}</li>
           <li>{t('ml_intro_step2')}</li>
           <li>{t('ml_intro_step3')}</li>
         </ol>
-      </div>
+      </details>
 
       <div className="ft-ml-actions">
         <section className="ft-ml-action">
@@ -240,6 +296,7 @@ if (!token) {
               <button key={l.id} type="button"
                 className={l.id === selected?.id ? 'ft-ml-room active' : 'ft-ml-room'}
                 aria-pressed={l.id === selected?.id}
+                title={l.name}
                 onClick={() => setSelected(l)}>
                 <span className="ft-ml-room-name">{l.name}</span>
                 <span className="ft-ml-room-count">{l.memberCount} {t('ml_members_count')}</span>
@@ -253,34 +310,40 @@ if (!token) {
         <section className="ft-ml-detail">
           <header className="ft-ml-detail-head">
             <div className="ft-ml-detail-id">
-              <h4 className="ft-ml-detail-name" title={selected.name}>{selected.name}</h4>
-              <div className="ft-ml-invite">
-                <span className="ft-ml-invite-label">{t('ml_invite_code')}</span>
-                <code className="ft-ml-invite-code">{selected.inviteCode}</code>
-                <button type="button" className="btn btn-sm btn-outline-secondary"
-                  onClick={() => {
-                    navigator.clipboard.writeText(selected.inviteCode)
-                    setMsg({ type: 'ok', text: t('ml_copy_success') })
-                  }}>
-                  {t('ml_copy_btn')}
-                </button>
-              </div>
+              <h4 className="ft-ml-detail-name">{selected.name}</h4>
+              <span className="ft-ml-room-count">{selected.memberCount} {t('ml_members_count')}</span>
             </div>
-            <div>
+            <div className="ft-ml-detail-act">
               {selected.isOwner ? (
-                <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => deleteLeague(selected.id)}>
+                <button type="button" className="btn btn-sm btn-outline-danger" disabled={loading} onClick={() => deleteLeague(selected.id)}>
                   {t('ml_delete_btn')}
                 </button>
               ) : (
-                <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => leaveLeague(selected.id)}>
+                <button type="button" className="btn btn-sm btn-outline-secondary" disabled={loading} onClick={() => leaveLeague(selected.id)}>
                   {t('ml_leave_btn')}
                 </button>
               )}
             </div>
+            <div className="ft-ml-invite">
+              <span className="ft-ml-invite-label">{t('ml_invite_code')}</span>
+              <code className="ft-ml-invite-code">{selected.inviteCode}</code>
+              <button type="button" className="btn btn-sm btn-outline-secondary ft-ml-copy"
+                onClick={() => copyInvite(selected.inviteCode)}>
+                <Icon name={copiedCode === selected.inviteCode ? 'check' : 'copy'} size={15} />
+                {copiedCode === selected.inviteCode ? t('ml_copied') : t('ml_copy_btn')}
+              </button>
+            </div>
           </header>
 
-          {!leaderboard ? (
-            <p className="text-secondary text-center mb-0" role="status">{t('ml_loading')}</p>
+          {boardError ? (
+            <div className="ft-ml-error">
+              <ErrorState error={boardError} known={knownErrors(t)} />
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => fetchLeaderboard(selected.id)}>
+                {t('ml_retry')}
+              </button>
+            </div>
+          ) : !leaderboard ? (
+            <Loading rows={Math.min(Math.max(selected.memberCount || 3, 2), 8)} />
           ) : leaderboard.entries.length === 0 ? (
             <EmptyState icon="trophy">{t('ml_no_predictions')}</EmptyState>
           ) : (
@@ -312,7 +375,7 @@ if (!token) {
                         <td>
                           <span className="ft-ml-member">
                             <button type="button" className="ft-name-link ft-ml-member-name"
-                              onClick={() => onSelectUser(e.userId)} title={e.name}>
+                              onClick={() => onSelectUser(e.userId)}>
                               {e.name}
                             </button>
                             <BadgeFlair code={e.featuredBadge} />
@@ -368,7 +431,7 @@ if (!token) {
                         const o = pickOutcome(p.points)
                         return (
                           <li key={p.name} className="ft-ml-pick">
-                            <span className="ft-ml-pick-name" title={p.name}>
+                            <span className="ft-ml-pick-name">
                               {p.name}
                               <BadgeFlair code={p.featuredBadge} />
                             </span>
@@ -391,7 +454,16 @@ if (!token) {
         </section>
       )}
 
-      {leagues.length === 0 && <EmptyState icon="shield">{t('ml_empty')}</EmptyState>}
+      {!loaded && <Loading rows={6} />}
+      {loaded && leagues.length === 0 && (listError ? (
+        <div className="ft-ml-error">
+          {/* Thao go trong luc thu lai -> loi lan sau duoc trinh doc man hinh doc lai */}
+          {!loading && <ErrorState error={listError} known={knownErrors(t)} />}
+          <button type="button" className="btn btn-sm btn-outline-secondary" aria-busy={loading || undefined} onClick={reloadRooms}>
+            {t('ml_retry')}
+          </button>
+        </div>
+      ) : <EmptyState icon="shield">{t('ml_empty')}</EmptyState>)}
     </div>
   )
 }

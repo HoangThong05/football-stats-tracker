@@ -1,32 +1,15 @@
-import { useEffect, useState } from 'react'
-import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 
 /**
  * Dai so lieu tom tat, nam trong the dau trang Ho so.
  *
- * Tinh tu /predictions/mine - cung nguon voi trang Lich su, khong them endpoint moi.
+ * @param rows danh sach /predictions/mine ma trang Ho so da tai - khong tu goi API (F-69).
  * Chua du doan tran nao thi khong hien gi ca, tranh mot hang toan so 0.
  *
  * Khong tu boc .ft-card: no la mot dai nam BEN TRONG the ho so, khong phai the rieng.
  */
-export default function ProfileStats({ token }) {
+export default function ProfileStats({ rows }) {
   const { t } = useTranslation()
-  const [rows, setRows] = useState([])
-
-  useEffect(() => {
-    if (!token) return undefined
-    let cancelled = false
-    fetch(`${API_BASE}/predictions/mine`, { headers: authHeaders(token) })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => {
-        if (!cancelled) setRows(data)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [token])
 
   if (rows.length === 0) return null
 
@@ -38,8 +21,8 @@ export default function ProfileStats({ token }) {
   const hits = scored.filter((r) => r.points > 0).length
   const hitRate = scored.length ? Math.round((hits / scored.length) * 100) : 0
 
-  const cell = (label, value, note) => (
-    <div className="ft-profile-stat">
+  const cell = (label, value, note, key) => (
+    <div className={`ft-profile-stat${key ? ' is-key' : ''}`}>
       <span className="ft-num fw-bold">{value}</span>
       <span className="ft-profile-stat-label">{label}</span>
       {note && <span className="ft-profile-stat-note">{note}</span>}
@@ -48,7 +31,7 @@ export default function ProfileStats({ token }) {
 
   return (
     <div className="ft-profile-stats">
-      {cell(t('stats_points'), points)}
+      {cell(t('stats_points'), points, null, true)}
       {cell(t('stats_predicted'), rows.length)}
       {cell(t('stats_exact'), exact)}
       {/* Mau so = dung tap du doan da cham dung de tinh ti le; chua cham tran nao -> "—" thay vi 0% */}
