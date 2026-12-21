@@ -127,7 +127,7 @@ cd backend
 # PowerShell
 $env:FOOTBALL_DATA_API_KEY="your_key_here"
 $env:API_FOOTBALL_KEY="any_non_empty_value"
-$env:JWT_SECRET="your_secret_32_chars_min"
+$env:JWT_SECRET="<random, 32+ chars>"
 $env:DATABASE_URL="jdbc:postgresql://localhost:5432/football_tracker"
 $env:DATABASE_USERNAME="postgres"
 $env:DATABASE_PASSWORD="your_password"
@@ -176,7 +176,7 @@ VITE_API_BASE_URL=https://your-backend.onrender.com/api
 | `FOOTBALL_DATA_API_KEY` | API key from football-data.org |
 | `API_FOOTBALL_KEY` | Required to boot; the integration is inactive, so any value works |
 | `GOOGLE_CLIENT_ID` | OAuth client ID for Google sign-in. Leave unset to hide the button — the app still boots |
-| `JWT_SECRET` | Random string, 32+ characters |
+| `JWT_SECRET` | **Required.** Random string, 32+ characters. The app refuses to start without it |
 | `DATABASE_URL` | `jdbc:postgresql://...` from Neon |
 | `DATABASE_USERNAME` | Neon username |
 | `DATABASE_PASSWORD` | Neon password |

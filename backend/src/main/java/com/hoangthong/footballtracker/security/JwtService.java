@@ -8,15 +8,27 @@ import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Date;
+import java.util.HexFormat;
 
 /**
  * Sinh va xac thuc JWT. Token chua email cua user o claim "sub".
- * Secret phai dai toi thieu 32 ky tu (HS256 can khoa >= 256 bit).
+ * Secret phai dai toi thieu 32 byte (HS256 can khoa >= 256 bit). Khong dat du thi app KHONG khoi dong duoc:
+ * thieu khoa ma van chay (bang khoa du phong hay khoa tu sinh) deu te hon la dung han.
  */
 @Component
 public class JwtService {
+
+    private static final int MIN_SECRET_BYTES = 32;
+
+    /**
+     * SHA-256 cua khoa du phong tung nam trong application.properties. No con trong lich su Git nen coi nhu da lo:
+     * du co ai dat dung chuoi do vao JWT_SECRET thi cung khong nhan.
+     */
+    private static final String LEAKED_SECRET_SHA256 = "5e7c393a51cf4144b2e04782ef6242f4895e3d35053f7bd68fa8d0f42bb5e6e1";
 
     private final SecretKey key;
     private final long expirationMs;
@@ -24,8 +36,31 @@ public class JwtService {
     public JwtService(
             @Value("${app.jwt.secret}") String secret,
             @Value("${app.jwt.expiration-ms}") long expirationMs) {
-        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        this.key = Keys.hmacShaKeyFor(requireStrong(secret));
         this.expirationMs = expirationMs;
+    }
+
+    /** Loi chi noi ten bien va dieu con thieu, khong bao gio in gia tri. */
+    private static byte[] requireStrong(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException("Chua dat bien moi truong JWT_SECRET (chuoi ngau nhien, it nhat 32 ky tu).");
+        }
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < MIN_SECRET_BYTES) {
+            throw new IllegalStateException("JWT_SECRET qua ngan: can it nhat " + MIN_SECRET_BYTES + " ky tu.");
+        }
+        if (LEAKED_SECRET_SHA256.equals(sha256(bytes))) {
+            throw new IllegalStateException("JWT_SECRET dang la gia tri tung cong khai trong ma nguon. Hay dat chuoi ngau nhien khac.");
+        }
+        return bytes;
+    }
+
+    private static String sha256(byte[] bytes) {
+        try {
+            return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e); // moi JVM deu co SHA-256
+        }
     }
 
     /** Ten claim chua doi token. Doc bang {@link #tokenVersionOf(Claims)}. */

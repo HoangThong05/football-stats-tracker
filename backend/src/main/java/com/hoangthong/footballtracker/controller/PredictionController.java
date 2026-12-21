@@ -4,7 +4,7 @@ import com.hoangthong.footballtracker.dto.BadgeDto;
 import com.hoangthong.footballtracker.dto.LeaderboardEntryDto;
 import com.hoangthong.footballtracker.dto.PredictableMatchDto;
 import com.hoangthong.footballtracker.dto.PredictionHistoryDto;
-import com.hoangthong.footballtracker.dto.PredictionRequest;
+import com.hoangthong.footballtracker.dto.PredictionSubmission;
 import com.hoangthong.footballtracker.service.BadgeService;
 import com.hoangthong.footballtracker.service.PredictionService;
 import com.hoangthong.footballtracker.service.WriteRateLimiter;
@@ -57,9 +57,9 @@ public class PredictionController {
 
     @PostMapping
     public ResponseEntity<Void> submitPrediction(
-            @AuthenticationPrincipal String email, @RequestBody PredictionRequest request) {
+            @AuthenticationPrincipal String email, @RequestBody PredictionSubmission submission) {
         limiter.check("predict", email, SUBMIT_PER_10MIN, Duration.ofMinutes(10));
-        predictionService.submitPrediction(email, request);
+        predictionService.submitPrediction(email, submission.toRequest());
         return ResponseEntity.noContent().build();
     }
 

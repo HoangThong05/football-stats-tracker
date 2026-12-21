@@ -193,4 +193,19 @@ class AdminSecurityTest {
         mockMvc.perform(get("/api/standings/PL"))
                 .andExpect(status().isOk());
     }
+
+    /** S-01: khong duong nao ngoai token do chinh may chu ky, con han, moi vao duoc trang quan tri. */
+    @Test
+    void token_het_han_hoac_ky_bang_khoa_khac_thi_khong_vao_duoc_admin() throws Exception {
+        coNguoiDung("admin@example.com", Role.ADMIN, true);
+        String hetHan = new JwtService("test-secret-key-phai-dai-toi-thieu-32-ky-tu!!", -1000)
+                .generateToken("admin@example.com", "ADMIN", 0);
+        String khoaKhac = new JwtService("mot-khoa-khac-cung-dai-hon-32-ky-tu-nhe!!", 60_000)
+                .generateToken("admin@example.com", "ADMIN", 0);
+
+        for (String token : List.of(hetHan, khoaKhac)) {
+            mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isForbidden());
+        }
+    }
 }
