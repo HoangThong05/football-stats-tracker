@@ -75,163 +75,93 @@
   background: var(--ft-radar-color);
 }
 
-/* ---------- Bieu do cot don gian (HTML/CSS, khong dung thu vien) ---------- */
-
-/*
- * Chua cho tooltip o TREN cac cot.
- *
- * Tooltip hien phia tren dinh vung ve (bottom: 100% cua cot). Khong chua san khoang nay
- * thi no de len tieu de bieu do ngay phia tren. 3.25rem vua du cho tooltip 2 dong.
- */
-.ft-barchart {
-  /* Chua cho tooltip MOT DONG o tren cac cot, khong de len tieu de. */
-  padding-top: 2rem;
+/* ---------- Bieu do thanh ngang (BarChart): ten giai | thanh | ti le + co mau ---------- */
+.ft-hbar {
+  display: grid;
+  gap: var(--ft-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/*
- * Card CHUA bieu do phai cho tooltip tran ra ngoai theo be ngang.
- *
- * .ft-card mac dinh overflow:hidden (bo goc + hieu ung nghieng). Voi bieu do thi no cat
- * cut tooltip dai o cac cot sat mep - "Manchester United..." bi mat dau chu. Cac card nay
- * khong dung hieu ung nghieng nen mo overflow an toan.
- */
-.ft-chart-card {
-  overflow: visible;
-}
-
-.ft-barchart-plot {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  position: relative;
-  border-bottom: 1px solid var(--bs-border-color-translucent);
-}
-
-.ft-barchart-gridline {
-  position: absolute;
-  left: 0;
-  right: 0;
-  border-top: 1px solid var(--bs-border-color-translucent);
-  opacity: 0.6;
-}
-
-.ft-barchart-gridline span {
-  position: absolute;
-  left: -1.6em;
-  top: -0.6em;
-  font-size: 0.68rem;
-  color: var(--bs-secondary-color);
-}
-
-.ft-bar-col {
-  /* Khong gioi han be rong cot -> cot chia deu het be ngang, cac cot (moi cot canh giua
-     mot thanh 22px) trai deu ra thay vi don cum ben trai khi it cot. */
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
+.ft-hbar-row {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr) 9.5rem;
   align-items: center;
-  justify-content: flex-end;
+  gap: var(--ft-space-3);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-hbar-label {
+  padding-left: var(--ft-space-2);
+  border-left: 3px solid var(--ft-league, var(--ft-border-strong));
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-medium);
+}
+
+.ft-hbar-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: var(--ft-r-sm);
+  background: var(--bs-secondary-bg);
+}
+
+.ft-hbar-fill {
+  display: block;
   height: 100%;
-  position: relative;
-  outline: none;
+  border-radius: var(--ft-r-sm);
+  background: var(--ft-accent);
 }
 
-.ft-bar {
-  width: 100%;
-  max-width: 22px;
-  min-height: 1px;
-  border-radius: 4px 4px 0 0;
-  transition: height 0.3s ease, opacity 0.15s ease;
-}
-
-.ft-bar-col:hover .ft-bar,
-.ft-bar-col:focus-visible .ft-bar {
-  opacity: 0.82;
-}
-
-.ft-bar-col:focus-visible {
-  box-shadow: 0 0 0 2px var(--ft-accent-soft);
-  border-radius: 4px;
-}
-
-.ft-bar-value-cap {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--bs-secondary-color);
-  margin-bottom: 4px;
+.ft-hbar-value {
+  color: var(--ft-ink);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.ft-bar-axis-label {
-  font-size: 0.68rem;
-  color: var(--bs-secondary-color);
-  margin-top: 6px;
-  white-space: nowrap;
-  text-align: center;
+.ft-hbar-value strong {
+  display: inline-block;
+  min-width: 2.75rem;
+  font-family: var(--ft-num-font);
+  font-weight: var(--ft-fw-semibold);
 }
 
-.ft-bar-tooltip {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%) translateY(-6px);
-  background: var(--ft-surface);
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 8px;
-  padding: 4px 8px;
-  font-size: 0.72rem;
-  white-space: nowrap;
-  box-shadow: var(--ft-card-shadow);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-  z-index: 5;
+.ft-hbar-value small {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
 }
 
-.ft-bar-tooltip strong {
-  color: var(--ft-accent-strong);
-}
+/* Dien thoai: ten + ti le mot dong, thanh day be ngang ben duoi */
+@media (max-width: 575.98px) {
+  .ft-hbar-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ft-space-1) var(--ft-space-3);
+  }
 
-/* margin-left tach khoi so o truoc; ca hai nam tren MOT dong nen tooltip thap, chi
-   can chua it cho o tren (padding-top cua .ft-barchart). */
-.ft-bar-tooltip span {
-  margin-left: 6px;
-  color: var(--bs-secondary-color);
-}
+  .ft-hbar-track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
 
-.ft-bar-col:hover .ft-bar-tooltip,
-.ft-bar-col:focus-visible .ft-bar-tooltip {
-  opacity: 1;
-}
-
-/*
- * Cot dau tien: neo tooltip vao mep TRAI (thay vi can giua) de no khong tran qua le trai.
- * Cot cuoi cung: neo vao mep PHAI. Cac cot giua van can giua nhu mac dinh.
- */
-.ft-bar-col-first .ft-bar-tooltip {
-  left: 0;
-  transform: translateX(0) translateY(-6px);
-}
-
-.ft-bar-col-last .ft-bar-tooltip {
-  left: auto;
-  right: 0;
-  transform: translateX(0) translateY(-6px);
+  .ft-hbar-value strong { min-width: 0; }
 }
 
 /* ---------- Bieu do vung: tong diem tich luy theo thoi gian ---------- */
 .ft-area-chart {
-  position: relative;
+  padding: var(--ft-space-3) var(--ft-space-2) 0 2.25rem; /* le trai chua nhan truc Y */
 }
 
-/*
- * Keo dan het be ngang, cao co dinh 150px = 150 don vi viewBox nen truc doc khong meo.
- * overflow visible de nhan truc Y o mep trai khong bi cat.
- */
-.ft-area-svg {
-  display: block;
-  width: 100%;
+.ft-area-plot {
+  position: relative;
   height: 150px;
+}
+
+.ft-area-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible; /* net day 2px o hai mep khong bi cat */
 }
 
 .ft-area-fill {
@@ -248,20 +178,41 @@
   stroke-linecap: round;
 }
 
-.ft-area-grid {
-  stroke: var(--bs-border-color-translucent);
-  stroke-width: 1;
-}
-
-/* Nhan so o dau moi duong ke ngang, nam de len mep trai bieu do */
-.ft-area-ylabel {
+/* Vach ngang + so nam NGOAI vung ve, khong de len duong */
+.ft-area-tick {
   position: absolute;
   left: 0;
+  right: 0;
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-area-tick .ft-num {
+  position: absolute;
+  right: calc(100% + 8px);
   transform: translateY(-50%);
-  padding-right: 4px;
-  font-size: 0.68rem;
-  color: var(--bs-secondary-color);
-  background: var(--ft-surface);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  line-height: 1;
+}
+
+/* Cham o moc hien tai */
+.ft-area-end {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border: 2px solid var(--ft-surface);
+  border-radius: 50%;
+  background: var(--ft-reward);
+}
+
+.ft-area-xaxis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--ft-space-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ---------- Radar: nhan doc duoc (viewBox da co le, khong tran khung) ---------- */

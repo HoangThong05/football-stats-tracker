@@ -35,12 +35,14 @@ export default function ProfileStats({ token }) {
   // x2: trung ti so co the la 3 hoac 6 diem -> dem ca hai, khong chi === 3
   const exact = scored.filter((r) => r.points === 3 || r.points === 6).length
   // Ti le "co diem", khong phai ti le trung ti so - gom ca doan dung thang/hoa/thua
-  const hitRate = scored.length ? Math.round((scored.filter((r) => r.points > 0).length / scored.length) * 100) : 0
+  const hits = scored.filter((r) => r.points > 0).length
+  const hitRate = scored.length ? Math.round((hits / scored.length) * 100) : 0
 
-  const cell = (label, value) => (
+  const cell = (label, value, note) => (
     <div className="ft-profile-stat">
       <span className="ft-num fw-bold">{value}</span>
       <span className="ft-profile-stat-label">{label}</span>
+      {note && <span className="ft-profile-stat-note">{note}</span>}
     </div>
   )
 
@@ -49,7 +51,10 @@ export default function ProfileStats({ token }) {
       {cell(t('stats_points'), points)}
       {cell(t('stats_predicted'), rows.length)}
       {cell(t('stats_exact'), exact)}
-      {cell(t('stats_hit_rate'), `${hitRate}%`)}
+      {/* Mau so = dung tap du doan da cham dung de tinh ti le; chua cham tran nao -> "—" thay vi 0% */}
+      {scored.length
+        ? cell(t('stats_hit_rate'), `${hitRate}%`, t('stats_sample').replace('{hit}', hits).replace('{n}', scored.length))
+        : cell(t('stats_hit_rate'), '—', t('stats_sample_none'))}
     </div>
   )
 }

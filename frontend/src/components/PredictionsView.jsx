@@ -9,6 +9,34 @@ import { Icon } from './icons'
 /** Gioi han cua nut tang/giam - trung voi thuoc tinh min/max san co cua o nhap (0..20). */
 const STEP_MIN = 0
 const STEP_MAX = 20
+/** Muc tran may chu chap nhan (PredictionService.MAX_SCORE). */
+const SERVER_MAX = 99
+
+/**
+ * Vi sao ti so chua gui duoc? null = hop le: so nguyen 0..SERVER_MAX.
+ * `badInput`: o number chua chu chua thanh so thi value van la ''.
+ * F-66: phai chan so le TAI DAY - may chu nhan 1.5 va lang le cat con 1 thay vi bao loi.
+ * @returns {{ sides: string[], msg: string } | null}
+ */
+function scoreProblem(draft, names, card, t) {
+  const inputs = card?.querySelectorAll('.ft-stepper-input') || []
+  const bad = ['home', 'away'].map((side, i) => {
+    const raw = draft?.[side]
+    const n = Number(raw)
+    if (inputs[i]?.validity?.badInput) return { side, kind: 'not_number' }
+    if (raw === '' || Number.isNaN(n)) return { side, kind: 'missing' }
+    if (n < 0) return { side, kind: 'negative' }
+    if (!Number.isInteger(n)) return { side, kind: 'not_integer' }
+    return n > SERVER_MAX ? { side, kind: 'too_high' } : null
+  }).filter(Boolean)
+  if (bad.length === 0) return null
+  const both = bad.length === 2 && bad.every((b) => b.kind === 'missing')
+  const first = bad.find((b) => b.kind !== 'missing') || bad[0]
+  return {
+    sides: bad.map((b) => b.side),
+    msg: both ? t('predict_err_missing_both') : t(`predict_err_${first.kind}`).replace('{team}', names[first.side]).replace('{max}', SERVER_MAX),
+  }
+}
 
 /** Khoa ngay theo gio may nguoi dung de nhom tran cung ngay (giu nguyen thu tu backend). */
 function dayKey(utcDate) {
@@ -20,7 +48,7 @@ function dayKey(utcDate) {
  * O nhap ti so mot doi: [-] [so] [+].
  * Van la input type=number go tay duoc nhu cu; hai nut chi cong/tru 1 trong 0..20.
  */
-function ScoreStepper({ value, onChange, disabled, label, t }) {
+function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t }) {
   const n = value === '' || value == null ? null : Number(value)
   const step = (d) => {
     // O trong: [+] -> 1, [-] -> 0 (dat nhanh ti so 0)
@@ -31,7 +59,7 @@ function ScoreStepper({ value, onChange, disabled, label, t }) {
     onChange(String(Math.min(STEP_MAX, Math.max(STEP_MIN, n + d))))
   }
   return (
-    <div className="ft-stepper">
+    <div className={`ft-stepper${invalid ? ' is-invalid' : ''}`}>
       <button
         type="button"
         className="ft-stepper-btn"
@@ -50,6 +78,8 @@ function ScoreStepper({ value, onChange, disabled, label, t }) {
         value={value}
         disabled={disabled}
         aria-label={label}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? errorId : undefined}
         onChange={(e) => onChange(e.target.value)}
       />
       <button
@@ -89,12 +119,11 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
   const inFlight = useRef(new Set())
   // Tran vua luu thanh cong (hien "Da luu" ngay, khong cho tai lai)
   const [justSavedId, setJustSavedId] = useState(null)
-  // Loi cua tung tran: { id, msg } - msg tuy ly do (ti so sai / tran da bat dau)
+  // Loi cua tung tran (luu du doan hoac dat x2): { id, msg, sides? } - sides = o ti so can sua
   const [error, setError] = useState(null)
   // Tran dang dat x2 tuan nay (null = chua dung luot). Cho banner.
   const [currentDouble, setCurrentDouble] = useState(null)
   const [doublingId, setDoublingId] = useState(null)
-  const [x2Error, setX2Error] = useState(null)
 
   useEffect(() => {
     const initial = {}
@@ -124,15 +153,17 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
   const setDraft = (matchId, field, value) => {
     setDrafts((prev) => ({ ...prev, [matchId]: { ...prev[matchId], [field]: value } }))
     if (justSavedId === matchId) setJustSavedId(null)
+    if (error?.id === matchId) setError(null)
   }
 
-  const submit = (matchId) => {
+  const submit = (matchId, names, card) => {
     if (inFlight.current.has(matchId)) return
     const draft = drafts[matchId]
     const home = Number(draft?.home)
     const away = Number(draft?.away)
-    if (draft?.home === '' || draft?.away === '' || Number.isNaN(home) || Number.isNaN(away) || home < 0 || away < 0) {
-      setError({ id: matchId, msg: t('predict_invalid_score') })
+    const problem = scoreProblem(draft, names, card, t)
+    if (problem) {
+      setError({ id: matchId, ...problem })
       return
     }
 
@@ -153,7 +184,11 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         }
         // 409 = tran da bat dau (may chu chan). Phan biet voi ti so sai (400) de
         // khong bao nham "ti so khong hop le" khi nguoi dung nhap ti so binh thuong.
-        const known = { 409: t('predict_started'), 400: t('predict_invalid_score') }
+        const known = {
+          409: t('predict_started'),
+          404: t('predict_match_unavailable'),
+          400: t('predict_invalid_score'),
+        }
         setError({ id: matchId, msg: known[res.status] || explainError(new Error(`HTTP ${res.status}`), t) })
       })
       .catch((err) => setError({ id: matchId, msg: explainError(err, t) }))
@@ -174,7 +209,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
   const toggleDouble = (m) => {
     setDoublingId(m.matchId)
-    setX2Error(null)
+    setError(null)
     fetch(`${API_BASE}/predictions/double`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
@@ -187,7 +222,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         onRefresh()
         fetchCurrentDouble()
       })
-      .catch((err) => setX2Error(explainError(err, t, x2ErrMap)))
+      .catch((err) => setError({ id: m.matchId, msg: explainError(err, t, x2ErrMap) }))
       .finally(() => setDoublingId(null))
   }
 
@@ -250,16 +285,6 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         </div>
       )}
 
-      {x2Error && (
-        <div className="ft-predict-notice is-error" role="alert">
-          <Icon name="alert" size={18} />
-          <span>{x2Error}</span>
-          <button type="button" className="ft-predict-notice-x" onClick={() => setX2Error(null)} aria-label={t('ann_dismiss')}>
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      )}
-
       <div className="ft-predict-groups ft-stagger">
         {groups.map((g) => (
           <section key={g.key} className="ft-predict-group">
@@ -277,7 +302,8 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                 const dirty = already
                   ? String(draft.home) !== String(m.myHomeScore) || String(draft.away) !== String(m.myAwayScore)
                   : draft.home !== '' || draft.away !== ''
-                const err = error && error.id === m.matchId ? error.msg : null
+                const err = error && error.id === m.matchId ? error : null
+                const errId = `ft-pcard-err-${m.matchId}`
 
                 let state = 'none'
                 if (started) state = 'locked'
@@ -287,6 +313,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
                 const homeName = shortTeamName(m.homeTeam)
                 const awayName = shortTeamName(m.awayTeam)
+                const matchName = `${homeName} – ${awayName}`
 
                 return (
                   <li key={m.matchId} className={`ft-pcard is-${state}${m.myDoubled ? ' is-doubled' : ''}`}>
@@ -294,7 +321,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                       type="button"
                       className="ft-pcard-when"
                       onClick={() => onSelectMatch(m.matchId)}
-                      aria-label={`${t('predict_open_match')}: ${homeName} – ${awayName}`}
+                      aria-label={`${t('predict_open_match')}: ${matchName}`}
                     >
                       <span className="ft-pcard-time">{timeOf(m.utcDate)}</span>
                       {m.matchday != null && (
@@ -310,12 +337,14 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                     </div>
 
                     {token ? (
-                      <div className="ft-pcard-score" role="group" aria-label={`${homeName} – ${awayName}`}>
+                      <div className="ft-pcard-score" role="group" aria-label={matchName}>
                         <ScoreStepper
                           t={t}
                           value={draft.home}
                           disabled={started || saving}
                           label={t('predict_goals_of').replace('{team}', homeName)}
+                          invalid={err?.sides?.includes('home')}
+                          errorId={errId}
                           onChange={(v) => setDraft(m.matchId, 'home', v)}
                         />
                         <span className="ft-pcard-sep" aria-hidden="true">–</span>
@@ -324,6 +353,8 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                           value={draft.away}
                           disabled={started || saving}
                           label={t('predict_goals_of').replace('{team}', awayName)}
+                          invalid={err?.sides?.includes('away')}
+                          errorId={errId}
                           onChange={(v) => setDraft(m.matchId, 'away', v)}
                         />
                       </div>
@@ -340,16 +371,22 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                       <div className="ft-pcard-status">
                         {state === 'locked' && (
                           <span className="ft-pstatus is-locked">
-                            <Icon name="lock" size={12} />
+                            <Icon name="lock" size={13} />
                             {t('predict_status_locked')}
                           </span>
                         )}
                         {token && state === 'saved' && (
                           <span className="ft-pstatus is-saved">
+                            <Icon name="check" size={13} />
                             {justSavedId === m.matchId ? t('predict_saved_ok') : t('predict_status_saved')}
                           </span>
                         )}
-                        {token && state === 'dirty' && <span className="ft-pstatus is-dirty">{t('predict_status_unsaved')}</span>}
+                        {token && state === 'dirty' && (
+                          <span className="ft-pstatus is-dirty">
+                            <Icon name="edit" size={13} />
+                            {t('predict_status_unsaved')}
+                          </span>
+                        )}
                         {token && state === 'none' && <span className="ft-pstatus is-none">{t('predict_status_none')}</span>}
                         {m.myDoubled && (
                           <span className="ft-x2-chip" title={t('predict_x2_on_hint')}>×2</span>
@@ -363,10 +400,26 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
                       {token && !started && (
                         <div className="ft-pcard-actions">
+                          {/* Nut x2: chi khi DA du doan va tran trong tuan nay. Dung TRUOC nut luu: nut luu luon o
+                              mep phai, x2 hien ra hay an di cung khong day no sang cho khac. */}
+                          {already && m.weekEligible && (
+                            <button
+                              type="button"
+                              className={m.myDoubled ? 'btn ft-x2-btn is-on' : 'btn ft-x2-btn'}
+                              onClick={() => toggleDouble(m)}
+                              disabled={doublingId === m.matchId}
+                              aria-busy={doublingId === m.matchId ? 'true' : undefined}
+                              aria-pressed={m.myDoubled}
+                              aria-label={`${t('predict_x2_btn')} — ${t('predict_x2_for').replace('{match}', matchName)}`}
+                              title={m.myDoubled ? t('predict_x2_off_hint') : t('predict_x2_on_hint')}
+                            >
+                              {t('predict_x2_btn')}
+                            </button>
+                          )}
                           <button
                             type="button"
-                            className={state === 'saved' ? 'btn btn-sm btn-outline-secondary' : 'btn btn-sm btn-primary'}
-                            onClick={() => submit(m.matchId)}
+                            className={state === 'saved' ? 'btn btn-outline-secondary' : 'btn btn-primary'}
+                            onClick={(e) => submit(m.matchId, { home: homeName, away: awayName }, e.currentTarget.closest('.ft-pcard'))}
                             disabled={saving}
                             aria-busy={saving ? 'true' : undefined}
                           >
@@ -381,27 +434,14 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                               t('predict_submit_btn')
                             )}
                           </button>
-                          {/* Nut x2: chi khi DA du doan va tran trong tuan nay */}
-                          {already && m.weekEligible && (
-                            <button
-                              type="button"
-                              className={m.myDoubled ? 'btn btn-sm ft-x2-btn is-on' : 'btn btn-sm ft-x2-btn'}
-                              onClick={() => toggleDouble(m)}
-                              disabled={doublingId === m.matchId}
-                              aria-pressed={m.myDoubled}
-                              title={m.myDoubled ? t('predict_x2_off_hint') : t('predict_x2_on_hint')}
-                            >
-                              {t('predict_x2_btn')}
-                            </button>
-                          )}
                         </div>
                       )}
                     </div>
 
                     {err && (
-                      <div className="ft-pcard-error" role="alert">
-                        <Icon name="alert" size={14} />
-                        {err}
+                      <div id={errId} className="ft-pcard-error" role="alert">
+                        <Icon name="alert" size={16} />
+                        <span>{err.msg}</span>
                       </div>
                     )}
                   </li>

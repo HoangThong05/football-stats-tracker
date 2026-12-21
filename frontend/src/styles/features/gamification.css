@@ -288,8 +288,8 @@
   background: var(--ft-reward);
   color: var(--ft-on-reward);
   font-family: var(--ft-num-font);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.02em;
   line-height: 1.35;
 }

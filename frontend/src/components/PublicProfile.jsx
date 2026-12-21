@@ -60,10 +60,11 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
     )
   }
 
-  const stat = (label, value) => (
+  const stat = (label, value, note) => (
     <div className="ft-profile-stat">
       <span className="ft-num fw-bold">{value}</span>
       <span className="ft-profile-stat-label">{label}</span>
+      {note && <span className="ft-profile-stat-note">{note}</span>}
     </div>
   )
 
@@ -182,7 +183,16 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
             {stat(t('stats_points'), profile.totalPoints)}
             {stat(t('stats_predicted'), profile.totalPredictions)}
             {stat(t('stats_exact'), profile.exactScores)}
-            {stat(t('stats_hit_rate'), `${profile.hitRate ?? 0}%`)}
+            {/* pointsTimeline = dung tap du doan da cham ma backend dung de tinh hitRate; thieu no thi khong ghi co mau */}
+            {Array.isArray(profile.pointsTimeline) && profile.pointsTimeline.length === 0
+              ? stat(t('stats_hit_rate'), '—', t('stats_sample_none'))
+              : stat(
+                t('stats_hit_rate'),
+                `${profile.hitRate ?? 0}%`,
+                Array.isArray(profile.pointsTimeline) && t('stats_sample')
+                  .replace('{hit}', profile.pointsTimeline.filter((p) => p > 0).length)
+                  .replace('{n}', profile.pointsTimeline.length),
+              )}
           </div>
         )}
       </div>

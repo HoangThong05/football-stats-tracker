@@ -4,11 +4,11 @@ import { useTilt } from '../useTilt'
 import { Icon } from './icons'
 
 /**
- * Luoi huy hieu thanh tich (trang ho so cua minh). Nhan du lieu tu Profile (controlled)
+ * Luoi huy hieu thanh tich (trang ho so va lich su du doan cua minh). Nhan du lieu tu trang cha (controlled)
  * de hero + luoi dung chung mot nguon, va bam "Ghim" cap nhat duoc ca hai.
  *
  * @param badges       danh sach huy hieu (co co earned + featured)
- * @param onSetFeatured (code|null) => void: ghim huy hieu do canh ten, null = bo ghim
+ * @param onSetFeatured (code|null) => void: ghim huy hieu do canh ten, null = bo ghim. Bo trong -> chi xem
  */
 export default function Badges({ badges, onSetFeatured }) {
   const { t } = useTranslation()
@@ -20,12 +20,12 @@ export default function Badges({ badges, onSetFeatured }) {
 
   return (
     <div className="ft-card p-3 mb-3">
-      <div className="ft-section-title mb-1">
+      <div className={`ft-section-title ${onSetFeatured ? 'mb-1' : 'mb-3'}`}>
         <Icon name="medal" size={16} />
         {t('profile_badges_title')}{' '}
         <span className="text-secondary ft-num">({earnedCount}/{badges.length})</span>
       </div>
-      <p className="text-secondary small mb-3">{t('badge_pick_hint')}</p>
+      {onSetFeatured && <p className="text-secondary small mb-3">{t('badge_pick_hint')}</p>}
       <div className="ft-badge-grid">
         {ordered.map((b) => {
           const meta = BADGE_META[b.code]

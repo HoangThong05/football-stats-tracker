@@ -292,6 +292,14 @@
   text-align: center;
 }
 
+/* Co mau cua ti le (vd "9/14 da cham") */
+.ft-profile-stat-note {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-micro);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
 /* Hai o cai dat, chi hien khi bam nut "Cai dat" */
 .ft-profile-settings {
   border-top: 1px solid var(--bs-border-color-translucent);

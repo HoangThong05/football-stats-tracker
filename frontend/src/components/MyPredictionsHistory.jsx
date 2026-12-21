@@ -26,24 +26,51 @@ function outcomeOf(points) {
 export default function MyPredictionsHistory({ token, onBack }) {
   const { t, lang } = useTranslation()
   const [history, setHistory] = useState([])
-  const [loading, setLoading] = useState(false)
+  // true ngay tu dau: khong thi khung hinh dau tien ve nham "chua du doan tran nao"
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  // Huy hieu cua tai khoan: null = dang tai
+  const [badges, setBadges] = useState(null)
+  const [badgesError, setBadgesError] = useState(null)
   const [leagueFilter, setLeagueFilter] = useState('ALL')
   const [page, setPage] = useState(0)
   const PAGE_SIZE = 15
 
+  /*
+   * MOT request lich su cho ca trang (bieu do dung chung du lieu nay). Doi tai khoan: xoa du lieu cu ngay va bo
+   * qua phan hoi den muon cua tai khoan truoc.
+   */
   useEffect(() => {
+    let stale = false
     setLoading(true)
     setError(null)
+    setHistory([])
 
     fetch(`${API_BASE}/predictions/mine`, { headers: authHeaders(token) })
       .then((res) => {
         if (!res.ok) throw new Error(`Loi ${res.status}`)
         return res.json()
       })
-      .then((data) => setHistory(data))
-      .catch((err) => setError(err))
-      .finally(() => setLoading(false))
+      .then((data) => { if (!stale) setHistory(data) })
+      .catch((err) => { if (!stale) setError(err) })
+      .finally(() => { if (!stale) setLoading(false) })
+    return () => { stale = true }
+  }, [token])
+
+  // Huy hieu tai rieng: hong thi chi khoi huy hieu bao loi, lich su van dung binh thuong
+  useEffect(() => {
+    let stale = false
+    setBadges(null)
+    setBadgesError(null)
+
+    fetch(`${API_BASE}/predictions/badges`, { headers: authHeaders(token) })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Loi ${res.status}`)
+        return res.json()
+      })
+      .then((data) => { if (!stale) setBadges(Array.isArray(data) ? data : []) })
+      .catch((err) => { if (!stale) setBadgesError(err) })
+    return () => { stale = true }
   }, [token])
 
   const scored = history.filter((h) => h.points != null)
@@ -55,7 +82,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
     const rows = scored.filter((h) => h.competition === l.code)
     if (rows.length === 0) return null
     const correct = rows.filter((h) => h.points > 0).length
-    return { code: l.code, name: l.name, count: rows.length, value: Math.round((correct / rows.length) * 100) }
+    return { code: l.code, name: l.name, correct, count: rows.length, value: Math.round((correct / rows.length) * 100) }
   }).filter(Boolean)
 
   // Loc theo giai (chi liet ke giai co du doan) + phan trang cho danh sach
@@ -75,8 +102,6 @@ export default function MyPredictionsHistory({ token, onBack }) {
         <Icon name="history" size={20} />
         {t('myp_title')}
       </h3>
-
-      <Badges token={token} />
 
       {scored.length > 0 && (
         <dl className="ft-myp-stats">
@@ -110,18 +135,21 @@ export default function MyPredictionsHistory({ token, onBack }) {
 
       {!loading && !error && history.length === 0 && <EmptyState icon="history">{t('myp_empty')}</EmptyState>}
 
-      {!loading && !error && <PredictionPointsChart token={token} />}
+      {!loading && !error && <PredictionPointsChart history={history} />}
 
       {!loading && !error && accuracyByLeague.length >= 2 && (
-        <div className="ft-card ft-chart-card p-3 mb-3">
-          <div className="fw-semibold mb-1">{t('myp_chart_accuracy_title')}</div>
+        <div className="ft-card p-3 mb-3">
+          <div className="fw-semibold">{t('myp_chart_accuracy_title')}</div>
+          <p className="text-secondary small mb-3">{t('myp_chart_accuracy_hint')}</p>
           <BarChart
-            data={accuracyByLeague.map((l) => ({ label: l.code, fullName: l.name, count: l.count, value: l.value }))}
+            data={accuracyByLeague.map((l) => ({
+              code: l.code,
+              label: l.name,
+              value: l.value,
+              note: `${l.correct}/${l.count} ${t('myp_chart_accuracy_matches')}`,
+            }))}
             max={100}
-            gridLines={[50, 100]}
-            showValueCap
             valueFormatter={(v) => `${v}%`}
-            tooltipLabel={(d) => `${d.fullName} · ${d.count} ${t('myp_chart_accuracy_matches')}`}
             ariaLabel={t('myp_chart_accuracy_title')}
           />
         </div>
@@ -241,6 +269,20 @@ export default function MyPredictionsHistory({ token, onBack }) {
             </div>
           )}
         </>
+      )}
+
+      {/* Thanh tich cua ca tai khoan (khong gan voi tran nao). Dat cuoi trang: tai xong sau cung khong day danh sach.
+          Chi xem - ghim huy hieu o trang Ho so. */}
+      {!loading && (
+        <div className="ft-myp-badges">
+          {badgesError ? (
+            <ErrorState error={badgesError} prefix={t('myp_badges_error')} />
+          ) : badges ? (
+            <Badges badges={badges} />
+          ) : (
+            <Loading rows={2} />
+          )}
+        </div>
       )}
     </div>
   )

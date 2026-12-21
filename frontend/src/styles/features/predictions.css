@@ -1,72 +1,5 @@
-/* features/predictions.css — Hang du doan va hang tran dang luoi (.ft-fixture-row).
+/* features/predictions.css — The du doan, lich su du doan, BXH du doan; hang tran dang luoi (.ft-fixture-row).
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
-
-/* ---------- Hang du doan ----------
- * Luoi CO DINH thay vi flex tu co gian.
- *
- * Truoc day moi hang la mot flex rieng, hai cot ten deu flex-grow-1 -> o nhap ti so
- * nam o vi tri khac nhau tuy do dai ten doi, nhin nhu rang cua. Va vi co flex-wrap,
- * doi ten dai ("Real Sociedad de Fútbol") day nut "Du doan" xuong hang rieng.
- *
- * Luoi thi moi hang cung mot khuon: ten dai bi cat bang dau ba cham chu khong the
- * lam xe hang. Cot nut co be rong co dinh nen "Du doan" va "Cap nhat" khong lech nhau.
- */
-.ft-predict-row {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr) auto minmax(0, 1fr) 96px;
-  align-items: center;
-  gap: 12px;
-}
-
-.ft-predict-btn {
-  width: 100%;
-  white-space: nowrap;
-}
-
-/*
- * Gio dau luon nam tron mot dong, vong dau xuong dong duoi.
- *
- * De chu tu xuong dong thi cho ngat roi vao dau tuy do dai chuoi - hang nay dau cham
- * phan cach nam cuoi dong tren, hang kia lai nam dau dong duoi, nhin lon xon.
- * Tach hai dong co dinh thi bo luon duoc dau cham do.
- */
-.ft-predict-when {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Man hinh hep: gio va nut tach thanh hang rieng, cap dau van thang cot */
-@media (max-width: 767.98px) {
-  .ft-predict-row {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas:
-      'time time time'
-      'home score away'
-      'btn btn btn';
-    row-gap: 8px;
-  }
-
-  .ft-predict-time {
-    grid-area: time;
-  }
-
-  .ft-predict-home {
-    grid-area: home;
-  }
-
-  .ft-predict-score {
-    grid-area: score;
-  }
-
-  .ft-predict-away {
-    grid-area: away;
-  }
-
-  .ft-predict-btn {
-    grid-area: btn;
-  }
-}
 
 /*
  * Hang tran o "Lich thi dau" / "Ket qua": luoi CO DINH giong hang du doan.
@@ -89,7 +22,7 @@
     grid-template-areas:
       'time time time'
       'home score away';
-    row-gap: 8px;
+    row-gap: var(--ft-space-2);
   }
 
   .ft-fixture-time {
@@ -121,7 +54,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--ft-space-3);
 }
 
 .ft-predict-rule {
@@ -134,13 +67,13 @@
   background: var(--ft-surface);
   color: var(--ft-ink);
   font-size: var(--ft-fs-meta);
-  font-weight: var(--ft-fw-medium, 500);
+  font-weight: var(--ft-fw-medium);
 }
 
 .ft-predict-rule b {
   font-family: var(--ft-num-font);
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-body);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-predict-rule.is-exact b {
@@ -161,7 +94,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--ft-space-3);
   padding: 10px 12px;
   border: 1px solid var(--ft-border);
   border-left-width: 3px;
@@ -186,32 +119,6 @@
 .ft-predict-notice.is-x2 {
   border-left-color: var(--ft-reward);
   background: var(--ft-reward-soft);
-}
-
-.ft-predict-notice.is-error {
-  border-left-color: var(--ft-danger);
-  color: var(--ft-ink);
-}
-
-.ft-predict-notice.is-error > .ft-icon {
-  color: var(--ft-danger);
-}
-
-.ft-predict-notice-x {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin-left: auto;
-  border: 0;
-  border-radius: var(--ft-r-md);
-  background: none;
-  color: var(--ft-ink-2);
-}
-
-.ft-predict-notice-x:hover {
-  background: var(--ft-surface-2);
-  color: var(--ft-ink);
 }
 
 /* ---------- Nhom theo ngay ---------- */
@@ -249,7 +156,7 @@
 /* ---------- The du doan ---------- */
 .ft-pcard {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto minmax(0, 1fr) 12rem;
+  grid-template-columns: 4.5rem minmax(0, 1fr) auto minmax(0, 1fr) 14rem;
   align-items: center;
   gap: 8px 14px;
   padding: 12px 14px;
@@ -295,8 +202,8 @@
 
 .ft-pcard-time {
   font-family: var(--ft-num-font);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -312,7 +219,7 @@
   gap: 10px;
   min-width: 0;
   color: var(--ft-ink);
-  font-weight: var(--ft-fw-semibold, 600);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-pcard-home {
@@ -324,11 +231,11 @@
   flex-shrink: 0;
 }
 
+/* Ten doi LUON hien du (xuong dong khi dai), khong cat bang "..." - cam ung khong co hover de xem title */
 .ft-pcard-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .ft-pcard-score {
@@ -353,7 +260,7 @@
   box-shadow: inset 0 0 0 1px var(--ft-border-strong);
   color: var(--ft-ink-2);
   font-family: var(--ft-num-font);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.04em;
 }
 
@@ -361,7 +268,7 @@
 .ft-stepper {
   display: inline-flex;
   align-items: stretch;
-  overflow: hidden;
+  flex-shrink: 0;
   border: 1px solid var(--ft-border-strong);
   border-radius: var(--ft-r-md);
   background: var(--ft-surface);
@@ -373,18 +280,35 @@
   box-shadow: var(--ft-focus-ring);
 }
 
+.ft-stepper.is-invalid {
+  border-color: var(--ft-danger);
+  box-shadow: 0 0 0 1px var(--ft-danger);
+}
+
+/* 44 x 44: vung cham thoai mai; duong ke doc tach ro - | so | + */
 .ft-stepper-btn {
   display: inline-grid;
   place-items: center;
-  width: 32px;
+  width: 44px;
+  height: 44px;
   border: 0;
   background: var(--ft-surface-2);
   color: var(--ft-ink);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: 1.25rem;
+  font-weight: var(--ft-fw-semibold);
   line-height: 1;
   cursor: pointer;
   transition: background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-stepper-btn:first-child {
+  border-right: 1px solid var(--ft-border);
+  border-radius: 5px 0 0 5px;
+}
+
+.ft-stepper-btn:last-child {
+  border-left: 1px solid var(--ft-border);
+  border-radius: 0 5px 5px 0;
 }
 
 .ft-stepper-btn:hover:not(:disabled) {
@@ -408,8 +332,8 @@
 }
 
 .form-control.ft-stepper-input {
-  width: 44px;
-  height: 40px;
+  width: 42px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -417,7 +341,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.3rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   text-align: center;
   box-shadow: none;
@@ -451,17 +375,16 @@
 
 .ft-pcard-status {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px 6px;
+  gap: var(--ft-space-1) 6px;
+  white-space: nowrap;
 }
 
 .ft-pcard-deadline {
   color: var(--ft-ink-2);
   font-size: var(--ft-fs-meta);
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .ft-pcard-actions {
@@ -470,22 +393,30 @@
 }
 
 .ft-pcard-actions .btn {
-  min-width: 6.25rem;
-  min-height: 34px;
-  font-weight: var(--ft-fw-semibold, 600);
+  min-width: 7rem;
+  min-height: 40px;
+  padding: 0 var(--ft-space-3);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-pcard-actions .btn.ft-x2-btn {
-  min-width: 2.75rem;
+  min-width: 44px;
 }
 
 .ft-pcard-error {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   grid-column: 1 / -1;
   color: var(--ft-danger);
   font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-medium);
+}
+
+.ft-pcard-error .ft-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Chip trang thai du doan: chu + mau (khong chi dua vao mau) */
@@ -495,11 +426,9 @@
   gap: 4px;
   padding: 2px 7px;
   border-radius: var(--ft-r-sm);
-  font-size: 0.66rem;
-  font-weight: var(--ft-fw-bold);
-  letter-spacing: 0.05em;
-  line-height: 1.35;
-  text-transform: uppercase;
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-semibold);
+  line-height: 1.4;
   white-space: nowrap;
 }
 
@@ -525,26 +454,25 @@
 }
 
 /*
- * Man hinh hep: moi doi mot dong (logo + ten day du hon), o ti so cua doi do nam ngay
- * ben phai dong cua no - nhu phieu du doan. Trang thai + nut xuong hang cuoi.
+ * < 992px: moi doi mot dong (logo + ten day du), o ti so cua doi do ngay ben phai - nhu phieu du doan.
+ * May tinh bang (576-991): trang thai + nut thanh cot thu ba. Dien thoai: xuong hang cuoi.
  */
-@media (max-width: 767.98px) {
+@media (max-width: 991.98px) {
   .ft-pcard {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto 14rem;
     grid-template-areas:
-      'when when'
-      'home score'
-      'away score'
-      'side side';
-    gap: 6px 12px;
-    padding: 12px;
+      'when when side'
+      'home score side'
+      'away score side';
+    gap: 6px var(--ft-space-3);
+    padding: var(--ft-space-3);
   }
 
   .ft-pcard-when {
     grid-area: when;
     flex-direction: row;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--ft-space-2);
     padding: 0;
   }
 
@@ -575,24 +503,61 @@
 
   .ft-pcard-side {
     grid-area: side;
+    gap: var(--ft-space-2);
+  }
+
+  .ft-pcard-actions .btn {
+    min-height: 44px;
+  }
+}
+
+/* 992-1199: cot ten hep nhat -> co chu nho hon mot bac de tu dai nhat (Mönchengladbach) khong bi ngat giua */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ft-pcard {
+    gap: var(--ft-space-2) 10px;
+  }
+
+  .ft-pcard-team {
+    gap: var(--ft-space-2);
+    font-size: var(--ft-fs-sm);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ft-pcard {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'when when'
+      'home score'
+      'away score'
+      'side side';
+  }
+
+  .ft-pcard-team {
+    gap: var(--ft-space-2);
+    font-size: var(--ft-fs-sm);
+  }
+
+  .ft-pcard-team img {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Trai: trang thai (chip tren, han chot duoi). Phai: nut, luon cung mot cho du co x2 hay khong */
+  .ft-pcard-side {
     flex-direction: row;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding-top: 4px;
+    padding-top: var(--ft-space-1);
   }
 
   .ft-pcard-status {
+    flex-wrap: wrap;
     justify-content: flex-start;
   }
 
-  .ft-pcard-name {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
+  .ft-pcard-deadline {
+    flex-basis: 100%;
   }
 }
 
@@ -600,7 +565,7 @@
 .ft-myp-stats {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--ft-space-2);
   margin: 0 0 14px;
 }
 
@@ -614,7 +579,7 @@
 
 .ft-myp-stat dt {
   color: var(--ft-ink-2);
-  font-size: 0.68rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -624,8 +589,8 @@
   margin: 0;
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
-  font-size: 1.5rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-score);
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
 }
@@ -646,7 +611,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--ft-space-2);
   margin-bottom: 10px;
 }
 
@@ -671,7 +636,7 @@
 
 .ft-myp-row {
   display: grid;
-  grid-template-columns: 8.5rem minmax(0, 1fr) auto minmax(0, 1fr) 9rem;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto minmax(0, 1fr) 12rem;
   align-items: center;
   gap: 8px 14px;
   padding: 11px 14px;
@@ -707,7 +672,7 @@
   padding-left: 6px;
   border-left: 3px solid var(--ft-league, var(--ft-border-strong));
   color: var(--ft-ink-2);
-  font-size: 0.68rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
 }
@@ -723,10 +688,11 @@
 .ft-myp-team {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ft-space-2);
   min-width: 0;
   color: var(--ft-ink);
-  font-weight: var(--ft-fw-semibold, 600);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-myp-home {
@@ -740,9 +706,8 @@
 
 .ft-myp-name {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 /* Hai khoi ti so: du doan (vien) va ket qua that (to dac) - nhin la phan biet */
@@ -762,18 +727,16 @@
 }
 
 .ft-myp-score-label {
-  font-size: 0.6rem;
-  font-weight: var(--ft-fw-bold);
-  letter-spacing: 0.05em;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
   line-height: 1.3;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .ft-myp-score-num {
   font-family: var(--ft-num-font);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -812,15 +775,15 @@
 .ft-myp-points {
   font-family: var(--ft-num-font);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .ft-myp-points small {
   font-family: var(--ft-font-sans);
-  font-size: 0.68rem;
-  font-weight: var(--ft-fw-medium, 500);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-medium);
 }
 
 .ft-myp-points.is-exact {
@@ -840,26 +803,31 @@
   font-size: var(--ft-fs-meta);
 }
 
-@media (max-width: 767.98px) {
+/* Hep: xep nhu the du doan - moi doi mot dong day du ten, hai khoi ti so ben phai */
+@media (max-width: 991.98px) {
   .ft-myp-row {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      'meta meta meta'
-      'home scores away'
-      'result result result';
-    gap: 6px 8px;
-    padding: 10px 12px;
+      'meta meta'
+      'home scores'
+      'away scores'
+      'result result';
+    gap: 6px var(--ft-space-3);
+    padding: 10px var(--ft-space-3);
   }
 
   .ft-myp-meta {
     grid-area: meta;
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: var(--ft-space-2);
   }
 
   .ft-myp-home {
     grid-area: home;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    text-align: left;
   }
 
   .ft-myp-away {
@@ -868,8 +836,7 @@
 
   .ft-myp-scores {
     grid-area: scores;
-    flex-direction: column;
-    gap: 4px;
+    align-items: center;
   }
 
   .ft-myp-result {
@@ -878,27 +845,27 @@
   }
 
   .ft-myp-team {
-    gap: 6px;
-    font-size: var(--ft-fs-sm);
-  }
-
-  .ft-myp-name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-height: 1.2;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
-  .ft-myp-score {
-    min-width: 54px;
-    padding: 2px 6px 3px;
+    gap: var(--ft-space-2);
   }
 
   .ft-myp-filter .form-select {
     min-width: 0;
   }
+}
+
+@media (max-width: 575.98px) {
+  .ft-myp-scores {
+    gap: var(--ft-space-1);
+  }
+
+  .ft-myp-score {
+    min-width: 50px;
+    padding: 3px 6px;
+  }
+}
+
+.ft-myp-badges {
+  margin-top: var(--ft-space-4);
 }
 
 /* ---------- BXH du doan ---------- */
@@ -908,7 +875,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: var(--ft-space-3);
 }
 
 .ft-lb-week {
@@ -921,8 +888,8 @@
   min-width: 7.5rem;
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
@@ -942,7 +909,7 @@
 
 .ft-lb-me-label {
   color: var(--ft-ink-2);
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -953,14 +920,14 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 
 .ft-lb-me-pts small {
   color: var(--ft-ink-2);
   font-family: var(--ft-font-sans);
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
 }
 
 .ft-lb-table td {
@@ -981,7 +948,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -997,7 +964,7 @@
 .ft-lb-player-line {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--ft-space-2);
   max-width: 100%;
   min-width: 0;
 }
@@ -1014,7 +981,7 @@
   flex-shrink: 0;
   padding: 2px 7px;
   border-radius: var(--ft-r-sm);
-  font-size: 0.64rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.05em;
   line-height: 1.4;
@@ -1075,7 +1042,7 @@
     margin-top: 1px;
     padding-left: 36px;
     color: var(--ft-ink-2);
-    font-size: 0.72rem;
+    font-size: var(--ft-fs-caption);
   }
 
   /* Chip "Dan dau" chi con icon (ten day du van o title) */
