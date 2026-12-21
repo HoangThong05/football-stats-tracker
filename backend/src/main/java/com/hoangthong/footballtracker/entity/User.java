@@ -7,13 +7,19 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import org.hibernate.annotations.DynamicUpdate;
 
 import java.time.Instant;
 
 @Entity
-@Table(name = "app_user", uniqueConstraints = @UniqueConstraint(columnNames = "email"))
+@Table(name = "app_user", uniqueConstraints = @UniqueConstraint(columnNames = "email"),
+        // Cung ten voi script backend/db/2026-12-21-sr01-google-account-linking.sql
+        indexes = @Index(name = "ux_app_user_google_sub", columnList = "google_sub", unique = true))
+// Chi ghi cot da doi: doi ten / doi anh cung luc voi doi mat khau khong duoc ghi de lai mat khau cu
+@DynamicUpdate
 public class User {
 
     @Id
@@ -129,6 +135,23 @@ public class User {
     @Column
     private Boolean showOnlineStatus;
 
+    /**
+     * Ma nguoi dung on dinh cua Google (claim "sub"). null = chua lien ket Google (SR-01).
+     *
+     * Dang nhap Google nhan nguoi theo MA NAY chu khong theo email: email trung nhau khong chung minh la cung mot nguoi
+     * - ai cung dang ky truoc duoc bang email cua nguoi khac. updatable = false: chi UserRepository.linkGoogle duoc ghi,
+     * moi lan save() khac khong the vo tinh xoa hay doi lien ket.
+     */
+    @Column(updatable = false)
+    private String googleSub;
+
+    /**
+     * Lan dau co BANG CHUNG chu tai khoan giu hop thu nay: token Google da xac minh, hoac mo link dat lai mat khau.
+     * null = chua tung chung minh. Chi de ghi nhan - KHONG tu no cho phep lien ket Google.
+     */
+    @Column(updatable = false)
+    private Instant emailVerifiedAt;
+
     protected User() {
         // JPA can
     }
@@ -138,8 +161,25 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
+    /** Tai khoan tao tu mot danh tinh Google da xac minh. Chu nhan khong biet mat khau (chuoi ngau nhien). */
+    public static User fromGoogle(String email, String passwordHash, String googleSub) {
+        User user = new User(email, passwordHash);
+        user.hasPassword = false;
+        user.googleSub = googleSub;
+        user.emailVerifiedAt = Instant.now();
+        return user;
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public Instant getEmailVerifiedAt() {
+        return emailVerifiedAt;
     }
 
     public String getEmail() {

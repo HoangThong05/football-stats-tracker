@@ -24,6 +24,8 @@ export default function AuthPanel({ onSuccess }) {
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  // Token Google dang cho xac nhan bang mat khau (mode 'link', SR-01). Chi o bo nho, doi man la bo.
+  const [linkCredential, setLinkCredential] = useState(null)
   /*
    * Gui xong thi thay han form bang man xac nhan, khong con nut de bam nham.
    * Moi lan bam la backend sinh token moi de len token cu -> bam hai lan thi link
@@ -49,6 +51,11 @@ export default function AuthPanel({ onSuccess }) {
     // Dung ca hai duong dang nhap: mat khau va Google deu tra ma nay khi bi khoa
     account_disabled: t('auth_account_disabled'),
     rate_limited: t('auth_rate_limited'),
+    google_account_mismatch: t('auth_google_mismatch'),
+    ...(mode === 'link' && {
+      invalid_credentials: t('auth_link_wrong_password'),
+      invalid_google_token: t('auth_link_expired'),
+    }),
   }
 
   const switchMode = (next) => {
@@ -59,6 +66,7 @@ export default function AuthPanel({ onSuccess }) {
     setResendIn(0)
     setPassword('')
     setConfirmPassword('')
+    setLinkCredential(null)
   }
 
   const sendForgot = async () => {
@@ -105,11 +113,11 @@ export default function AuthPanel({ onSuccess }) {
     setSubmitting(true)
 
     try {
-      if (mode === 'login' || mode === 'register') {
-        const res = await fetch(`${API_BASE}/auth/${mode === 'login' ? 'login' : 'register'}`, {
+      if (mode === 'login' || mode === 'register' || mode === 'link') {
+        const res = await fetch(`${API_BASE}/auth/${mode === 'link' ? 'google' : mode}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, password }),
+          body: JSON.stringify(mode === 'link' ? { credential: linkCredential, password } : { email, password }),
         })
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
@@ -163,18 +171,20 @@ export default function AuthPanel({ onSuccess }) {
     )
   }
 
-  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock' }[mode]
+  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock', link: 'lock' }[mode]
   const title = {
     login: t('auth_login_title'),
     register: t('auth_register_title'),
     forgot: t('auth_forgot_title'),
     reset: t('auth_reset_title'),
+    link: t('auth_link_title'),
   }[mode]
   const subtitle = {
     login: t('auth_login_subtitle'),
     register: t('auth_register_subtitle'),
     forgot: t('auth_forgot_subtitle'),
     reset: t('auth_reset_subtitle'),
+    link: t('auth_link_subtitle'),
   }[mode]
 
   return (
@@ -186,7 +196,7 @@ export default function AuthPanel({ onSuccess }) {
       </div>
 
       <form onSubmit={submit} className="d-flex flex-column gap-3">
-        {mode !== 'reset' && (
+        {mode !== 'reset' && mode !== 'link' && (
           <div>
             <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('auth_email_label')}</label>
             <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
@@ -200,7 +210,7 @@ export default function AuthPanel({ onSuccess }) {
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
                 {mode === 'reset' ? t('auth_new_password_label') : t('auth_password_label')}
               </label>
-              {mode === 'login' && (
+              {(mode === 'login' || mode === 'link') && (
                 <button type="button" className="btn btn-link ft-auth-link"
                   onClick={() => switchMode('forgot')}>
                   {t('auth_forgot')}
@@ -208,8 +218,10 @@ export default function AuthPanel({ onSuccess }) {
               )}
             </div>
             <div className="input-group">
-              <input id={`${uid}-password`} type={showPassword ? 'text' : 'password'} className="form-control"
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              <input key={mode === 'link' ? 'link' : 'password'} id={`${uid}-password`} type={showPassword ? 'text' : 'password'} className="form-control"
+                autoComplete={mode === 'login' || mode === 'link' ? 'current-password' : 'new-password'}
+                autoFocus={mode === 'link'}
+                aria-describedby={mode === 'link' ? `${uid}-link-help` : undefined}
                 placeholder={mode === 'register' ? t('auth_password_placeholder_register') : t('auth_password_placeholder_login')}
                 value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
               <button type="button" className="btn btn-outline-secondary ft-auth-eye"
@@ -239,6 +251,8 @@ export default function AuthPanel({ onSuccess }) {
           </div>
         )}
 
+        {mode === 'link' && <p className="ft-auth-sub mb-0" id={`${uid}-link-help`}>{t('auth_link_help')}</p>}
+
         {error && <div className="alert alert-danger ft-auth-alert" role="alert">{error}</div>}
         {success && (
           <div className="alert alert-success ft-auth-alert" role="status">
@@ -252,6 +266,7 @@ export default function AuthPanel({ onSuccess }) {
             register: t('auth_register_btn'),
             forgot: t('auth_forgot_guide_btn'),
             reset: t('auth_reset_btn'),
+            link: t('auth_link_btn'),
           }[mode]}
         </button>
       </form>
@@ -262,6 +277,7 @@ export default function AuthPanel({ onSuccess }) {
         <GoogleLoginButton
           onSuccess={onSuccess}
           onError={(code) => setError(explainError(code, t, errMap))}
+          onLinkRequired={(credential) => { switchMode('link'); setLinkCredential(credential) }}
         />
       )}
 
@@ -273,6 +289,11 @@ export default function AuthPanel({ onSuccess }) {
               {t('auth_signup_now')}
             </button>
           </>
+        )}
+        {mode === 'link' && (
+          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
+            {t('auth_link_cancel')}
+          </button>
         )}
         {(mode === 'register' || mode === 'forgot') && (
           <>

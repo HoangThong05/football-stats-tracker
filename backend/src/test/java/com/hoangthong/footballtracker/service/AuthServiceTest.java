@@ -36,7 +36,8 @@ class AuthServiceTest {
         userRepository = mock(UserRepository.class);
         passwordEncoder = mock(PasswordEncoder.class);
         jwtService = mock(JwtService.class);
-        authService = new AuthService(userRepository, passwordEncoder, jwtService, null);
+        authService = new AuthService(userRepository, passwordEncoder, jwtService, null,
+                mock(com.hoangthong.footballtracker.repository.PushSubscriptionRepository.class));
     }
 
     /**

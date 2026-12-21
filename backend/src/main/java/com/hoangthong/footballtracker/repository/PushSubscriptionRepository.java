@@ -18,6 +18,10 @@ public interface PushSubscriptionRepository extends JpaRepository<PushSubscripti
     @Transactional
     void deleteByEndpoint(String endpoint);
 
+    /** Go MOI thiet bi cua mot nguoi - dung khi doi / dat lai mat khau. */
+    @Transactional
+    void deleteByUserId(Long userId);
+
     /** Xoa dang ky CHI khi endpoint thuoc dung nguoi goi - tranh xoa nham cua nguoi khac. */
     @Transactional
     void deleteByEndpointAndUserId(String endpoint, Long userId);

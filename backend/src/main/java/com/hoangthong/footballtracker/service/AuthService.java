@@ -3,14 +3,17 @@ package com.hoangthong.footballtracker.service;
 import com.hoangthong.footballtracker.dto.AuthRequest;
 import com.hoangthong.footballtracker.dto.AuthResponse;
 import com.hoangthong.footballtracker.entity.User;
+import com.hoangthong.footballtracker.repository.PushSubscriptionRepository;
 import com.hoangthong.footballtracker.repository.UserRepository;
 import com.hoangthong.footballtracker.security.JwtService;
 import com.hoangthong.footballtracker.service.EmailService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -25,13 +28,16 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final EmailService emailService;
+    private final PushSubscriptionRepository pushSubscriptions;
 
     public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder,
-                       JwtService jwtService, EmailService emailService) {
+                       JwtService jwtService, EmailService emailService,
+                       PushSubscriptionRepository pushSubscriptions) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.emailService = emailService;
+        this.pushSubscriptions = pushSubscriptions;
     }
 
     /**
@@ -60,7 +66,12 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
         }
         User user = new User(email, passwordEncoder.encode(request.password()));
-        userRepository.save(user);
+        try {
+            userRepository.save(user);
+        } catch (DataIntegrityViolationException race) {
+            // Request khac (dang ky hoac Google) vua tao cung email giua hai buoc kiem tra va luu
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
+        }
         return toAuthResponse(user);
     }
 
@@ -88,6 +99,7 @@ public class AuthService {
      * Bao ra thi bat ky ai cung do duoc email nao da co tai khoan, chi bang cach go
      * thu tung dia chi vao o "Quen mat khau" va xem cai nao bao loi.
      */
+    @Transactional
     public void forgotPassword(String email, String appUrl) {
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
@@ -108,23 +120,28 @@ public class AuthService {
         );
     }
 
+    /**
+     * Mo duoc link trong hop thu = giu hop thu do. Moi thu cu bi thu hoi trong CUNG mot giao dich.
+     *
+     * KHONG lien ket Google o day: khoi phuc qua email khong noi len ai la chu cua du lieu cu (SR-01).
+     */
+    @Transactional
     public void resetPassword(String token, String newPassword) {
         // Cung mot muc toi thieu voi luc dang ky - khong the di duong vong qua link email
         if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password_too_short");
+        }
+        if (token == null || token.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid");
         }
         User user = userRepository.findByResetToken(token)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid"));
         if (user.getResetTokenExpiry() == null || Instant.now().isAfter(user.getResetTokenExpiry())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_expired");
         }
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
-        user.setHasPassword(true);
         // Nguoi dat lai mat khau thuong la vi nghi bi lo -> da moi phien cu ra ngoai
-        user.bumpTokenVersion();
-        user.setResetToken(null);
-        user.setResetTokenExpiry(null);
-        userRepository.save(user);
+        replacePassword(user, newPassword);
+        userRepository.markEmailVerified(user.getId(), Instant.now());
     }
 
     /**
@@ -134,6 +151,7 @@ public class AuthService {
      * ho khong he biet chuoi ngau nhien sinh luc tao tai khoan, hoi cung vo ich.
      * Dang o trong phien dang nhap da du chung minh danh tinh.
      */
+    @Transactional
     public AuthResponse changePassword(String email, String currentPassword, String newPassword,
                                       boolean sessionViaGoogle) {
         if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
@@ -153,20 +171,25 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "wrong_current_password");
         }
 
-        user.setPasswordHash(passwordEncoder.encode(newPassword));
-        user.setHasPassword(true);
         // Da moi thiet bi khac ra ngoai. Ke ma phai doi mat khau vi nghi bi lo thi
         // de token cu song tiep chinh la de nguyen cai lo do.
+        replacePassword(user, newPassword);
+
+        return toAuthResponse(user);
+    }
+
+    /**
+     * Thay mat khau va thu hoi moi duong vao cu: token da phat, link dat lai dang treo, va moi thiet bi dang nhan
+     * thong bao day. Thieu buoc cuoi thi may cua nguoi cu van nhan ban xem truoc tin nhan rieng du da bi dang xuat.
+     */
+    private void replacePassword(User user, String newPassword) {
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setHasPassword(true);
         user.bumpTokenVersion();
-        /*
-         * Huy luon link dat lai mat khau dang treo (neu co). Vua tu doi duoc mat khau
-         * nghia la khong can den no nua, ma de do thi ai cam duoc link cu van vao duoc.
-         */
         user.setResetToken(null);
         user.setResetTokenExpiry(null);
         userRepository.save(user);
-
-        return toAuthResponse(user);
+        pushSubscriptions.deleteByUserId(user.getId());
     }
 
     /**
@@ -174,6 +197,7 @@ public class AuthService {
      *
      * Cam ky tu @ de khong ai dat ten trong nhu mot dia chi email cua nguoi khac.
      */
+    @Transactional
     public AuthResponse setDisplayName(String email, String rawName) {
         String name = rawName == null ? "" : rawName.trim();
         if (name.length() < 2 || name.length() > 30) {
@@ -195,6 +219,7 @@ public class AuthService {
      * Anh da nam san tren Cloudinary roi (trinh duyet tu tai len), o day chi luu lai
      * duong dan - va chi nhan duong dan Cloudinary, xem {@link ImageUrl}.
      */
+    @Transactional
     public AuthResponse setAvatar(String email, String rawUrl) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials"));
@@ -214,6 +239,7 @@ public class AuthService {
      * Dat / go anh bia + vi tri doc. url rong = go. Chi nhan duong dan Cloudinary
      * (xem {@link ImageUrl}). Tra ve { coverUrl, coverPos } sau khi luu.
      */
+    @Transactional
     public java.util.Map<String, Object> setCover(String email, String rawUrl,
                                                   Integer x, Integer y, Integer zoom) {
         User user = userRepository.findByEmail(email)

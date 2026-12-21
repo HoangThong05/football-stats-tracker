@@ -37,7 +37,11 @@ function loadGoogleScript() {
   return gsiPromise
 }
 
-export default function GoogleLoginButton({ onSuccess, onError }) {
+/**
+ * @param onLinkRequired (credential) => void - email nay da co tai khoan mat khau (409 google_link_required): man cha hoi
+ *        mat khau roi gui lai CHINH token nay. Token chi di qua bo nho, khong luu lai o dau.
+ */
+export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired }) {
   const { t } = useTranslation()
   const boxRef = useRef(null)
   const [clientId, setClientId] = useState(null)
@@ -53,9 +57,11 @@ export default function GoogleLoginButton({ onSuccess, onError }) {
    */
   const onSuccessRef = useRef(onSuccess)
   const onErrorRef = useRef(onError)
+  const onLinkRequiredRef = useRef(onLinkRequired)
   useEffect(() => {
     onSuccessRef.current = onSuccess
     onErrorRef.current = onError
+    onLinkRequiredRef.current = onLinkRequired
   })
 
   /*
@@ -99,10 +105,14 @@ export default function GoogleLoginButton({ onSuccess, onError }) {
             })
               .then(async (res) => {
                 const data = await res.json().catch(() => ({}))
+                if (data.message === 'google_link_required') {
+                  onLinkRequiredRef.current(response.credential)
+                  return null
+                }
                 if (!res.ok) throw new Error(data.message || 'google_login_failed')
                 return data
               })
-              .then((data) => onSuccessRef.current(data))
+              .then((data) => data && onSuccessRef.current(data))
               // Tra ve MA loi tho; AuthPanel doi sang cau tieng Viet qua errMap cua no
               .catch((err) => onErrorRef.current?.(err.message))
           },

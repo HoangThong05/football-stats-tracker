@@ -95,12 +95,21 @@ public class AuthController {
     }
 
     /**
-     * Dang nhap bang Google. Body: { "credential": "<ID token tu Google>" }.
+     * Dang nhap bang Google. Body: { "credential": "<ID token tu Google>", "password": "..." }.
      * Tra ve dung kieu AuthResponse nhu /login, nen frontend xu ly y het nhau.
+     *
+     * password chi can khi email da co tai khoan mat khau chua lien ket (409 google_link_required). Day la mot cho thu
+     * mat khau nua, nen dung CHUNG bo dem voi /login - khong mo them luot doan.
      */
     @PostMapping("/google")
-    public AuthResponse loginWithGoogle(@RequestBody java.util.Map<String, String> body) {
-        return googleAuthService.loginWithGoogle(body.get("credential"));
+    public AuthResponse loginWithGoogle(@RequestBody java.util.Map<String, String> body, HttpServletRequest http) {
+        GoogleAuthService.Identity identity = googleAuthService.verify(body.get("credential"));
+        String password = body.get("password");
+        if (password != null) {
+            limit("login:ip:" + clientIp(http), LOGIN_PER_IP, QUARTER_HOUR);
+            limit("login:email:" + normalize(identity.email()), LOGIN_PER_EMAIL, QUARTER_HOUR);
+        }
+        return googleAuthService.login(identity, password);
     }
 
     /**

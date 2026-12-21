@@ -29,7 +29,8 @@ class ChangePasswordTest {
         userRepository = mock(UserRepository.class);
         JwtService jwtService = mock(JwtService.class);
         when(jwtService.generateToken(anyString(), anyString(), anyInt())).thenReturn("token-moi");
-        authService = new AuthService(userRepository, encoder, jwtService, null);
+        authService = new AuthService(userRepository, encoder, jwtService, null,
+                mock(com.hoangthong.footballtracker.repository.PushSubscriptionRepository.class));
     }
 
     private User nguoiDungCoMatKhau(String matKhau) {

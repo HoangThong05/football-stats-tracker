@@ -6,15 +6,19 @@ import com.hoangthong.footballtracker.repository.UserRepository;
 import com.hoangthong.footballtracker.security.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -50,18 +54,26 @@ public class GoogleAuthService {
      * Tao mot lan roi dung lai: NimbusJwtDecoder tu cache bo khoa cua Google, tao moi
      * moi lan dang nhap se lam no tai lai khoa mot cach vo ich.
      */
-    private final NimbusJwtDecoder decoder;
+    private final JwtDecoder decoder;
 
+    @Autowired
     public GoogleAuthService(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             @Value("${app.google.client-id:}") String clientId) {
+        this(userRepository, passwordEncoder, jwtService, clientId,
+                NimbusJwtDecoder.withJwkSetUri(GOOGLE_JWKS).build());
+    }
+
+    /** Test dua bo giai ma voi khoa rieng vao day, de van kiem chu ky va han that. */
+    GoogleAuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+                      String clientId, JwtDecoder decoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.clientId = clientId;
-        this.decoder = NimbusJwtDecoder.withJwkSetUri(GOOGLE_JWKS).build();
+        this.decoder = decoder;
     }
 
     /** Chua cau hinh GOOGLE_CLIENT_ID -> tinh nang tat han, frontend an nut di. */
@@ -82,11 +94,16 @@ public class GoogleAuthService {
         return clientId;
     }
 
+    /** Danh tinh da duoc Google ky xac nhan. Chi {@link #verify} tao ra - khong bao gio lay tu du lieu client tu khai. */
+    public record Identity(String sub, String email) {
+    }
+
     /**
-     * @param idToken chuoi credential do Google Identity Services tra ve o frontend
-     * @return JWT cua app nay, giong het cai ma /login tra ve
+     * Kiem tra ID token do Google Identity Services tra ve o frontend.
+     *
+     * @throws ResponseStatusException 401 neu chu ky, han, noi phat, noi nhan, email hay ma nguoi dung khong dat
      */
-    public AuthResponse loginWithGoogle(String idToken) {
+    public Identity verify(String idToken) {
         if (!isEnabled()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "google_login_not_configured");
         }
@@ -120,12 +137,27 @@ public class GoogleAuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "google_email_not_verified");
         }
 
-        User user = userRepository.findByEmail(email).orElseGet(() -> createGoogleUser(email));
+        String sub = jwt.getSubject();
+        if (sub == null || sub.isBlank() || sub.length() > 255) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_google_token");
+        }
+        return new Identity(sub, email);
+    }
+
+    /**
+     * Dang nhap bang danh tinh Google da xac minh (SR-01).
+     *
+     * Nhan nguoi theo ma Google. Email trung voi mot tai khoan mat khau da co thi KHONG tu vao: tai khoan do co the do
+     * nguoi khac dang ky truoc bang email nay. Phai xac nhan bang chinh mat khau cua tai khoan; chua xac nhan thi khong
+     * phat token va khong doi gi.
+     *
+     * @param password mat khau cua tai khoan da co, hoac null neu nguoi dung chua duoc hoi
+     */
+    public AuthResponse login(Identity identity, String password) {
+        User user = findOrLink(identity, password);
 
         // Khoa tai khoan phai chan CA duong Google, khong thi khoa xong van vao duoc bang nut kia
-        if (!user.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "account_disabled");
-        }
+        requireEnabled(user);
 
         String role = user.getRole().name();
         // viaGoogle = true: phien nay chung minh danh tinh bang Google, khong phai bang
@@ -133,6 +165,60 @@ public class GoogleAuthService {
         String token = jwtService.generateToken(user.getEmail(), role, user.getTokenVersion(), true);
         return new AuthResponse(user.getId() == null ? 0 : user.getId(), token, user.getEmail(), role, user.hasPassword(), true,
                 user.displayNameOrFallback(), user.getAvatarUrl());
+    }
+
+    private User findOrLink(Identity identity, String password) {
+        // Lan hai chi de xu ly dua nhau: request khac vua tao / lien ket xong thi doc lai va ap dung dung luat cu
+        for (int attempt = 0; attempt < 2; attempt++) {
+            User linked = userRepository.findByGoogleSub(identity.sub()).orElse(null);
+            if (linked != null) {
+                return linked;
+            }
+            User existing = userRepository.findByEmail(identity.email()).orElse(null);
+            try {
+                if (existing == null) {
+                    return createGoogleUser(identity);
+                }
+                requireOwnership(existing, password);
+                if (userRepository.linkGoogle(existing.getId(), identity.sub(),
+                        existing.getPasswordHash(), Instant.now()) == 1) {
+                    log.info("Da lien ket Google cho tai khoan id={}", existing.getId());
+                }
+            } catch (DataIntegrityViolationException race) {
+                log.info("Dang nhap Google dong thoi, doc lai tai khoan");
+            }
+        }
+        // Lien ket xong o vong cuoi thi doc lai se thay; van khong thay = co tranh chap that, khong doan mo
+        return userRepository.findByGoogleSub(identity.sub())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "google_link_required"));
+    }
+
+    /** Chi di tiep khi co bang chung tai khoan nay la cua nguoi dang cam danh tinh Google. */
+    private void requireOwnership(User existing, String password) {
+        if (existing.getGoogleSub() != null) {
+            // Da thuoc ve mot nguoi dung Google KHAC -> khong bao gio thay the lang le
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_account_mismatch");
+        }
+        /*
+         * hasPassword = false (gia tri ghi ro, khong phai null) chi duoc ghi o MOT noi: luc tao tai khoan sau khi Google
+         * da xac minh dung email nay, va email khong doi duoc. Do la bang chung nguon goc, nen nguoi chi dung Google vao
+         * tiep binh thuong. null (tai khoan cu) thi khong biet -> phai xac nhan.
+         */
+        if (existing.hasPassword()) {
+            if (password == null || password.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "google_link_required");
+            }
+            if (!passwordEncoder.matches(password, existing.getPasswordHash())) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
+            }
+        }
+        requireEnabled(existing);
+    }
+
+    private static void requireEnabled(User user) {
+        if (!user.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "account_disabled");
+        }
     }
 
     private void verifyIssuer(Jwt jwt) {
@@ -168,12 +254,10 @@ public class GoogleAuthService {
      * Chuoi nay khong ai doan duoc nen dang nhap bang mat khau se khong bao gio khop.
      * Muon dat mat khau that thi dung chuc nang "Quen mat khau" nhu binh thuong.
      */
-    private User createGoogleUser(String email) {
-        log.info("Tao tai khoan moi tu dang nhap Google: {}", email);
-        User user = new User(email, passwordEncoder.encode(UUID.randomUUID().toString()));
-        // Danh dau chua tu dat mat khau, de man doi mat khau khong hoi "mat khau hien tai"
-        // - chuoi ngau nhien tren kia thi chu tai khoan lam sao ma biet.
-        user.setHasPassword(false);
-        return userRepository.save(user);
+    private User createGoogleUser(Identity identity) {
+        User user = userRepository.save(User.fromGoogle(identity.email(),
+                passwordEncoder.encode(UUID.randomUUID().toString()), identity.sub()));
+        log.info("Tao tai khoan moi tu dang nhap Google: id={}", user.getId());
+        return user;
     }
 }
