@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
-import { imageUploadEnabled, uploadMedia } from '../cloudinary'
+import { imageUploadEnabled } from '../cloudinary'
 import { giphyEnabled } from '../giphy'
 import { REACTIONS, REACTION_EMOJI } from '../constants'
 import { relativeTime, isVideoUrl } from '../utils'
@@ -13,6 +13,7 @@ import { confirmDialog } from './ConfirmDialog'
 import { renderMentions, stripMentions } from '../mentions'
 import { usePresence, presenceTag } from '../usePresence'
 import EmptyState from './EmptyState'
+import { ChatNotice, FeedError, useFeed, useMessageSend } from './RoomChat'
 import { Icon } from './icons'
 
 const MAX = 2000
@@ -22,12 +23,14 @@ const REFRESH_MS = 8000
  * Luong nhan tin 1-1 voi mot nguoi ban. Hoi lai moi 8 giay (khong dung WebSocket).
  * Tin cua minh nam ben phai; co "Da xem" khi doi phuong da doc.
  */
-export default function DmChat({ token, other, myName, myAvatar, onBack, onSelectUser }) {
+export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBack, onSelectUser }) {
   const { t, lang } = useTranslation()
   const presence = usePresence(token, other ? [other.userId] : [])
-  const [messages, setMessages] = useState(null)
-  const [text, setText] = useState('')
-  const [sending, setSending] = useState(false)
+  const url = `${API_BASE}/messages/${other.userId}`
+  const feed = useFeed(url, token, 'no-store')
+  const { data: messages, load } = feed
+  const sender = useMessageSend({ token, url, name: other.name, load })
+  const { text, sending } = sender
   const [showGif, setShowGif] = useState(false)
   const [reactFor, setReactFor] = useState(null) // id tin dang mo bang cam xuc
   const [menu, setMenu] = useState(null) // { id, mine, pinned, top, left, up } - menu ... dang mo
@@ -36,25 +39,16 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
   const scrollRef = useRef(null)
   const stick = useRef(true)
 
-  const load = useCallback(() => {
-    if (!token || !other) return
-    fetch(`${API_BASE}/messages/${other.userId}`, { headers: authHeaders(token), cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setMessages(Array.isArray(data) ? data : []))
-      .catch(() => setMessages([]))
-  }, [token, other])
-
-  // Doi cuoc tro chuyen: xoa tin cu, bam lai xuong day
-  useEffect(() => {
-    stick.current = true
-    setMessages(null)
-  }, [other?.userId])
-
   useEffect(() => {
     load()
     const timer = setInterval(() => { if (!document.hidden) load() }, REFRESH_MS)
     return () => clearInterval(timer)
   }, [load])
+
+  // Bao tin cuoi cho danh sach hoi thoai o khung ben canh (F-56) - khong goi them API
+  useEffect(() => {
+    if (messages?.length) onLoaded?.(other.userId, messages[messages.length - 1])
+  }, [messages, other.userId, onLoaded])
 
   const scrollToBottom = useCallback(() => {
     const el = scrollRef.current
@@ -70,58 +64,40 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
     setTimeout(() => el.classList.remove('ft-dm-flash'), 1300)
   }
 
-  // Cuon xuong cuoi khi co tin moi (neu dang o gan day). Layout effect de tranh nhay.
+  // Cuon xuong cuoi khi co tin moi, hoac khi thong bao tren o soan lam khung tin thap lai (neu dang o gan day).
+  // Layout effect de tranh nhay.
   useLayoutEffect(() => {
     if (stick.current) scrollToBottom()
-  }, [messages, scrollToBottom])
+  }, [messages, sender.failed, feed.error, scrollToBottom])
 
-  const post = async (body) => {
-    const res = await fetch(`${API_BASE}/messages/${other.userId}`, {
-      method: 'POST',
-      headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    if (res.ok) {
+  // Gui hong thi giu tin dang tra loi; gui xong chi bo dung tin da dung (nguoi dung co the vua chon tin khac)
+  const deliver = async (toBody, media) => {
+    const reply = replyTo
+    if (await sender.submit((src) => ({ ...toBody(src), replyToId: reply?.id ?? null }), media)) {
+      setReplyTo((cur) => (cur === reply ? null : cur))
       stick.current = true
       load()
     }
   }
 
-  const replyId = () => replyTo?.id ?? null
-
-  const send = async (e) => {
+  const send = (e) => {
     e.preventDefault()
     const content = text.trim()
-    if (!content || sending) return
-    setSending(true)
-    try {
-      await post({ content, replyToId: replyId() })
-      setText('')
-      setReplyTo(null)
-    } finally {
-      setSending(false)
-    }
+    if (content) deliver(() => ({ content }))
   }
 
-  const sendImage = async (e) => {
+  /** @param media File vua chon, hoac URL (GIF, hay anh da tai len ma gui chua xong) */
+  const sendMedia = (media) => deliver((imageUrl) => ({ imageUrl }), media)
+
+  const sendImage = (e) => {
     const file = e.target.files?.[0]
     e.target.value = ''
-    if (!file) return
-    setSending(true)
-    try {
-      await post({ imageUrl: await uploadMedia(file), replyToId: replyId() })
-      setReplyTo(null)
-    } catch {
-      /* bo qua */
-    } finally {
-      setSending(false)
-    }
+    if (file) sendMedia(file)
   }
 
-  const sendGif = async (url) => {
+  const sendGif = (gif) => {
     setShowGif(false)
-    await post({ imageUrl: url, replyToId: replyId() })
-    setReplyTo(null)
+    sendMedia(gif)
   }
 
   // Tha / doi / go cam xuc mot tin
@@ -202,16 +178,16 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
   return (
     <div className="ft-dm-chat">
       <div className="ft-dm-chat-head">
-        <button type="button" className="ft-dm-back" onClick={onBack} aria-label={t('back')}>
+        <button type="button" className="ft-dm-back" onClick={onBack} aria-label={t('back_plain')}>
           <Icon name="chevron-left" size={20} />
-          <span className="ft-dm-back-label">{t('back')}</span>
+          <span className="ft-dm-back-label">{t('back_plain')}</span>
         </button>
-        <button type="button" className="ft-avatar-btn d-flex align-items-center gap-2"
+        <button type="button" className="ft-avatar-btn ft-dm-peer"
           onClick={() => onSelectUser(other.userId)}>
-          <Avatar name={other.name} src={other.avatarUrl} size={30}
+          <Avatar name={other.name} src={other.avatarUrl} size={36}
             presence={presenceTag(presence, other.userId)} />
-          <span className="d-flex flex-column lh-sm text-start">
-            <span className="fw-semibold">{other.name}</span>
+          <span className="ft-dm-peer-text">
+            <span className="ft-dm-peer-name">{other.name}</span>
             {(() => {
               const st = presence.get(other.userId)
               if (!st) return null
@@ -242,9 +218,10 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
         </div>
       )}
 
-      <div className="ft-dm-scroll" ref={scrollRef} onScroll={onScroll}>
+      <div className="ft-dm-scroll" ref={scrollRef} onScroll={onScroll} role="group" tabIndex={0}
+        aria-label={t('dm_with').replace('{name}', other.name)}>
         {messages === null ? (
-          <Loading rows={4} />
+          feed.error ? <FeedError feed={feed} /> : <Loading rows={4} />
         ) : messages.length === 0 ? (
           <EmptyState icon="mail">{t('dm_empty')}</EmptyState>
         ) : (
@@ -264,7 +241,7 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
                 )}
                 <div className="ft-dm-bubble-wrap">
                   <div className="ft-dm-bubble">
-                    {m.content && <span style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{renderMentions(m.content, onSelectUser)}</span>}
+                    {m.content && <span className="ft-dm-text">{renderMentions(m.content, onSelectUser)}</span>}
                     {m.imageUrl && (isVideoUrl(m.imageUrl) ? (
                       <video src={m.imageUrl} controls preload="metadata" className="ft-dm-image"
                         onLoadedMetadata={() => { if (stick.current) scrollToBottom() }} />
@@ -290,7 +267,8 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
                   {reactFor === m.id && (
                     <div className="ft-dm-react-picker">
                       {REACTIONS.map((r) => (
-                        <button key={r.type} type="button" title={t(r.labelKey)}
+                        <button key={r.type} type="button" title={t(r.labelKey)} aria-label={t(r.labelKey)}
+                          aria-pressed={m.myReaction === r.type}
                           className={m.myReaction === r.type ? 'active' : ''}
                           onClick={() => react(m.id, r.type)}>{r.emoji}</button>
                       ))}
@@ -314,6 +292,9 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
           <div className="ft-dm-seen">{last.readAt ? t('dm_seen') : t('dm_sent_status')}</div>
         )}
       </div>
+
+      <ChatNotice feed={feed} sender={sender} onRetry={sendMedia}
+        onCheck={() => { stick.current = true; sender.check() }} />
 
       {replyTo && (
         <div className="ft-dm-replybar">
@@ -350,14 +331,14 @@ export default function DmChat({ token, other, myName, myAvatar, onBack, onSelec
         <MentionInput
           as="input"
           token={token}
-          className="form-control rounded-pill"
+          className="form-control"
           placeholder={t('dm_placeholder')}
           value={text}
           maxLength={MAX}
           dropUp
-          onChange={setText}
+          onChange={sender.type}
         />
-        <button type="submit" className="btn btn-primary px-3 flex-shrink-0" disabled={sending || !text.trim()} aria-busy={sending ? 'true' : undefined}>
+        <button type="submit" className="btn btn-primary ft-dm-send" disabled={sending || !text.trim()} aria-busy={sending ? 'true' : undefined}>
           {t('chat_send')}
         </button>
       </form>

@@ -328,77 +328,6 @@ img.ft-comment-image { cursor: zoom-in; }
   cursor: pointer;
 }
 button.ft-mention:hover { opacity: 0.8; }
-.ft-dm-unread {
-  flex-shrink: 0;
-  min-width: 20px;
-  height: 20px;
-  padding: 0 6px;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  background: var(--ft-accent-strong);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.ft-dm-chat {
-  display: flex;
-  flex-direction: column;
-  height: 70vh;
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-surface);
-  overflow: hidden;
-}
-.ft-dm-chat-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--bs-border-color-translucent);
-}
-.ft-dm-scroll {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.ft-dm-row { display: flex; }
-.ft-dm-row.mine { justify-content: flex-end; }
-.ft-dm-bubble {
-  max-width: 78%;
-  padding: 7px 12px;
-  border-radius: 16px;
-  background: var(--bs-tertiary-bg);
-  font-size: 0.9rem;
-  line-height: 1.35;
-}
-.ft-dm-row.mine .ft-dm-bubble {
-  background: var(--ft-accent-strong);
-  color: #fff;
-}
-.ft-dm-image {
-  display: block;
-  max-width: 220px;
-  max-height: 220px;
-  border-radius: 10px;
-}
-.ft-dm-seen {
-  text-align: right;
-  font-size: 0.7rem;
-  color: var(--bs-secondary-color);
-  padding-right: 4px;
-}
-.ft-dm-input {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 12px;
-  border-top: 1px solid var(--bs-border-color-translucent);
-}
 
 /* ================= Keo de lam moi ================= */
 .ft-ptr {
@@ -453,14 +382,29 @@ button.ft-mention:hover { opacity: 0.8; }
 
 .ft-chat-bubble {
   max-width: 78%;
-  padding: 6px 12px;
-  border-radius: 16px;
-  background: var(--bs-tertiary-bg);
-  font-size: 0.875rem;
+  min-width: 0;
+  padding: var(--ft-space-2) var(--ft-space-3);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-sm);
 }
 
 .ft-chat-row.mine .ft-chat-bubble {
-  background: var(--ft-accent-soft, rgba(25, 135, 84, 0.18));
+  border-color: transparent;
+  background: var(--ft-accent-soft);
+}
+
+/* Bong co theo noi dung: % trong max-width lam bong rong hon anh */
+.ft-chat-bubble .ft-comment-image {
+  max-width: 220px;
+}
+
+.ft-chat-name {
+  display: block;
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
 }
 
 
@@ -1101,19 +1045,62 @@ button.ft-mention:hover { opacity: 0.8; }
 
 /* ---------- Chat phong Mini League ---------- */
 .ft-chat-log {
-  padding-right: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ft-space-1);
+  max-height: 320px;
+  margin-bottom: var(--ft-space-4);
+  padding-right: var(--ft-space-1);
+  overflow-y: auto;
+}
+
+.ft-chat-log:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
 }
 
 .ft-chat-time {
   display: block;
   margin-top: 2px;
   color: var(--ft-ink-2);
-  font-size: 0.66rem;
+  font-size: var(--ft-fs-caption);
   font-variant-numeric: tabular-nums;
-  opacity: 0.9;
 }
 
-.ft-chat-row.mine .ft-chat-time {
-  color: inherit;
-  opacity: 0.8;
+.ft-chat-form {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+}
+
+/* Thong bao tren o soan (chat phong + tin nhan rieng): dang hien du lieu cu / gui hong / chua ro da gui */
+.ft-chat-notice {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ft-space-2);
+  margin: 0;
+  padding: var(--ft-space-2) var(--ft-space-3);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-chat-notice.is-err {
+  border-left: 3px solid var(--ft-danger);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}
+
+.ft-chat-notice.is-err > span {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.ft-chat-notice.is-err > .ft-icon {
+  color: var(--ft-danger);
+}
+
+.ft-chat-notice + .ft-chat-form {
+  margin-top: var(--ft-space-2);
 }

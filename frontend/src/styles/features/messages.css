@@ -1,20 +1,162 @@
 /* features/messages.css — Tin nhan rieng (DM) va cham dang hoat dong.
-   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+   Phase 7.5D: gop moi quy tac .ft-dm-* (truoc nam rai o community.css + hai lop o day) va dung token. */
 
-/* ================= Nhan tin rieng (DM) ================= */
-.ft-dm-conv { cursor: pointer; }
-.ft-dm-conv:hover { background: var(--bs-tertiary-bg); }
-.ft-dm-conv-more {
-  border: 0;
-  background: none;
-  color: var(--bs-secondary-color);
-  font-size: 1.25rem;
-  line-height: 1;
-  padding: 4px 8px;
-  border-radius: 8px;
+/* ================= Bo cuc: danh sach | cuoc chat ================= */
+/* Hep: hien MOT trong hai khung (danh sach -> cuoc chat -> quay lai), cuoc chat che het phan dau trang */
+.ft-dm-main {
+  display: none;
+}
+
+.ft-dm-page.is-open .ft-dm-main {
+  display: block;
+}
+
+.ft-dm-page.is-open .ft-dm-top,
+.ft-dm-page.is-open .ft-dm-list {
+  display: none;
+}
+
+/* Khung noi dung 960px: 300px danh sach + ~620px cuoc chat. Duoi 992px khong du cho ca hai */
+@media (min-width: 992px) {
+  .ft-dm-page.is-open .ft-dm-top,
+  .ft-dm-page.is-open .ft-dm-list,
+  .ft-dm-page .ft-dm-main {
+    display: block;
+  }
+
+  .ft-dm-panes {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: var(--ft-space-4);
+    height: 70vh;
+    height: min(70dvh, 760px);
+  }
+
+  .ft-dm-list,
+  .ft-dm-main {
+    min-height: 0;
+  }
+
+  .ft-dm-list-card {
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .ft-dm-main > .ft-empty-state {
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* ================= Hang hoi thoai ================= */
+.ft-dm-conv {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-3);
+  padding: var(--ft-space-2) var(--ft-space-3);
   cursor: pointer;
 }
-.ft-dm-conv-more:hover { background: var(--bs-secondary-bg); color: var(--bs-body-color); }
+
+.ft-dm-conv:hover {
+  background: var(--ft-surface-2);
+}
+
+.ft-dm-conv:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -3px;
+}
+
+/* Chua doc: vach accent ben trai + chu dam + so dem (khong chi dua vao mau) */
+.ft-dm-conv.is-unread {
+  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+/* Dang mo (hai khung): nen + vien quanh hang; aria-current cho trinh doc man hinh */
+.ft-dm-conv.is-active {
+  background: var(--ft-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ft-accent);
+}
+
+.ft-dm-conv-body {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ft-dm-conv-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ft-space-2);
+}
+
+.ft-dm-conv-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-dm-conv-text {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ft-dm-conv-flag {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--ft-ink-2);
+}
+
+.ft-dm-conv-preview {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-unread .ft-dm-conv-preview {
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-dm-unread {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  align-self: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ft-r-pill);
+  background: var(--ft-accent);
+  color: var(--ft-on-accent);
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-dm-conv-more {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink-2);
+  cursor: pointer;
+}
+
+.ft-dm-conv-more:hover {
+  background: var(--ft-border);
+  color: var(--ft-ink);
+}
 
 /* Cham xanh "dang hoat dong" tren avatar */
 .ft-avatar-wrap {
@@ -31,261 +173,429 @@
   height: 30%;
   min-width: 9px;
   min-height: 9px;
-  background: #22c55e;
+  background: var(--ft-brand-bright);
   border-radius: 50%;
   border: 2px solid var(--ft-surface);
   box-sizing: border-box;
   pointer-events: none;
 }
 /* Ngoai tuyen: cham xam */
-.ft-online-dot-away { background: var(--bs-secondary-color, #9ca3af); }
+.ft-online-dot-away { background: var(--ft-ink-2); }
 /* Cham xanh cua chinh minh o avatar header (nho hon) */
 .ft-user-online { width: 9px; height: 9px; min-width: 0; min-height: 0; }
 
-/* Mot tin: cot gom trich dan reply + bong bong + cam xuc */
-.ft-dm-msg { display: flex; flex-direction: column; max-width: 82%; }
-.ft-dm-row.mine .ft-dm-msg { align-items: flex-end; }
+/* Moi moc thoi gian trong tin nhan cung mot dang: phu, 12px, chu so thang cot */
+.ft-dm-when,
+.ft-dm-time,
+.ft-dm-seen {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-variant-numeric: tabular-nums;
+}
 
-.ft-dm-bubble-wrap { position: relative; display: flex; align-items: center; gap: 6px; }
-.ft-dm-row.mine .ft-dm-bubble-wrap { flex-direction: row-reverse; }
+.ft-dm-when {
+  flex-shrink: 0;
+}
 
-/* Trich dan tin dang tra loi, phia tren bong bong */
+/* ================= Khung chat ================= */
+/* F-59: chieu cao theo vung nhin THAT. dvh co ban du phong vh; index.html dat
+   interactive-widget=resizes-content de Chromium thu nho vung nhin khi ban phim ao mo. */
+.ft-dm-chat {
+  display: flex;
+  flex-direction: column;
+  height: 70vh;
+  height: min(70dvh, 760px);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  overflow: hidden;
+}
+
+.ft-dm-chat-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  padding: var(--ft-space-2) var(--ft-space-3);
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-dm-back {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2px;
+  min-height: 40px;
+  padding: 0 var(--ft-space-2) 0 0;
+  border: 0;
+  background: none;
+  color: var(--ft-accent-text);
+  font-weight: var(--ft-fw-semibold);
+}
+
+/* Hai khung: danh sach nam ngay ben canh -> nut quay lai thua */
+@media (min-width: 992px) {
+  .ft-dm-back {
+    display: none;
+  }
+}
+
+.ft-dm-peer {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  min-width: 0;
+  color: var(--ft-ink);
+}
+
+.ft-dm-peer-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.ft-dm-peer-name {
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.ft-dm-peer:hover .ft-dm-peer-name {
+  text-decoration: underline;
+}
+
+.ft-dm-back:focus-visible,
+.ft-dm-peer:focus-visible,
+.ft-dm-conv-more:focus-visible,
+.ft-dm-quote:focus-visible,
+.ft-dm-tools button:focus-visible,
+.ft-dm-react-picker button:focus-visible,
+.ft-dm-menu button:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 1px;
+  border-radius: var(--ft-r-md);
+}
+
+.ft-dm-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--ft-space-2);
+  padding: var(--ft-space-3);
+  overflow-y: auto;
+}
+
+.ft-dm-scroll:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -2px;
+}
+
+/* Bang tin da ghim tren dau hoi thoai */
+.ft-dm-pinned {
+  flex-shrink: 0;
+  max-height: 30%;
+  padding: var(--ft-space-1) var(--ft-space-3);
+  border-bottom: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-meta);
+  overflow-y: auto;
+}
+
+.ft-dm-pinned-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ft-space-2);
+  color: var(--ft-ink-2);
+}
+
+/* ================= Tin nhan ================= */
+.ft-dm-row {
+  display: flex;
+}
+
+.ft-dm-row.mine {
+  justify-content: flex-end;
+}
+
+/* Mot tin: cot gom trich dan + bong + gio + cam xuc */
+.ft-dm-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+  min-width: 0;
+}
+
+.ft-dm-row.mine .ft-dm-msg {
+  align-items: flex-end;
+}
+
+.ft-dm-bubble-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+
+.ft-dm-row.mine .ft-dm-bubble-wrap {
+  flex-direction: row-reverse;
+}
+
+.ft-dm-bubble {
+  min-width: 0;
+  padding: var(--ft-space-2) var(--ft-space-3);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  line-height: 1.4;
+}
+
+/*
+ * Tin cua minh (F-57). Sang: cap accent / chu-tren-accent (theme.js da tinh du tuong phan cho MOI mau nguoi dung chon).
+ * Toi: accent sang len nen chu trang chi con ~2:1; pha 30% accent vao be mat -> nen dam, chu --ft-ink doc ro, van khac han
+ * tin nhan den.
+ */
+.ft-dm-row.mine .ft-dm-bubble {
+  border-color: transparent;
+  background: var(--ft-accent);
+  color: var(--ft-on-accent);
+}
+
+[data-bs-theme='dark'] .ft-dm-row.mine .ft-dm-bubble {
+  background: color-mix(in srgb, var(--ft-accent) 30%, var(--ft-surface));
+  color: var(--ft-ink);
+}
+
+.ft-dm-bubble .ft-mention:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.ft-dm-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ft-dm-image {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: var(--ft-r-md);
+}
+
+/* Tin da thu hoi voi moi nguoi */
+.ft-dm-row .ft-dm-bubble.ft-dm-recalled,
+[data-bs-theme='dark'] .ft-dm-row.mine .ft-dm-bubble.ft-dm-recalled {
+  border: 1px dashed var(--ft-border-strong);
+  background: transparent;
+  color: var(--ft-ink-2);
+  font-style: italic;
+}
+
+/* Trich dan tin dang tra loi, phia tren bong */
 .ft-dm-quote {
   display: block;
   max-width: 100%;
   margin-bottom: 2px;
-  padding: 2px 8px;
+  padding: 3px var(--ft-space-2);
   border: 0;
   border-left: 3px solid var(--ft-accent);
-  border-radius: 4px;
+  border-radius: var(--ft-r-sm);
   background: none;
-  text-align: inherit;
-  font-size: 0.75rem;
-  color: var(--bs-secondary-color);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  text-align: left;
+  text-overflow: ellipsis;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: pointer;
 }
-.ft-dm-quote:hover { background: var(--bs-tertiary-bg); color: var(--bs-body-color); }
+
+.ft-dm-quote:hover {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}
 
 /* Nhay sang khi nhay toi tin duoc tra loi */
 @keyframes ft-dm-flash {
   0%, 100% { background: transparent; }
   30% { background: color-mix(in srgb, var(--ft-accent) 32%, transparent); }
 }
-.ft-dm-flash { animation: ft-dm-flash 1.3s ease; border-radius: 12px; }
+.ft-dm-flash { animation: ft-dm-flash 1.3s ease; border-radius: var(--ft-r-lg); }
 
-/* Nut cong cu (cam xuc / tra loi) - hien khi ro chuot vao tin */
+.ft-dm-time {
+  margin-top: 2px;
+}
+
+.ft-dm-seen {
+  padding-right: 2px;
+  text-align: right;
+}
+
+/* Nut cong cu (menu / tra loi / cam xuc): hien khi ro chuot vao tin hoac khi ban phim di toi */
 .ft-dm-tools {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
   opacity: 0;
-  transition: opacity 0.12s ease;
+  transition: opacity var(--ft-dur-fast) var(--ft-ease);
 }
-.ft-dm-bubble-wrap:hover .ft-dm-tools { opacity: 1; }
+
+.ft-dm-bubble-wrap:hover .ft-dm-tools,
+.ft-dm-tools:focus-within {
+  opacity: 1;
+}
+
+/* Cam ung khong co ro chuot -> luon hien */
+@media (hover: none) {
+  .ft-dm-tools { opacity: 1; }
+}
+
 .ft-dm-tools button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
+  border-radius: var(--ft-r-md);
   background: none;
+  color: var(--ft-ink-2);
   cursor: pointer;
-  font-size: 0.95rem;
-  padding: 2px;
-  line-height: 1;
-  border-radius: 6px;
 }
-.ft-dm-tools button:hover { background: var(--bs-tertiary-bg); }
-/* Cam ung khong co ro chuot -> luon hien mo mo */
-@media (hover: none) { .ft-dm-tools { opacity: 0.6; } }
+
+.ft-dm-tools button:hover {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink);
+}
 
 /* Bang chon 6 cam xuc noi len */
 .ft-dm-react-picker {
   position: absolute;
   bottom: 100%;
-  margin-bottom: 4px;
   left: 0;
-  display: flex;
-  gap: 2px;
-  padding: 4px 6px;
-  background: var(--ft-surface);
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 999px;
-  box-shadow: var(--ft-card-shadow);
   z-index: 5;
+  display: flex;
+  margin-bottom: 4px;
+  padding: var(--ft-space-1);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-pill);
+  background: var(--ft-elevated);
+  box-shadow: var(--ft-shadow-lift);
 }
-.ft-dm-row.mine .ft-dm-react-picker { left: auto; right: 0; }
+
+.ft-dm-row.mine .ft-dm-react-picker {
+  left: auto;
+  right: 0;
+}
+
 .ft-dm-react-picker button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
   border: 0;
-  background: none;
-  cursor: pointer;
-  font-size: 1.3rem;
-  padding: 1px 3px;
   border-radius: 50%;
-  transition: transform 0.1s ease;
+  background: none;
+  font-size: 1.3rem; /* co cua emoji */
+  cursor: pointer;
+  transition: transform var(--ft-dur-fast) var(--ft-ease);
 }
-.ft-dm-react-picker button:hover { transform: scale(1.3); }
-.ft-dm-react-picker button.active { background: var(--ft-accent-soft); }
 
-/* Cac cam xuc da tha, duoi bong bong */
+.ft-dm-react-picker button:hover { transform: scale(1.2); }
+
+.ft-dm-react-picker button.active {
+  background: var(--ft-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--ft-accent);
+}
+
+/* Cac cam xuc da tha, duoi bong */
 .ft-dm-reacts {
-  margin-top: -6px;
-  padding: 1px 6px;
-  background: var(--ft-surface);
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  line-height: 1.4;
   align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-pill);
+  background: var(--ft-surface);
+  font-size: var(--ft-fs-meta);
+  line-height: 1.4;
 }
-.ft-dm-row.mine .ft-dm-reacts { align-self: flex-end; }
 
+.ft-dm-row.mine .ft-dm-reacts {
+  align-self: flex-end;
+}
+
+/* ================= O nhap ================= */
 /* Thanh "dang tra loi" phia tren o nhap */
 .ft-dm-replybar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 6px 12px;
-  font-size: 0.8rem;
-  color: var(--bs-secondary-color);
-  border-top: 1px solid var(--bs-border-color-translucent);
-  background: var(--bs-tertiary-bg);
+  gap: var(--ft-space-2);
+  padding: var(--ft-space-1) var(--ft-space-3);
+  border-top: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
 }
 
-/* Menu ... (thu hoi / ghim) - noi (fixed) de len tren, khong bi khung cuon cat */
+.ft-dm-input {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  padding: var(--ft-space-2) var(--ft-space-3);
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-dm-send {
+  flex-shrink: 0;
+  min-height: 38px;
+}
+
+/* ================= Menu ... (ghim / tat thong bao / thu hoi) ================= */
+/* Noi (fixed) de len tren, khong bi khung cuon cat */
 .ft-dm-menu-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1050;
 }
+
 .ft-dm-menu {
   position: fixed;
-  min-width: 200px;
+  z-index: 1051;
   display: flex;
   flex-direction: column;
-  padding: 4px;
-  background: var(--ft-surface);
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 12px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28);
-  z-index: 1051;
+  min-width: 200px;
+  padding: var(--ft-space-1);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-elevated);
+  box-shadow: var(--ft-shadow-lift);
 }
+
 .ft-dm-menu.up { transform: translateY(-100%); }
-.ft-dm-menu button {
-  border: 0;
-  background: none;
-  text-align: left;
-  padding: 8px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.85rem;
-  color: var(--bs-body-color);
-  white-space: nowrap;
-}
-.ft-dm-menu button:hover { background: var(--bs-tertiary-bg); }
-
-/* Tin da thu hoi voi moi nguoi */
-.ft-dm-recalled {
-  background: transparent !important;
-  color: var(--bs-secondary-color) !important;
-  border: 1px dashed var(--bs-border-color-translucent);
-  font-style: italic;
-  font-size: 0.85rem;
-}
-
-/* Bang tin da ghim tren dau hoi thoai */
-.ft-dm-pinned {
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--bs-border-color-translucent);
-  background: var(--bs-tertiary-bg);
-  font-size: 0.8rem;
-}
-.ft-dm-pinned-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  color: var(--bs-secondary-color);
-}
-
-/* ============================================================
-   PHASE 5 — TIN NHAN RIENG: hang hoi thoai, bong tin, cong cu
-   ============================================================ */
-.ft-dm-conv:focus-visible {
-  outline: var(--ft-focus-width) solid var(--ft-focus-color);
-  outline-offset: -3px;
-}
-
-/* Hoi thoai chua doc: ten dam + vach accent ben trai (khong chi dua vao mau so dem) */
-.ft-dm-conv.is-unread {
-  box-shadow: inset 3px 0 0 var(--ft-accent);
-}
-
-.ft-dm-conv-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-}
-
-.ft-dm-conv-flag {
-  display: inline-flex;
-  color: var(--ft-ink-2);
-}
-
-.ft-dm-conv-more {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-}
-
-.ft-dm-tools button {
-  display: inline-grid;
-  place-items: center;
-}
 
 .ft-dm-menu button {
   display: flex;
   align-items: center;
-  gap: 8px;
-}
-
-.ft-dm-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-height: 36px;
-  padding: 0 6px 0 0;
+  gap: var(--ft-space-2);
+  min-height: 40px;
+  padding: 0 10px;
   border: 0;
-  background: none;
-  color: var(--ft-accent-text);
-  font-weight: var(--ft-fw-semibold, 600);
-}
-
-.ft-dm-back:focus-visible {
-  outline: var(--ft-focus-width) solid var(--ft-focus-color);
-  outline-offset: 2px;
   border-radius: var(--ft-r-md);
+  background: none;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-/* Gio gui ngay duoi bong (truoc day chi o tooltip, man hinh cam ung khong xem duoc) */
-.ft-dm-time {
-  display: block;
-  margin-top: 2px;
-  color: var(--ft-ink-2);
-  font-size: 0.66rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.ft-dm-row.mine .ft-dm-time {
-  text-align: right;
-}
-
-.ft-dm-quote {
-  display: inline-flex;
-  align-items: center;
-}
+.ft-dm-menu button:hover { background: var(--ft-surface-2); }
 
 @media (max-width: 575.98px) {
   .ft-dm-back-label {
@@ -293,20 +603,18 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
     white-space: nowrap;
   }
-}
 
-/* ---------- Phase 6 (F-59): chieu cao khung chat theo vung nhin THAT ----------
-   70vh co dinh khong doi khi ban phim ao bat len (o nhap bi che). dvh co ban du phong vh;
-   index.html dat interactive-widget=resizes-content de Chromium thu nho vung nhin khi ban phim mo. */
-.ft-dm-chat {
-  height: 70vh;
-  height: min(70dvh, 760px);
-}
+  .ft-dm-back {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
+    padding: 0;
+  }
 
-@media (max-width: 575.98px) {
   .ft-dm-chat {
     height: calc(100vh - var(--ft-navbar-h, 54px) - 16px);
     height: calc(100dvh - var(--ft-navbar-h, 54px) - 16px);
@@ -315,5 +623,57 @@
 
   .ft-dm-input {
     padding-bottom: max(8px, env(safe-area-inset-bottom));
+  }
+
+  .ft-dm-input .form-control,
+  .ft-dm-input .ft-gif-open-btn,
+  .ft-chat-form .form-control,
+  .ft-chat-form .ft-gif-open-btn,
+  .ft-dm-send {
+    min-height: 44px;
+  }
+
+  .ft-dm-conv-more {
+    width: 40px;
+    height: 40px;
+  }
+
+  /*
+   * Bong duoc het be ngang; cong cu xuong cung hang voi gio gui thay vi chiem ~90px canh bong.
+   * display: contents bo khung .ft-dm-bubble-wrap ra khoi bo cuc -> bong va cong cu thanh o cua luoi nay.
+   */
+  .ft-dm-msg {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    column-gap: var(--ft-space-2);
+    max-width: 90%;
+  }
+
+  .ft-dm-row.mine .ft-dm-msg {
+    justify-content: end;
+    justify-items: end;
+  }
+
+  .ft-dm-bubble-wrap {
+    display: contents;
+  }
+
+  .ft-dm-quote { grid-area: 1 / 1 / 2 / 3; }
+  .ft-dm-bubble { grid-area: 2 / 1 / 3 / 3; }
+  .ft-dm-time { grid-area: 3 / 1; margin-top: 0; }
+  .ft-dm-tools { grid-area: 3 / 2; }
+  .ft-dm-reacts { grid-area: 4 / 1 / 5 / 3; }
+
+  /* Tin cua minh: gio sat mep phai, cong cu ben trai no */
+  .ft-dm-row.mine .ft-dm-time { grid-column: 2; }
+  .ft-dm-row.mine .ft-dm-tools { grid-column: 1; }
+
+  .ft-dm-tools button {
+    width: 36px;
+    height: 32px;
   }
 }

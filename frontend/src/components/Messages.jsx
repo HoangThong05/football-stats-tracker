@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
 import { relativeTime } from '../utils'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
 import DmChat from './DmChat'
+import { FeedError, useFeed } from './RoomChat'
 import Loading from './Loading'
 import { confirmDialog } from './ConfirmDialog'
+import { stripMentions } from '../mentions'
 import { usePresence, presenceTag } from '../usePresence'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
@@ -16,15 +18,24 @@ const REFRESH_MS = 10000
 /**
  * Hop thu nhan tin rieng: danh sach hoi thoai + mo mot cuoc chat.
  *
+ * Hai khung (F-56) chi la CSS: ca hai luon nam trong MOT cay. >= 992px dat canh nhau; hep hon thi hien danh sach
+ * HOAC cuoc chat nhu truoc. Vi vay chi co dung mot DmChat, doi be rong cua so khong gan lai / goi lai gi va
+ * khong mat tin dang go. Khong tu mo hoi thoai dau tien: mo = GET /messages/{id} = danh dau DA DOC.
+ * Khi dang mo chat, danh sach khong duoc hoi lai theo chu ky (nhu truoc); rieng dong cua cuoc chat dang mo thi cap nhat
+ * tu chinh tin ma DmChat vua tai (live) nen khong ton them request.
+ *
  * initialUser (tu nut "Nhan tin" o ho so, hoac deep-link ?dm=) -> mo thang hoi thoai do.
  */
 export default function Messages({ token, myName, myAvatar, initialUser, onBack, onSelectUser }) {
   const { t, lang } = useTranslation()
-  const [list, setList] = useState(null)
+  const feed = useFeed(`${API_BASE}/messages`, token, 'no-store')
+  const { data: list, load } = feed
   const [open, setOpen] = useState(initialUser || null)
   const [composing, setComposing] = useState(false)
   const [friends, setFriends] = useState(null)
   const [menu, setMenu] = useState(null) // { userId, pinned, muted, top, left, up }
+  const [live, setLive] = useState(null) // { userId, last } - tin cuoi cua cuoc chat dang mo
+  const askedFor = useRef(null)
   const presence = usePresence(token, (list || []).map((c) => c.userId))
 
   // Mo che do "chon ban de nhan" -> tai danh sach ban be
@@ -37,14 +48,6 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
       .catch(() => setFriends([]))
   }
 
-  const load = useCallback(() => {
-    if (!token) return
-    fetch(`${API_BASE}/messages`, { headers: authHeaders(token), cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setList(Array.isArray(data) ? data : []))
-      .catch(() => setList([]))
-  }, [token])
-
   useEffect(() => {
     load()
     // Chi hoi lai danh sach khi dang xem danh sach (khong phai dang trong 1 chat)
@@ -54,6 +57,27 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
 
   // Mo thang mot hoi thoai khi initialUser doi (deep-link / bam Nhan tin)
   useEffect(() => { if (initialUser) setOpen(initialUser) }, [initialUser])
+
+  const onLoaded = useCallback((userId, last) => setLive({ userId, last }), [])
+
+  // Vua nhan tin cho nguoi chua co trong danh sach: tai lai danh sach MOT lan de co dong moi
+  useEffect(() => {
+    if (!live || !list || live.userId !== open?.userId || askedFor.current === live.userId) return
+    if (!list.some((c) => c.userId === live.userId)) {
+      askedFor.current = live.userId
+      load()
+    }
+  }, [live, list, open, load])
+
+  // Dong cua cuoc chat dang mo: da doc, va xem truoc la tin moi nhat dang thay ben canh
+  const rows = (list || []).map((c) => {
+    if (c.userId !== open?.userId || c.userId !== live?.userId) return c
+    const { last } = live
+    return last.recalled ? { ...c, unread: 0 } : {
+      ...c, unread: 0, lastContent: last.content, lastHasImage: !!last.imageUrl,
+      lastFromMe: last.mine, lastAt: last.createdAt,
+    }
+  })
 
   // Mo menu ... cua mot hoi thoai (popover noi, canh nut)
   const openMenu = (e, c) => {
@@ -95,16 +119,9 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
       confirmText: t('forum_delete'),
       danger: true,
     })
-    if (ok) convAction(userId, '', 'DELETE', null)
-  }
-
-  if (open) {
-    return (
-      <div className="ft-fade">
-        <DmChat token={token} other={open} myName={myName} myAvatar={myAvatar}
-          onBack={() => { setOpen(null); load() }} onSelectUser={onSelectUser} />
-      </div>
-    )
+    if (!ok) return
+    await convAction(userId, '', 'DELETE', null)
+    if (open?.userId === userId) setOpen(null) // cuoc chat vua xoa dang mo o khung ben canh
   }
 
   // Hang hoi thoai la <li role=button>: Enter/Space mo nhu bam chuot (chi khi focus dung hang, khong phai nut ... ben trong)
@@ -116,102 +133,119 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
     }
   }
 
-  // Chon mot nguoi ban de bat dau nhan tin
-  if (composing) {
-    return (
-      <div className="ft-fade">
-        <button className="btn btn-link ps-0 mb-3" onClick={() => setComposing(false)}>{t('back')}</button>
-        <h3 className="ft-page-title">
-          <Icon name="mail" size={20} />
-          {t('dm_new')}
-        </h3>
-        {friends === null ? (
-          <Loading rows={4} />
-        ) : friends.length === 0 ? (
-          <EmptyState icon="user">{t('dm_no_friends')}</EmptyState>
-        ) : (
-          <div className="ft-card">
-            <ul className="list-group list-group-flush">
-              {friends.map((f) => (
-                <li key={f.userId} className="list-group-item d-flex align-items-center gap-3 px-3 py-2 ft-dm-conv"
-                  role="button" tabIndex={0}
-                  onKeyDown={(e) => rowKey(e, () => { setComposing(false); setOpen({ userId: f.userId, name: f.name, avatarUrl: f.avatarUrl }) })}
-                  onClick={() => { setComposing(false); setOpen({ userId: f.userId, name: f.name, avatarUrl: f.avatarUrl }) }}>
-                  <Avatar name={f.name} src={f.avatarUrl} size={40} />
-                  <span className="fw-medium text-truncate">{f.name}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    )
+  const pick = (u) => {
+    setComposing(false)
+    setOpen({ userId: u.userId, name: u.name, avatarUrl: u.avatarUrl })
   }
 
+  // Chon mot nguoi ban de bat dau nhan tin
+  const friendPicker = () => (
+    friends === null ? (
+      <Loading rows={4} />
+    ) : friends.length === 0 ? (
+      <EmptyState icon="user">{t('dm_no_friends')}</EmptyState>
+    ) : (
+      <div className="ft-card ft-dm-list-card">
+        <ul className="list-group list-group-flush">
+          {friends.map((f) => (
+            <li key={f.userId} className="list-group-item ft-dm-conv" role="button" tabIndex={0}
+              onKeyDown={(e) => rowKey(e, () => pick(f))} onClick={() => pick(f)}>
+              <Avatar name={f.name} src={f.avatarUrl} size={40} />
+              <span className="fw-medium ft-dm-conv-text">{f.name}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )
+  )
+
   return (
-    <div className="ft-fade">
-      <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
-      <div className="d-flex align-items-center justify-content-between mb-3">
-        <h3 className="ft-page-title mb-0">
-          <Icon name="mail" size={20} />
-          {t('dm_title')}
-        </h3>
-        <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={openCompose}>
-          <Icon name="edit" size={15} />
-          {t('dm_new')}
-        </button>
+    <div className={`ft-fade ft-dm-page${open ? ' is-open' : ''}`}>
+      <div className="ft-dm-top">
+        <button className="btn btn-link ps-0 mb-3" onClick={composing ? () => setComposing(false) : onBack}>{t('back')}</button>
+        <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
+          <h3 className="ft-page-title mb-0">
+            <Icon name="mail" size={20} />
+            {composing ? t('dm_new') : t('dm_title')}
+          </h3>
+          {!composing && (
+            <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={openCompose}>
+              <Icon name="edit" size={15} />
+              {t('dm_new')}
+            </button>
+          )}
+        </div>
       </div>
 
-      {list === null ? (
-        <Loading rows={4} />
-      ) : list.length === 0 ? (
-        <EmptyState icon="mail">{t('dm_inbox_empty')}</EmptyState>
-      ) : (
-        <div className="ft-card">
-          <ul className="list-group list-group-flush">
-            {list.map((c) => (
-              <li key={c.userId}
-                className={`list-group-item d-flex align-items-center gap-3 px-3 py-2 ft-dm-conv${c.unread > 0 ? ' is-unread' : ''}`}
-                role="button" tabIndex={0}
-                onKeyDown={(e) => rowKey(e, () => setOpen({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl }))}
-                onClick={() => setOpen({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl })}>
-                <Avatar name={c.name} src={c.avatarUrl} size={44} presence={presenceTag(presence, c.userId)} />
-                <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                  <div className="d-flex align-items-center justify-content-between gap-2">
-                    <span className="fw-semibold text-truncate ft-dm-conv-name">
-                      {c.pinned && (
-                        <span className="ft-dm-conv-flag" title={t('dm_conv_pinned')}>
-                          <Icon name="pin" size={13} title={t('dm_conv_pinned')} />
-                        </span>
-                      )}
-                      {c.name}<BadgeFlair code={c.featuredBadge} />
-                      {c.muted && (
-                        <span className="ft-dm-conv-flag ms-1" title={t('dm_conv_muted')}>
-                          <Icon name="bell-off" size={13} title={t('dm_conv_muted')} />
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-secondary flex-shrink-0" style={{ fontSize: '0.72rem' }}>
-                      {relativeTime(c.lastAt, t, lang)}
-                    </span>
-                  </div>
-                  <div className={`text-truncate small ${c.unread > 0 ? 'fw-semibold' : 'text-secondary'}`}>
-                    {c.lastFromMe ? `${t('dm_you_prefix')} ` : ''}
-                    {c.lastHasImage && !c.lastContent ? t('dm_sent_image') : c.lastContent}
-                  </div>
-                </div>
-                {c.unread > 0 && (
-                  <span className="ft-dm-unread" aria-label={t('dm_unread_count').replace('{n}', c.unread)}>{c.unread}</span>
-                )}
-                <button type="button" className="ft-dm-conv-more flex-shrink-0"
-                  title={t('dm_more')} aria-label={t('dm_more')} aria-haspopup="menu" onClick={(e) => openMenu(e, c)}>
-                  <Icon name="more" size={18} />
-                </button>
-              </li>
-            ))}
-          </ul>
+      <div className="ft-dm-panes">
+        <div className="ft-dm-list">
+          {!composing && list && feed.error && <p className="ft-chat-notice" role="status">{t('dm_list_stale')}</p>}
+          {composing ? friendPicker() : list === null ? (
+            feed.error ? <FeedError feed={feed} /> : <Loading rows={4} />
+          ) : list.length === 0 ? (
+            <EmptyState icon="mail">{t('dm_inbox_empty')}</EmptyState>
+          ) : (
+            <div className="ft-card ft-dm-list-card">
+              <ul className="list-group list-group-flush">
+                {rows.map((c) => {
+                  const active = c.userId === open?.userId
+                  return (
+                    <li key={c.userId}
+                      className={`list-group-item ft-dm-conv${c.unread > 0 ? ' is-unread' : ''}${active ? ' is-active' : ''}`}
+                      role="button" tabIndex={0} aria-current={active ? 'true' : undefined}
+                      onKeyDown={(e) => rowKey(e, () => pick(c))}
+                      onClick={() => pick(c)}>
+                      <Avatar name={c.name} src={c.avatarUrl} size={40} presence={presenceTag(presence, c.userId)} />
+                      <div className="ft-dm-conv-body">
+                        <div className="ft-dm-conv-line">
+                          <span className="ft-dm-conv-name">
+                            {c.pinned && (
+                              <span className="ft-dm-conv-flag" title={t('dm_conv_pinned')}>
+                                <Icon name="pin" size={13} title={t('dm_conv_pinned')} />
+                              </span>
+                            )}
+                            <span className="ft-dm-conv-text">{c.name}</span>
+                            <BadgeFlair code={c.featuredBadge} />
+                            {c.muted && (
+                              <span className="ft-dm-conv-flag" title={t('dm_conv_muted')}>
+                                <Icon name="bell-off" size={13} title={t('dm_conv_muted')} />
+                              </span>
+                            )}
+                          </span>
+                          {c.unread > 0 && (
+                            <span className="ft-dm-unread" aria-label={t('dm_unread_count').replace('{n}', c.unread)}>{c.unread}</span>
+                          )}
+                        </div>
+                        <div className="ft-dm-conv-line">
+                          <span className="ft-dm-conv-preview">
+                            {c.lastFromMe ? `${t('dm_you_prefix')} ` : ''}
+                            {c.lastHasImage && !c.lastContent ? t('dm_sent_image') : stripMentions(c.lastContent)}
+                          </span>
+                          <time className="ft-dm-when" dateTime={c.lastAt}>{relativeTime(c.lastAt, t, lang)}</time>
+                        </div>
+                      </div>
+                      <button type="button" className="ft-dm-conv-more"
+                        title={t('dm_more')} aria-label={t('dm_more')} aria-haspopup="menu" onClick={(e) => openMenu(e, c)}>
+                        <Icon name="more" size={18} />
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="ft-dm-main">
+          {open ? (
+            /* key: doi nguoi = cuoc chat moi hoan toan. Tin dang go, tra loi va cau tra loi ve muon cua nguoi truoc khong dinh sang */
+            <DmChat key={open.userId} token={token} other={open} myName={myName} myAvatar={myAvatar} onLoaded={onLoaded}
+              onBack={() => { setOpen(null); load() }} onSelectUser={onSelectUser} />
+          ) : (
+            <EmptyState icon="mail">{t('dm_pick')}</EmptyState>
+          )}
+        </div>
+      </div>
 
       {menu && (
         <>

@@ -399,8 +399,8 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
             </div>
           )}
 
-          <RoomChat token={token} leagueId={selected.id} myUserId={myUserId}
-            onSelectUser={onSelectUser} />
+          <RoomChat key={selected.id} token={token} leagueId={selected.id} roomName={selected.name}
+            myUserId={myUserId} onSelectUser={onSelectUser} />
 
           {picks.length > 0 && (
             <div className="mt-4">
