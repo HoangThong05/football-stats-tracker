@@ -1,13 +1,21 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from '../i18n'
-import { getLoadedPhotoMap, isPhotoFailed, loadPhotoMap, markPhotoFailed, resolvePhoto } from '../playerPhotos'
+import {
+  getFailedCount,
+  getLoadedPhotoMap,
+  isPhotoFailed,
+  loadPhotoMap,
+  markPhotoFailed,
+  resolvePhoto,
+  subscribePhotoFailed,
+} from '../playerPhotos'
 
 /*
  * Avatar cau thu (Phase 3 -> Phase 7: co anh that).
  *
- * Chi dung anh Wikimedia Commons da xac minh danh tinh (public/player-photos.json, khoa = id football-data + doi
- * chieu ten), khong co -> chu cai dau. KHONG dung `photoUrl` cua backend (P-07c): backend ghep anh API-Football
- * theo ten -> ho, khong du bang chung danh tinh.
+ * Chi dung anh da xac minh danh tinh trong public/player-photos.json (khoa = id football-data + doi chieu ten):
+ * Wikimedia Commons, TheSportsDB, UEFA, OneFootball, Bundesliga, EA SPORTS FC, Premier League; nguon loi -> nguon tiep theo -> chu cai dau. KHONG dung `photoUrl` cua
+ * backend (P-07c): backend ghep anh API-Football theo ten -> ho, khong du bang chung danh tinh.
  * Chu cai luon nam duoi anh: dang tai / anh loi / khong co anh deu giu nguyen o co dinh -> khong xo lech hang,
  * khong bao gio hien icon anh vo. Anh loi duoc nho trong phien (khong tai lai, khong vong lap).
  * Ten cau thu luon dung ngay canh -> avatar la trang tri (aria-hidden, alt rong), khong doc lap lai.
@@ -39,14 +47,16 @@ export function usePlayerPhotoMap() {
 
 export default function PlayerAvatar({ name, playerId, size = 34, className = '' }) {
   const map = usePlayerPhotoMap()
-  const src = resolvePhoto(map, playerId, name)?.src
-  const [loadState, setLoadState] = useState({ src: null, status: 'idle' })
-  const mine = loadState.src === src ? loadState.status : 'idle'
-  const showImg = !!src && mine !== 'failed' && !isPhotoFailed(src)
+  // nguon theo thu tu uu tien; nguon da loi (trong phien hoac o avatar nay) bi bo qua -> thu nguon tiep theo
+  const sources = resolvePhoto(map, playerId, name)?.sources || []
+  const [failedHere, setFailedHere] = useState([])
+  const [loadedSrc, setLoadedSrc] = useState(null)
+  const src = sources.map((s) => s.src).find((s) => !failedHere.includes(s) && !isPhotoFailed(s))
+  const showImg = !!src
 
   return (
     <span
-      className={`ft-pavatar${showImg && mine === 'loaded' ? ' has-photo' : ''}${className ? ` ${className}` : ''}`}
+      className={`ft-pavatar${showImg && loadedSrc === src ? ' has-photo' : ''}${className ? ` ${className}` : ''}`}
       style={{ '--ft-avatar-size': `${size}px` }}
       data-player-id={playerId ?? undefined}
       aria-hidden="true"
@@ -54,6 +64,7 @@ export default function PlayerAvatar({ name, playerId, size = 34, className = ''
       <span className="ft-pavatar-initials">{initialsOf(name)}</span>
       {showImg && (
         <img
+          key={src}
           className="ft-pavatar-img"
           src={src}
           alt=""
@@ -61,10 +72,10 @@ export default function PlayerAvatar({ name, playerId, size = 34, className = ''
           height={size}
           loading="lazy"
           decoding="async"
-          onLoad={() => setLoadState({ src, status: 'loaded' })}
+          onLoad={() => setLoadedSrc(src)}
           onError={() => {
             markPhotoFailed(src)
-            setLoadState({ src, status: 'failed' })
+            setFailedHere((f) => [...f, src])
           }}
         />
       )}
@@ -73,19 +84,20 @@ export default function PlayerAvatar({ name, playerId, size = 34, className = ''
 }
 
 /**
- * Ghi cong anh (giay phep CC BY / CC BY-SA yeu cau ten tac gia + giay phep + nguon) cho cac cau thu dang hien
- * tren man hinh co anh Commons. Khong co anh nao -> khong render.
+ * Ghi cong anh (Commons: tac gia + giay phep + file; nguon khac: ten nguon + link) cho cac cau thu dang hien
+ * tren man hinh co anh (dung nguon dang hien: nguon dau tien chua loi). Khong co anh nao -> khong render.
  * @param players [{ id, name }]
  */
 export function PhotoCredits({ players }) {
   const { t } = useTranslation()
   const map = usePlayerPhotoMap()
+  useSyncExternalStore(subscribePhotoFailed, getFailedCount)
   const seen = new Set()
   const items = []
   for (const p of players || []) {
     if (seen.has(p.id)) continue
     seen.add(p.id)
-    const photo = resolvePhoto(map, p.id, p.name)
+    const photo = resolvePhoto(map, p.id, p.name)?.sources.find((s) => !isPhotoFailed(s.src))
     if (photo) items.push({ ...photo, id: p.id, name: p.name })
   }
   if (items.length === 0) return null
@@ -100,16 +112,24 @@ export function PhotoCredits({ players }) {
           <li key={it.id}>
             <span className="fw-semibold">{it.name}</span>
             {' — '}
-            <a href={it.fileUrl} target="_blank" rel="noreferrer">
-              {t('photo_credits_photo')}
-            </a>
-            {`: ${it.author} · `}
-            {it.licenceUrl ? (
-              <a href={it.licenceUrl} target="_blank" rel="noreferrer license">
-                {it.licence}
+            {it.kind === 'provider' ? (
+              <a href={it.pageUrl} target="_blank" rel="noreferrer">
+                {t('photo_credits_photo')}: {it.provider}
               </a>
             ) : (
-              it.licence
+              <>
+                <a href={it.fileUrl} target="_blank" rel="noreferrer">
+                  {t('photo_credits_photo')}
+                </a>
+                {`: ${it.author} · `}
+                {it.licenceUrl ? (
+                  <a href={it.licenceUrl} target="_blank" rel="noreferrer license">
+                    {it.licence}
+                  </a>
+                ) : (
+                  it.licence
+                )}
+              </>
             )}
           </li>
         ))}

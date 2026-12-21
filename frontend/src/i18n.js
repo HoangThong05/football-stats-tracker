@@ -474,7 +474,7 @@ export const translations = {
     team_squad_unavailable:
       'Dữ liệu cầu thủ tạm thời không khả dụng. Nguồn cung cấp dữ liệu cầu thủ đang gián đoạn — các phần khác của trang vẫn hoạt động bình thường.',
     team_player_age_suffix: 'tuổi',
-    photo_credits_title: 'Ảnh cầu thủ: Wikimedia Commons — tác giả và giấy phép',
+    photo_credits_title: 'Ảnh cầu thủ: nguồn, tác giả và giấy phép',
     photo_credits_photo: 'Ảnh',
 
     statue_loading: 'Đang tải mô hình 3D...',
@@ -1155,7 +1155,7 @@ export const translations = {
     team_squad_unavailable:
       'Player data is temporarily unavailable. The player data provider is down — the rest of the page still works normally.',
     team_player_age_suffix: 'years old',
-    photo_credits_title: 'Player photos: Wikimedia Commons — authors and licences',
+    photo_credits_title: 'Player photos: sources, authors and licences',
     photo_credits_photo: 'Photo',
 
     statue_loading: 'Loading 3D model...',

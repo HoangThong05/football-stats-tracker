@@ -36,6 +36,7 @@
 
 .ft-pavatar.has-photo .ft-pavatar-img {
   opacity: 1;
+  background: var(--ft-surface-2); /* anh PNG nen trong suot: khong lo chu cai phia sau */
 }
 
 /* ---------- Vua pha luoi ---------- */

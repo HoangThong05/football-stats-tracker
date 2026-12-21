@@ -2,9 +2,28 @@
 /*
  * Phase 7 - Player photo map generator (run manually, NOT part of the app bundle or build).
  *
- *   FOOTBALL_DATA_API_KEY=... node scripts/build-player-photos.mjs            # fetch + resolve + write
- *   node scripts/build-player-photos.mjs --input-dir <dir>                    # reuse saved fd-*.json / sc-*.json
- *   ... --incremental   keep the previous verified entries (same player id + same name) and resolve only the rest
+ * SAFE BY DEFAULT: every run keeps ALL verified entries already in public/player-photos.json and resolves only the
+ * players without a photo. A player missing from the current squads (transfer out, partial provider answer) is kept too.
+ *
+ *   FOOTBALL_DATA_API_KEY=... node scripts/build-player-photos.mjs --refresh-squads   # new squads (12 requests) + resolve
+ *   node scripts/build-player-photos.mjs                    # squads from the cache folder (fetched when absent)
+ *   node scripts/build-player-photos.mjs --cache-only       # offline: rebuild from the cache, no request at all
+ *   options: --wikimedia-cache-only   no new Wikidata/Wikipedia/Commons request
+ *            --tsdb-bulk [--tsdb-bulk-minutes N], --tsdb-minutes N   TheSportsDB squad lists / player search
+ *            --cache-dir <dir> (alias --input-dir)   default: PLAYER_PHOTO_CACHE or <repo>/../player-photo-cache
+ *            --providers [--provider-minutes N]   UEFA, OneFootball, Bundesliga, EA SPORTS FC, Premier League (player-photo-providers.mjs):
+ *                        players without a photo + alternative sources; answers already cached are always used
+ *            --refresh-providers   download the provider lists again (new season / transfer window)
+ *            --onefootball-alternates   also read the OneFootball page of players who already have a photo
+ *            --fetch-pixels   download the pictures not measured yet; then: python scripts/measure-player-photos.py <cache>
+ *                        and run this script again with --cache-only: the clearest portrait of each player goes first
+ *            --report <file>, --out <file>
+ *            --prune     drop entries of players who are in none of the current squads
+ *            --rebuild   DESTRUCTIVE: ignore the existing map and regenerate everything (old map is backed up in the
+ *                        cache folder first). Never needed for a normal season / transfer-window update.
+ *            --allow-loss   let a run write a map that has fewer players than the current one
+ * The cache folder lives OUTSIDE the repository (never commit it); every answer is saved at once, so an interrupted run
+ * resumes where it stopped. The map and the cache are written to a temporary file and renamed (never half-written).
  *
  * Source chain (identity first, coverage second):
  *   1. football-data.org (the app's own provider): every player of the six competitions with its stable
@@ -21,19 +40,23 @@
  *      For b/c the file must also be named after the player and not look like a group/team picture, and one file may
  *      not be used for two different people. The Commons API returns the thumbnail URL and the author/licence used
  *      for attribution. Only free licences (CC0 / CC BY / CC BY-SA / public domain) are kept.
- *   4. The output is validated (URL shape, author/licence present, no secret-like strings) before it is written.
+ *   4. TheSportsDB (free key), then the providers of player-photo-providers.mjs, with the same identity rule. Usage terms
+ *      of these portraits are not verified (UI_BACKLOG P-07h); they are credited with a link to the provider.
+ *   5. The output is validated (URL shape, author/licence present, no secret-like strings, no lost player) before it is
+ *      written.
  *
- * Output: public/player-photos.json  { v, generated, size, players: { [footballDataId]: [thumbPath, authorIdx, licenceIdx, nameKey] },
- *         authors: [...], licences: [...] }. Thumbnails are hotlinked from Wikimedia (no images stored here).
+ * Output (v2): public/player-photos.json  { v, generated, size, players: { [footballDataId]: [nameKey, source1, source2, ...] },
+ *         authors: [...], licences: [...] }; source = [thumbPath, authorIdx, licenceIdx] (Wikimedia), "t:..." (TheSportsDB),
+ *         "u:" UEFA, "f:" OneFootball, "b:" Bundesliga, "e:" EA SPORTS FC, "p:" Premier League. Hotlinked: no images stored here.
  * Keys are football-data player ids -> a transfer keeps the photo; a new player needs one re-run (each season/window).
  */
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { nameKey, normName } from '../src/playerPhotos.js'
+import { nameKey, normName, resolvePhoto } from '../src/playerPhotos.js'
+import { fetchPixels, providerUrl, qualityOrder, resolveProviders } from './player-photo-providers.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-const OUT = path.resolve(HERE, '../public/player-photos.json')
 const COMPETITIONS = ['PL', 'PD', 'BL1', 'SA', 'FL1', 'CL']
 const THUMB = 120 // px - shown at 34-72 CSS px; one cached file per player across screens
 const UA = 'FootballStatsTracker-PhotoMap/1.0 (personal non-commercial project)'
@@ -43,34 +66,64 @@ const THUMB_RE = /^https:\/\/(thumb|upload)\.wikimedia\.org\/wikipedia\/commons\
 const BASES = { thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/', original: 'https://upload.wikimedia.org/wikipedia/commons/' }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null }
-const inputDir = arg('--input-dir')
+const flag = (k) => process.argv.includes(k)
+const APP_MAP = path.join(HERE, '../public/player-photos.json')
+const OUT = path.resolve(arg('--out') || APP_MAP)
+const BASE = fs.existsSync(OUT) ? OUT : APP_MAP // the map whose verified entries are preserved (a new --out file starts from the app's map)
+// persistent cache outside the repository (HERE = <repo>/frontend/scripts)
+const inputDir = path.resolve(arg('--cache-dir') || arg('--input-dir') || process.env.PLAYER_PHOTO_CACHE || path.join(HERE, '../../../player-photo-cache'))
+fs.mkdirSync(inputDir, { recursive: true })
+/** write to a temporary file in the same folder, then rename: an interrupted run never leaves a truncated file */
+function writeAtomic(file, text) {
+  const tmp = `${file}.${process.pid}.tmp`
+  fs.writeFileSync(tmp, text)
+  for (let attempt = 0; ; attempt++) {
+    try { fs.renameSync(tmp, file); return } catch (e) {
+      // Windows: an antivirus / indexer may hold the target for a moment
+      if (attempt >= 20 || !['EPERM', 'EBUSY', 'EACCES'].includes(e.code)) throw e
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100)
+    }
+  }
+}
 const reportFile = arg('--report')
-const incremental = process.argv.includes('--incremental')
+const rebuild = flag('--rebuild')
+if (rebuild && flag('--incremental')) { console.error('--rebuild and --incremental are contradictory'); process.exit(1) }
+const incremental = !rebuild // default; the old --incremental flag is still accepted
+const prune = flag('--prune')
+const refreshSquads = flag('--refresh-squads')
 // --cache-only: no NEW discovery requests (Wikipedia / Commons depicts); finish from cached discovery results
 const cacheOnly = process.argv.includes('--cache-only')
-const cacheFile = inputDir ? path.join(inputDir, 'resolve-cache.json') : null
-const cache = cacheFile && fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : { wd: {}, commons: {} }
+// --wikimedia-cache-only: Wikimedia/Wikidata/Wikipedia stages from cache only (no re-scan); other providers still run
+const wmCacheOnly = cacheOnly || process.argv.includes('--wikimedia-cache-only')
+const cacheFile = path.join(inputDir, 'resolve-cache.json')
+const cache = fs.existsSync(cacheFile) ? JSON.parse(fs.readFileSync(cacheFile, 'utf8')) : { wd: {}, commons: {} }
 cache.pi ??= {}
 cache.dep ??= {}
-const saveCache = () => cacheFile && fs.writeFileSync(cacheFile, JSON.stringify(cache))
+cache.tsdb ??= {}
+cache.tsdbImg ??= {}
+cache.tsdbRaw ??= {}
+cache.tsdbSquad ??= {}
+const saveCache = () => writeAtomic(cacheFile, JSON.stringify(cache))
 
 /* ---------- 1. football-data players ---------- */
 async function fdGet(p) {
   const key = process.env.FOOTBALL_DATA_API_KEY
-  if (!key) throw new Error('FOOTBALL_DATA_API_KEY is not set (or use --input-dir)')
+  if (!key) throw new Error('FOOTBALL_DATA_API_KEY is not set (needed when squads are not cached or with --refresh-squads)')
   const res = await fetch(`https://api.football-data.org/v4${p}`, { headers: { 'X-Auth-Token': key } })
   if (!res.ok) throw new Error(`football-data ${p} -> HTTP ${res.status}`)
   return res.json()
 }
 async function loadCompetition(code, first) {
-  if (inputDir) {
-    const read = (f) => JSON.parse(fs.readFileSync(path.join(inputDir, f), 'utf8'))
-    return { teams: read(`fd-${code}.json`), scorers: read(`sc-${code}.json`) }
+  const tf = path.join(inputDir, `fd-${code}.json`)
+  const sf = path.join(inputDir, `sc-${code}.json`)
+  if (cacheOnly || (!refreshSquads && fs.existsSync(tf) && fs.existsSync(sf))) {
+    return { teams: JSON.parse(fs.readFileSync(tf, 'utf8')), scorers: JSON.parse(fs.readFileSync(sf, 'utf8')) }
   }
   if (!first) await wait(7000)
   const teams = await fdGet(`/competitions/${code}/teams`)
   await wait(7000)
   const scorers = await fdGet(`/competitions/${code}/scorers`)
+  writeAtomic(tf, JSON.stringify(teams)); writeAtomic(sf, JSON.stringify(scorers))
   return { teams, scorers }
 }
 
@@ -86,13 +139,15 @@ const NAT_ALIAS = {
   'china pr': 'people s republic of china', 'republic of ireland': 'ireland', curacao: 'curacao',
   'dr congo': 'democratic republic of the congo', gambia: 'the gambia', 'korea south': 'south korea',
 }
+// other spellings of the SAME country used by the portrait providers
+const NAT_SPELLING = { czechia: 'czech republic', 'cote d ivoire': 'ivory coast', holland: 'netherlands', 'congo kinshasa': 'dr congo', 'rep of guinea': 'guinea' }
 function natCompatible(fdNat, cits) {
   if (!fdNat || cits.length === 0) return false
   const n = normName(fdNat)
   const want = new Set([n, NAT_ALIAS[n]].filter(Boolean))
   return cits.some((c) => {
     const cn = normName(c).replace(/^kingdom of (the )?/, '')
-    return want.has(cn) || (want.has('ireland') && cn === 'republic of ireland')
+    return want.has(cn) || want.has(NAT_SPELLING[cn]) || (want.has('ireland') && cn === 'republic of ireland')
   })
 }
 
@@ -248,7 +303,7 @@ async function sitelinks(qs) {
   for (let i = 0; i < qs.length; i += 250) {
     const chunk = qs.slice(i, i + 250)
     const key = `sl:${chunk.join(',')}`
-    if (!cache.wd[key] && cacheOnly) continue
+    if (!cache.wd[key] && wmCacheOnly) continue
     if (!cache.wd[key]) {
       const rows = await sparql(`SELECT ?p ?a WHERE { VALUES ?p { ${chunk.map((q) => `wd:${q}`).join(' ')} } ?a schema:about ?p ; schema:isPartOf ?w . FILTER(CONTAINS(STR(?w), ".wikipedia.org")) }`)
       cache.wd[key] = rows.map((b) => [b.p.value.split('/').pop(), b.a.value]); saveCache(); await wait(1000)
@@ -264,7 +319,7 @@ async function sitelinks(qs) {
 
 /** Free lead image (PageImages `page_image_free`: only freely licensed files are eligible) of each article. */
 async function leadImages(host, titles) {
-  const need = cacheOnly ? [] : titles.filter((t) => !(`${host}|${t}` in cache.pi))
+  const need = wmCacheOnly ? [] : titles.filter((t) => !(`${host}|${t}` in cache.pi))
   for (let i = 0; i < need.length; i += 50) {
     const chunk = need.slice(i, i + 50)
     const j = await politeGet(`https://${host}/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'pageprops', ppprop: 'page_image_free', redirects: '1', titles: chunk.join('|') })}`)
@@ -280,7 +335,7 @@ async function leadImages(host, titles) {
 /** Commons files whose structured data says they depict this item and NOBODY else (single P180 value). */
 async function depictsOnly(q) {
   if (q in cache.dep) return cache.dep[q]
-  if (cacheOnly) return []
+  if (wmCacheOnly) return []
   const s = await politeGet(`https://commons.wikimedia.org/w/api.php?${new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', list: 'search', srnamespace: '6', srlimit: '10', srsearch: `haswbstatement:P180=${q} filetype:bitmap` })}`)
   const hits = s.query?.search || []
   let files = []
@@ -311,9 +366,92 @@ export function fileNamedAfter(file, names, fdName) {
 }
 const fileOfPath = (p) => decodeURIComponent(p.replace(/^o:/, '').split('/')[2] || '').replace(/_/g, ' ')
 
+/* ---------- 5. TheSportsDB (official JSON API, public free key) for players still without a Wikimedia photo ---------- */
+// Free key: player search only (team lists are capped at 10 players) and a low rate limit -> one request every
+// TSDB_GAP ms, every response cached (resumable), images verified by download before they are counted.
+const TSDB_API = 'https://www.thesportsdb.com/api/v1/json/123'
+const TSDB_GAP = 5000
+const TSDB_IMG = /^https:\/\/r2\.thesportsdb\.com\/images\/media\/player\/(thumb|cutout)\/([a-z0-9]+\.(?:jpe?g|png))$/i
+export const TSDB_BASE = 'https://r2.thesportsdb.com/images/media/player/'
+async function tsdbSearch(query) {
+  if (query in cache.tsdb) return cache.tsdb[query]
+  if (cacheOnly) return null
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let res
+    try { res = await fetch(`${TSDB_API}/searchplayers.php?p=${encodeURIComponent(query.replace(/ /g, '_'))}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) }) } catch { await wait(15000); continue }
+    const text = await res.text()
+    if (res.ok && text.trimStart().startsWith('{')) {
+      const players = (JSON.parse(text).player || []).filter((x) => x.strSport === 'Soccer' && x.strGender !== 'Female').map(mapTsdbPlayer)
+      cache.tsdb[query] = players; saveCache(); await wait(TSDB_GAP)
+      return players
+    }
+    await wait(60000 * (attempt + 1)) // 429 / HTML rate-limit page
+  }
+  return null
+}
+const mapTsdbPlayer = (x) => ({
+  id: x.idPlayer, name: x.strPlayer, alt: x.strPlayerAlternate || null, dob: x.dateBorn, nat: x.strNationality, team: x.strTeam,
+  img: [x.strThumb, x.strCutout].find((u) => TSDB_IMG.test(u || '')) || null,
+})
+/** cached GET on the TheSportsDB API (same pacing / 429 handling as the player search) */
+async function tsdbGet(pathQuery) {
+  if (pathQuery in cache.tsdbRaw) return cache.tsdbRaw[pathQuery]
+  if (cacheOnly) return null
+  for (let attempt = 0; attempt < 4; attempt++) {
+    let res
+    try { res = await fetch(`${TSDB_API}/${pathQuery}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30000) }) } catch { await wait(15000); continue }
+    const text = await res.text()
+    if (res.ok && text.trimStart().startsWith('{')) { cache.tsdbRaw[pathQuery] = JSON.parse(text); saveCache(); await wait(TSDB_GAP); return cache.tsdbRaw[pathQuery] }
+    await wait(60000 * (attempt + 1))
+  }
+  return null
+}
+const TSDB_LEAGUES = { PL: 'English Premier League', PD: 'Spanish La Liga', BL1: 'German Bundesliga', SA: 'Italian Serie A', FL1: 'French Ligue 1' }
+const CLUB_STOP = new Set(['fc', 'cf', 'ac', 'as', 'sc', 'ss', 'us', 'afc', 'ssc', 'acf', 'club', 'de', 'calcio', 'football', 'futbol', 'sad', 'cd', 'rc', 'rcd', 'ud', 'sd', 'ca', 'vfb', 'vfl', 'tsg', 'sv', 'fk', 'sk', 'bk', 'if', 'ogc', 'osc', 'losc', '1899', '1846', '1909', '1907', '1901', '1913', '1905', '1904', '04', '05', '29', 'hotspur', 'and', 'albion', 'wanderers', 'olympique', 'stade', 'racing'])
+const clubSig = (s) => normName(s).split(' ').filter((t) => t.length > 1 && !CLUB_STOP.has(t))
+/** football-data club -> TheSportsDB team id (name tokens, unique); clubs with players lacking a photo first */
+async function tsdbBulkFetch(fdTeams, missing, deadline) {
+  const tsdbTeams = []
+  for (const [code, league] of Object.entries(TSDB_LEAGUES)) {
+    const j = await tsdbGet(`search_all_teams.php?l=${encodeURIComponent(league)}`)
+    for (const t of j?.teams || []) tsdbTeams.push(t)
+  }
+  const want = [...fdTeams.entries()].map(([name, t]) => ({ name, ...t, missing: t.ids.filter((id) => missing.has(id)).length }))
+    .filter((t) => t.missing > 0).sort((a, b) => b.missing - a.missing)
+  const findIn = (list, name) => {
+    const s = clubSig(name).join(' ')
+    const hits = list.filter((t) => [t.strTeam, t.strTeamAlternate, t.strTeamShort].filter(Boolean).flatMap((x) => x.split(',')).some((x) => {
+      const o = clubSig(x).join(' ')
+      return o && s && (o === s || (o.length >= 4 && s.includes(o)) || (s.length >= 4 && o.includes(s)))
+    }))
+    return hits.length === 1 ? hits[0] : null
+  }
+  let n = 0
+  for (const t of want) {
+    if (Date.now() > deadline) { console.log('\nbulk: time limit reached'); break }
+    let team = findIn(tsdbTeams, t.name)
+    if (!team) {
+      const s = await tsdbGet(`searchteams.php?t=${encodeURIComponent(t.name.replace(/ /g, '_'))}`)
+      team = findIn((s?.teams || []).filter((x) => x.strSport === 'Soccer' && x.strGender !== 'Female'), t.name)
+    }
+    if (team) {
+      const key = `team:${team.idTeam}`
+      if (!(key in cache.tsdbSquad)) {
+        const j = await tsdbGet(`lookup_all_players.php?id=${team.idTeam}`)
+        if (j) { cache.tsdbSquad[key] = (j.player || []).filter((x) => x.strSport === 'Soccer' && x.strGender !== 'Female').map(mapTsdbPlayer); saveCache() }
+      }
+    }
+    process.stdout.write(`\rthesportsdb bulk clubs ${++n}/${want.length}`)
+  }
+  console.log('')
+}
+/** stored as "t:<tsdbPlayerId>:<thumb|cutout>/<file>"; rendered as the 100 px "/tiny" variant */
+export const tsdbSrc = (s) => { const m = /^t:(\d+):((?:thumb|cutout)\/[a-z0-9]+\.(?:jpe?g|png))$/i.exec(s); return m ? { id: m[1], url: `${TSDB_BASE}${m[2]}/tiny` } : null }
+
 /* ---------- main ---------- */
 async function main() {
   const players = new Map()
+  const fdTeams = new Map() // club name -> { ids }
   const seasonInfo = {}
   for (const [i, code] of COMPETITIONS.entries()) {
     const { teams, scorers } = await loadCompetition(code, i === 0)
@@ -326,30 +464,49 @@ async function main() {
       if (src === 'scorer') cur.scorer = true
       players.set(p.id, cur)
     }
-    for (const t of teams.teams || []) for (const p of t.squad || []) add(p, t.name, 'squad')
+    for (const t of teams.teams || []) {
+      for (const p of t.squad || []) add(p, t.name, 'squad')
+      const ft = fdTeams.get(t.name) || { ids: [] }
+      fdTeams.set(t.name, { ids: [...new Set([...ft.ids, ...(t.squad || []).map((p) => p.id)])] })
+    }
     for (const s of scorers.scorers || []) add(s.player, s.team?.name, 'scorer')
   }
   console.log(`players: ${players.size} unique`)
 
   // ---- incremental: keep previous verified entries of players still present under the same name ----
-  const prev = incremental && fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : null
+  const prev = incremental && fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : null
   const kept = new Map()
-  if (prev?.v === 1) {
+  const renamed = []
+  const carried = new Map() // verified entries of players who are in none of the current squads (kept unless --prune)
+  if (prev && prev.v !== 1 && prev.v !== 2) throw new Error(`unknown map version ${prev.v}: nothing written`)
+  if (prev?.v === 1 || prev?.v === 2) {
     for (const [id, e] of Object.entries(prev.players)) {
       const p = players.get(Number(id))
-      if (p && e[3] === nameKey(p.name)) kept.set(p.id, { path: e[0], artist: prev.authors[e[1]], licence: prev.licences[e[2]], via: 'kept' })
+      const [key, srcs] = prev.v === 1 ? [e[3], [[e[0], e[1], e[2]]]] : [e[0], e.slice(1)]
+      if (!p) { if (!prune) carried.set(Number(id), { key, srcs: srcs.map((x) => (Array.isArray(x) ? { path: x[0], artist: prev.authors[x[1]], licence: prev.licences[x[2]] } : x)) }); continue }
+      if (key !== nameKey(p.name)) { renamed.push(p.name); continue } // the app would refuse it anyway: resolve again
+      const w = srcs.find((x) => Array.isArray(x))
+      kept.set(p.id, { path: w ? w[0] : null, artist: w ? prev.authors[w[1]] : null, licence: w ? prev.licences[w[2]] : null, srcs })
     }
   }
-  if (incremental) console.log(`incremental: ${kept.size} previous mappings kept, ${players.size - kept.size} players to resolve`)
+  if (rebuild) console.warn('WARNING --rebuild: the existing map is ignored, every photo is resolved again')
+  else console.log(`safe mode: ${kept.size + carried.size} previous mappings kept (${carried.size} not in a current squad), ${players.size - kept.size} players to resolve${renamed.length ? `; renamed by football-data: ${renamed.join(', ')}` : ''}`)
   const todoPlayers = [...players.values()].filter((p) => !kept.has(p.id))
 
   const byDob = new Map()
   for (const p of todoPlayers) if (/^\d{4}-\d{2}-\d{2}$/.test(p.dob || '')) byDob.set(p.dob, [...(byDob.get(p.dob) || []), p])
   const dobs = [...byDob.keys()].sort()
   const cands = new Map()
+  const wdByDob = new Map()
+  for (const [k, v] of Object.entries(cache.wd)) if (!k.startsWith('sl:')) for (const c of v) if (!(wdByDob.get(c.dob) || []).some((x) => x.q === c.q)) wdByDob.set(c.dob, [...(wdByDob.get(c.dob) || []), c])
   for (let i = 0; i < dobs.length; i += 60) {
     const chunk = dobs.slice(i, i + 60)
     const key = chunk.join(',')
+    if (!cache.wd[key] && wmCacheOnly) {
+      // no network: rebuild the candidates of these dates from any cached Wikidata chunk
+      for (const d of chunk) cands.set(d, wdByDob.get(d) || [])
+      continue
+    }
     if (!cache.wd[key]) { cache.wd[key] = await wikidataByDob(chunk); saveCache(); await wait(1000) }
     for (const c of cache.wd[key]) cands.set(c.dob, [...(cands.get(c.dob) || []), c])
     process.stdout.write(`\rwikidata ${Math.min(i + 60, dobs.length)}/${dobs.length} dates`)
@@ -397,7 +554,7 @@ async function main() {
 
   const info = {}
   const validate = async (files) => {
-    const todo = [...new Set(files)].filter((f) => !cache.commons[f])
+    const todo = wmCacheOnly ? [] : [...new Set(files)].filter((f) => !cache.commons[f])
     for (let i = 0; i < todo.length; i += 50) {
       const got = await commonsInfo(todo.slice(i, i + 50))
       for (const f of todo.slice(i, i + 50)) cache.commons[f] = got[f] || { missing: true }
@@ -438,7 +595,7 @@ async function main() {
   // one picture must not be used for two different people (group photo / mistaken association)
   const byFile = new Map()
   for (const [id, c] of chosen) byFile.set(c.file, [...(byFile.get(c.file) || []), id])
-  for (const [id, k] of kept) { const f = fileOfPath(k.path); byFile.set(f, [...(byFile.get(f) || []), id]) }
+  for (const [id, k] of kept) { if (!k.path) continue; const f = fileOfPath(k.path); byFile.set(f, [...(byFile.get(f) || []), id]) }
   const dropped = {}
   for (const ids of byFile.values()) {
     if (ids.length < 2) continue
@@ -452,15 +609,82 @@ async function main() {
   }
   // CC BY / BY-SA require the author's name: a file without one cannot be credited properly -> not used
   const noAuthor = (artist, licence) => /^cc[ -]by/i.test(licence || '') && /^(\s*unknown author\s*)+$/i.test(artist || '')
-  for (const [id, k] of kept) if (noAuthor(k.artist, k.licence)) { kept.delete(id); dropped[id] = 'no-author' }
+  for (const [id, k] of kept) if (k.path && noAuthor(k.artist, k.licence)) { kept.delete(id); dropped[id] = 'no-author' }
   for (const [id, c] of chosen) if (noAuthor(info[c.file].artist, info[c.file].licence)) { chosen.delete(id); result.get(id).status = 'no-author' }
   if (Object.keys(dropped).length) console.log(`previous entries dropped: ${JSON.stringify(dropped)}`)
+
+  // ---- TheSportsDB for players with no verified Wikimedia photo ----
+  // a) bulk (--tsdb-bulk): league team lists -> football-data clubs -> squad lists (<= 10 players per club on the
+  //    free key), b) individual search (--tsdb-minutes, scorers first), c) LOCAL matching of every player without a
+  //    photo against everything collected (both caches) - same identity rule as Wikimedia (exact DOB + name, unique).
+  const tsdbChosen = new Map() // id -> "t:..."
+  const tsdbMinutes = Number(arg('--tsdb-minutes') || 0)
+  const tsdbBulk = process.argv.includes('--tsdb-bulk')
+  {
+    const todoT = [...players.values()].filter((p) => !kept.has(p.id) && !chosen.has(p.id) && /^\d{4}-\d{2}-\d{2}$/.test(p.dob || ''))
+      .sort((a, b) => Number(b.scorer) - Number(a.scorer))
+    if (tsdbBulk && !cacheOnly) await tsdbBulkFetch(fdTeams, new Set(todoT.map((p) => p.id)), Date.now() + Number(arg('--tsdb-bulk-minutes') || 40) * 60000)
+    if (tsdbMinutes > 0 && !cacheOnly) {
+      const deadline = Date.now() + tsdbMinutes * 60000
+      let n = 0
+      for (const p of todoT) {
+        if (Date.now() > deadline) break
+        if (p.name in cache.tsdb) continue
+        const hits = await tsdbSearch(p.name)
+        const last = normName(p.name).split(' ').pop()
+        if (hits && !hits.length && p.scorer && last.length >= 4 && last !== normName(p.name)) await tsdbSearch(last)
+        process.stdout.write(`\rthesportsdb search ${++n}`)
+      }
+      console.log('')
+    }
+    const pool = new Map() // dob -> unique TheSportsDB players
+    for (const h of [...Object.values(cache.tsdb).flat(), ...Object.values(cache.tsdbSquad).flat()]) {
+      if (!h?.dob) continue
+      const list = pool.get(h.dob) || []
+      if (!list.some((x) => x.id === h.id)) pool.set(h.dob, [...list, h])
+    }
+    for (const p of todoT) {
+      const cands = (pool.get(p.dob) || []).map((h) => ({ q: h.id, names: [h.name, ...(h.alt || '').split(',')].map((x) => x.trim()).filter(Boolean), cits: [h.nat].filter(Boolean), image: h.img }))
+      const m = matchPlayer(p, cands)
+      const r = result.get(p.id) || {}
+      if (!m || m.ambiguous || !m.item.image) { r.tsdb = m?.ambiguous ? 'ambiguous' : m ? 'no-image' : cands.length ? 'no-name-match' : 'not-found'; result.set(p.id, r); continue }
+      const im = TSDB_IMG.exec(m.item.image)
+      tsdbChosen.set(p.id, `t:${m.item.q}:${im[1]}/${im[2]}`)
+      r.tsdb = `matched-${m.level}`; result.set(p.id, r)
+    }
+    // the image must really load, and one picture (e.g. a placeholder silhouette) must not serve two people
+    const { createHash } = await import('node:crypto')
+    const byHash = new Map()
+    const ids = [...tsdbChosen.keys()]
+    for (let i = 0; i < ids.length; i += 4) {
+      await Promise.all(ids.slice(i, i + 4).map(async (id) => {
+        const url = tsdbSrc(tsdbChosen.get(id)).url
+        const key = `img:${url}`
+        if (!cache.tsdbImg[key] && !cacheOnly) {
+          try {
+            const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20000) })
+            const buf = Buffer.from(await res.arrayBuffer())
+            cache.tsdbImg[key] = res.ok && /^image\//.test(res.headers.get('content-type') || '') && buf.length > 1500 ? createHash('sha1').update(buf).digest('hex') : 'bad'
+          } catch { /* network problem: not cached, tried again on the next run */ }
+        }
+        const h = cache.tsdbImg[key] || 'bad'
+        if (h === 'bad') { tsdbChosen.delete(id); result.get(id).tsdb = 'image-failed' } else byHash.set(h, [...(byHash.get(h) || []), id])
+      }))
+      process.stdout.write(`\rthesportsdb images ${Math.min(i + 4, ids.length)}/${ids.length}`)
+    }
+    saveCache()
+    for (const list of byHash.values()) if (list.length > 1) for (const id of list) { tsdbChosen.delete(id); result.get(id).tsdb = 'shared-image' }
+    console.log('')
+  }
 
   const authors = []; const licences = []
   const idx = (arr, v) => { let k = arr.indexOf(v); if (k < 0) { arr.push(v); k = arr.length - 1 } return k }
   const out = {}
   const via = {}
-  for (const [id, k] of kept) { out[id] = [k.path, idx(authors, k.artist), idx(licences, k.licence), nameKey(players.get(id).name)]; via[id] = 'kept' }
+  for (const [id, k] of kept) {
+    out[id] = [nameKey(players.get(id).name), ...k.srcs.map((x) => (typeof x === 'string' ? x : [k.path, idx(authors, k.artist), idx(licences, k.licence)]))] // saved order kept
+    via[id] = k.path ? 'kept' : 'kept-tsdb'
+  }
   for (const [id, c] of chosen) {
     const f = info[c.file]
     const tm = THUMB_RE.exec(f.thumb)
@@ -468,36 +692,78 @@ async function main() {
     // thumb shape is stored whole (4 segments), originals as "o:<path>"
     const seg = tm[3].split('/')
     const short = tm[2] && seg.length === 4 && seg[3] === `${THUMB}px-${seg[2]}` ? seg.slice(0, 3).join('/') : null
-    out[id] = [short || (tm[2] ? tm[3] : `o:${tm[3]}`), idx(authors, f.artist), idx(licences, f.licence), nameKey(players.get(id).name)]
+    out[id] = [nameKey(players.get(id).name), [short || (tm[2] ? tm[3] : `o:${tm[3]}`), idx(authors, f.artist), idx(licences, f.licence)]]
     via[id] = c.via
     result.get(id).status = 'matched'
   }
+  for (const [id, t] of tsdbChosen) { out[id] = [nameKey(players.get(id).name), t]; via[id] = 'tsdb' }
+  for (const [id, c] of carried) { out[id] = [c.key, ...c.srcs.map((x) => (typeof x === 'string' ? x : [x.path, idx(authors, x.artist), idx(licences, x.licence)]))]; via[id] = 'carried' }
+
+  // ---- UEFA / OneFootball / EA SPORTS FC / Premier League: players without a photo + alternative sources ----
+  const prov = await resolveProviders({
+    players, matchPlayer, normName, closeTok, natCompatible, writeAtomic, cacheDir: inputDir, ua: UA,
+    missing: new Set([...players.keys()].filter((id) => !out[id])),
+    have: new Map([...players.keys()].filter((id) => out[id]).map((id) => [id, out[id].slice(1)])),
+    offline: cacheOnly || !(flag('--providers') || flag('--refresh-providers')), refresh: flag('--refresh-providers') && !cacheOnly,
+    minutes: Number(arg('--provider-minutes') || 30), ofAlternates: flag('--onefootball-alternates'),
+  })
+  for (const [id, srcs] of prov.sources) {
+    if (!out[id]) { out[id] = [nameKey(players.get(id).name)]; via[id] = `provider-${srcs[0][0]}` }
+    out[id].push(...srcs)
+  }
+
+  // ---- clearest measured portrait first (nothing removed; without measurements the saved order stays) ----
+  const view = { v: 2, players: out, authors, licences, bases: BASES, size: THUMB }
+  const entries = [...players.values()].filter((p) => out[p.id]).map((p) => ({ id: p.id, raw: out[p.id].slice(1), urls: resolvePhoto(view, p.id, p.name).sources.map((s) => s.src) })).filter((e) => e.raw.length === e.urls.length)
+  if (flag('--fetch-pixels') && !cacheOnly) await fetchPixels(entries, inputDir, UA)
+  const { changed, moves } = qualityOrder(entries, inputDir)
+  for (const [id, raw] of changed) out[id] = [out[id][0], ...raw]
+  console.log(`portrait quality: ${Object.values(moves).reduce((a, b) => a + b, 0)} players get a clearer first picture ${JSON.stringify(moves)}`)
 
   // ---- final validation of the generated document ----
   const problems = []
-  for (const [id, e] of Object.entries(out)) {
-    const url = e[0].startsWith('o:') ? BASES.original + e[0].slice(2) : BASES.thumb + e[0]
-    if (!/^https:\/\/(thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/(thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/[^\s?#<>"]+$/.test(url)) problems.push(`${id}: url ${url}`)
-    if (!authors[e[1]] || /[<>]/.test(authors[e[1]])) problems.push(`${id}: author`)
-    if (!FREE.test(licences[e[2]] || '')) problems.push(`${id}: licence ${licences[e[2]]}`)
+  for (const [id, entry] of Object.entries(out)) {
+    if (entry.length < 2) problems.push(`${id}: no source`)
+    for (const e of entry.slice(1)) {
+      if (typeof e === 'string') { if (!tsdbSrc(e) && !providerUrl(e)) problems.push(`${id}: source ${e}`); continue }
+      const url = e[0].startsWith('o:') ? BASES.original + e[0].slice(2) : BASES.thumb + e[0]
+      if (!/^https:\/\/(thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/(thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/[^\s?#<>"]+$/.test(url)) problems.push(`${id}: url ${url}`)
+      if (!authors[e[1]] || /[<>]/.test(authors[e[1]])) problems.push(`${id}: author`)
+      if (!FREE.test(licences[e[2]] || '')) problems.push(`${id}: licence ${licences[e[2]]}`)
+    }
   }
-  const text = JSON.stringify(out) + JSON.stringify(authors)
+  // TheSportsDB names its files with an MD5 (32 hex chars): those strings are format-checked above (tsdbSrc), so the
+  // generic "32 hex chars" heuristic runs on everything else; the real key is searched for everywhere
+  const all = JSON.stringify(out) + JSON.stringify(authors)
+  const nonTsdb = JSON.stringify(Object.values(out).map((e) => e.slice(1).filter((x) => typeof x !== 'string'))) + JSON.stringify(authors)
   const key = process.env.FOOTBALL_DATA_API_KEY
-  if ((key && text.includes(key)) || /\b[0-9a-f]{32}\b/i.test(text)) problems.push('possible secret in output')
+  if ((key && all.includes(key)) || /\b[0-9a-f]{32}\b/i.test(nonTsdb)) problems.push('possible secret in output')
   if (problems.length) { console.error(`validation failed:\n${problems.slice(0, 20).join('\n')}`); process.exit(2) }
 
+  // an ordinary run never shrinks the map (a partial provider answer must not delete verified photos)
+  const current = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : null
+  const lost = Object.keys(current?.players || {}).filter((id) => !out[id])
+  if (lost.length) {
+    console.warn(`WARNING: ${lost.length} existing photo(s) would be removed: ${lost.slice(0, 20).join(', ')}`)
+    if (!flag('--allow-loss')) { console.error('nothing written. Check the reason, then add --allow-loss if the removal is intended.'); process.exit(3) }
+  }
+  if (current && (lost.length || rebuild)) writeAtomic(path.join(inputDir, `player-photos.backup-${Date.now()}.json`), JSON.stringify(current))
+
   const sorted = Object.fromEntries(Object.keys(out).sort((a, b) => a - b).map((k) => [k, out[k]]))
-  const doc = { v: 1, generated: new Date().toISOString().slice(0, 10), seasons: seasonInfo, size: THUMB, bases: BASES, players: sorted, authors, licences }
-  fs.writeFileSync(OUT, JSON.stringify(doc))
+  const doc = { v: 2, generated: new Date().toISOString().slice(0, 10), seasons: seasonInfo, size: THUMB, bases: { ...BASES, tsdb: TSDB_BASE }, players: sorted, authors, licences }
+  writeAtomic(OUT, JSON.stringify(doc))
 
   // coverage per competition (a player counted once per competition he belongs to) + unique total
   const stat = (filter) => { let total = 0, ok = 0; for (const p of players.values()) if (filter(p)) { total++; if (out[p.id]) ok++ } return { total, photos: ok, initials: total - ok, pct: total ? +(100 * ok / total).toFixed(1) : 0 } }
   const report = { perCompetition: Object.fromEntries(COMPETITIONS.map((c) => [c, stat((p) => p.comps.has(c))])), scorers: stat((p) => p.scorer), unique: stat(() => true), kept: kept.size, statuses: {}, levels: {}, sources: {} }
   for (const r of result.values()) { report.statuses[r.status] = (report.statuses[r.status] || 0) + 1; if (r.status === 'matched') report.levels[r.level] = (report.levels[r.level] || 0) + 1 }
+  report.bySource = {}
+  for (const e of Object.values(out)) { const k = { t: 'TheSportsDB', u: 'UEFA', f: 'OneFootball', b: 'Bundesliga', e: 'EA SPORTS FC', p: 'Premier League' }[typeof e[1] === 'string' ? e[1][0] : ''] || 'Wikimedia'; const r = (report.bySource[k] ||= { primary: 0 }); r.primary++ }
+  report.withAlternative = Object.values(out).filter((e) => e.length > 2).length
   for (const v of Object.values(via)) report.sources[v] = (report.sources[v] || 0) + 1
   console.log(JSON.stringify(report, null, 1))
   console.log(`wrote ${OUT} (${fs.statSync(OUT).size} bytes, ${Object.keys(out).length} photos)`)
-  if (reportFile) fs.writeFileSync(reportFile, JSON.stringify({ report, players: [...players.values()].map((p) => ({ ...p, comps: [...p.comps], teams: [...p.teams], ...result.get(p.id), files: undefined, via: via[p.id] || null, file: out[p.id]?.[0] || null, photo: !!out[p.id] })) }, null, 1))
+  if (reportFile) fs.writeFileSync(reportFile, JSON.stringify({ report, players: [...players.values()].map((p) => ({ ...p, comps: [...p.comps], teams: [...p.teams], ...result.get(p.id), providers: prov.log.get(p.id), files: undefined, via: via[p.id] || null, file: out[p.id]?.[1] || null, photo: !!out[p.id] })) }, null, 1))
 }
 
 main().catch((e) => { console.error(e.message); process.exit(1) })
