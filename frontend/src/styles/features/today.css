@@ -20,7 +20,7 @@
   --bs-btn-hover-bg: var(--ft-surface);
   --bs-btn-disabled-border-color: transparent;
   min-width: 30px;
-  font-size: 1rem;
+  font-size: var(--ft-fs-body);
   line-height: 1;
   font-weight: var(--ft-fw-bold);
 }

@@ -79,8 +79,8 @@
   height: 20px;
   border-radius: var(--ft-r-sm);
   font-family: var(--ft-num-font);
-  font-size: 0.68rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
   color: var(--ft-on-form);
   /* Xuat hien nay nhe khi bang duoc ve */
   animation: ft-pop-in var(--ft-base) var(--ft-spring) both;
@@ -106,8 +106,8 @@
   min-width: 28px;
   height: 28px;
   border-radius: var(--ft-r-md);
-  font-weight: 700;
-  font-size: 0.88rem;
+  font-weight: var(--ft-fw-bold);
+  font-size: var(--ft-fs-sm);
   font-family: var(--ft-num-font);
   background: var(--bs-tertiary-bg);
   color: var(--bs-secondary-color);
@@ -130,7 +130,7 @@
 
 /* Chu thich vung mau duoi bang */
 .ft-legend {
-  font-size: 0.78rem;
+  font-size: var(--ft-fs-meta);
 }
 
 .ft-legend .dot {
@@ -155,7 +155,7 @@
 
 /* ---------- Ten doi trong bang ---------- */
 .ft-team-cell {
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-team-cell img {
@@ -229,7 +229,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.03em;
   line-height: 1.25;
   text-transform: uppercase;
@@ -263,7 +263,7 @@
 
 .ft-league-context-label {
   color: var(--ft-ink-2);
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -286,7 +286,7 @@
 .ft-league-context-pts small {
   color: var(--ft-ink-2);
   font-family: var(--ft-font-sans);
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-medium, 500);
 }
 
@@ -359,7 +359,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.2rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
 }
 
 /* Hieu so: so am nhat hon mot bac, khong doi mau (mau danh cho vung / phong do) */
@@ -398,7 +398,7 @@
 .ft-team-line {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--ft-space-2);
   min-width: 0;
 }
 
@@ -425,7 +425,7 @@
   border-radius: var(--ft-r-sm);
   background: var(--ft-live-strong);
   color: var(--ft-on-live);
-  font-size: 0.62rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   line-height: 1.5;
@@ -447,7 +447,7 @@
   }
 
   .ft-league-context-name {
-    font-size: 1rem;
+    font-size: var(--ft-fs-body);
   }
 
   .ft-league-context-label {

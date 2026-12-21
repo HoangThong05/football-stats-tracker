@@ -39,11 +39,11 @@
 .ft-score-badge {
   min-width: 56px;
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: var(--ft-fw-bold);
   font-family: var(--ft-num-font);
   letter-spacing: 0.02em;
   padding: 0.4em 0.6em;
-  border-radius: 8px;
+  border-radius: var(--ft-r-lg);
   display: inline-block;
   animation: ft-pop-in 0.25s ease-out;
 }

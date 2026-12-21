@@ -102,7 +102,7 @@
 
 /* Icon huy hieu ghim, hien gon canh ten o dien dan (ten day o tooltip) */
 .ft-name-flair {
-  margin-left: 5px;
+  margin-left: var(--ft-space-1);
   font-size: 0.9rem;
   vertical-align: middle;
 }
@@ -136,7 +136,7 @@
   height: 4px;
   border-radius: 2px;
   background: var(--ft-border);
-  margin-top: 5px;
+  margin-top: var(--ft-space-1);
   overflow: hidden;
 }
 
@@ -264,7 +264,7 @@
 .ft-badge-celebrate {
   width: 100%;
   max-width: 340px;
-  padding: 24px 20px;
+  padding: var(--ft-space-5) var(--ft-space-4);
   text-align: center;
   background: var(--ft-elevated);
   border: 1px solid var(--ft-border);

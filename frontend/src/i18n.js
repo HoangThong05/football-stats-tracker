@@ -482,7 +482,7 @@ export const translations = {
     radar_goals: 'Số bàn thắng',
     radar_per_match: 'bàn/trận',
     radar_note:
-      'Mỗi trục lấy đội mạnh nhất giải làm mốc, nên hình cho thấy đội đứng ở đâu trong cả giải. Trục Phòng ngự đã đảo chiều: càng rộng là thủng lưới càng ít. Rê chuột vào đỉnh để xem số liệu thật.',
+      'Mỗi trục lấy đội mạnh nhất giải làm mốc, nên hình cho thấy đội đứng ở đâu trong cả giải. Trục Phòng ngự đã đảo chiều: càng rộng là thủng lưới càng ít. Bấm “Xem số liệu từng trục” để xem con số thật; dùng chuột thì có thể rê vào từng đỉnh.',
 
     h2h_title: 'Lịch sử đối đầu',
     h2h_empty: 'Chưa có dữ liệu đối đầu giữa 2 đội này.',
@@ -1209,7 +1209,7 @@ export const translations = {
     radar_goals: 'Goals scored',
     radar_per_match: 'per match',
     radar_note:
-      "Each axis is scaled against the league's best, so the shape shows where a team sits within the whole league. The Defence axis is inverted: wider means fewer goals conceded. Hover a vertex to see the real figure.",
+      "Each axis is scaled against the league's best, so the shape shows where a team sits within the whole league. The Defence axis is inverted: wider means fewer goals conceded. Open “Show values per axis” for the real figures; with a mouse you can also hover a vertex.",
 
     h2h_title: 'Head-to-head',
     h2h_empty: 'No head-to-head data between these two teams yet.',

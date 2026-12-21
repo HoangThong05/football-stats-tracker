@@ -9,7 +9,7 @@
   min-width: 17px;
   height: 17px;
   padding: 0 4px;
-  border-radius: 9px;
+  border-radius: var(--ft-r-pill);
   background: var(--ft-live-strong);
   color: var(--ft-on-live);
   box-shadow: 0 0 0 2px var(--ft-pitch-strong);

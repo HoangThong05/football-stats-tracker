@@ -66,13 +66,13 @@
 .ft-season-break-items {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 28px;
+  gap: 10px var(--ft-space-5);
 }
 
 .ft-season-break-item {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--ft-space-2);
 }
 
 /* Chi o doi vo dich moi bam duoc (dan sang trang doi) */
@@ -102,9 +102,15 @@
 .ft-season-break-item-value {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: var(--ft-space-2);
   font-weight: var(--ft-fw-bold);
-  font-size: 0.95rem;
+  font-size: var(--ft-fs-body);
+}
+
+/* Ghi cong anh: the nay nen xanh dam o ca hai theme */
+.ft-season-break .ft-photo-credits,
+.ft-season-break .ft-photo-credits a {
+  color: rgba(255, 255, 255, 0.86);
 }
 
 /* Chu phu trong the nay nam tren nen xanh dam -> phai sang len, khong theo mau chung */

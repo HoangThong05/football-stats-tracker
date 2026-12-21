@@ -45,7 +45,8 @@ export function usePlayerPhotoMap() {
   return map
 }
 
-export default function PlayerAvatar({ name, playerId, size = 34, className = '' }) {
+/** @param size co co dinh (px). Bo trong = co mac dinh cua CSS (34px; hang vua pha luoi tren dien thoai 30px). */
+export default function PlayerAvatar({ name, playerId, size, className = '' }) {
   const map = usePlayerPhotoMap()
   // nguon theo thu tu uu tien; nguon da loi (trong phien hoac o avatar nay) bi bo qua -> thu nguon tiep theo
   const sources = resolvePhoto(map, playerId, name)?.sources || []
@@ -57,7 +58,7 @@ export default function PlayerAvatar({ name, playerId, size = 34, className = ''
   return (
     <span
       className={`ft-pavatar${showImg && loadedSrc === src ? ' has-photo' : ''}${className ? ` ${className}` : ''}`}
-      style={{ '--ft-avatar-size': `${size}px` }}
+      style={size ? { '--ft-avatar-size': `${size}px` } : undefined}
       data-player-id={playerId ?? undefined}
       aria-hidden="true"
     >
@@ -68,8 +69,8 @@ export default function PlayerAvatar({ name, playerId, size = 34, className = ''
           className="ft-pavatar-img"
           src={src}
           alt=""
-          width={size}
-          height={size}
+          width={size || 34}
+          height={size || 34}
           loading="lazy"
           decoding="async"
           onLoad={() => setLoadedSrc(src)}

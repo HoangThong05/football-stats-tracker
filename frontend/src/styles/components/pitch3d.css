@@ -37,7 +37,7 @@
 }
 
 .ft-pitch-hero-sub {
-  font-size: 0.82rem;
+  font-size: var(--ft-fs-meta);
   opacity: 0.85;
   margin-top: 2px;
 }

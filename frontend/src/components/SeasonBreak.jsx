@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { useTranslation } from '../i18n'
-import FootballMark from './FootballMark'
+import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import { Icon } from './icons'
 import { shortTeamName } from '../utils'
 
@@ -156,7 +156,7 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
 
             {topScorer && (
               <div className="ft-season-break-item">
-                <FootballMark size={24} className="ft-season-break-icon" />
+                <PlayerAvatar name={topScorer.playerName} playerId={topScorer.playerId} />
                 <div>
                   <div className="ft-season-break-item-label">{t('break_top_scorer')}</div>
                   <div className="ft-season-break-item-value">
@@ -169,6 +169,7 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
               </div>
             )}
           </div>
+          {topScorer && <PhotoCredits players={[{ id: topScorer.playerId, name: topScorer.playerName }]} />}
         </div>
       )}
     </div>

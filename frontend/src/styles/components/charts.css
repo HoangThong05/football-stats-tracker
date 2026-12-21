@@ -6,14 +6,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: var(--ft-space-2);
 }
 
 .ft-radar {
   width: 100%;
-  max-width: 320px;
   height: auto;
-  overflow: visible; /* nhan truc nam ngoai vung ve, cat di la mat chu */
+  overflow: hidden; /* khung hinh da tinh du cho nhan (RadarChart.jsx) */
 }
 
 .ft-radar-grid {
@@ -46,19 +45,24 @@
   cursor: help; /* bao hieu co tooltip khi ro chuot */
 }
 
+.ft-radar-hit {
+  fill: transparent;
+  cursor: help;
+}
+
 .ft-radar-label {
-  font-size: 9.5px;
-  font-weight: 600;
-  fill: var(--bs-secondary-color);
+  font-size: 13px; /* don vi cua viewBox, di cung LINE / CHAR trong RadarChart.jsx; tren man hinh ~11.5-14px */
+  font-weight: var(--ft-fw-semibold);
+  fill: var(--ft-ink-2);
 }
 
 .ft-radar-legend {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: var(--ft-space-1) var(--ft-space-4);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-radar-key {
@@ -213,14 +217,4 @@
   color: var(--ft-ink-2);
   font-size: var(--ft-fs-caption);
   font-variant-numeric: tabular-nums;
-}
-
-/* ---------- Radar: nhan doc duoc (viewBox da co le, khong tran khung) ---------- */
-.ft-radar {
-  max-width: 400px;
-  overflow: hidden;
-}
-
-.ft-radar-label {
-  font-size: 10.5px;
 }

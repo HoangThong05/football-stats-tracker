@@ -117,7 +117,7 @@
   color: #ffffff;
   font-family: var(--ft-num-font);
   font-size: 1.15rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 

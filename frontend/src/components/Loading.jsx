@@ -43,8 +43,9 @@ export default function Loading({ rows, variant = 'lines' }) {
     )
   }
 
+  // ft-skel-season: man hinh nay se co o chon mua -> .ft-view-bar giu san cho cho no (F-64, tabs.css)
   return (
-    <div aria-busy="true">
+    <div className="ft-skel-season" aria-busy="true">
       <span className="visually-hidden">{t('loading')}</span>
       <div className="ft-skel" aria-hidden="true">
         {variant === 'standings' && (

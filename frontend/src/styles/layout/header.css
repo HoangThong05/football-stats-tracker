@@ -112,7 +112,7 @@
 /* Wordmark kieu bang ty so: Oswald in hoa, "Tracker" mau co non */
 .ft-brand {
   font-family: var(--ft-num-font);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-size: 1.15rem;
   letter-spacing: 0.035em;
   text-transform: uppercase;
@@ -352,7 +352,7 @@
 }
 
 .ft-user-role {
-  font-size: 0.62rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   padding: 2px 5px;
@@ -643,7 +643,7 @@
   }
 
   .ft-user-role {
-    font-size: 0.58rem;
+    font-size: var(--ft-fs-micro);
     padding: 2px 4px;
   }
 
@@ -673,7 +673,7 @@
     gap: 1px;
     min-height: 40px;
     padding: 3px 2px 4px;
-    font-size: 0.6875rem;
+    font-size: var(--ft-fs-micro);
     line-height: 1.15;
     text-align: center;
   }

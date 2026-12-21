@@ -16,7 +16,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: calc(var(--ft-avatar-size, 34px) * 0.38);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   letter-spacing: 0.02em;
   line-height: 1;
 }
@@ -134,7 +134,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: 1.35rem;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
   font-variant-numeric: tabular-nums;
 }
 
@@ -152,9 +152,8 @@
   transform: scaleX(var(--ft-goals-ratio, 0));
 }
 
-@media (max-width: 575.98px) {
-  .ft-scorers .ft-col-club,
-  .ft-scorers .ft-col-played {
+@media (max-width: 767.98px) {
+  .ft-scorers .ft-col-club {
     display: none;
   }
 
@@ -162,6 +161,39 @@
     display: inline-flex;
     min-width: 0;
     max-width: 100%;
+  }
+
+  /*
+   * F-76: cot co be rong co dinh, cau thu + doi lay phan con lai -> ten doi dai rut gon bang "…" thay vi day cot
+   * Ban thang ra ngoai khung. Ten day du van nam trong nut: trinh doc man hinh doc du, bam vao mo trang doi, ban phim
+   * di toi thi hien het.
+   */
+  .ft-scorers {
+    table-layout: fixed;
+    --bs-table-bg: transparent; /* .ft-card da co nen; nen dac cua o hang duoi che mat vach ngan khi hang nam o vi tri le */
+  }
+
+  .ft-scorers thead th {
+    white-space: normal;
+    line-height: var(--ft-lh-tight);
+  }
+
+  .ft-team-link-sm {
+    min-width: 0;
+  }
+
+  .ft-team-link-sm:focus-visible span {
+    white-space: normal;
+  }
+
+  .ft-scorers .ft-col-goals {
+    width: 6rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ft-scorers .ft-col-played {
+    display: none;
   }
 
   .ft-scorers th,
@@ -175,11 +207,11 @@
   }
 
   .ft-scorers .ft-col-goals {
-    width: 4.25rem;
+    width: 3.75rem;
   }
 
   .ft-scorers .ft-col-num {
-    width: 3.4rem;
+    width: 3rem;
   }
 
   .ft-scorers .ft-medal {

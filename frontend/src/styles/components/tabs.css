@@ -179,7 +179,7 @@
   height: 18px;
   margin-left: 6px;
   padding: 0 5px;
-  border-radius: 9px;
+  border-radius: var(--ft-r-pill);
   background: var(--ft-danger);
   color: var(--ft-on-danger);
   font-family: var(--ft-num-font);
@@ -255,6 +255,14 @@
 
   .ft-season-select {
     margin: 0;
+  }
+
+  /*
+   * F-64: o chon mua chi hien khi may chu tra loi. Trong luc khung cho dang hien thi giu san dung cho cua no
+   * (cao 36px + row-gap) de noi dung khong bi day xuong. Loi / muc khong co mua -> khong co khoang trong.
+   */
+  .ft-view-bar:not(:has(.ft-season-select)):has(~ .ft-skel-season) {
+    padding-bottom: calc(36px + 8px);
   }
 
   .ft-comp-tab {
