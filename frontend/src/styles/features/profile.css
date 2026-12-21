@@ -45,11 +45,11 @@
 }
 .ft-accent-default {
   padding: 6px 12px;
-  border-radius: 16px;
+  border-radius: var(--ft-r-md);
   border: 1px solid var(--bs-border-color-translucent);
   background: var(--bs-tertiary-bg);
   color: var(--bs-body-color);
-  font-size: 0.8rem;
+  font-size: var(--ft-fs-meta);
   cursor: pointer;
 }
 .ft-accent-default.active {
@@ -155,16 +155,19 @@
 
 .ft-cover-btn {
   border: 0;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ft-space-1);
+  min-height: 32px;
+  border-radius: var(--ft-r-md);
   padding: 5px 12px;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.62); /* du dam de doc tren moi anh bia, khong can lam mo */
   color: #fff;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
   cursor: pointer;
-  backdrop-filter: blur(2px);
 }
-.ft-cover-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.68); }
+.ft-cover-btn:hover:not(:disabled) { background: rgba(0, 0, 0, 0.78); }
 .ft-cover-btn:disabled { opacity: 0.6; cursor: default; }
 
 .ft-cover-error {

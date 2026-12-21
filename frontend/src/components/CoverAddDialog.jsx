@@ -22,7 +22,7 @@ export default function CoverAddDialog({ title, onUpload, onGif, onClose }) {
 
         <div className="ft-cover-dialog-cards">
           <button type="button" className="ft-cover-card" onClick={onUpload}>
-            <span className="ft-cover-card-icon" aria-hidden="true">🖼️</span>
+            <span className="ft-cover-card-icon"><Icon name="image" size={30} /></span>
             <span>{t('cover_pick_upload')}</span>
           </button>
           <button type="button" className="ft-cover-card" onClick={onGif}>

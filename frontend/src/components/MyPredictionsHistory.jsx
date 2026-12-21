@@ -3,6 +3,7 @@ import { API_BASE, authHeaders } from '../api'
 import { formatKickoff, shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
 import { LEAGUES } from '../constants'
+import ErrorState from './ErrorState'
 import Loading from './Loading'
 import BarChart from './BarChart'
 import Badges from './Badges'
@@ -41,7 +42,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
         return res.json()
       })
       .then((data) => setHistory(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
   }, [token])
 
@@ -104,12 +105,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger ft-error-state" role="alert">
-          <Icon name="alert" size={20} className="ft-error-state-icon" />
-          <span>
-            {t('error_generic')} {error}
-          </span>
-        </div>
+        <ErrorState error={error} />
       )}
 
       {!loading && !error && history.length === 0 && <EmptyState icon="history">{t('myp_empty')}</EmptyState>}

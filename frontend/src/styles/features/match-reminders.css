@@ -15,8 +15,8 @@
   box-shadow: 0 0 0 2px var(--ft-pitch-strong);
   font-family: var(--ft-num-font);
   font-variant-numeric: tabular-nums;
-  font-size: 0.68rem;
-  font-weight: 700;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
   line-height: 17px;
   text-align: center;
 }
@@ -43,6 +43,11 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+}
+
+/* Dong tran dau: cac dong chu xep doc (muc menu mac dinh la flex ngang -> bi be thanh cot hep) */
+.ft-user-menu-item.ft-notif-match {
+  display: block;
 }
 
 /*

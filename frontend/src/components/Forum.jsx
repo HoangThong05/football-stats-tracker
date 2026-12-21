@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 import { imageUploadEnabled, uploadMedia } from '../cloudinary'
 import { giphyEnabled } from '../giphy'
@@ -138,10 +139,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       ...options,
       headers: { ...authHeaders(token), 'Content-Type': 'application/json', ...options?.headers },
     })
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}))
-      throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-    }
+    if (!res.ok) throw await responseError(res)
   }
 
   const pickMedia = async (e) => {
@@ -153,7 +151,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
     try {
       setImageUrl(await uploadMedia(file))
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setUploading(false)
     }
@@ -184,7 +182,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       const url = await uploadMedia(file)
       setCommentImage((m) => ({ ...m, [postId]: url }))
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setCommentUploading(null)
     }
@@ -200,7 +198,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       setImageUrl(null)
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setPosting(false)
     }
@@ -223,7 +221,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       setReplyTo((m) => ({ ...m, [postId]: null }))
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSendingPost(null)
     }
@@ -244,7 +242,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       setEditing(null)
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSavingEdit(false)
     }
@@ -316,7 +314,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       if (successMsg) toast.success(successMsg)
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     }
   }
 
@@ -332,7 +330,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       await call(`/${kind}/${id}/react`, { method: 'POST', body: JSON.stringify({ type }) })
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     }
   }
 

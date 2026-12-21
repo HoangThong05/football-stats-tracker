@@ -156,6 +156,7 @@
   /* ---------- Chu ---------- */
   --ft-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ft-num-font: 'Oswald', 'Be Vietnam Pro', system-ui, sans-serif;
+  --ft-fs-micro: 0.6875rem; /* 11px - nhan phu ngan (chip, nhan so lieu); khong dung cho cau */
   --ft-fs-caption: 0.75rem;
   --ft-fs-meta: 0.8125rem;
   --ft-fs-sm: 0.875rem;
@@ -186,6 +187,10 @@
   --ft-r-lg: 8px;
   --ft-r-pill: 999px;
   --ft-radius: var(--ft-r-lg); /* ten cu - truoc la 12px */
+
+  /* ---------- Man che duoi hop thoai: mot mau + mot muc mo cho moi lop phu ---------- */
+  --ft-scrim: rgba(3, 8, 5, 0.62);
+  --ft-scrim-filter: blur(3px);
 
   /* ---------- Be mat & bong (2 muc) ---------- */
   --ft-card-shadow: 0 1px 2px rgba(18, 38, 27, 0.07), 0 8px 24px -12px rgba(18, 38, 27, 0.22);

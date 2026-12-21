@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import { confirmDialog } from './ConfirmDialog'
 import Avatar from './Avatar'
 
@@ -86,12 +88,12 @@ export default function AdminPanel({ token, section = 'overview' }) {
         headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
         body: JSON.stringify({ title, body }),
       })
+      if (!res.ok) throw await responseError(res)
       const data = await res.json().catch(() => ({}))
-      if (!res.ok) throw new Error(data.message || `Loi ${res.status}`)
       setMessage({ type: 'ok', text: t('admin_bc_sent').replace('{n}', data.sent ?? 0) })
       setBc({ title: '', body: '' })
     } catch (e) {
-      setMessage({ type: 'err', text: e.message })
+      setMessage({ type: 'err', text: explainError(e, t) })
     } finally {
       setBcBusy(false)
     }
@@ -133,7 +135,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
         text: t('admin_refresh_squads_done').replace('{n}', d.teams ?? 0) })
       loadStats()
     } catch (e) {
-      setMessage({ type: 'err', text: e.message })
+      setMessage({ type: 'err', text: explainError(e, t) })
     } finally {
       setBusy(null)
     }
@@ -150,7 +152,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
         // Han muc thay doi sau khi dong bo -> lay lai so lieu
         loadStats()
       })
-      .catch((err) => setMessage({ type: 'err', text: err.message }))
+      .catch((err) => setMessage({ type: 'err', text: explainError(err, t) }))
       .finally(() => setBusy(null))
   }
 
@@ -166,7 +168,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
     <>
     {section === 'overview' && stats && (
     <div className="ft-card p-3 mb-3">
-      <div className="fw-semibold mb-2">{t('admin_ops_title')}</div>
+      <div className="ft-card-title"><Icon name="gear" size={17} /> {t('admin_ops_title')}</div>
 
       <div className="ft-admin-stats">
         <Stat label={t('admin_stat_users')} value={stats.users} />
@@ -221,8 +223,8 @@ export default function AdminPanel({ token, section = 'overview' }) {
     {/* Hang doi bao cao bai viet */}
     {section === 'moderation' && (
     <div className="ft-card p-3 mb-3">
-      <div className="fw-semibold mb-2">
-        🚩 {t('admin_reports_title')}
+      <div className="ft-card-title">
+        <Icon name="flag" size={17} /> {t('admin_reports_title')}
         {reports.length > 0 && <span className="badge text-bg-danger ms-2">{reports.length}</span>}
       </div>
       {reports.length === 0 ? (
@@ -263,7 +265,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
     {section === 'comms' && (
     <>
     <div className="ft-card p-3 mb-3">
-      <div className="fw-semibold mb-2">📢 {t('admin_bc_title')}</div>
+      <div className="ft-card-title"><Icon name="megaphone" size={17} /> {t('admin_bc_title')}</div>
       {message && (
         <div className={`alert py-2 mb-2 ${message.type === 'ok' ? 'alert-success' : 'alert-danger'}`}>
           {message.text}
@@ -284,7 +286,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
         value={bc.body}
         onChange={(e) => setBc((v) => ({ ...v, body: e.target.value }))}
       />
-      <button className="btn btn-sm btn-success"
+      <button className="btn btn-sm btn-primary" aria-busy={bcBusy}
         disabled={bcBusy || !bc.title.trim() || !bc.body.trim()} onClick={sendBroadcast}>
         {bcBusy ? t('auth_submitting') : t('admin_bc_send')}
       </button>
@@ -294,10 +296,10 @@ export default function AdminPanel({ token, section = 'overview' }) {
     {/* Che do bao tri */}
     <div className="ft-card p-3 mb-3">
       <div className="d-flex align-items-center gap-2 mb-2">
-        <span className="fw-semibold">🛠️ {t('maint_admin_title')}</span>
+        <span className="ft-card-title mb-0"><Icon name="wrench" size={17} /> {t('maint_admin_title')}</span>
         <div className="form-check form-switch ms-auto mb-0">
           <input className="form-check-input" type="checkbox" role="switch"
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: 'pointer' }} aria-label={t('maint_admin_title')}
             checked={maint.enabled} disabled={maintBusy}
             onChange={() => saveMaint({ enabled: !maint.enabled, message: maint.message })} />
         </div>
@@ -318,7 +320,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
           onClick={() => saveMaint({ enabled: maint.enabled, message: maint.message })}>
           {maintBusy ? t('auth_submitting') : t('maint_admin_save_msg')}
         </button>
-        {maintSaved && <span className="text-success small fw-semibold">✓ {t('maint_admin_saved')}</span>}
+        {maintSaved && <span className="text-success small fw-semibold"><Icon name="check" size={15} className="ft-icon-inline" /> {t('maint_admin_saved')}</span>}
       </div>
       <p className="ft-legend text-secondary mb-0 mt-2">{t('maint_admin_note')}</p>
     </div>

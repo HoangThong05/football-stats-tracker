@@ -2,7 +2,9 @@ import { useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { imageUploadEnabled, uploadImage } from '../cloudinary'
 import { giphyEnabled } from '../giphy'
+import { explainError } from '../errors'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import Avatar from './Avatar'
 import GifPicker from './GifPicker'
 import CoverAddDialog from './CoverAddDialog'
@@ -57,7 +59,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
     try {
       await save(await uploadImage(file))
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setBusy(false)
     }
@@ -69,7 +71,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
     try {
       await save('')
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setBusy(false)
     }
@@ -83,7 +85,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
     try {
       await save(url)
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setBusy(false)
     }
@@ -99,7 +101,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
           disabled={busy} title={t('profile_avatar_change')} aria-label={t('profile_avatar_change')}
           onClick={change}>
           <Avatar name={name} src={avatarUrl} size={size} />
-          <span className="ft-avatar-cam-overlay">{busy ? '…' : '📷'}</span>
+          <span className="ft-avatar-cam-overlay">{busy ? '…' : <Icon name="camera" size={24} />}</span>
           {online && <span className="ft-online-dot ft-profile-online" />}
           <input
             ref={fileRef}

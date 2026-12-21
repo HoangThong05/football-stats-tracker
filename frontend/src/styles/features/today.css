@@ -7,13 +7,13 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border-radius: 999px;
+  border-radius: var(--ft-r-lg);
   background: var(--bs-tertiary-bg);
   border: 1px solid var(--bs-border-color-translucent);
 }
 
 .ft-day-nav .btn {
-  --bs-btn-border-radius: 999px;
+  --bs-btn-border-radius: var(--ft-r-md);
   --bs-btn-border-color: transparent;
   --bs-btn-color: var(--bs-secondary-color);
   --bs-btn-hover-color: var(--ft-accent-strong);
@@ -22,12 +22,12 @@
   min-width: 30px;
   font-size: 1rem;
   line-height: 1;
-  font-weight: 700;
+  font-weight: var(--ft-fw-bold);
 }
 
 .ft-day-label {
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-bold);
   color: var(--bs-body-color);
   min-width: 96px;
   text-align: center;
@@ -36,8 +36,8 @@
 
 /* Nhan giai dau phia tren moi nhom tran */
 .ft-day-league {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ft-accent-strong);

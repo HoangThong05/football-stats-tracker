@@ -2,6 +2,9 @@ import { shortTeamName } from '../utils'
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
+import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
+import { Icon } from './icons'
 import Loading from './Loading'
 import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import TeamMatches from './TeamMatches'
@@ -54,7 +57,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
     fetch(`${API_BASE}/teams/${teamId}`)
       .then((res) => {
         if (!res.ok) {
-          if (res.status === 404) throw new Error('Đội bóng này chưa có dữ liệu chi tiết')
+          if (res.status === 404) throw new Error('team_no_detail')
           throw new Error(`Loi ${res.status}`)
         }
         return res.json()
@@ -62,11 +65,11 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
       .then((data) => {
         // F-37 (Phase 6): phan hoi khong phai doi bong (rong / sai dang) -> bao "chua co du lieu" nhu 404
         if (!data || typeof data !== 'object' || Array.isArray(data)) {
-          throw new Error('Đội bóng này chưa có dữ liệu chi tiết')
+          throw new Error('team_no_detail')
         }
         setTeam(data)
       })
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
   }, [teamId])
 
@@ -101,9 +104,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger">
-          {t('error_generic')} {error}
-        </div>
+        <ErrorState error={error} known={{ team_no_detail: t('team_no_detail') }} />
       )}
 
       {!loading && !error && team && (
@@ -116,25 +117,29 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                 <div className="d-flex flex-wrap column-gap-4 row-gap-1">
                   {team.venue && (
                     <div className="text-muted small">
-                      {t('team_venue_prefix')} {team.venue}
+                      <Icon name="stadium" size={15} className="ft-icon-inline" /> {t('team_venue_prefix')} {team.venue}
                     </div>
                   )}
                   {team.founded != null && (
                     <div className="text-muted small">
-                      {t('team_founded_prefix')} {team.founded}
+                      <Icon name="calendar" size={15} className="ft-icon-inline" /> {t('team_founded_prefix')} {team.founded}
                     </div>
                   )}
-                  {team.clubColors && <div className="text-muted small">🎽 {team.clubColors}</div>}
+                  {team.clubColors && (
+                    <div className="text-muted small">
+                      <Icon name="shirt" size={15} className="ft-icon-inline" /> {team.clubColors}
+                    </div>
+                  )}
                   {team.coachName && (
                     <div className="text-muted small">
-                      {t('team_coach_prefix')} {team.coachName}
+                      <Icon name="user" size={15} className="ft-icon-inline" /> {t('team_coach_prefix')} {team.coachName}
                     </div>
                   )}
                 </div>
                 {team.website && (
                   <div className="small mt-2">
                     <a href={team.website} target="_blank" rel="noreferrer">
-                      {t('team_website')}
+                      {t('team_website')} <Icon name="external" size={14} className="ft-icon-inline" />
                     </a>
                   </div>
                 )}
@@ -154,7 +159,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                     onClick={toggleFollow}
                     disabled={followBusy}
                   >
-                    {isFollowing ? t('team_following') : t('team_follow')}
+                    <Icon name={isFollowing ? 'check' : 'star'} size={16} className="ft-icon-inline" /> {isFollowing ? t('team_following') : t('team_follow')}
                   </button>
                   {followBurst && (
                     <span
@@ -180,10 +185,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
           {!Array.isArray(team.squad) || team.squad.length === 0 ? (
             <>
               <h3 className="h5 mb-3">{t('team_squad')}</h3>
-              <div className="alert alert-secondary d-flex align-items-start gap-2">
-                <span style={{ fontSize: '1.3rem', lineHeight: 1 }}>👥</span>
-                <span>{t('team_squad_unavailable')}</span>
-              </div>
+              <EmptyState icon="community">{t('team_squad_unavailable')}</EmptyState>
             </>
           ) : (
             <>

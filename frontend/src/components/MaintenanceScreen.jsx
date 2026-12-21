@@ -1,5 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from '../i18n'
+import FootballMark from './FootballMark'
+import { Icon } from './icons'
 
 // Loi vao kin dao cho admin: phai GO lien tiep du so lan vao bieu tuong trong cua so thoi gian
 // ngan thi form dang nhap moi hien. Nguoi thuong bam 1-2 lan khong thay gi -> man hinh nhin
@@ -31,14 +33,21 @@ export default function MaintenanceScreen({ message, onLogin }) {
   }
 
   return (
-    <div className="ft-maint">
+    /* Bang toi co dinh o ca hai theme (nhu header / ticker): data-bs-theme de token doc bo mau toi */
+    <main className="ft-maint" data-bs-theme="dark">
       <div className="ft-maint-card">
+        <div className="ft-maint-brand">
+          <FootballMark size={26} />
+          <span>Football Stats Tracker</span>
+        </div>
         {/* Khong con con tro/tooltip: nhin nhu bieu tuong trang tri, nguoi thuong khong biet
             la bam duoc. Admin go du TAPS_NEEDED lan moi mo dang nhap. */}
-        <div className="ft-maint-icon" onClick={onIconTap} aria-hidden="true">🛠️</div>
+        <div className="ft-maint-icon" onClick={onIconTap} aria-hidden="true">
+          <Icon name="wrench" size={34} />
+        </div>
         <h1 className="ft-maint-title">{t('maint_title')}</h1>
         <p className="ft-maint-msg">{message || t('maint_default_msg')}</p>
       </div>
-    </div>
+    </main>
   )
 }

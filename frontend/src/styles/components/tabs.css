@@ -184,7 +184,7 @@
   color: var(--ft-on-danger);
   font-family: var(--ft-num-font);
   font-variant-numeric: tabular-nums;
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   line-height: 1;
   vertical-align: middle;
@@ -223,7 +223,7 @@
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: var(--ft-fs-sm);
-  font-weight: 500;
+  font-weight: var(--ft-fw-medium);
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;

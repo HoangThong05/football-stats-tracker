@@ -1,5 +1,7 @@
 import { shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
+import EmptyState from './EmptyState'
+import { Icon } from './icons'
 
 export default function FavoritesList({ favorites, onSelectTeam, onBack }) {
   const { t } = useTranslation()
@@ -10,10 +12,10 @@ export default function FavoritesList({ favorites, onSelectTeam, onBack }) {
         {t('back')}
       </button>
 
-      <h3 className="h5 mb-3">{t('fav_title')}</h3>
+      <h3 className="ft-page-title"><Icon name="star" size={20} />{t('fav_title')}</h3>
 
       {favorites.length === 0 ? (
-        <div className="alert alert-secondary">{t('fav_empty')}</div>
+        <EmptyState icon="star">{t('fav_empty')}</EmptyState>
       ) : (
         <div className="ft-card">
           <ul className="list-group list-group-flush ft-stagger">
@@ -28,7 +30,7 @@ export default function FavoritesList({ favorites, onSelectTeam, onBack }) {
               >
                 {f.teamCrest && <img src={f.teamCrest} alt="" width="28" height="28" loading="lazy" />}
                 <span className="fw-medium" title={f.teamName}>{shortTeamName(f.teamName)}</span>
-                <span className="ms-auto text-secondary">›</span>
+                <Icon name="chevron-right" size={16} className="ms-auto text-secondary" />
               </li>
             ))}
           </ul>

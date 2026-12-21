@@ -91,12 +91,12 @@ export default function ConfirmDialog() {
         )}
 
         <div className="ft-confirm-actions">
-          <button type="button" className="btn btn-sm btn-outline-secondary ft-confirm-cancel" onClick={() => close(null)}>
+          <button type="button" className="btn btn-outline-secondary ft-confirm-cancel" onClick={() => close(null)}>
             {opts.cancelText || t('confirm_cancel')}
           </button>
           <button
             type="button"
-            className={`btn btn-sm ${opts.danger ? 'btn-danger' : 'btn-success'}`}
+            className={`btn ${opts.danger ? 'btn-danger' : 'btn-primary'}`}
             onClick={onConfirm}
           >
             {opts.confirmText || t('confirm_ok')}

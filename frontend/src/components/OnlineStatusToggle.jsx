@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 
 /**
  * Bat / tat cho nguoi khac thay trang thai "dang hoat dong" (cham xanh) cua minh.
@@ -45,11 +46,11 @@ export default function OnlineStatusToggle({ token }) {
   return (
     <div className="ft-push-toggle">
       <div className="d-flex align-items-center gap-2 flex-wrap">
-        <span aria-hidden="true">{on ? '🟢' : '⚪'}</span>
+        <Icon name="user" size={18} className="ft-toggle-icon" />
         <span className="fw-medium">{t('presence_title')}</span>
         <div className="form-check form-switch ms-auto mb-0">
           <input className="form-check-input" type="checkbox" role="switch"
-            style={{ cursor: 'pointer' }}
+            style={{ cursor: 'pointer' }} aria-label={t('presence_title')}
             checked={on} onChange={toggle} disabled={busy} />
         </div>
       </div>

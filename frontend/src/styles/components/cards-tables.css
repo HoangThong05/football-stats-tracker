@@ -77,8 +77,8 @@
 .ft-card thead th {
   background: var(--ft-header-stripe), var(--ft-header-grad);
   color: rgba(255, 255, 255, 0.92);
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   border: 0;

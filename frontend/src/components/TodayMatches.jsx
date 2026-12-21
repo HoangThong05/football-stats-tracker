@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { LEAGUES } from '../constants'
 import { useTranslation } from '../i18n'
+import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
+import { Icon } from './icons'
 import Loading from './Loading'
 import Pitch3D from './Pitch3D'
 
@@ -44,7 +47,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
         return res.json()
       })
       .then((data) => setMatches(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
     // from/to duoc tinh tu offset nen chi can theo doi offset
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -120,18 +123,13 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
         </div>
       </div>
 
-      {loading && <Loading rows={4} />}
+      {loading && <Loading variant="matches" rows={5} />}
       {error && (
-        <div className="alert alert-danger">
-          {t('error_generic')} {error}
-        </div>
+        <ErrorState error={error} />
       )}
 
       {!loading && !error && groups.length === 0 && (
-        <div className="alert alert-secondary d-flex align-items-center gap-2">
-          <span style={{ fontSize: '1.3rem' }}>📅</span>
-          <span>{t('today_empty')}</span>
-        </div>
+        <EmptyState icon="calendar">{t('today_empty')}</EmptyState>
       )}
 
       {!loading &&
@@ -139,7 +137,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
         <>
           {myMatches.length > 0 && (
             <div className="mb-3">
-              <div className="ft-day-league">★ {t('today_my_teams')}</div>
+              <div className="ft-day-league"><Icon name="star" size={13} className="ft-icon-inline" /> {t('today_my_teams')}</div>
               <div className="ft-card">
                 <ul className="list-group list-group-flush">
                   {myMatches.map((m) => {
@@ -198,7 +196,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
                       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
                     >
                       <small className="text-secondary ft-num">
-                        {mine && <span className="ft-day-star" title={t('today_my_teams')}>★</span>}
+                        {mine && <span className="ft-day-star"><Icon name="star" size={12} title={t('today_my_teams')} className="ft-icon-inline" /></span>}
                         {timeOf(m.utcDate)}
                       </small>
 

@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { API_BASE } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 import GoogleLoginButton from './GoogleLoginButton'
+import { Icon } from './icons'
 
 export default function AuthPanel({ onSuccess }) {
   const { t } = useTranslation()
+  const uid = useId()
   const [mode, setMode] = useState(() => {
     const params = new URLSearchParams(window.location.search)
     return params.get('token') ? 'reset' : 'login'
@@ -67,10 +70,7 @@ export default function AuthPanel({ onSuccess }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-      }
+      if (!res.ok) throw await responseError(res)
       /*
        * Bao da gui ma KHONG noi email do co ton tai hay khong. Noi ra thi ai cung
        * do duoc email nao da dang ky, chi bang cach go thu tung dia chi vao o nay.
@@ -78,7 +78,7 @@ export default function AuthPanel({ onSuccess }) {
       setSentTo(email)
       setResendIn(60)
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSubmitting(false)
     }
@@ -111,10 +111,7 @@ export default function AuthPanel({ onSuccess }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email, password }),
         })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-        }
+        if (!res.ok) throw await responseError(res)
         const data = await res.json()
         // Chuyen nguyen ca AuthResponse: them truong moi o backend thi khong phai sua chuoi tham so o day
         onSuccess(data)
@@ -125,15 +122,12 @@ export default function AuthPanel({ onSuccess }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: resetToken, newPassword: password }),
         })
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-        }
+        if (!res.ok) throw await responseError(res)
         setSuccess(t('auth_reset_success'))
         setTimeout(() => switchMode('login'), 2000)
       }
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSubmitting(false)
     }
@@ -143,32 +137,33 @@ export default function AuthPanel({ onSuccess }) {
 
   if (forgotSent) {
     return (
-      <div className="ft-card p-4 text-center" style={{ maxWidth: 400 }}>
-        <div className="ft-auth-icon d-inline-flex align-items-center justify-content-center rounded-circle mb-3"
-          style={{ width: 56, height: 56, background: 'var(--ft-accent-soft)', fontSize: '1.6rem' }}>
-          ✉️
+      <div className="ft-card ft-auth">
+        <div className="ft-auth-head">
+          <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
+          <h2 className="ft-auth-title">{t('auth_forgot_sent_title')}</h2>
+          <p className="ft-auth-lead">{t('auth_forgot_sent_short').replace('{email}', sentTo)}</p>
+          <p className="ft-auth-sub">{t('auth_forgot_sent_spam')}</p>
         </div>
-        <h4 className="fw-bold mb-2">{t('auth_forgot_sent_title')}</h4>
-        <p className="mb-1">{t('auth_forgot_sent_short').replace('{email}', sentTo)}</p>
-        <p className="text-secondary small mb-4">{t('auth_forgot_sent_spam')}</p>
 
-        {error && <div className="alert alert-danger py-2 small">{error}</div>}
+        {error && <div className="alert alert-danger ft-auth-alert mb-3" role="alert">{error}</div>}
 
-        <button type="button" className="btn btn-success w-100 fw-semibold py-2 mb-2"
+        <button type="button" className="btn btn-primary ft-auth-submit"
           onClick={() => switchMode('login')}>
           {t('auth_login_now')}
         </button>
-        <button type="button" className="btn btn-link btn-sm p-0"
-          disabled={resendIn > 0 || submitting} onClick={sendForgot}>
-          {resendIn > 0
-            ? t('auth_forgot_resend_wait').replace('{s}', resendIn)
-            : t('auth_forgot_resend')}
-        </button>
+        <div className="ft-auth-foot">
+          <button type="button" className="btn btn-link ft-auth-link"
+            disabled={resendIn > 0 || submitting} onClick={sendForgot}>
+            {resendIn > 0
+              ? t('auth_forgot_resend_wait').replace('{s}', resendIn)
+              : t('auth_forgot_resend')}
+          </button>
+        </div>
       </div>
     )
   }
 
-  const icon = { login: '👋', register: '🎉', forgot: '🔑', reset: '🔒' }[mode]
+  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock' }[mode]
   const title = {
     login: t('auth_login_title'),
     register: t('auth_register_title'),
@@ -183,45 +178,44 @@ export default function AuthPanel({ onSuccess }) {
   }[mode]
 
   return (
-    <div className="ft-card p-4" style={{ maxWidth: 400 }}>
-      <div className="text-center mb-4">
-        <div className="ft-auth-icon d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
-          style={{ width: 56, height: 56, background: 'var(--ft-accent-soft)', fontSize: '1.6rem' }} key={mode}>
-          {icon}
-        </div>
-        <h4 className="fw-bold mb-1">{title}</h4>
-        <p className="text-secondary small mb-0">{subtitle}</p>
+    <div className="ft-card ft-auth">
+      <div className="ft-auth-head">
+        <div className="ft-auth-icon" key={mode}><Icon name={icon} size={24} /></div>
+        <h2 className="ft-auth-title">{title}</h2>
+        <p className="ft-auth-sub">{subtitle}</p>
       </div>
 
       <form onSubmit={submit} className="d-flex flex-column gap-3">
         {mode !== 'reset' && (
           <div>
-            <label className="form-label small fw-medium">{t('auth_email_label')}</label>
-            <input type="email" className="form-control" placeholder="ban@example.com"
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('auth_email_label')}</label>
+            <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
               value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </div>
         )}
 
         {mode !== 'forgot' && (
           <div>
-            <div className="d-flex justify-content-between align-items-center">
-              <label className="form-label small fw-medium mb-1">
+            <div className="ft-auth-label-row">
+              <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
                 {mode === 'reset' ? t('auth_new_password_label') : t('auth_password_label')}
               </label>
               {mode === 'login' && (
-                <button type="button" className="btn btn-link btn-sm p-0 small mb-1"
+                <button type="button" className="btn btn-link ft-auth-link"
                   onClick={() => switchMode('forgot')}>
                   {t('auth_forgot')}
                 </button>
               )}
             </div>
             <div className="input-group">
-              <input type={showPassword ? 'text' : 'password'} className="form-control"
+              <input id={`${uid}-password`} type={showPassword ? 'text' : 'password'} className="form-control"
+                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 placeholder={mode === 'register' ? t('auth_password_placeholder_register') : t('auth_password_placeholder_login')}
                 value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
-              <button type="button" className="btn btn-outline-secondary" tabIndex={-1}
+              <button type="button" className="btn btn-outline-secondary ft-auth-eye"
+                aria-label={showPassword ? t('hide_password') : t('show_password')} aria-pressed={showPassword}
                 onClick={() => setShowPassword((v) => !v)}>
-                {showPassword ? '🙈' : '👁️'}
+                <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
               </button>
             </div>
           </div>
@@ -229,28 +223,30 @@ export default function AuthPanel({ onSuccess }) {
 
         {(mode === 'register' || mode === 'reset') && (
           <div>
-            <label className="form-label small fw-medium">{t('auth_confirm_password_label')}</label>
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-confirm`}>{t('auth_confirm_password_label')}</label>
             <div className="input-group">
-              <input type={showConfirmPassword ? 'text' : 'password'} className="form-control"
+              <input id={`${uid}-confirm`} type={showConfirmPassword ? 'text' : 'password'} className="form-control"
+                autoComplete="new-password"
                 placeholder={t('auth_confirm_placeholder')}
                 value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                 required minLength={6} />
-              <button type="button" className="btn btn-outline-secondary" tabIndex={-1}
+              <button type="button" className="btn btn-outline-secondary ft-auth-eye"
+                aria-label={showConfirmPassword ? t('hide_password') : t('show_password')} aria-pressed={showConfirmPassword}
                 onClick={() => setShowConfirmPassword((v) => !v)}>
-                {showConfirmPassword ? '🙈' : '👁️'}
+                <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={18} />
               </button>
             </div>
           </div>
         )}
 
-        {error && <div className="alert alert-danger py-2 mb-0 small">{error}</div>}
+        {error && <div className="alert alert-danger ft-auth-alert" role="alert">{error}</div>}
         {success && (
-          <div className="alert alert-success py-2 mb-0 small" style={{ whiteSpace: 'pre-line' }}>
+          <div className="alert alert-success ft-auth-alert" role="status">
             {success}
           </div>
         )}
 
-        <button type="submit" className="btn btn-success w-100 fw-semibold py-2" disabled={submitting}>
+        <button type="submit" className="btn btn-primary ft-auth-submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? t('auth_submitting') : {
             login: t('auth_login_btn'),
             register: t('auth_register_btn'),
@@ -265,23 +261,23 @@ export default function AuthPanel({ onSuccess }) {
       {(mode === 'login' || mode === 'register') && (
         <GoogleLoginButton
           onSuccess={onSuccess}
-          onError={(code) => setError(errMap[code] || code)}
+          onError={(code) => setError(explainError(code, t, errMap))}
         />
       )}
 
-      <div className="text-center small mt-3">
+      <div className="ft-auth-foot">
         {mode === 'login' && (
           <>
-            <span className="text-secondary">{t('auth_no_account')} </span>
-            <button type="button" className="btn btn-link btn-sm p-0" onClick={() => switchMode('register')}>
+            <span>{t('auth_no_account')} </span>
+            <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('register')}>
               {t('auth_signup_now')}
             </button>
           </>
         )}
         {(mode === 'register' || mode === 'forgot') && (
           <>
-            <span className="text-secondary">{t('auth_has_account')} </span>
-            <button type="button" className="btn btn-link btn-sm p-0" onClick={() => switchMode('login')}>
+            <span>{t('auth_has_account')} </span>
+            <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
               {t('auth_login_now')}
             </button>
           </>

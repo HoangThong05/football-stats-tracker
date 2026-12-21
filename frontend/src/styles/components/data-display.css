@@ -18,12 +18,33 @@
   color: var(--ft-accent-text);
 }
 
+/* Icon dung giua dong chu (nut, nhan, dong thong tin): can theo giua chu thuong */
+.ft-icon-inline {
+  vertical-align: -0.16em;
+}
+
+/* Tieu de cua mot the (quan tri, cai dat) */
+.ft-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  margin-bottom: var(--ft-space-3);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-card-title > .ft-icon,
+.ft-toggle-icon,
+.ft-notif-icon {
+  flex-shrink: 0;
+  color: var(--ft-accent-text);
+}
+
 /* ---------- Trang thai rong ---------- */
 .ft-empty-state {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 16px 18px;
+  gap: var(--ft-space-3);
+  padding: var(--ft-space-4);
   border: 1px dashed var(--ft-border-strong);
   border-radius: var(--ft-r-lg);
   background: var(--ft-surface);
@@ -47,7 +68,7 @@
   gap: 4px;
   padding: 2px 7px;
   border-radius: var(--ft-r-sm);
-  font-size: 0.66rem;
+  font-size: var(--ft-fs-micro);
   font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   line-height: 1.35;

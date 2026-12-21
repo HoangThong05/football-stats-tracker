@@ -248,17 +248,18 @@
   display: grid;
   place-items: center;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--ft-scrim);
+  backdrop-filter: var(--ft-scrim-filter);
 }
 .ft-badge-celebrate {
   width: 100%;
   max-width: 340px;
   padding: 24px 20px;
   text-align: center;
-  background: var(--ft-surface);
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 16px;
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  background: var(--ft-elevated);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  box-shadow: var(--ft-shadow-lift);
 }
 .ft-badge-celebrate-icon {
   font-size: 3.4rem;
@@ -267,8 +268,8 @@
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
 }
 .ft-badge-celebrate-title {
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: var(--ft-fw-bold);
+  font-size: var(--ft-fs-title);
   color: var(--ft-reward-text);
   margin-bottom: 6px;
 }

@@ -69,7 +69,7 @@
   height: 84px;
   object-fit: contain;
   background: rgba(255, 255, 255, 0.92);
-  border-radius: 18px;
+  border-radius: var(--ft-r-lg);
   padding: 10px;
   box-shadow: 0 6px 20px -8px rgba(15, 61, 38, 0.6);
 }

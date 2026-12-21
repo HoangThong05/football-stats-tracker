@@ -13,6 +13,7 @@ import { LanguageContext, translations } from "./i18n";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { usePendingPredictions } from "./usePendingPredictions";
 import { useForumUnread } from "./useForumUnread";
+import ErrorState from "./components/ErrorState";
 import Loading from "./components/Loading";
 import AuthPanel from "./components/AuthPanel";
 import MaintenanceScreen from "./components/MaintenanceScreen";
@@ -57,6 +58,9 @@ const MatchDetail = lazy(() => import("./components/MatchDetail"));
 const MiniLeague = lazy(() => import("./components/MiniLeague"));
 const Profile = lazy(() => import("./components/Profile"));
 const TodayMatches = lazy(() => import("./components/TodayMatches"));
+
+// Khung xuong theo hinh dang noi dung cua tung tab (view khac: dang dong mac dinh)
+const LOADING_VARIANT = { standings: "standings", scorers: "table", upcoming: "matches", results: "matches" };
 
 export default function App() {
   const [league, setLeague] = useState("PL");
@@ -261,7 +265,7 @@ export default function App() {
         return res.json();
       })
       .then((data) => setData(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => { if (!silent) setLoading(false); });
   };
 
@@ -1177,7 +1181,7 @@ export default function App() {
                 onSelectTeam={setSelectedTeamId}
               />
 
-              {showLoading && <Loading />}
+              {showLoading && <Loading variant={LOADING_VARIANT[view]} />}
               {showLoading && slowLoading && (
                 <div className="ft-loading-note ft-fade" role="status">
                   <span className="ft-loading-note-title">{t("loading_slow")}</span>
@@ -1185,12 +1189,7 @@ export default function App() {
                 </div>
               )}
               {error && (
-                <div className="alert alert-danger ft-error-state" role="alert">
-                  <Icon name="alert" size={20} className="ft-error-state-icon" />
-                  <span>
-                    {t("error_prefix")} {error}
-                  </span>
-                </div>
+                <ErrorState error={error} prefix={t("error_prefix")} />
               )}
 
               {/* Doi key -> React thay the ca cay con -> hieu ung xuat hien chay lai.

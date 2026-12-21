@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 
 /**
  * Doi mat khau khi dang dang nhap.
@@ -60,17 +62,14 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
         headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
         body: JSON.stringify({ currentPassword, newPassword }),
       })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-      }
+      if (!res.ok) throw await responseError(res)
       const data = await res.json()
       onTokenRenewed(data.token, data.email, data.role, data.hasPassword, data.viaGoogle)
       reset()
       setOpen(false)
       setDone(true)
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSubmitting(false)
     }
@@ -80,7 +79,10 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
     <div className="ft-account-row">
       <div className="d-flex align-items-center gap-3">
         <div className="flex-grow-1" style={{ minWidth: 0 }}>
-          <div className="small fw-medium">🔒 {hoiMatKhauCu ? t('pw_title') : t('pw_title_set')}</div>
+          <div className="small fw-medium">
+            <Icon name="lock" size={15} className="me-1 ft-icon-inline" />
+            {hoiMatKhauCu ? t('pw_title') : t('pw_title_set')}
+          </div>
           {/* Cau giai thich dai chi hien khi mo ra - gap lai thi no chiem cho vo ich */}
           {!open && (
             <div className="text-secondary small text-truncate">
@@ -119,9 +121,10 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
                 placeholder={t('auth_password_placeholder_register')}
                 value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                 required minLength={6} autoFocus={!hoiMatKhauCu} />
-              <button type="button" className="btn btn-outline-secondary" tabIndex={-1}
+              <button type="button" className="btn btn-outline-secondary ft-auth-eye"
+                aria-label={show ? t('hide_password') : t('show_password')} aria-pressed={show}
                 onClick={() => setShow((v) => !v)}>
-                {show ? '🙈' : '👁️'}
+                <Icon name={show ? 'eye-off' : 'eye'} size={18} />
               </button>
             </div>
           </div>
@@ -134,11 +137,11 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
               required minLength={6} />
           </div>
 
-          {error && <div className="alert alert-danger py-2 mb-0 small">{error}</div>}
+          {error && <div className="alert alert-danger py-2 mb-0 small" role="alert">{error}</div>}
 
           <p className="text-secondary small mb-0">{t('pw_logout_note')}</p>
 
-          <button type="submit" className="btn btn-success fw-semibold" disabled={submitting}>
+          <button type="submit" className="btn btn-primary" disabled={submitting} aria-busy={submitting}>
             {submitting ? t('auth_submitting') : t('pw_submit')}
           </button>
         </form>

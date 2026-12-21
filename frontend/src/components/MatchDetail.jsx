@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { formatKickoff, shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
+import ErrorState from './ErrorState'
 import Loading from './Loading'
 import HeadToHead from './HeadToHead'
 import Pitch3D from './Pitch3D'
@@ -24,7 +25,7 @@ export default function MatchDetail({ matchId, onBack, token }) {
         return res.json()
       })
       .then((data) => setMatch(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
   }, [matchId])
 
@@ -108,9 +109,7 @@ export default function MatchDetail({ matchId, onBack, token }) {
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger">
-          {t('match_detail_error')} {error}
-        </div>
+        <ErrorState error={error} prefix={t('match_detail_error')} />
       )}
 
       {!loading && !error && match && (

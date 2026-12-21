@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 import { shortTeamName, relativeTime } from '../utils'
 import { BADGE_META } from '../constants'
@@ -41,13 +42,10 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
         method,
         headers: authHeaders(token),
       })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(body.message || `Error ${res.status}`)
-      }
+      if (!res.ok) throw await responseError(res)
       load()
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t))
     } finally {
       setBusy(false)
     }
@@ -177,7 +175,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           {!profile.isAdmin && <span className="ft-profile-settings-btn">{friendButton()}</span>}
         </div>
 
-        {error && <div className="alert alert-danger py-2 small mx-3">{error}</div>}
+        {error && <div className="alert alert-danger py-2 small mx-3" role="alert">{error}</div>}
 
         {!profile.isAdmin && (
           <div className="ft-profile-stats">

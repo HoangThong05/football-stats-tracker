@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
+import ErrorState from './ErrorState'
 import Loading from './Loading'
 import AdminPanel from './AdminPanel'
 
@@ -24,7 +26,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
         return res.json()
       })
       .then((data) => setUsers(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
   }, [token])
 
@@ -50,11 +52,11 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
     })
       .then(async (res) => {
         const data = await res.json().catch(() => ({}))
-        if (!res.ok) throw new Error(serverErrors[data.message] || data.message || `Loi ${res.status}`)
+        if (!res.ok) throw Object.assign(new Error(data.message || `Loi ${res.status}`), { status: res.status })
         return data
       })
       .then((updated) => setUsers((list) => list.map((u) => (u.id === updated.id ? updated : u))))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setChangingId(null))
   }
 
@@ -84,7 +86,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
         {t('back')}
       </button>
 
-      <h3 className="h5 mb-3">{t('admin_title')}</h3>
+      <h3 className="ft-page-title"><Icon name="admin" size={20} />{t('admin_title')}</h3>
 
       <div className="ft-admin-tabs mb-3">
         {TABS.map((tb) => (
@@ -102,9 +104,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
 
       {tab === 'users' && loading && <Loading />}
       {tab === 'users' && error && (
-        <div className="alert alert-danger">
-          {t('error_generic')} {error}
-        </div>
+        <ErrorState error={error} known={serverErrors} />
       )}
 
       {tab === 'users' && !loading && !error && (
@@ -114,7 +114,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
             type="search"
             className="form-control"
             style={{ maxWidth: 280 }}
-            placeholder={t('admin_search_placeholder')}
+            placeholder={t('admin_search_placeholder')} aria-label={t('admin_search_placeholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />

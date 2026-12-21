@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import { pushSupported, getPushConfig, currentSubscription, enablePush, disablePush } from '../push'
 
 /**
@@ -60,11 +61,11 @@ export default function NotificationToggle({ token }) {
   return (
     <div className="ft-push-toggle">
       <div className="d-flex align-items-center gap-2 flex-wrap">
-        <span aria-hidden="true">🔔</span>
+        <Icon name="bell" size={18} className="ft-toggle-icon" />
         <span className="fw-medium">{t('push_title')}</span>
         <button
           type="button"
-          className={`btn btn-sm ms-auto ${on ? 'btn-outline-secondary' : 'btn-success'}`}
+          className={`btn btn-sm ms-auto ${on ? 'btn-outline-secondary' : 'btn-primary'}`}
           onClick={toggle}
           disabled={busy || denied}
         >

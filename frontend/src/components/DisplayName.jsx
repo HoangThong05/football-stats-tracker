@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 
 /**
@@ -33,16 +34,13 @@ export default function DisplayName({ token, displayName, onSaved }) {
         headers: { ...authHeaders(token), 'Content-Type': 'application/json' },
         body: JSON.stringify({ displayName: value }),
       })
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}))
-        throw new Error(errMap[body.message] || body.message || `Error ${res.status}`)
-      }
+      if (!res.ok) throw await responseError(res)
       const data = await res.json()
       onSaved(data.displayName)
       setDone(true)
       setOpen(false)
     } catch (err) {
-      setError(err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setSaving(false)
     }
@@ -81,12 +79,12 @@ export default function DisplayName({ token, displayName, onSaved }) {
           maxLength={30}
           required
         />
-        <button className="btn btn-success" disabled={saving || value.trim() === (displayName || '')}>
+        <button className="btn btn-primary" aria-busy={saving} disabled={saving || value.trim() === (displayName || '')}>
           {saving ? t('auth_submitting') : t('name_save')}
         </button>
       </form>
 
-      {error && <div className="alert alert-danger py-2 small mb-0 mt-2">{error}</div>}
+      {error && <div className="alert alert-danger py-2 small mb-0 mt-2" role="alert">{error}</div>}
       {done && <div className="alert alert-success py-2 small mb-0 mt-2">{t('name_done')}</div>}
       </>
       )}

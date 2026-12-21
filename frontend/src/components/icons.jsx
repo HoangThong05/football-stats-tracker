@@ -187,7 +187,40 @@ const PATHS = {
       <circle cx="12" cy="12" r="2.8" />
     </>
   ),
+  'eye-off': (
+    <>
+      <path d="M9.9 6.1c.7-.2 1.4-.3 2.1-.3 5.8 0 9.2 6.2 9.2 6.2a16 16 0 0 1-2.6 3.3M6.3 7.9A15.6 15.6 0 0 0 2.8 12s3.4 6.2 9.2 6.2c1.6 0 3-.5 4.2-1.1" />
+      <path d="M10 10a2.8 2.8 0 0 0 4 4M4 4l16 16" />
+    </>
+  ),
   check: <path d="m5 12.5 4.4 4.4L19 7.3" />,
+  info: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 11.3v5" />
+      <circle cx="12" cy="8" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  camera: (
+    <>
+      <path d="M4 8h3.4l1.5-2.5h6.2L16.6 8H20v11H4V8Z" />
+      <circle cx="12" cy="13.2" r="3.3" />
+    </>
+  ),
+  palette: (
+    <>
+      <path d="M12 3.8a8.2 8.2 0 1 0 0 16.4c1.4 0 1.9-.9 1.6-1.9-.4-1.3.3-2.4 1.8-2.4h1.9c1.8 0 2.9-1.2 2.9-3.3 0-4.9-3.7-8.8-8.2-8.8Z" />
+      <circle cx="8" cy="11" r="1" fill="currentColor" stroke="none" />
+      <circle cx="11.6" cy="7.8" r="1" fill="currentColor" stroke="none" />
+      <circle cx="15.8" cy="9.6" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
+  flag: <path d="M6 20.5V4.5h11.5l-2.4 4 2.4 4H6" />,
+  volume: <path d="M4 9.8v4.4h3l4.5 3.8V6L7 9.8H4ZM15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" />,
+  'volume-off': <path d="M4 9.8v4.4h3l4.5 3.8V6L7 9.8H4ZM15.5 9.8l4.5 4.5M20 9.8l-4.5 4.5" />,
+  shirt: <path d="M9 4.5 4 7l1.6 4L8 10.2v9.3h8v-9.3l2.4.8L20 7l-5-2.5a3 3 0 0 1-6 0Z" />,
+  stadium: <path d="M3.5 9c0-2 3.8-3.5 8.5-3.5S20.5 7 20.5 9s-3.8 3.5-8.5 3.5S3.5 11 3.5 9ZM3.5 9v6.5c0 2 3.8 3.5 8.5 3.5s8.5-1.5 8.5-3.5V9M9.5 12.3v6.5M14.5 12.3v6.5" />,
+  external: <path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5M17.5 13.5v6h-13v-13h6" />,
 }
 
 /**

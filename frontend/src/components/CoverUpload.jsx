@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { imageUploadEnabled, uploadImage } from '../cloudinary'
+import { explainError } from '../errors'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import { giphyEnabled } from '../giphy'
 import CoverMedia from './CoverMedia'
 import GifPicker from './GifPicker'
@@ -68,7 +70,7 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
     try {
       await fn()
     } catch (err) {
-      setError(errMap[err.message] || err.message)
+      setError(explainError(err, t, errMap))
     } finally {
       setBusy(false)
     }
@@ -133,7 +135,7 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
           {moving ? (
             <>
               <button type="button" className="ft-cover-btn" disabled={busy} onClick={savePosition}>
-                {busy ? '…' : `✓ ${t('profile_cover_save_pos')}`}
+                {busy ? '…' : <><Icon name="check" size={15} /> {t('profile_cover_save_pos')}</>}
               </button>
               <button type="button" className="ft-cover-btn" disabled={busy} onClick={cancelPosition}>
                 {t('pw_cancel')}
@@ -143,12 +145,12 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
             <>
               <button type="button" className="ft-cover-btn" disabled={busy}
                 onClick={() => (giphyEnabled() ? setShowAdd(true) : fileRef.current?.click())}>
-                {busy ? '…' : `📷 ${coverUrl ? t('profile_cover_change') : t('profile_cover_add')}`}
+                {busy ? '…' : <><Icon name="camera" size={15} /> {coverUrl ? t('profile_cover_change') : t('profile_cover_add')}</>}
               </button>
               {coverUrl && (
                 <button type="button" className="ft-cover-btn" disabled={busy}
                   onClick={() => setMoving(true)}>
-                  ⤢ {t('profile_cover_reposition')}
+                  <Icon name="expand" size={15} /> {t('profile_cover_reposition')}
                 </button>
               )}
               {coverUrl && (
@@ -167,7 +169,7 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
         <>
           <div className="ft-cover-hint">{t('profile_cover_drag_hint')}</div>
           <div className="ft-cover-zoombar">
-            <span aria-hidden="true">🔍</span>
+            <Icon name="search" size={16} />
             <input type="range" min="100" max="300" value={zoom}
               onChange={(e) => setZoom(Number(e.target.value))} />
           </div>

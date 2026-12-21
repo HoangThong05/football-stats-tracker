@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { API_BASE, authHeaders } from '../api'
+import { describeError } from '../errors'
 import { useTranslation } from '../i18n'
 import { shortTeamName } from '../utils'
 import RoomChat from './RoomChat'
@@ -9,9 +10,10 @@ import EmptyState from './EmptyState'
 import { Icon } from './icons'
 
 function translateError(code, t) {
+  if (!code) return null
   const key = `ml_err_${code}`
   const translated = t(key)
-  return translated !== key ? translated : code
+  return translated !== key ? translated : describeError(code, t)
 }
 
 export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
@@ -126,7 +128,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
       }
     } else {
       const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) })
+      setMsg({ type: 'err', text: translateError(err.message, t) || t('err_unknown') })
     }
   }
 
@@ -147,7 +149,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
       }
     } else {
       const err = await res.json().catch(() => ({}))
-      setMsg({ type: 'err', text: translateError(err.message, t) })
+      setMsg({ type: 'err', text: translateError(err.message, t) || t('err_unknown') })
     }
   }
 

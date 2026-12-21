@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useThreeScene } from '../useThreeScene'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import FutCard from './FutCard'
 import { useStadiumSound } from '../useStadiumSound'
 
@@ -455,12 +456,12 @@ export default function Statue3D({ height = 320, className = '' }) {
 
       <div className="ft-statue-bar">
         <button className="btn btn-sm btn-primary fw-semibold" onClick={celebrate}>
-          {t('statue_celebrate')}
+          <Icon name="trophy" size={15} className="ft-icon-inline" /> {t('statue_celebrate')}
         </button>
 
         {hasAnimation && (
           <button className="btn btn-sm btn-outline-secondary" onClick={() => setPlaying((v) => !v)}>
-            {playing ? t('statue_pause') : t('statue_play')}
+            <Icon name={playing ? 'pause' : 'play'} size={15} className="ft-icon-inline" /> {playing ? t('statue_pause') : t('statue_play')}
           </button>
         )}
 
@@ -468,9 +469,10 @@ export default function Statue3D({ height = 320, className = '' }) {
           className="btn btn-sm btn-outline-secondary"
           onClick={toggleMuted}
           title={muted ? t('statue_sound_on') : t('statue_sound_off')}
+          aria-label={muted ? t('statue_sound_on') : t('statue_sound_off')}
           aria-pressed={!muted}
         >
-          {muted ? '🔇' : '🔊'}
+          <Icon name={muted ? 'volume-off' : 'volume'} size={16} />
         </button>
 
         <span className="ft-statue-hint">

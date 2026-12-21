@@ -1,19 +1,20 @@
 /* components/toast.css — Thong bao noi (Toaster).
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
-/* ================= Toast (thong bao noi) ================= */
+/* ================= Toast (thong bao noi) =================
+   Khung luon co mat (vung aria-live), rong thi khong chiem cho va khong chan chuot. */
 .ft-toaster {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: max(var(--ft-space-5), env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 1080;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--ft-space-2);
   align-items: center;
   width: max-content;
-  max-width: 92vw;
+  max-width: min(440px, calc(100vw - 32px));
   pointer-events: none;
 }
 
@@ -22,43 +23,24 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px;
-  max-width: 92vw;
-  border: 1px solid var(--bs-border-color-translucent);
-  border-radius: 12px;
-  background: var(--ft-surface);
-  color: var(--bs-body-color);
-  box-shadow: var(--ft-card-shadow);
-  font-size: 0.9rem;
-  font-weight: 500;
-  cursor: pointer;
-  animation: ft-rise-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-.ft-toast-icon {
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #fff;
-}
-
-.ft-toast-success .ft-toast-icon { background: #2e9e5b; }
-.ft-toast-error .ft-toast-icon { background: #e0603a; }
-.ft-toast-info .ft-toast-icon { background: #3a7de0; }
-.ft-toast-msg { line-height: 1.3; }
-
-/* ---------- Toast: mau ngu nghia, cham nhe vao goc ---------- */
-.ft-toast {
-  border-color: var(--ft-border);
+  min-height: 44px;
+  padding: var(--ft-space-2) var(--ft-space-4) var(--ft-space-2) var(--ft-space-3);
+  max-width: 100%;
+  border: 1px solid var(--ft-border-strong);
   border-radius: var(--ft-r-lg);
   background: var(--ft-elevated);
   color: var(--ft-ink);
   box-shadow: var(--ft-shadow-lift);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-medium);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  animation: ft-rise-in var(--ft-dur-overlay) var(--ft-ease);
+}
+
+.ft-toast:hover {
+  background: var(--ft-surface-2);
 }
 
 .ft-toast:focus-visible {
@@ -66,10 +48,23 @@
   outline-offset: 2px;
 }
 
+/* Moi loai: mau nen rieng + hinh rieng (Toaster.jsx) */
 .ft-toast-icon {
-  color: var(--ft-on-success);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ft-r-sm);
+  background: var(--ft-info);
+  color: var(--ft-surface);
 }
 
 .ft-toast-success .ft-toast-icon { background: var(--ft-success); color: var(--ft-on-success); }
 .ft-toast-error .ft-toast-icon { background: var(--ft-danger); color: var(--ft-on-danger); }
-.ft-toast-info .ft-toast-icon { background: var(--ft-info); color: var(--ft-surface); }
+.ft-toast-warning .ft-toast-icon { background: var(--ft-warning); color: #1a1200; }
+
+.ft-toast-msg {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

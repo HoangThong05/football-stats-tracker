@@ -10,7 +10,7 @@
 
 .ft-admin-stat {
   padding: 9px 12px;
-  border-radius: 10px;
+  border-radius: var(--ft-r-lg);
   background: var(--bs-tertiary-bg);
   border: 1px solid var(--bs-border-color-translucent);
 }
@@ -23,7 +23,7 @@
 
 .ft-admin-stat-value {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: var(--ft-fw-bold);
   line-height: 1.1;
 }
 
@@ -32,7 +32,7 @@
 }
 
 .ft-admin-stat-label {
-  font-size: 0.7rem;
+  font-size: var(--ft-fs-micro);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--bs-secondary-color);
@@ -40,9 +40,8 @@
 
 .ft-admin-stat-hint {
   margin-top: 2px;
-  font-size: 0.66rem;
+  font-size: var(--ft-fs-micro);
   color: var(--bs-secondary-color);
-  opacity: 0.8;
 }
 
 /* Hang cua tai khoan bi khoa: mo di de luot qua la nhan ra ngay */
@@ -65,7 +64,7 @@
   background: var(--ft-accent);
   color: var(--ft-on-accent);
   border-color: var(--ft-accent);
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
 }
 
 /*
@@ -76,11 +75,11 @@
 .ft-admin-tag {
   display: inline-block;
   padding: 0 6px;
-  border-radius: 6px;
+  border-radius: var(--ft-r-md);
   background: var(--ft-accent);
   color: var(--ft-on-accent);
-  font-size: 0.62rem;
-  font-weight: 800;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
   letter-spacing: 0.04em;
   vertical-align: middle;
   white-space: nowrap;

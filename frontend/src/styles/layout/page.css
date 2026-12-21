@@ -5,7 +5,7 @@
 .ft-footer {
   padding-bottom: 10px;
   color: var(--bs-secondary-color);
-  font-size: 0.78rem;
+  font-size: var(--ft-fs-meta);
   text-align: center;
 }
 
@@ -42,33 +42,92 @@
 .ft-stagger > *:nth-child(10) { animation-delay: 0.19s; }
 .ft-stagger > *:nth-child(n + 11) { animation-delay: 0.2s; }
 
-/* ---------- Skeleton loading: thay spinner kho khan bang khung xuong shimmer ---------- */
-@keyframes ft-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+/* ---------- Khung xuong luc tai (Loading.jsx) ----------
+   Ca khung nhap nhay chung bang MOT hieu ung opacity (khong ve lai tung hang). Kich thuoc bam theo noi dung that. */
+@keyframes ft-skel-pulse {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+.ft-skel {
+  animation: ft-skel-pulse 0.9s ease-in-out infinite alternate;
 }
 
 .ft-skeleton-row {
   height: 42px;
-  border-radius: 10px;
-  background: linear-gradient(
-    90deg,
-    var(--bs-tertiary-bg) 25%,
-    var(--ft-accent-soft) 42%,
-    var(--bs-tertiary-bg) 60%
-  );
-  background-size: 300% 100%;
-  animation: ft-shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--ft-r-md);
+  background: var(--bs-tertiary-bg);
 }
+
+.ft-skel-bar {
+  display: block;
+  height: 12px;
+  border-radius: var(--ft-r-sm);
+  background: var(--bs-secondary-bg);
+}
+
+.ft-skel-strip {
+  display: flex;
+  align-items: center;
+  height: 62px;
+  margin-bottom: var(--ft-space-3);
+  padding: 0 var(--ft-space-4);
+}
+
+.ft-skel-strip .ft-skel-bar { width: min(180px, 50%); height: 16px; }
+.ft-skel-search { width: min(300px, 60%); height: 38px; margin-bottom: var(--ft-space-3); }
+
+.ft-skel-head {
+  height: 42px;
+  background: var(--ft-header-grad);
+}
+
+.ft-skel-tr {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) minmax(60px, 28%);
+  align-items: center;
+  gap: var(--ft-space-4);
+  height: 48px;
+  padding: 0 var(--ft-space-3);
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-skel-tr .ft-skel-bar:nth-child(2) { width: min(220px, 80%); }
+
+/* Bang vua pha luoi: hang cao hon vi co avatar + quoc tich (dien thoai them dong ten doi) */
+.ft-skel-tall .ft-skel-tr { height: 57px; }
+
+@media (max-width: 575.98px) {
+  .ft-skel-tall .ft-skel-tr { height: 80px; }
+}
+
+.ft-skel-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ft-r-md);
+  background: var(--bs-secondary-bg);
+}
+
+.ft-skel-label { width: 120px; margin-bottom: var(--ft-space-4); }
+
+.ft-skel-match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--ft-space-4);
+  height: 58px;
+  padding: 0 var(--ft-space-4);
+}
+
+.ft-skel-match + .ft-skel-match { border-top: 1px solid var(--ft-border); }
+.ft-skel-match .ft-skel-bar { width: min(180px, 80%); }
+.ft-skel-match .ft-skel-bar:first-child { justify-self: end; }
+.ft-skel-match .ft-skel-bar:nth-child(2) { width: 100%; height: 26px; }
 
 /* ---------- Dong "Cap nhat luc..." duoi noi dung ---------- */
 .ft-freshness {
   margin: 8px 2px 0;
-  font-size: 0.72rem;
+  font-size: var(--ft-fs-caption);
   color: var(--bs-secondary-color);
   text-align: right;
 }
@@ -104,10 +163,6 @@
 .ft-scrolltop:hover { background: var(--ft-accent-soft); color: var(--ft-accent-strong); }
 
 /* ---------- Trang thai tai / loi (khung du lieu chinh) ---------- */
-.ft-skeleton-row {
-  border-radius: var(--ft-r-md);
-}
-
 .ft-loading-note {
   display: flex;
   flex-direction: column;
@@ -128,12 +183,21 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  border: 1px solid var(--ft-border);
   border-left: 4px solid var(--ft-danger);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+}
+
+.ft-error-state-title {
+  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-error-state-icon {
   flex-shrink: 0;
   margin-top: 1px;
+  color: var(--ft-danger);
 }
 
 .ft-scrolltop {

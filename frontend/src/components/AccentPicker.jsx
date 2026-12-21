@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import { ACCENT_PRESETS, applyAccent, saveAccent, savedAccent } from '../theme'
 
 /**
@@ -22,7 +23,7 @@ export default function AccentPicker() {
   return (
     <div className="ft-push-toggle">
       <div className="d-flex align-items-center gap-2 mb-2">
-        <span aria-hidden="true">🎨</span>
+        <Icon name="palette" size={18} className="ft-toggle-icon" />
         <span className="fw-medium">{t('theme_accent_title')}</span>
       </div>
       <div className="ft-accent-swatches">
@@ -42,8 +43,8 @@ export default function AccentPicker() {
               className={`ft-accent-swatch${active ? ' active' : ''}`}
               style={{ background: p.hex }}
               onClick={() => pick(p.hex)}
-              aria-label={p.hex}>
-              {active ? '✓' : ''}
+              aria-label={p.hex} aria-pressed={active}>
+              {active && <Icon name="check" size={16} />}
             </button>
           )
         })}
@@ -53,7 +54,7 @@ export default function AccentPicker() {
           className={`ft-accent-swatch ft-accent-custom${customActive ? ' active' : ''}`}
           style={customActive ? { background: current } : undefined}
           title={t('theme_accent_custom')}>
-          {customActive ? '✓' : '🎨'}
+          <Icon name={customActive ? 'check' : 'palette'} size={16} />
           <input type="color" value={customActive ? current : '#22c55e'}
             onChange={(e) => pick(e.target.value)} />
         </label>

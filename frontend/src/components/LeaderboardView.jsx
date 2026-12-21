@@ -4,6 +4,7 @@ import { useTranslation } from '../i18n'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
 import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
 import Loading from './Loading'
 import { Icon } from './icons'
 
@@ -53,7 +54,7 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
         return res.json()
       })
       .then((data) => setRows(data))
-      .catch((err) => setError(err.message))
+      .catch((err) => setError(err))
       .finally(() => setLoading(false))
     // week.from/to doi theo weekOffset nen dua weekOffset vao dependency
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -125,12 +126,7 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
 
       {loading && <Loading />}
       {error && (
-        <div className="alert alert-danger ft-error-state" role="alert">
-          <Icon name="alert" size={20} className="ft-error-state-icon" />
-          <span>
-            {t('error_generic')} {error}
-          </span>
-        </div>
+        <ErrorState error={error} />
       )}
 
       {!loading && !error && rows.length === 0 && <EmptyState icon="trophy">{emptyMessage}</EmptyState>}

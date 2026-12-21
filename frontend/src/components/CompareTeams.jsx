@@ -2,6 +2,7 @@ import { shortTeamName } from '../utils'
 import { useEffect, useState } from 'react'
 import { COMPARE_METRICS } from '../constants'
 import { useTranslation } from '../i18n'
+import EmptyState from './EmptyState'
 import { buildRadarModel } from '../radarMetrics'
 import FormDots from './FormDots'
 import HeadToHead from './HeadToHead'
@@ -27,7 +28,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
   }, [rows])
 
   if (rows.length < 2) {
-    return <div className="alert alert-secondary">{t('compare_not_enough_data')}</div>
+    return <EmptyState icon="columns">{t('compare_not_enough_data')}</EmptyState>
   }
 
   const teamA = rows.find((r) => r.teamId === idA)

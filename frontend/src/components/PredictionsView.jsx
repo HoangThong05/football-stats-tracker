@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { shortTeamName } from '../utils'
+import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
@@ -152,12 +153,10 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         }
         // 409 = tran da bat dau (may chu chan). Phan biet voi ti so sai (400) de
         // khong bao nham "ti so khong hop le" khi nguoi dung nhap ti so binh thuong.
-        setError({
-          id: matchId,
-          msg: res.status === 409 ? t('predict_started') : t('predict_invalid_score'),
-        })
+        const known = { 409: t('predict_started'), 400: t('predict_invalid_score') }
+        setError({ id: matchId, msg: known[res.status] || explainError(new Error(`HTTP ${res.status}`), t) })
       })
-      .catch(() => setError({ id: matchId, msg: t('predict_invalid_score') }))
+      .catch((err) => setError({ id: matchId, msg: explainError(err, t) }))
       .finally(() => {
         inFlight.current.delete(matchId)
         setSavingId(null)
@@ -182,16 +181,13 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
       body: JSON.stringify({ matchId: m.matchId, doubled: !m.myDoubled }),
     })
       .then(async (res) => {
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}))
-          throw new Error(body.message || `Error ${res.status}`)
-        }
+        if (!res.ok) throw await responseError(res)
       })
       .then(() => {
         onRefresh()
         fetchCurrentDouble()
       })
-      .catch((err) => setX2Error(x2ErrMap[err.message] || err.message))
+      .catch((err) => setX2Error(explainError(err, t, x2ErrMap)))
       .finally(() => setDoublingId(null))
   }
 

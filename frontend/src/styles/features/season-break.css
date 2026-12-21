@@ -17,16 +17,16 @@
 }
 
 .ft-season-break-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ft-accent-bright);
 }
 
 .ft-season-break-date {
-  font-weight: 700;
-  font-size: 1.05rem;
+  font-weight: var(--ft-fw-bold);
+  font-size: var(--ft-fs-title);
   line-height: 1.25;
 }
 
@@ -38,13 +38,13 @@
 
 .ft-season-break-days {
   font-size: 2.6rem;
-  font-weight: 700;
+  font-weight: var(--ft-fw-bold);
   line-height: 1;
   color: var(--ft-accent-bright);
 }
 
 .ft-season-break-unit {
-  font-size: 0.8rem;
+  font-size: var(--ft-fs-meta);
   color: rgba(255, 255, 255, 0.75);
 }
 
@@ -55,8 +55,8 @@
 }
 
 .ft-season-break-recap-title {
-  font-size: 0.7rem;
-  font-weight: 700;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.6);
@@ -77,7 +77,7 @@
 
 /* Chi o doi vo dich moi bam duoc (dan sang trang doi) */
 .ft-season-break-item[role='button'] {
-  border-radius: 8px;
+  border-radius: var(--ft-r-lg);
   padding: 2px 6px;
   margin: -2px -6px;
   transition: background-color var(--ft-fast) var(--ft-ease);
@@ -93,7 +93,7 @@
 }
 
 .ft-season-break-item-label {
-  font-size: 0.68rem;
+  font-size: var(--ft-fs-micro);
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.6);
@@ -103,12 +103,12 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  font-weight: 700;
+  font-weight: var(--ft-fw-bold);
   font-size: 0.95rem;
 }
 
 /* Chu phu trong the nay nam tren nen xanh dam -> phai sang len, khong theo mau chung */
 .ft-season-break .text-secondary {
   color: rgba(255, 255, 255, 0.66) !important;
-  font-weight: 600;
+  font-weight: var(--ft-fw-semibold);
 }

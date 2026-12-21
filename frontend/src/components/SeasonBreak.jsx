@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { useTranslation } from '../i18n'
+import FootballMark from './FootballMark'
+import { Icon } from './icons'
 import { shortTeamName } from '../utils'
 
 /**
@@ -140,7 +142,7 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
                 onClick={() => onSelectTeam?.(champion.teamId)}
                 onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectTeam?.(champion.teamId))}
               >
-                <span className="ft-season-break-icon">🏆</span>
+                <Icon name="trophy" size={24} className="ft-season-break-icon" />
                 <div>
                   <div className="ft-season-break-item-label">{t('break_champion')}</div>
                   <div className="ft-season-break-item-value">
@@ -154,7 +156,7 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
 
             {topScorer && (
               <div className="ft-season-break-item">
-                <span className="ft-season-break-icon">⚽</span>
+                <FootballMark size={24} className="ft-season-break-icon" />
                 <div>
                   <div className="ft-season-break-item-label">{t('break_top_scorer')}</div>
                   <div className="ft-season-break-item-value">

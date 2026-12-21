@@ -10,24 +10,60 @@
   z-index: 1040;
   display: grid;
   place-items: center;
-  padding: 20px;
-  background: #0b1f17;
-  background: radial-gradient(1200px 600px at 50% -10%, #123a2a 0%, #0b1f17 60%, #071410 100%);
+  padding: var(--ft-space-5) var(--ft-space-4);
+  overflow: auto;
+  /* San co toi cua app: vach giua san + soc co mo, khong anh, khong hieu ung */
+  background:
+    linear-gradient(var(--ft-pitch-line), var(--ft-pitch-line)) 50% 0 / 2px 100% no-repeat,
+    repeating-linear-gradient(90deg, var(--ft-mow-stripe) 0 96px, transparent 96px 192px),
+    var(--ft-bg);
+  color: var(--ft-ink);
 }
 .ft-maint-card {
-  max-width: 460px;
+  width: 100%;
+  max-width: 480px;
+  padding: var(--ft-space-6) var(--ft-space-5);
+  border: 1px solid var(--ft-border);
+  border-top: 3px solid var(--ft-warning);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface);
   text-align: center;
-  color: #eaf4ee;
 }
-.ft-maint-icon { font-size: 4rem; line-height: 1; margin-bottom: 12px; }
-.ft-maint-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 10px; }
+.ft-maint-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  margin-bottom: var(--ft-space-5);
+  color: var(--ft-ink-2);
+  font-family: var(--ft-num-font);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ft-maint-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto var(--ft-space-4);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2);
+  color: var(--ft-warning-text);
+}
+.ft-maint-title {
+  margin: 0 0 var(--ft-space-2);
+  font-size: var(--ft-fs-page);
+  font-weight: var(--ft-fw-bold);
+  line-height: 1.3;
+}
 .ft-maint-msg {
-  font-size: 1rem;
+  margin: 0;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-body);
   line-height: 1.6;
-  color: #b9d4c6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  margin-bottom: 4px;
 }
 /* Banner thong bao he thong (cho moi nguoi) - noi bat, chay ngang dau trang */
 /* Nen ho phach co dinh (khong theo accent): accent tim/xanh dam truoc day lam chu toi kho doc */
@@ -38,7 +74,7 @@
   padding: 8px 16px;
   background: var(--ft-warning);
   color: #1a1200;
-  font-size: 0.9rem;
+  font-size: var(--ft-fs-sm);
   font-weight: 600;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
@@ -55,7 +91,7 @@
   animation: ft-ann-scroll 22s linear infinite;
   will-change: transform;
 }
-.ft-ann-marquee-text strong { font-weight: 800; }
+.ft-ann-marquee-text strong { font-weight: var(--ft-fw-bold); }
 .ft-ann-marquee:hover .ft-ann-marquee-text { animation-play-state: paused; }
 @keyframes ft-ann-scroll {
   from { transform: translateX(0); }
@@ -97,7 +133,7 @@
   gap: 8px;
   text-align: center;
   padding: 9px 14px;
-  font-size: 0.9rem;
+  font-size: var(--ft-fs-sm);
   font-weight: 700;
   color: #fff;
   background: #d97706;
@@ -123,7 +159,7 @@
   gap: 6px;
   text-align: center;
   padding: 5px 12px;
-  font-size: 0.8rem;
+  font-size: var(--ft-fs-meta);
   font-weight: 600;
   color: #fff;
   background: #b91c1c;

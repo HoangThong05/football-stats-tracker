@@ -38,5 +38,6 @@ export function dismiss(id) {
 export const toast = {
   success: (message) => push('success', message, 3200),
   error: (message) => push('error', message, 4600),
+  warning: (message) => push('warning', message, 4600),
   info: (message) => push('info', message, 3200),
 }

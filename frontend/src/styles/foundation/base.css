@@ -24,6 +24,16 @@
   --bs-secondary-rgb: var(--ft-ink-2-rgb);
 }
 
+/* Chu canh bao / loi / thanh cong: cung cach, gia tri = --ft-warning-text, --ft-danger, --ft-success cua tung theme
+   (vang mac dinh cua Bootstrap tren nen trang chi 1.63:1) */
+.text-warning { --bs-warning-rgb: 146, 64, 14; }
+.text-danger { --bs-danger-rgb: 185, 28, 28; }
+.text-success { --bs-success-rgb: 21, 128, 61; }
+
+[data-bs-theme='dark'] .text-warning { --bs-warning-rgb: 251, 191, 36; }
+[data-bs-theme='dark'] .text-danger { --bs-danger-rgb: 248, 113, 113; }
+[data-bs-theme='dark'] .text-success { --bs-success-rgb: 34, 197, 94; }
+
 /* Vien focus mac dinh cho moi thanh phan tuong tac chua co kieu focus rieng (do uu tien thap) */
 :where(a, button, [role='button'], [tabindex], select, summary, input[type='checkbox'], input[type='radio']):focus-visible {
   outline: var(--ft-focus-width) solid var(--ft-focus-color);
