@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { API_BASE } from '../api'
 import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
+import { toast } from '../ui/toast'
 import GoogleLoginButton from './GoogleLoginButton'
 import { Icon } from './icons'
 
@@ -26,6 +27,16 @@ export default function AuthPanel({ onSuccess }) {
   const [submitting, setSubmitting] = useState(false)
   // Token Google dang cho xac nhan bang mat khau (mode 'link', SR-01). Chi o bo nho, doi man la bo.
   const [linkCredential, setLinkCredential] = useState(null)
+  // Token Google cho buoc khoi phuc bang Google (mode 'recover'). Chi o bo nho.
+  const [recoverCredential, setRecoverCredential] = useState(null)
+
+  /*
+   * Link khoi phuc nam tren URL: doc xong thi xoa khoi thanh dia chi va lich su trinh duyet, de khong ai mo lai / chep
+   * nham duoc tu lich su. Token van o state cua man nay den khi dong (cung cach App xoa ?post / ?dm).
+   */
+  useEffect(() => {
+    if (resetToken) window.history.replaceState({}, '', window.location.pathname)
+  }, [resetToken])
   /*
    * Gui xong thi thay han form bang man xac nhan, khong con nut de bam nham.
    * Moi lan bam la backend sinh token moi de len token cu -> bam hai lan thi link
@@ -52,6 +63,13 @@ export default function AuthPanel({ onSuccess }) {
     account_disabled: t('auth_account_disabled'),
     rate_limited: t('auth_rate_limited'),
     google_account_mismatch: t('auth_google_mismatch'),
+    google_email_mismatch: t('auth_recover_email_mismatch'),
+    google_recovery_unavailable: t('auth_recover_unavailable'),
+    ...(mode === 'recover' && {
+      invalid_google_token: t('auth_recover_google_expired'),
+      // May chu chua co duong nay (vd Vercel cap nhat truoc Render): khong co gi bi doi, link van con
+      'HTTP 404': t('auth_recover_not_ready'),
+    }),
     ...(mode === 'link' && {
       invalid_credentials: t('auth_link_wrong_password'),
       invalid_google_token: t('auth_link_expired'),
@@ -67,6 +85,7 @@ export default function AuthPanel({ onSuccess }) {
     setPassword('')
     setConfirmPassword('')
     setLinkCredential(null)
+    setRecoverCredential(null)
   }
 
   const sendForgot = async () => {
@@ -121,7 +140,21 @@ export default function AuthPanel({ onSuccess }) {
         })
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
+        // Chi bao sau khi may chu xac nhan da lien ket (200), khong bao truoc
+        if (mode === 'link') toast.success(t('auth_link_done'))
         // Chuyen nguyen ca AuthResponse: them truong moi o backend thi khong phai sua chuoi tham so o day
+        onSuccess(data)
+
+      } else if (mode === 'recover') {
+        const res = await fetch(`${API_BASE}/auth/recover-with-google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: resetToken, credential: recoverCredential, confirm: true }),
+        })
+        if (!res.ok) throw await responseError(res)
+        const data = await res.json()
+        // Chi bao sau khi may chu da khoi phuc xong (200)
+        toast.success(t('auth_recover_done'))
         onSuccess(data)
 
       } else if (mode === 'reset') {
@@ -171,13 +204,14 @@ export default function AuthPanel({ onSuccess }) {
     )
   }
 
-  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock', link: 'lock' }[mode]
+  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock' }[mode]
   const title = {
     login: t('auth_login_title'),
     register: t('auth_register_title'),
     forgot: t('auth_forgot_title'),
     reset: t('auth_reset_title'),
     link: t('auth_link_title'),
+    recover: t('auth_recover_title'),
   }[mode]
   const subtitle = {
     login: t('auth_login_subtitle'),
@@ -185,6 +219,7 @@ export default function AuthPanel({ onSuccess }) {
     forgot: t('auth_forgot_subtitle'),
     reset: t('auth_reset_subtitle'),
     link: t('auth_link_subtitle'),
+    recover: t('auth_recover_subtitle'),
   }[mode]
 
   return (
@@ -196,7 +231,7 @@ export default function AuthPanel({ onSuccess }) {
       </div>
 
       <form onSubmit={submit} className="d-flex flex-column gap-3">
-        {mode !== 'reset' && mode !== 'link' && (
+        {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && (
           <div>
             <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('auth_email_label')}</label>
             <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
@@ -204,7 +239,7 @@ export default function AuthPanel({ onSuccess }) {
           </div>
         )}
 
-        {mode !== 'forgot' && (
+        {mode !== 'forgot' && mode !== 'recover' && (
           <div>
             <div className="ft-auth-label-row">
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
@@ -253,6 +288,14 @@ export default function AuthPanel({ onSuccess }) {
 
         {mode === 'link' && <p className="ft-auth-sub mb-0" id={`${uid}-link-help`}>{t('auth_link_help')}</p>}
 
+        {mode === 'recover' && (
+          <ul className="ft-auth-sub mb-0 ps-3 text-start">
+            <li>{t('auth_recover_effect_password')}</li>
+            <li>{t('auth_recover_effect_devices')}</li>
+            <li>{t('auth_recover_effect_next')}</li>
+          </ul>
+        )}
+
         {error && <div className="alert alert-danger ft-auth-alert" role="alert">{error}</div>}
         {success && (
           <div className="alert alert-success ft-auth-alert" role="status">
@@ -267,12 +310,21 @@ export default function AuthPanel({ onSuccess }) {
             forgot: t('auth_forgot_guide_btn'),
             reset: t('auth_reset_btn'),
             link: t('auth_link_btn'),
+            recover: t('auth_recover_btn'),
           }[mode]}
         </button>
       </form>
 
       {/* Chi hien o man dang nhap/dang ky - man dat lai mat khau thi khong lien quan.
           Nut Google tra ve MA loi tho nen phai qua errMap, khong hien thang cho nguoi dung. */}
+      {/* Man dat lai mat khau: cach thu hai - lay lai tai khoan bang Google, khong can nghi ra mat khau */}
+      {mode === 'reset' && !success && (
+        <>
+          <GoogleLoginButton onCredential={(credential) => { switchMode('recover'); setRecoverCredential(credential) }} />
+          <p className="ft-auth-sub mt-2 mb-0">{t('auth_recover_hint')}</p>
+        </>
+      )}
+
       {(mode === 'login' || mode === 'register') && (
         <GoogleLoginButton
           onSuccess={onSuccess}
@@ -289,6 +341,11 @@ export default function AuthPanel({ onSuccess }) {
               {t('auth_signup_now')}
             </button>
           </>
+        )}
+        {mode === 'recover' && (
+          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('reset')}>
+            {t('auth_recover_back')}
+          </button>
         )}
         {mode === 'link' && (
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>

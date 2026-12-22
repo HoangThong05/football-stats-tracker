@@ -38,10 +38,12 @@ function loadGoogleScript() {
 }
 
 /**
+ * @param onCredential (credential) => void - neu co: KHONG tu dang nhap, chi trao token Google cho man cha (khoi phuc tai
+ *        khoan bang Google). Token chi di qua bo nho.
  * @param onLinkRequired (credential) => void - email nay da co tai khoan mat khau (409 google_link_required): man cha hoi
  *        mat khau roi gui lai CHINH token nay. Token chi di qua bo nho, khong luu lai o dau.
  */
-export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired }) {
+export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, onCredential }) {
   const { t } = useTranslation()
   const boxRef = useRef(null)
   const [clientId, setClientId] = useState(null)
@@ -58,10 +60,12 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired }
   const onSuccessRef = useRef(onSuccess)
   const onErrorRef = useRef(onError)
   const onLinkRequiredRef = useRef(onLinkRequired)
+  const onCredentialRef = useRef(onCredential)
   useEffect(() => {
     onSuccessRef.current = onSuccess
     onErrorRef.current = onError
     onLinkRequiredRef.current = onLinkRequired
+    onCredentialRef.current = onCredential
   })
 
   /*
@@ -98,6 +102,10 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired }
         window.google.accounts.id.initialize({
           client_id: clientId,
           callback: (response) => {
+            if (onCredentialRef.current) {
+              onCredentialRef.current(response.credential)
+              return
+            }
             fetch(`${API_BASE}/auth/google`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },

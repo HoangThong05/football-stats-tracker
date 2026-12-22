@@ -1,4 +1,5 @@
-const CACHE_NAME = 'football-tracker-v1'
+// v2: bo cac trang da luu kem token khoi phuc tren URL (ban truoc luu ca link /reset-password?token=...)
+const CACHE_NAME = 'football-tracker-v2'
 const API_CACHE = 'football-tracker-api-v1'
 
 const STATIC_ASSETS = [
@@ -109,6 +110,9 @@ self.addEventListener('fetch', (event) => {
     }
     return
   }
+
+  // Link khoi phuc tai khoan: khong bao gio luu (URL chua token dung mot lan)
+  if (new URL(url).searchParams.has('token')) return
 
   event.respondWith(networkFirst(event.request, CACHE_NAME))
 })

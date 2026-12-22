@@ -2,6 +2,7 @@ package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.dto.AuthRequest;
 import com.hoangthong.footballtracker.dto.AuthResponse;
+import com.hoangthong.footballtracker.entity.Role;
 import com.hoangthong.footballtracker.entity.User;
 import com.hoangthong.footballtracker.repository.PushSubscriptionRepository;
 import com.hoangthong.footballtracker.repository.UserRepository;
@@ -107,16 +108,18 @@ public class AuthService {
             return;
         }
 
-        String token = UUID.randomUUID().toString();
-        user.setResetToken(token);
+        // Moi link moi thay link cu: moi tai khoan chi co MOT link khoi phuc con hieu luc
+        String token = newRecoveryToken();
+        user.setResetToken(hashRecoveryToken(token));
         user.setResetTokenExpiry(Instant.now().plusSeconds(3600));
         userRepository.save(user);
         String resetLink = appUrl + "/reset-password?token=" + token;
         emailService.sendAsync(
                 email,
-                "Đặt lại mật khẩu - Football Stats Tracker",
-                "Bấm vào liên kết sau để đặt lại mật khẩu (hết hạn sau 1 giờ):\n\n" + resetLink +
-                "\n\nNếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này."
+                "Khôi phục tài khoản - Football Stats Tracker",
+                "Bấm vào liên kết sau để khôi phục tài khoản (hết hạn sau 1 giờ). Bạn có thể đặt mật khẩu mới, "
+                        + "hoặc tiếp tục bằng Google nếu tài khoản Google dùng đúng email này:\n\n" + resetLink +
+                "\n\nNếu bạn không yêu cầu khôi phục, hãy bỏ qua email này."
         );
     }
 
@@ -131,14 +134,7 @@ public class AuthService {
         if (newPassword == null || newPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password_too_short");
         }
-        if (token == null || token.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid");
-        }
-        User user = userRepository.findByResetToken(token)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid"));
-        if (user.getResetTokenExpiry() == null || Instant.now().isAfter(user.getResetTokenExpiry())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_expired");
-        }
+        User user = lockByRecoveryToken(token);
         // Nguoi dat lai mat khau thuong la vi nghi bi lo -> da moi phien cu ra ngoai
         replacePassword(user, newPassword);
         userRepository.markEmailVerified(user.getId(), Instant.now());
@@ -176,6 +172,93 @@ public class AuthService {
         replacePassword(user, newPassword);
 
         return toAuthResponse(user);
+    }
+
+    /**
+     * Khoi phuc tai khoan bang Google thay vi dat mat khau moi (B1.1B, chu du an duyet 2026-12-22).
+     *
+     * Can CA HAI: link khoi phuc con han (giu hop thu) va danh tinh Google da xac minh cung dung email do. Mot trong hai
+     * thi khong du. Day van la khoi phuc theo hop thu - KHONG chung minh ai la chu cua du lieu cu (SR-13, SR-14).
+     *
+     * Trong MOT giao dich: dung link, tat mat khau cu (chuoi ngau nhien), da moi phien cu, go moi thiet bi nhan thong
+     * bao, gan ma Google. Loi o bat ky buoc nao thi khong buoc nao duoc giu lai, va khong co token nao duoc tra ve.
+     */
+    @Transactional
+    public AuthResponse recoverWithGoogle(GoogleAuthService.Identity identity, String token) {
+        User user = lockByRecoveryToken(token);
+        if (user.getRole() == Role.ADMIN) {
+            // Tai khoan quan tri van dat mat khau moi duoc; chi duong bo mat khau nay khong mo cho admin
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "google_recovery_unavailable");
+        }
+        if (!user.isEnabled()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "account_disabled");
+        }
+        // Cung quy tac so email voi dang nhap: khop chinh xac. Sai tai khoan Google thi link van con, chon lai duoc
+        if (!user.getEmail().equals(identity.email())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "google_email_mismatch");
+        }
+        boolean alreadyLinked = identity.sub().equals(user.getGoogleSub());
+        if (user.getGoogleSub() != null && !alreadyLinked) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_account_mismatch");
+        }
+        if (userRepository.findByGoogleSub(identity.sub()).filter(other -> !other.getId().equals(user.getId())).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_account_mismatch");
+        }
+
+        replacePassword(user, newRecoveryToken()); // 43 ky tu: duoi gioi han 72 byte cua BCrypt
+        user.setHasPassword(false); // chu nhan khong biet chuoi tren -> man doi mat khau khong hoi mat khau cu
+        userRepository.save(user);
+        Instant now = Instant.now();
+        // Dieu kien trong cau UPDATE: request khac vua gan ma Google -> 0 dong -> nem loi -> ca giao dich hoan tac
+        if (!alreadyLinked && userRepository.linkGoogle(user.getId(), identity.sub(), user.getPasswordHash(), now) != 1) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_account_mismatch");
+        }
+        userRepository.markEmailVerified(user.getId(), now);
+
+        // Token chi roi khoi may chu khi giao dich da commit (proxy tra ve sau commit; loi commit -> khong co token)
+        String jwt = jwtService.generateToken(user.getEmail(), user.getRole().name(), user.getTokenVersion(), true);
+        return new AuthResponse(user.getId(), jwt, user.getEmail(), user.getRole().name(), false, true,
+                user.displayNameOrFallback(), user.getAvatarUrl());
+    }
+
+    /**
+     * Tim tai khoan theo link khoi phuc va KHOA dong do toi het giao dich: request thu hai cung link phai doi, roi thay
+     * link da bi xoa. Dung chung cho dat mat khau moi va khoi phuc bang Google -> link chi dung duoc mot lan, bang mot cach.
+     */
+    private User lockByRecoveryToken(String token) {
+        if (token == null || token.isBlank() || token.length() > 200) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid");
+        }
+        User user = userRepository.findByResetToken(hashRecoveryToken(token))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_invalid"));
+        if (user.getResetTokenExpiry() == null || Instant.now().isAfter(user.getResetTokenExpiry())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "token_expired");
+        }
+        return user;
+    }
+
+    private static final java.security.SecureRandom RANDOM = new java.security.SecureRandom();
+
+    /** 256 bit ngau nhien, base64url (43 ky tu) - chi nam trong email, khong bao gio luu hay ghi log. */
+    static String newRecoveryToken() {
+        byte[] bytes = new byte[32];
+        RANDOM.nextBytes(bytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+    }
+
+    /**
+     * Database chi giu SHA-256 (64 ky tu hex, cot reset_token dai 255) cua link (SR-15): doc duoc bang hay ban sao luu cung
+     * khong dung duoc link. Token 256 bit ngau nhien nen khong can muoi hay ham bam cham. Link phat truoc ban nay luu dang
+     * tho -> khong khop -> "link khong hop le"; khong co duong do lai dang tho.
+     */
+    static String hashRecoveryToken(String token) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(token.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /**

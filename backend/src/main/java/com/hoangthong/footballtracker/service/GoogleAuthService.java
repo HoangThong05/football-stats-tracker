@@ -1,6 +1,7 @@
 package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.dto.AuthResponse;
+import com.hoangthong.footballtracker.entity.Role;
 import com.hoangthong.footballtracker.entity.User;
 import com.hoangthong.footballtracker.repository.UserRepository;
 import com.hoangthong.footballtracker.security.JwtService;
@@ -203,8 +204,11 @@ public class GoogleAuthService {
          * hasPassword = false (gia tri ghi ro, khong phai null) chi duoc ghi o MOT noi: luc tao tai khoan sau khi Google
          * da xac minh dung email nay, va email khong doi duoc. Do la bang chung nguon goc, nen nguoi chi dung Google vao
          * tiep binh thuong. null (tai khoan cu) thi khong biet -> phai xac nhan.
+         *
+         * Rieng tai khoan ADMIN chua lien ket: luon phai xac nhan bang mat khau, ke ca khi co dau "tao bang Google".
+         * Gan nham mot ma Google vao admin la trao quyen quan tri; chi dau nguon goc thi chua du (B1.1A).
          */
-        if (existing.hasPassword()) {
+        if (existing.hasPassword() || existing.getRole() == Role.ADMIN) {
             if (password == null || password.isBlank()) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "google_link_required");
             }

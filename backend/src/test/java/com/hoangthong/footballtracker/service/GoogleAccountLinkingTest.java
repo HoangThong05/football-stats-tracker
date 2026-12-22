@@ -298,6 +298,169 @@ class GoogleAccountLinkingTest {
         expectError(google(googleToken("s1"), null), 403, "account_disabled");
     }
 
+    /** B1.1A: admin chua lien ket phai xac nhan, ke ca khi tai khoan mang dau "tao bang Google". */
+    @Test
+    void admin_tao_bang_google_chua_lien_ket_van_phai_xac_nhan() throws Exception {
+        User admin = legacy(false);
+        admin.setRole(Role.ADMIN);
+
+        expectError(google(googleToken("s1"), null), 409, "google_link_required");
+        expectError(google(googleToken("s1"), "doan-mat-khau"), 401, "invalid_credentials");
+        assertThat(admin.getGoogleSub()).isNull();
+
+        // Khoi phuc qua hop thu (dat mat khau that) roi xac nhan -> lien ket, van la admin, mat khau giu nguyen
+        resetByEmail("MatKhauAdmin1", 204);
+        assertThat(sessionWorks(token(google(googleToken("s1"), "MatKhauAdmin1")))).isTrue();
+        assertThat(admin.getGoogleSub()).isEqualTo("s1");
+        assertThat(admin.getRole()).isEqualTo(Role.ADMIN);
+        assertThat(login("MatKhauAdmin1").getResponse().getStatus()).isEqualTo(200);
+
+        // Da lien ket: lan sau Google vao thang, khong hoi gi
+        assertThat(sessionWorks(token(google(googleToken("s1"), null)))).isTrue();
+    }
+
+    /** Dang nhap Google thuong khong dung toi email: Brevo hong cung khong anh huong. */
+    @Test
+    void email_hong_khong_anh_huong_dang_nhap_google() throws Exception {
+        org.mockito.Mockito.doThrow(new IllegalStateException("Brevo hong")).when(email).sendAsync(any(), any(), any());
+        org.mockito.Mockito.doThrow(new IllegalStateException("Brevo hong")).when(email).send(any(), any(), any());
+        legacy(false);
+
+        assertThat(sessionWorks(token(google(googleToken("s1"), null)))).isTrue();
+        assertThat(sessionWorks(token(google(googleToken("s1"), null)))).isTrue();
+        mail = "nguoi-moi" + soEmail + "@gmail.com";
+        assertThat(sessionWorks(token(google(googleToken("s2"), null)))).isTrue();
+        verify(email, never()).sendAsync(any(), any(), any());
+    }
+
+    /**
+     * Gmail, Workspace (claim hd) va email ben thu ba xu ly NHU NHAU: nguon goc tai khoan moi la thu quyet dinh,
+     * ten mien khong bao gio du de vao tai khoan mo ho.
+     */
+    @Test
+    void ten_mien_email_khong_thay_doi_quy_tac_lien_ket() throws Exception {
+        for (String domain : List.of("gmail.com", "congty.vn", "outlook.com")) {
+            mail = "mo-ho-" + soEmail + "@" + domain;
+            register("MatKhau123");
+            String hd = domain.equals("congty.vn") ? domain : null;
+            expectError(google(googleToken(GOOGLE, "mo-" + domain, c -> c.claim("hd", hd)), null), 409, "google_link_required");
+
+            mail = "tin-cay-" + soEmail + "@" + domain;
+            legacy(false);
+            assertThat(sessionWorks(token(google(googleToken(GOOGLE, "tin-" + domain, c -> c.claim("hd", hd)), null)))).isTrue();
+        }
+    }
+
+    // ===== B1.1B: khoi phuc bang Google, link luu dang bam (SR-15) =====
+
+    @Test
+    void khoi_phuc_bang_google_khong_can_mat_khau_va_thu_hoi_moi_thu_cu() throws Exception {
+        String phienCu = register("KeTanCong1"); // vd ke dang ky truoc bang email nguoi khac
+        User u = table.get(0);
+        String link = requestReset();
+        assertThat(u.getResetToken()).isNotEqualTo(link).hasSize(64).matches("[0-9a-f]+");
+
+        MvcResult r = recover(link, googleToken("chu-that"), true);
+
+        String moi = token(r);
+        assertThat(json.readTree(body(r)).get("viaGoogle").asBoolean()).isTrue();
+        assertThat(json.readTree(body(r)).get("hasPassword").asBoolean()).isFalse();
+        assertThat(u.getGoogleSub()).isEqualTo("chu-that");
+        assertThat(u.hasPassword()).isFalse();
+        assertThat(u.getEmailVerifiedAt()).isNotNull();
+        assertThat(u.getResetToken()).isNull();
+        assertThat(u.getId()).isEqualTo(1L);
+        assertThat(u.getRole()).isEqualTo(Role.USER);
+        assertThat(sessionWorks(phienCu)).isFalse();
+        assertThat(login("KeTanCong1").getResponse().getStatus()).isEqualTo(401);
+        verify(push).deleteByUserId(u.getId());
+        assertThat(sessionWorks(moi)).isTrue();
+        // Lan sau: Google vao thang, khong hoi mat khau
+        assertThat(sessionWorks(token(google(googleToken("chu-that"), null)))).isTrue();
+        // Link da dung: khong dung lai duoc, ca de dat mat khau
+        assertThat(reset(link, "MatKhau999")).isEqualTo(400);
+        expectError(recover(link, googleToken("chu-that"), true), 400, "token_invalid");
+    }
+
+    @Test
+    void chi_link_hoac_chi_google_thi_khong_du() throws Exception {
+        register("MatKhau123");
+        User u = table.get(0);
+        String link = requestReset();
+
+        expectError(recover(link, googleToken("s1"), null), 400, "recovery_consent_required");
+        expectError(recover(link, googleToken("s1"), false), 400, "recovery_consent_required");
+        assertThat(recover(link, "token-google-gia", true).getResponse().getStatus()).isEqualTo(401);
+        assertThat(recover(link, googleToken(GOOGLE, "s1", c -> c.claim("email_verified", false)), true)
+                .getResponse().getStatus()).isEqualTo(401);
+        expectError(recover(link, googleToken(GOOGLE, "s1", c -> c.claim("email", "nguoi-khac@gmail.com")), true),
+                403, "google_email_mismatch");
+        expectError(recover(null, googleToken("s1"), true), 400, "token_invalid");
+        expectError(recover("khong-phai-link", googleToken("s1"), true), 400, "token_invalid");
+        expectError(recover(u.getResetToken(), googleToken("s1"), true), 400, "token_invalid"); // ban bam khong dung thay link
+
+        // Khong buoc nao o tren lam thay doi tai khoan; link van dung duoc
+        assertThat(u.getGoogleSub()).isNull();
+        assertThat(login("MatKhau123").getResponse().getStatus()).isEqualTo(200);
+        assertThat(token(recover(link, googleToken("s1"), true))).isNotBlank();
+    }
+
+    @Test
+    void link_het_han_admin_tai_khoan_khoa_va_ma_google_xung_dot_bi_tu_choi() throws Exception {
+        register("MatKhau123");
+        User u = table.get(0);
+        String link = requestReset();
+        u.setResetTokenExpiry(Instant.now().minusSeconds(1));
+        expectError(recover(link, googleToken("s1"), true), 400, "token_expired");
+
+        link = requestReset();
+        u.setRole(Role.ADMIN);
+        expectError(recover(link, googleToken("s1"), true), 403, "google_recovery_unavailable");
+        assertThat(reset(link, "AdminMoi123")).isEqualTo(204); // admin van dat mat khau moi duoc
+        u.setRole(Role.USER);
+
+        link = requestReset();
+        u.setEnabled(false);
+        expectError(recover(link, googleToken("s1"), true), 403, "account_disabled");
+        u.setEnabled(true);
+
+        // Ma Google nay da thuoc tai khoan khac
+        String nanNhan = mail;
+        mail = "da-lien-ket" + soEmail + "@gmail.com";
+        google(googleToken("s-khac"), null);
+        mail = nanNhan;
+        expectError(recover(link, googleToken(GOOGLE, "s-khac", c -> c.claim("email", nanNhan)), true), 409, "google_account_mismatch");
+        // Tai khoan da gan ma Google KHAC
+        ReflectionTestUtils.setField(u, "googleSub", "s-cu");
+        expectError(recover(link, googleToken("s-moi"), true), 409, "google_account_mismatch");
+
+        assertThat(u.getGoogleSub()).isEqualTo("s-cu");
+        assertThat(login("AdminMoi123").getResponse().getStatus()).isEqualTo(200);
+        verify(push, org.mockito.Mockito.times(1)).deleteByUserId(any()); // chi lan dat mat khau that cua admin
+    }
+
+    @Test
+    void lien_ket_bang_mat_khau_van_giu_mat_khau_va_dat_lai_mat_khau_van_chay() throws Exception {
+        register("MatKhau123");
+        assertThat(token(google(googleToken("s1"), "MatKhau123"))).isNotBlank();
+        assertThat(login("MatKhau123").getResponse().getStatus()).isEqualTo(200);
+        assertThat(reset(requestReset(), "MatKhau456")).isEqualTo(204);
+        assertThat(login("MatKhau456").getResponse().getStatus()).isEqualTo(200);
+        assertThat(sessionWorks(token(google(googleToken("s1"), null)))).isTrue();
+    }
+
+    @Test
+    void link_cu_luu_dang_tho_truoc_ban_nay_khong_con_dung_duoc() throws Exception {
+        register("MatKhau123");
+        User u = table.get(0);
+        u.setResetToken("8f14e45f-ceea-467a-9575-1c2b3d4e5f60"); // dang luu cua ban truoc
+        u.setResetTokenExpiry(Instant.now().plusSeconds(600));
+
+        assertThat(reset("8f14e45f-ceea-467a-9575-1c2b3d4e5f60", "MatKhau456")).isEqualTo(400);
+        expectError(recover("8f14e45f-ceea-467a-9575-1c2b3d4e5f60", googleToken("s1"), true), 400, "token_invalid");
+        assertThat(login("MatKhau123").getResponse().getStatus()).isEqualTo(200);
+    }
+
     @Test
     void email_trung_admin_khong_cho_ai_quyen_admin() throws Exception {
         register("MatKhauAdmin");
@@ -446,9 +609,24 @@ class GoogleAccountLinkingTest {
         return send("/api/auth/login", Map.of("email", mail, "password", password));
     }
 
+    /** Link that nam trong email (database chi con ban bam). */
     private String requestReset() throws Exception {
+        org.mockito.Mockito.clearInvocations(email);
         send("/api/auth/forgot-password", Map.of("email", mail));
-        return find(u -> u.getEmail().equals(mail)).orElseThrow().getResetToken();
+        org.mockito.ArgumentCaptor<String> body = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(email).sendAsync(org.mockito.ArgumentMatchers.eq(mail), any(), body.capture());
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("token=([A-Za-z0-9_-]+)").matcher(body.getValue());
+        assertThat(m.find()).isTrue();
+        return m.group(1);
+    }
+
+    private MvcResult recover(String token, String credential, Object confirm) throws Exception {
+        Map<String, Object> body = new HashMap<>();
+        body.put("token", token);
+        body.put("credential", credential);
+        if (confirm != null) body.put("confirm", confirm);
+        return mvc.perform(post("/api/auth/recover-with-google").header("X-Forwarded-For", mail)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body))).andReturn();
     }
 
     private int reset(String token, String password) throws Exception {

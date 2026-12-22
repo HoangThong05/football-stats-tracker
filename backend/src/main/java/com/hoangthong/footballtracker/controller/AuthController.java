@@ -196,6 +196,28 @@ public class AuthController {
         return authService.setCover(principal.getName(), url, x, y, zoom);
     }
 
+    /**
+     * Khoi phuc tai khoan bang Google thay vi dat mat khau moi.
+     * Body: { "token": "<link khoi phuc>", "credential": "<ID token Google>", "confirm": true }.
+     * confirm = nguoi dung da doc va dong y: mat khau cu bi tat, moi thiet bi bi dang xuat, thong bao day bi go.
+     */
+    @PostMapping("/recover-with-google")
+    public AuthResponse recoverWithGoogle(@RequestBody java.util.Map<String, Object> body, HttpServletRequest http) {
+        limit("reset:ip:" + clientIp(http), RESET_PER_IP, HOUR);
+        if (!Boolean.TRUE.equals(body.get("confirm"))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "recovery_consent_required");
+        }
+        Object credential = body.get("credential");
+        Object token = body.get("token");
+        GoogleAuthService.Identity identity = googleAuthService.verify(credential instanceof String c ? c : null);
+        try {
+            return authService.recoverWithGoogle(identity, token instanceof String t ? t : null);
+        } catch (org.springframework.dao.DataIntegrityViolationException race) {
+            // Ma Google nay vua duoc gan cho tai khoan khac; giao dich da hoan tac
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_account_mismatch");
+        }
+    }
+
     @PostMapping("/reset-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void resetPassword(@RequestBody java.util.Map<String, String> body, HttpServletRequest http) {
