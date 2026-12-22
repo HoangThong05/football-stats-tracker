@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { API_BASE } from '../api'
 import { explainError, responseError } from '../errors'
 import { useTranslation } from '../i18n'
@@ -20,6 +20,20 @@ function finishRecoveryLink() {
   if (window.location.pathname === RECOVERY_PATH) window.history.replaceState({}, '', '/')
 }
 
+/*
+ * Email trong credential Google dang cho xac nhan - CHI de hien thi va dien san, khong phai bang chung so huu:
+ * link xac nhan chi toi duoc hop thu cua tai khoan do, may chu van tu kiem tra moi buoc.
+ */
+function googleEmail(credential) {
+  try {
+    const part = credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const email = JSON.parse(atob(part)).email
+    return typeof email === 'string' && email.includes('@') ? email : ''
+  } catch {
+    return ''
+  }
+}
+
 export default function AuthPanel({ onSuccess }) {
   const { t } = useTranslation()
   const uid = useId()
@@ -37,6 +51,9 @@ export default function AuthPanel({ onSuccess }) {
   const [submitting, setSubmitting] = useState(false)
   // Token Google dang cho xac nhan bang mat khau (mode 'link', SR-01). Chi o bo nho, doi man la bo.
   const [linkCredential, setLinkCredential] = useState(null)
+  // Man xac nhan tai khoan: 'choose' (chon email / mat khau) hoac 'password'. Email chi de hien thi.
+  const [linkStep, setLinkStep] = useState('choose')
+  const [linkEmail, setLinkEmail] = useState('')
   // Token Google cho buoc khoi phuc bang Google (mode 'recover'). Chi o bo nho.
   const [recoverCredential, setRecoverCredential] = useState(null)
 
@@ -96,28 +113,41 @@ export default function AuthPanel({ onSuccess }) {
     setPassword('')
     setConfirmPassword('')
     setLinkCredential(null)
+    setLinkStep('choose')
+    setLinkEmail('')
     setRecoverCredential(null)
   }
 
-  const sendForgot = async () => {
+  const startLink = (credential) => {
+    switchMode('link')
+    setLinkCredential(credential)
+    setLinkEmail(googleEmail(credential))
+  }
+
+  // Chan gui trung: hai cu bam trong cung mot nhip deu doc `submitting` cu, nen khoa bang ref
+  const sendingRef = useRef(false)
+  const sendForgot = async (target = email) => {
+    if (sendingRef.current) return
+    sendingRef.current = true
     setError(null)
     setSubmitting(true)
     try {
       const res = await fetch(`${API_BASE}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: target }),
       })
       if (!res.ok) throw await responseError(res)
       /*
        * Bao da gui ma KHONG noi email do co ton tai hay khong. Noi ra thi ai cung
        * do duoc email nao da dang ky, chi bang cach go thu tung dia chi vao o nay.
        */
-      setSentTo(email)
+      setSentTo(target)
       setResendIn(60)
     } catch (err) {
       setError(explainError(err, t, errMap))
     } finally {
+      sendingRef.current = false
       setSubmitting(false)
     }
   }
@@ -187,6 +217,70 @@ export default function AuthPanel({ onSuccess }) {
     }
   }
 
+  // Xac nhan qua email = luong khoi phuc san co, gui toi dung email cua lan dang nhap Google nay
+  const confirmByEmail = () => {
+    if (linkEmail) sendForgot(linkEmail)
+    else switchMode('forgot')
+  }
+
+  if (mode === 'link' && sentTo) {
+    return (
+      <div className="ft-card ft-auth">
+        <div className="ft-auth-head">
+          <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
+          <h2 className="ft-auth-title">{t('auth_link_sent_title')}</h2>
+          <p className="ft-auth-lead">{t('auth_link_sent_lead').replace('{email}', sentTo)}</p>
+          <p className="ft-auth-sub">{t('auth_link_sent_next')}</p>
+        </div>
+
+        {error && <div className="alert alert-danger ft-auth-alert mb-3" role="alert">{error}</div>}
+
+        <button type="button" className="btn btn-outline-secondary ft-auth-submit"
+          disabled={resendIn > 0 || submitting} aria-busy={submitting} onClick={() => sendForgot(sentTo)}>
+          {resendIn > 0 ? t('auth_forgot_resend_wait').replace('{s}', resendIn) : t('auth_forgot_resend')}
+        </button>
+        <div className="ft-auth-foot">
+          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
+            {t('auth_link_cancel')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  if (mode === 'link' && linkStep === 'choose') {
+    return (
+      <div className="ft-card ft-auth">
+        <div className="ft-auth-head">
+          <div className="ft-auth-icon"><Icon name="lock" size={24} /></div>
+          <h2 className="ft-auth-title">{t('auth_link_title')}</h2>
+          <p className="ft-auth-sub">{t('auth_link_subtitle')}</p>
+          {linkEmail && <p className="ft-auth-email"><Icon name="mail" size={16} /><span>{linkEmail}</span></p>}
+        </div>
+
+        {error && <div className="alert alert-danger ft-auth-alert mb-3" role="alert">{error}</div>}
+
+        <div className="d-flex flex-column gap-2">
+          <button type="button" className="btn btn-primary ft-auth-submit" autoFocus
+            disabled={submitting} aria-busy={submitting} onClick={confirmByEmail}>
+            {submitting ? t('auth_submitting') : t('auth_link_by_email')}
+          </button>
+          <button type="button" className="btn btn-outline-secondary ft-auth-submit"
+            disabled={submitting} onClick={() => { setError(null); setLinkStep('password') }}>
+            {t('auth_link_by_password')}
+          </button>
+        </div>
+        <p className="ft-auth-sub mt-3 mb-0 text-center">{t('auth_link_once')}</p>
+
+        <div className="ft-auth-foot">
+          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
+            {t('auth_link_cancel')}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   const forgotSent = mode === 'forgot' && sentTo
 
   if (forgotSent) {
@@ -207,7 +301,7 @@ export default function AuthPanel({ onSuccess }) {
         </button>
         <div className="ft-auth-foot">
           <button type="button" className="btn btn-link ft-auth-link"
-            disabled={resendIn > 0 || submitting} onClick={sendForgot}>
+            disabled={resendIn > 0 || submitting} onClick={() => sendForgot()}>
             {resendIn > 0
               ? t('auth_forgot_resend_wait').replace('{s}', resendIn)
               : t('auth_forgot_resend')}
@@ -231,7 +325,7 @@ export default function AuthPanel({ onSuccess }) {
     register: t('auth_register_subtitle'),
     forgot: reopened ? t('auth_recover_link_reopen') : t('auth_forgot_subtitle'),
     reset: t('auth_reset_subtitle'),
-    link: t('auth_link_subtitle'),
+    link: linkEmail ? t('auth_link_password_sub').replace('{email}', linkEmail) : t('auth_link_password_sub_plain'),
     recover: t('auth_recover_subtitle'),
   }[mode]
 
@@ -258,7 +352,7 @@ export default function AuthPanel({ onSuccess }) {
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
                 {mode === 'reset' ? t('auth_new_password_label') : t('auth_password_label')}
               </label>
-              {(mode === 'login' || mode === 'link') && (
+              {mode === 'login' && (
                 <button type="button" className="btn btn-link ft-auth-link"
                   onClick={() => switchMode('forgot')}>
                   {t('auth_forgot')}
@@ -269,7 +363,6 @@ export default function AuthPanel({ onSuccess }) {
               <input key={mode === 'link' ? 'link' : 'password'} id={`${uid}-password`} type={showPassword ? 'text' : 'password'} className="form-control"
                 autoComplete={mode === 'login' || mode === 'link' ? 'current-password' : 'new-password'}
                 autoFocus={mode === 'link'}
-                aria-describedby={mode === 'link' ? `${uid}-link-help` : undefined}
                 placeholder={mode === 'register' ? t('auth_password_placeholder_register') : t('auth_password_placeholder_login')}
                 value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
               <button type="button" className="btn btn-outline-secondary ft-auth-eye"
@@ -298,8 +391,6 @@ export default function AuthPanel({ onSuccess }) {
             </div>
           </div>
         )}
-
-        {mode === 'link' && <p className="ft-auth-sub mb-0" id={`${uid}-link-help`}>{t('auth_link_help')}</p>}
 
         {mode === 'recover' && (
           <ul className="ft-auth-sub mb-0 ps-3 text-start">
@@ -342,7 +433,7 @@ export default function AuthPanel({ onSuccess }) {
         <GoogleLoginButton
           onSuccess={onSuccess}
           onError={(code) => setError(explainError(code, t, errMap))}
-          onLinkRequired={(credential) => { switchMode('link'); setLinkCredential(credential) }}
+          onLinkRequired={startLink}
         />
       )}
 
@@ -361,8 +452,9 @@ export default function AuthPanel({ onSuccess }) {
           </button>
         )}
         {mode === 'link' && (
-          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
-            {t('auth_link_cancel')}
+          <button type="button" className="btn btn-link ft-auth-link"
+            onClick={() => { setError(null); setPassword(''); setLinkStep('choose') }}>
+            {t('auth_link_choose_other')}
           </button>
         )}
         {(mode === 'register' || mode === 'forgot') && (

@@ -63,6 +63,22 @@
   text-wrap: balance;
 }
 
+/* Email cua lan dang nhap Google dang cho xac nhan (man "Xac nhan tai khoan") */
+.ft-auth-email {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+  max-width: 100%;
+  margin: var(--ft-space-3) 0 0;
+  padding: var(--ft-space-1) var(--ft-space-3);
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-radius);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
+}
+
 .ft-auth-label {
   margin-bottom: var(--ft-space-1);
   font-size: var(--ft-fs-sm);
