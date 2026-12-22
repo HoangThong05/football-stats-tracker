@@ -15,6 +15,21 @@ import { useTranslation } from '../i18n'
 
 const GSI_SRC = 'https://accounts.google.com/gsi/client'
 
+/*
+ * initialize() cua Google chi goi MOT lan cho ca trang (goi lai moi lan nut gan vao -> Google canh bao
+ * "initialize() is called multiple times"). Callback chung chuyen ket qua cho nut dang hien tren man hinh.
+ */
+let gsiClientId = null
+let activeGoogleCallback = null
+function initGoogleOnce(clientId) {
+  if (gsiClientId === clientId) return
+  gsiClientId = clientId
+  window.google.accounts.id.initialize({
+    client_id: clientId,
+    callback: (response) => activeGoogleCallback?.(response),
+  })
+}
+
 /** Nap script cua Google dung MOT lan cho ca trang, du co bao nhieu nut. */
 let gsiPromise = null
 function loadGoogleScript() {
@@ -94,37 +109,37 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
     if (!clientId || !boxRef.current) return undefined
 
     let cancelled = false
+    let handle = null
 
     loadGoogleScript()
       .then(() => {
         if (cancelled || !boxRef.current) return
 
-        window.google.accounts.id.initialize({
-          client_id: clientId,
-          callback: (response) => {
-            if (onCredentialRef.current) {
-              onCredentialRef.current(response.credential)
-              return
-            }
-            fetch(`${API_BASE}/auth/google`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ credential: response.credential }),
+        initGoogleOnce(clientId)
+        handle = (response) => {
+          if (onCredentialRef.current) {
+            onCredentialRef.current(response.credential)
+            return
+          }
+          fetch(`${API_BASE}/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ credential: response.credential }),
+          })
+            .then(async (res) => {
+              const data = await res.json().catch(() => ({}))
+              if (data.message === 'google_link_required') {
+                onLinkRequiredRef.current(response.credential)
+                return null
+              }
+              if (!res.ok) throw new Error(data.message || 'google_login_failed')
+              return data
             })
-              .then(async (res) => {
-                const data = await res.json().catch(() => ({}))
-                if (data.message === 'google_link_required') {
-                  onLinkRequiredRef.current(response.credential)
-                  return null
-                }
-                if (!res.ok) throw new Error(data.message || 'google_login_failed')
-                return data
-              })
-              .then((data) => data && onSuccessRef.current(data))
-              // Tra ve MA loi tho; AuthPanel doi sang cau tieng Viet qua errMap cua no
-              .catch((err) => onErrorRef.current?.(err.message))
-          },
-        })
+            .then((data) => data && onSuccessRef.current(data))
+            // Tra ve MA loi tho; AuthPanel doi sang cau tieng Viet qua errMap cua no
+            .catch((err) => onErrorRef.current?.(err.message))
+        }
+        activeGoogleCallback = handle
 
         /*
          * shape 'rectangular' + KHONG dat width co dinh.
@@ -148,6 +163,7 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
 
     return () => {
       cancelled = true
+      if (activeGoogleCallback === handle) activeGoogleCallback = null
     }
     // Chi phu thuoc clientId: nut ve dung mot lan, khong ve lai theo tung phim go
   }, [clientId])

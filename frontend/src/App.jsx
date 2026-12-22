@@ -120,7 +120,8 @@ export default function App() {
       // ?token = link dat lai mat khau. ?admin = loi vao chac chan cho admin (dac biet khi
       // dang bao tri va bi dang xuat): .../?admin mo thang form dang nhap, khong can go bi mat.
       const p = new URLSearchParams(window.location.search);
-      return p.has("token") || p.has("admin");
+      // /reset-password khong con token (tai lai trang) -> van mo form de huong dan mo lai link
+      return p.has("token") || p.has("admin") || window.location.pathname === "/reset-password";
     },
   );
   const [showAdmin, setShowAdmin] = useState(false);

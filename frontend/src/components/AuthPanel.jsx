@@ -6,17 +6,27 @@ import { toast } from '../ui/toast'
 import GoogleLoginButton from './GoogleLoginButton'
 import { Icon } from './icons'
 
+/*
+ * Token cua link khoi phuc: doc MOT lan luc nap trang, giu trong bo nho cua trang (khong storage, khong cache).
+ * Khong doc tu URL trong luc tao AuthPanel: App co the go AuthPanel roi gan lai (vd /maintenance tra ve "dang bao tri"
+ * sau lan ve dau -> doi sang nhanh man bao tri) ma URL thi da bi xoa token -> ban moi chi con form dang nhap.
+ */
+let pageRecoveryToken = new URLSearchParams(window.location.search).get('token') || ''
+const RECOVERY_PATH = '/reset-password'
+
+/** Link da dung xong: bo token khoi bo nho va dua URL ve trang chu (tai lai khong hien huong dan mo lai link). */
+function finishRecoveryLink() {
+  pageRecoveryToken = ''
+  if (window.location.pathname === RECOVERY_PATH) window.history.replaceState({}, '', '/')
+}
+
 export default function AuthPanel({ onSuccess }) {
   const { t } = useTranslation()
   const uid = useId()
-  const [mode, setMode] = useState(() => {
-    const params = new URLSearchParams(window.location.search)
-    return params.get('token') ? 'reset' : 'login'
-  })
-  const [resetToken] = useState(() => {
-    const params = new URLSearchParams(window.location.search)
-    return params.get('token') || ''
-  })
+  // Mo lai /reset-password ma khong con token (tai lai trang, nut lui/tien) -> huong dan mo lai link hoac xin link moi
+  const [reopened, setReopened] = useState(() => !pageRecoveryToken && window.location.pathname === RECOVERY_PATH)
+  const [mode, setMode] = useState(() => (pageRecoveryToken ? 'reset' : reopened ? 'forgot' : 'login'))
+  const [resetToken] = useState(() => pageRecoveryToken)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -78,6 +88,7 @@ export default function AuthPanel({ onSuccess }) {
 
   const switchMode = (next) => {
     setMode(next)
+    setReopened(false)
     setError(null)
     setSuccess(null)
     setSentTo(null)
@@ -154,6 +165,7 @@ export default function AuthPanel({ onSuccess }) {
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
         // Chi bao sau khi may chu da khoi phuc xong (200)
+        finishRecoveryLink()
         toast.success(t('auth_recover_done'))
         onSuccess(data)
 
@@ -164,6 +176,7 @@ export default function AuthPanel({ onSuccess }) {
           body: JSON.stringify({ token: resetToken, newPassword: password }),
         })
         if (!res.ok) throw await responseError(res)
+        finishRecoveryLink()
         setSuccess(t('auth_reset_success'))
         setTimeout(() => switchMode('login'), 2000)
       }
@@ -216,7 +229,7 @@ export default function AuthPanel({ onSuccess }) {
   const subtitle = {
     login: t('auth_login_subtitle'),
     register: t('auth_register_subtitle'),
-    forgot: t('auth_forgot_subtitle'),
+    forgot: reopened ? t('auth_recover_link_reopen') : t('auth_forgot_subtitle'),
     reset: t('auth_reset_subtitle'),
     link: t('auth_link_subtitle'),
     recover: t('auth_recover_subtitle'),

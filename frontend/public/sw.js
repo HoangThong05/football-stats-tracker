@@ -50,7 +50,9 @@ function networkFirst(request, cacheName) {
       }
       return response
     })
-    .catch(() => caches.match(request))
+    // Mat mang va chua co ban luu: tra loi mang ro rang. caches.match ra undefined ma dua thang vao respondWith
+    // -> "Failed to convert value to 'Response'" (loi khong bat, ca trang /reset-password hong).
+    .catch(() => caches.match(request).then((hit) => hit || Response.error()))
 }
 
 /*
