@@ -79,6 +79,21 @@
   overflow-wrap: anywhere;
 }
 
+/* O ma xac minh 6 so (dang ky): chu so bang nhau, gian deu, can giua */
+.ft-auth .ft-auth-otp {
+  font-family: var(--ft-num-font);
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+  text-align: center;
+  padding-left: calc(var(--ft-space-3) + 0.4em);
+}
+
+.ft-auth .ft-auth-otp::placeholder {
+  color: var(--ft-ink-2);
+  opacity: 0.5;
+}
+
 .ft-auth-label {
   margin-bottom: var(--ft-space-1);
   font-size: var(--ft-fs-sm);

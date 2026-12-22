@@ -21,6 +21,15 @@ function finishRecoveryLink() {
 }
 
 /*
+ * Dang ky dang cho nhap ma (B1.1C): email + mat khau CHI nam trong bo nho cua trang (khong storage, khong cache), toi da
+ * bang han cua ma. De ngoai AuthPanel vi panel co the bi go roi gan lai (vd bao tri vua bat -> doi nhanh giao dien) - mat
+ * state thi nguoi dung phai xin ma moi va dung thoi gian cho gui lai.
+ */
+const SIGNUP_TTL_MS = 10 * 60 * 1000
+let signupDraft = null
+const liveSignup = () => (signupDraft && Date.now() < signupDraft.until ? signupDraft : null)
+
+/*
  * Email trong credential Google dang cho xac nhan - CHI de hien thi va dien san, khong phai bang chung so huu:
  * link xac nhan chi toi duoc hop thu cua tai khoan do, may chu van tu kiem tra moi buoc.
  */
@@ -39,7 +48,9 @@ export default function AuthPanel({ onSuccess }) {
   const uid = useId()
   // Mo lai /reset-password ma khong con token (tai lai trang, nut lui/tien) -> huong dan mo lai link hoac xin link moi
   const [reopened, setReopened] = useState(() => !pageRecoveryToken && window.location.pathname === RECOVERY_PATH)
-  const [mode, setMode] = useState(() => (pageRecoveryToken ? 'reset' : reopened ? 'forgot' : 'login'))
+  const [mode, setMode] = useState(() => (pageRecoveryToken ? 'reset' : reopened ? 'forgot' : liveSignup() ? 'verify' : 'login'))
+  // Ma 6 so dang go (chi chu so)
+  const [otp, setOtp] = useState('')
   const [resetToken] = useState(() => pageRecoveryToken)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -97,6 +108,15 @@ export default function AuthPanel({ onSuccess }) {
       // May chu chua co duong nay (vd Vercel cap nhat truoc Render): khong co gi bi doi, link van con
       'HTTP 404': t('auth_recover_not_ready'),
     }),
+    code_invalid: t('auth_verify_code_invalid'),
+    code_expired: t('auth_verify_code_expired'),
+    code_attempts_exceeded: t('auth_verify_attempts'),
+    otp_cooldown: t('auth_verify_cooldown'),
+    otp_unavailable: t('auth_verify_unavailable'),
+    ...((mode === 'register' || mode === 'verify') && {
+      // May chu chua co duong dang ky moi (Vercel cap nhat truoc Render): KHONG quay ve duong cu
+      'HTTP 404': t('auth_register_not_ready'),
+    }),
     ...(mode === 'link' && {
       invalid_credentials: t('auth_link_wrong_password'),
       invalid_google_token: t('auth_link_expired'),
@@ -104,6 +124,8 @@ export default function AuthPanel({ onSuccess }) {
   }
 
   const switchMode = (next) => {
+    signupDraft = null
+    setOtp('')
     setMode(next)
     setReopened(false)
     setError(null)
@@ -152,6 +174,49 @@ export default function AuthPanel({ onSuccess }) {
     }
   }
 
+  /** Buoc 1 dang ky (va gui lai ma): chi gui email. Mat khau o lai trong bo nho trang. */
+  const startSignup = async (target, pw) => {
+    const res = await fetch(`${API_BASE}/auth/register/start`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: target }),
+    })
+    if (!res.ok) throw await responseError(res)
+    const data = await res.json().catch(() => ({}))
+    signupDraft = { email: target.trim().toLowerCase(), password: pw, until: Date.now() + SIGNUP_TTL_MS }
+    setOtp('')
+    setResendIn(Number(data.resendInSeconds) || 60)
+  }
+
+  const resendCode = async () => {
+    const draft = liveSignup()
+    if (!draft || sendingRef.current) return
+    sendingRef.current = true
+    setError(null)
+    setSuccess(null)
+    setSubmitting(true)
+    try {
+      await startSignup(draft.email, draft.password)
+      setSuccess(t('auth_verify_resent'))
+    } catch (err) {
+      setError(explainError(err, t, errMap))
+    } finally {
+      sendingRef.current = false
+      setSubmitting(false)
+    }
+  }
+
+  /** Doi email: ve buoc 1, giu email va mat khau da go. */
+  const changeSignupEmail = () => {
+    const draft = liveSignup()
+    switchMode('register')
+    if (draft) {
+      setEmail(draft.email)
+      setPassword(draft.password)
+      setConfirmPassword(draft.password)
+    }
+  }
+
   const submit = async (e) => {
     e.preventDefault()
     setError(null)
@@ -159,6 +224,10 @@ export default function AuthPanel({ onSuccess }) {
 
     if (mode === 'forgot') {
       await sendForgot()
+      return
+    }
+    if (mode === 'verify' && !/^\d{6}$/.test(otp)) {
+      setError(t('auth_verify_code_short'))
       return
     }
     if (mode === 'register' && password !== confirmPassword) {
@@ -170,11 +239,39 @@ export default function AuthPanel({ onSuccess }) {
       return
     }
 
+    // Hai cu bam trong cung mot nhip deu doc `submitting` cu -> khoa bang ref
+    if (sendingRef.current) return
+    sendingRef.current = true
     setSubmitting(true)
 
     try {
-      if (mode === 'login' || mode === 'register' || mode === 'link') {
-        const res = await fetch(`${API_BASE}/auth/${mode === 'link' ? 'google' : mode}`, {
+      if (mode === 'register') {
+        await startSignup(email, password)
+        setMode('verify')
+        setPassword('')
+        setConfirmPassword('')
+
+      } else if (mode === 'verify') {
+        const draft = liveSignup()
+        if (!draft) {
+          // Qua han trong bo nho trang (10 phut): bat dau lai, khong doan
+          switchMode('register')
+          setError(t('auth_verify_code_expired'))
+          return
+        }
+        const res = await fetch(`${API_BASE}/auth/register/verify`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: draft.email, code: otp, password: draft.password }),
+        })
+        if (!res.ok) throw await responseError(res)
+        const data = await res.json()
+        signupDraft = null
+        toast.success(t('auth_register_done'))
+        onSuccess(data)
+
+      } else if (mode === 'login' || mode === 'link') {
+        const res = await fetch(`${API_BASE}/auth/${mode === 'link' ? 'google' : 'login'}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(mode === 'link' ? { credential: linkCredential, password } : { email, password }),
@@ -213,6 +310,7 @@ export default function AuthPanel({ onSuccess }) {
     } catch (err) {
       setError(explainError(err, t, errMap))
     } finally {
+      sendingRef.current = false
       setSubmitting(false)
     }
   }
@@ -311,7 +409,7 @@ export default function AuthPanel({ onSuccess }) {
     )
   }
 
-  const icon = { login: 'user', register: 'user', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock' }[mode]
+  const icon = { login: 'user', register: 'user', verify: 'mail', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock' }[mode]
   const title = {
     login: t('auth_login_title'),
     register: t('auth_register_title'),
@@ -319,6 +417,7 @@ export default function AuthPanel({ onSuccess }) {
     reset: t('auth_reset_title'),
     link: t('auth_link_title'),
     recover: t('auth_recover_title'),
+    verify: t('auth_verify_title'),
   }[mode]
   const subtitle = {
     login: t('auth_login_subtitle'),
@@ -327,6 +426,7 @@ export default function AuthPanel({ onSuccess }) {
     reset: t('auth_reset_subtitle'),
     link: linkEmail ? t('auth_link_password_sub').replace('{email}', linkEmail) : t('auth_link_password_sub_plain'),
     recover: t('auth_recover_subtitle'),
+    verify: t('auth_verify_lead'),
   }[mode]
 
   return (
@@ -335,10 +435,25 @@ export default function AuthPanel({ onSuccess }) {
         <div className="ft-auth-icon" key={mode}><Icon name={icon} size={24} /></div>
         <h2 className="ft-auth-title">{title}</h2>
         <p className="ft-auth-sub">{subtitle}</p>
+        {mode === 'verify' && liveSignup() && (
+          <p className="ft-auth-email"><Icon name="mail" size={16} /><span>{liveSignup().email}</span></p>
+        )}
       </div>
 
       <form onSubmit={submit} className="d-flex flex-column gap-3">
-        {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && (
+        {mode === 'verify' && (
+          <div>
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-otp`}>{t('auth_verify_code_label')}</label>
+            {/* Mot o duy nhat: dan ca ma, dien tu dong tren dien thoai, trinh doc man hinh doc mot lan */}
+            <input id={`${uid}-otp`} className="form-control ft-auth-otp" type="text" inputMode="numeric"
+              autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" autoFocus required
+              aria-describedby={`${uid}-otp-hint`}
+              value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+            <p className="ft-auth-sub mt-2 mb-0" id={`${uid}-otp-hint`}>{t('auth_verify_hint')}</p>
+          </div>
+        )}
+
+        {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && mode !== 'verify' && (
           <div>
             <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('auth_email_label')}</label>
             <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
@@ -346,7 +461,7 @@ export default function AuthPanel({ onSuccess }) {
           </div>
         )}
 
-        {mode !== 'forgot' && mode !== 'recover' && (
+        {mode !== 'forgot' && mode !== 'recover' && mode !== 'verify' && (
           <div>
             <div className="ft-auth-label-row">
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
@@ -410,7 +525,8 @@ export default function AuthPanel({ onSuccess }) {
         <button type="submit" className="btn btn-primary ft-auth-submit" disabled={submitting} aria-busy={submitting}>
           {submitting ? t('auth_submitting') : {
             login: t('auth_login_btn'),
-            register: t('auth_register_btn'),
+            register: t('auth_register_continue'),
+            verify: t('auth_verify_btn'),
             forgot: t('auth_forgot_guide_btn'),
             reset: t('auth_reset_btn'),
             link: t('auth_link_btn'),
@@ -445,6 +561,16 @@ export default function AuthPanel({ onSuccess }) {
               {t('auth_signup_now')}
             </button>
           </>
+        )}
+        {mode === 'verify' && (
+          <div className="d-flex justify-content-center flex-wrap gap-3">
+            <button type="button" className="btn btn-link ft-auth-link" disabled={resendIn > 0 || submitting} onClick={resendCode}>
+              {resendIn > 0 ? t('auth_forgot_resend_wait').replace('{s}', resendIn) : t('auth_verify_resend')}
+            </button>
+            <button type="button" className="btn btn-link ft-auth-link" disabled={submitting} onClick={changeSignupEmail}>
+              {t('auth_verify_change_email')}
+            </button>
+          </div>
         )}
         {mode === 'recover' && (
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('reset')}>

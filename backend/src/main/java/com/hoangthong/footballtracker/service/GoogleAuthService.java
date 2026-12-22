@@ -142,7 +142,8 @@ public class GoogleAuthService {
         if (sub == null || sub.isBlank() || sub.length() > 255) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_google_token");
         }
-        return new Identity(sub, email);
+        // G3: cung chinh sach email voi dang ky va dang nhap mat khau
+        return new Identity(sub, EmailAddresses.normalize(email));
     }
 
     /**

@@ -60,6 +60,26 @@ class AuthRateLimitTest {
     @MockBean
     private UserRepository userRepository;
 
+    @MockBean
+    private com.hoangthong.footballtracker.service.RegistrationService registrationService;
+
+    @Test
+    void dang_ky_buoc_1_toi_da_5_lan_moi_ip_moi_gio_va_duong_cu_tra_410() throws Exception {
+        org.mockito.Mockito.when(registrationService.start(org.mockito.ArgumentMatchers.anyString()))
+                .thenReturn(new com.hoangthong.footballtracker.service.RegistrationService.Issued("a@b.co", null));
+        for (int i = 0; i < 5; i++) {
+            mockMvc.perform(post("/api/auth/register/start").header("X-Forwarded-For", "198.51.100.77")
+                            .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"x" + i + "@b.co\"}"))
+                    .andExpect(status().is(202));
+        }
+        mockMvc.perform(post("/api/auth/register/start").header("X-Forwarded-For", "198.51.100.77")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"email\":\"y@b.co\"}"))
+                .andExpect(status().is(429));
+        mockMvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"email\":\"z@b.co\",\"password\":\"MatKhau123\"}"))
+                .andExpect(status().is(410));
+    }
+
     private void forgot(String email, String ip, int expectedStatus) throws Exception {
         mockMvc.perform(post("/api/auth/forgot-password")
                         .header("X-Forwarded-For", ip)

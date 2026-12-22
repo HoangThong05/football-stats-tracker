@@ -3,7 +3,9 @@ package com.hoangthong.footballtracker.controller;
 import com.hoangthong.footballtracker.dto.AuthRequest;
 import com.hoangthong.footballtracker.dto.AuthResponse;
 import com.hoangthong.footballtracker.service.AuthService;
+import com.hoangthong.footballtracker.service.EmailAddresses;
 import com.hoangthong.footballtracker.service.GoogleAuthService;
+import com.hoangthong.footballtracker.service.RegistrationService;
 import com.hoangthong.footballtracker.security.JwtAuthFilter;
 import com.hoangthong.footballtracker.service.RateLimiterService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +37,7 @@ public class AuthController {
     private static final int LOGIN_PER_EMAIL = 10;
     private static final int LOGIN_PER_IP = 30;
     private static final int REGISTER_PER_IP = 5;
+    private static final int REGISTER_VERIFY_PER_IP = 30;
     private static final int RESET_PER_IP = 20;
     private static final int CHANGE_PER_EMAIL = 10;
     private static final int CHANGE_PER_IP = 20;
@@ -42,15 +45,17 @@ public class AuthController {
     private final AuthService authService;
     private final GoogleAuthService googleAuthService;
     private final RateLimiterService rateLimiter;
+    private final RegistrationService registrationService;
 
     @Value("${app.cors.allowed-origin:http://localhost:5173}")
     private String frontendUrl;
 
     public AuthController(AuthService authService, GoogleAuthService googleAuthService,
-                          RateLimiterService rateLimiter) {
+                          RateLimiterService rateLimiter, RegistrationService registrationService) {
         this.authService = authService;
         this.googleAuthService = googleAuthService;
         this.rateLimiter = rateLimiter;
+        this.registrationService = registrationService;
     }
 
     private void limit(String key, int max, Duration window) {
@@ -78,13 +83,42 @@ public class AuthController {
 
     /** Gop email ve mot dang de "A@Gmail.com " va "a@gmail.com" khong thanh hai bo dem. */
     private static String normalize(String email) {
-        return email == null ? "" : email.trim().toLowerCase();
+        return EmailAddresses.normalize(email);
     }
 
+    /**
+     * Duong dang ky cu (cap JWT ngay, khong xac minh hop thu) da DONG (B1.1C). Giao dien cu con trong bo nho dem gap
+     * loi nay thay vi tao duoc tai khoan chua xac minh.
+     */
     @PostMapping("/register")
-    public AuthResponse register(@RequestBody AuthRequest request, HttpServletRequest http) {
+    public void register() {
+        throw new ResponseStatusException(HttpStatus.GONE, "registration_requires_verification");
+    }
+
+    /**
+     * Buoc 1: chi nhan email. Tra loi giong nhau du email da co tai khoan hay chua; ma chi duoc gui toi email chua co
+     * tai khoan, va gui SAU khi giao dich da commit.
+     */
+    @PostMapping("/register/start")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public java.util.Map<String, Object> registerStart(@RequestBody java.util.Map<String, String> body,
+                                                       HttpServletRequest http) {
         limit("register:ip:" + clientIp(http), REGISTER_PER_IP, HOUR);
-        return authService.register(request);
+        RegistrationService.Issued issued = registrationService.start(body.get("email"));
+        registrationService.deliver(issued);
+        return java.util.Map.of("expiresInSeconds", 600, "resendInSeconds", 60);
+    }
+
+    /** Buoc 2: email + ma + mat khau. JWT chi tra ve sau khi tai khoan da duoc tao va commit. */
+    @PostMapping("/register/verify")
+    public AuthResponse registerVerify(@RequestBody java.util.Map<String, String> body, HttpServletRequest http) {
+        limit("register-verify:ip:" + clientIp(http), REGISTER_VERIFY_PER_IP, QUARTER_HOUR);
+        try {
+            return registrationService.verify(body.get("email"), body.get("code"), body.get("password"));
+        } catch (org.springframework.dao.DataIntegrityViolationException race) {
+            // Tai khoan cung email (vd Google) vua duoc tao giua chung: giao dich da rollback, khong gi bi doi
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
+        }
     }
 
     @PostMapping("/login")

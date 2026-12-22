@@ -66,7 +66,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  */
 @WebMvcTest(controllers = AuthController.class)
 @Import({SecurityConfig.class, WebCorsConfig.class, JwtAuthFilter.class, JwtService.class, AuthService.class,
-        RateLimiterService.class, GoogleAccountLinkingTest.Config.class})
+        RateLimiterService.class, RegistrationService.class, GoogleAccountLinkingTest.Config.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=test-secret-key-phai-dai-toi-thieu-32-ky-tu!!",
         "app.jwt.expiration-ms=3600000",
@@ -93,6 +93,8 @@ class GoogleAccountLinkingTest {
     private PasswordEncoder encoder;
     @Autowired
     private ObjectMapper json;
+    @Autowired
+    private RegistrationService registration;
 
     @MockBean
     private UserRepository users;
@@ -102,6 +104,10 @@ class GoogleAccountLinkingTest {
     private EmailService email;
     @MockBean
     private MaintenanceService maintenance;
+    @MockBean
+    private com.hoangthong.footballtracker.repository.PendingRegistrationRepository pendingRegistrations;
+    @MockBean
+    private com.hoangthong.footballtracker.repository.RegistrationOtpSendRepository otpSends;
 
     private final List<User> table = new ArrayList<>();
     private String mail;
@@ -126,6 +132,32 @@ class GoogleAccountLinkingTest {
             if (u.getEmailVerifiedAt() == null) ReflectionTestUtils.setField(u, "emailVerifiedAt", i.getArgument(1));
             return 1;
         });
+    }
+
+    // ===== B1.1C: duong dang ky cu da dong, email khong phan biet hoa thuong =====
+
+    @Test
+    void dang_ky_cu_tra_410_va_khong_tao_tai_khoan() throws Exception {
+        MvcResult r = send("/api/auth/register", Map.of("email", mail, "password", "MatKhau123"));
+        assertThat(r.getResponse().getStatus()).isEqualTo(410);
+        assertThat(r.getResponse().getContentAsString()).doesNotContain("token");
+        assertThat(table).isEmpty();
+    }
+
+    @Test
+    void email_viet_hoa_va_khoang_trang_van_la_mot_tai_khoan() throws Exception {
+        register("MatKhau123");
+        String hoa = "  " + mail.toUpperCase() + " ";
+        assertThat(send("/api/auth/login", Map.of("email", hoa, "password", "MatKhau123")).getResponse().getStatus())
+                .isEqualTo(200);
+        // Google gui email viet hoa: van tim dung tai khoan cu (phai xac nhan), khong tao tai khoan thu hai
+        MvcResult g = google(googleToken(GOOGLE, "sub-hoa", c -> c.claim("email", mail.toUpperCase())), null);
+        assertThat(g.getResponse().getStatus()).isEqualTo(409);
+        assertThat(table).hasSize(1);
+        assertThat(google(googleToken(GOOGLE, "sub-hoa", c -> c.claim("email", mail.toUpperCase())), "MatKhau123")
+                .getResponse().getStatus()).isEqualTo(200);
+        assertThat(table).hasSize(1);
+        assertThat(table.get(0).getGoogleSub()).isEqualTo("sub-hoa");
     }
 
     // ===== Kiem tra danh tinh Google =====
@@ -225,7 +257,7 @@ class GoogleAccountLinkingTest {
 
     @Test
     void sai_mat_khau_thi_khong_lien_ket_va_dung_chung_gioi_han_voi_dang_nhap() throws Exception {
-        register("MatKhau123");
+        insertOrUpdate(new User(mail, encoder.encode("MatKhau123"))); // khong dang nhap: bo dem dang nhap phai con nguyen
 
         for (int i = 0; i < 5; i++) assertThat(login("doan-" + i).getResponse().getStatus()).isEqualTo(401);
         for (int i = 0; i < 5; i++) expectError(google(googleToken("s1"), "doan-" + i), 401, "invalid_credentials");
@@ -535,13 +567,17 @@ class GoogleAccountLinkingTest {
 
     @Test
     void dang_ky_thua_cuoc_dua_thi_409_thay_vi_500() throws Exception {
-        doThrow(new DataIntegrityViolationException("duy nhat")).when(users).save(any());
+        // Ma dung, nhung Google vua tao tai khoan cung email giua chung -> rang buoc UNIQUE -> 409, khong co token
+        com.hoangthong.footballtracker.entity.PendingRegistration row =
+                new com.hoangthong.footballtracker.entity.PendingRegistration(mail);
+        row.issue(registration.codeHash(mail, "123456"), Instant.now(), Instant.now().plusSeconds(600));
+        when(pendingRegistrations.lockByEmail(mail)).thenReturn(Optional.of(row));
+        doThrow(new DataIntegrityViolationException("duy nhat")).when(users).saveAndFlush(any());
 
-        MvcResult r = mvc.perform(post("/api/auth/register").header("X-Forwarded-For", mail)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"email\":\"" + mail + "\",\"password\":\"MatKhau123\"}")).andReturn();
+        MvcResult r = send("/api/auth/register/verify", Map.of("email", mail, "code", "123456", "password", "MatKhau123"));
 
         expectError(r, 409, "email_exists");
+        assertThat(r.getResponse().getContentAsString()).doesNotContain("token");
     }
 
     // ===== Tien ich =====
@@ -601,8 +637,10 @@ class GoogleAccountLinkingTest {
         return send("/api/auth/google", body);
     }
 
+    /** Tai khoan mat khau co san (tao thang trong bang: duong /register cu da dong tu B1.1C). */
     private String register(String password) throws Exception {
-        return token(send("/api/auth/register", Map.of("email", mail, "password", password)));
+        insertOrUpdate(new User(mail, encoder.encode(password)));
+        return token(login(password));
     }
 
     private MvcResult login(String password) throws Exception {

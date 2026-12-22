@@ -1,0 +1,126 @@
+-- B1.1C - Xac minh email khi dang ky (OTP 6 so) + email khong phan biet hoa thuong (G3)
+--
+-- Chay MOT lan tren Neon (SQL Editor), TRUOC khi deploy backend moi. Chay lai bao nhieu lan cung duoc (idempotent).
+-- Toan bo nam trong MOT giao dich: bat ky kiem tra nao hong -> RAISE -> khong co gi bi doi.
+-- KHONG sua, KHONG xoa, KHONG gop dong nao cua app_user.
+--
+-- Viec lam:
+--   1. app_user.email: chan email chua chuan hoa (CHECK) + UNIQUE (lower(email)). Dung lai neu da co email trung khi bo
+--      qua hoa/thuong hoac email chua chuan hoa (khong tu sua - chu du an quyet).
+--   2. pending_registration: lan dang ky dang cho ma (chi HMAC cua ma, khong mat khau).
+--   3. registration_otp_send: lich su phat ma - bo dem ben vung cho gioi han moi email / toan he thong.
+--   Bang/index da co ma KHAC dinh nghia mong doi -> RAISE (khong lang le chap nhan).
+
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+SET LOCAL statement_timeout = '60s';
+
+DO $$
+DECLARE
+    n      integer;
+    def    text;
+    cols   text;
+BEGIN
+    -- ---------- 1. app_user.email ----------
+    SELECT count(*) INTO n FROM information_schema.columns
+     WHERE table_schema = current_schema() AND table_name = 'app_user' AND column_name = 'email'
+       AND data_type = 'character varying' AND is_nullable = 'NO';
+    IF n <> 1 THEN
+        RAISE EXCEPTION 'B1.1C: app_user.email khong dung dinh nghia mong doi (varchar NOT NULL)';
+    END IF;
+
+    -- Chan ghi trong luc kiem tra + tao rang buoc (bang nho: vai mili giay)
+    LOCK TABLE app_user IN SHARE ROW EXCLUSIVE MODE;
+
+    SELECT count(*) INTO n FROM (SELECT lower(btrim(email)) FROM app_user GROUP BY 1 HAVING count(*) > 1) d;
+    IF n > 0 THEN
+        RAISE EXCEPTION 'B1.1C: % nhom email trung khi bo qua hoa/thuong - dung lai, khong tu gop', n;
+    END IF;
+    SELECT count(*) INTO n FROM app_user WHERE email <> lower(btrim(email));
+    IF n > 0 THEN
+        RAISE EXCEPTION 'B1.1C: % email chua chuan hoa - dung lai, khong tu sua', n;
+    END IF;
+
+    SELECT pg_get_constraintdef(c.oid) INTO def FROM pg_constraint c
+     WHERE c.conrelid = 'app_user'::regclass AND c.conname = 'ck_app_user_email_normalized';
+    IF def IS NULL THEN
+        ALTER TABLE app_user ADD CONSTRAINT ck_app_user_email_normalized CHECK (email = lower(btrim(email)));
+    ELSIF def <> 'CHECK (((email)::text = lower(btrim((email)::text))))' THEN
+        RAISE EXCEPTION 'B1.1C: ck_app_user_email_normalized co dinh nghia la: %', def;
+    END IF;
+
+    SELECT pg_get_indexdef(i.indexrelid) INTO def FROM pg_index i
+      JOIN pg_class c ON c.oid = i.indexrelid
+     WHERE c.relname = 'ux_app_user_email_lower' AND c.relnamespace = to_regnamespace(current_schema())
+       AND i.indrelid = 'app_user'::regclass AND i.indisunique AND i.indisvalid AND i.indpred IS NULL;
+    IF def IS NULL THEN
+        IF to_regclass('ux_app_user_email_lower') IS NOT NULL THEN
+            RAISE EXCEPTION 'B1.1C: ux_app_user_email_lower da ton tai nhung khong phai UNIQUE hop le tren app_user';
+        END IF;
+        CREATE UNIQUE INDEX ux_app_user_email_lower ON app_user (lower(email));
+    ELSIF def NOT LIKE 'CREATE UNIQUE INDEX ux_app_user_email_lower ON %app_user USING btree (lower((email)::text))' THEN
+        RAISE EXCEPTION 'B1.1C: ux_app_user_email_lower co dinh nghia la: %', def;
+    END IF;
+
+    -- ---------- 2. pending_registration ----------
+    IF to_regclass('pending_registration') IS NULL THEN
+        CREATE TABLE pending_registration (
+            email_norm varchar(254)                NOT NULL PRIMARY KEY,
+            code_hash  varchar(64)                 NOT NULL,
+            expires_at timestamp(6) with time zone NOT NULL,
+            attempts   integer                     NOT NULL,
+            issued_at  timestamp(6) with time zone NOT NULL
+        );
+    END IF;
+    SELECT string_agg(column_name || ':' || data_type || ':' || coalesce(character_maximum_length::text, '') || ':' || is_nullable,
+                      ',' ORDER BY column_name) INTO cols
+      FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'pending_registration';
+    IF cols <> 'attempts:integer::NO,code_hash:character varying:64:NO,email_norm:character varying:254:NO,'
+               'expires_at:timestamp with time zone::NO,issued_at:timestamp with time zone::NO' THEN
+        RAISE EXCEPTION 'B1.1C: pending_registration co cot khac mong doi: %', cols;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'pending_registration'::regclass AND contype = 'p'
+                      AND pg_get_constraintdef(oid) = 'PRIMARY KEY (email_norm)') THEN
+        RAISE EXCEPTION 'B1.1C: pending_registration thieu PRIMARY KEY (email_norm)';
+    END IF;
+
+    -- ---------- 3. registration_otp_send ----------
+    IF to_regclass('registration_otp_send') IS NULL THEN
+        CREATE TABLE registration_otp_send (
+            id         bigint GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+            email_norm varchar(254)                NOT NULL,
+            sent_at    timestamp(6) with time zone NOT NULL
+        );
+    END IF;
+    SELECT string_agg(column_name || ':' || data_type || ':' || coalesce(character_maximum_length::text, '') || ':' || is_nullable,
+                      ',' ORDER BY column_name) INTO cols
+      FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'registration_otp_send';
+    IF cols <> 'email_norm:character varying:254:NO,id:bigint::NO,sent_at:timestamp with time zone::NO' THEN
+        RAISE EXCEPTION 'B1.1C: registration_otp_send co cot khac mong doi: %', cols;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'registration_otp_send'::regclass AND contype = 'p'
+                      AND pg_get_constraintdef(oid) = 'PRIMARY KEY (id)') THEN
+        RAISE EXCEPTION 'B1.1C: registration_otp_send thieu PRIMARY KEY (id)';
+    END IF;
+
+    IF to_regclass('ix_registration_otp_send_email_sent') IS NULL THEN
+        CREATE INDEX ix_registration_otp_send_email_sent ON registration_otp_send (email_norm, sent_at);
+    END IF;
+    IF to_regclass('ix_registration_otp_send_sent') IS NULL THEN
+        CREATE INDEX ix_registration_otp_send_sent ON registration_otp_send (sent_at);
+    END IF;
+    SELECT count(*) INTO n FROM pg_indexes WHERE schemaname = current_schema() AND tablename = 'registration_otp_send' AND (
+           (indexname = 'ix_registration_otp_send_email_sent' AND indexdef LIKE '% USING btree (email_norm, sent_at)')
+        OR (indexname = 'ix_registration_otp_send_sent' AND indexdef LIKE '% USING btree (sent_at)'));
+    IF n <> 2 THEN
+        RAISE EXCEPTION 'B1.1C: index cua registration_otp_send khac mong doi';
+    END IF;
+
+    RAISE NOTICE 'B1.1C: migration OK';
+END $$;
+
+COMMIT;
+
+-- Kiem tra sau khi chay (chi doc):
+-- SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'app_user'::regclass AND conname LIKE 'ck_%';
+-- SELECT indexname, indexdef FROM pg_indexes WHERE tablename IN ('app_user', 'pending_registration', 'registration_otp_send');

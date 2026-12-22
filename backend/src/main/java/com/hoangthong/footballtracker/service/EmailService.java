@@ -48,7 +48,7 @@ public class EmailService {
 
     public boolean send(String to, String subject, String body) {
         if (!isConfigured()) {
-            log.info("[EMAIL BO QUA - chua cau hinh dia chi gui] To: {} | {}", to, subject);
+            log.info("[EMAIL BO QUA - chua cau hinh dia chi gui] To: {} | {}", EmailAddresses.mask(to), subject);
             return false;
         }
         /*
@@ -65,10 +65,10 @@ public class EmailService {
             message.setSubject(subject);
             message.setText(body);
             mailSender.send(message);
-            log.info("Da gui email toi {}: {}", to, subject);
+            log.info("Da gui email toi {}: {}", EmailAddresses.mask(to), subject);
             return true;
         } catch (Exception ex) {
-            log.warn("Gui email toi {} that bai: {}", to, ex.getMessage());
+            log.warn("Gui email toi {} that bai: {}", EmailAddresses.mask(to), ex.getMessage());
             return false;
         }
     }

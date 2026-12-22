@@ -53,10 +53,10 @@ public class BrevoMailClient {
                             "textContent", body))
                     .retrieve()
                     .toBodilessEntity();
-            log.info("Brevo: da gui email toi {}: {}", to, subject);
+            log.info("Brevo: da gui email toi {}: {}", com.hoangthong.footballtracker.service.EmailAddresses.mask(to), subject);
             return true;
         } catch (Exception ex) {
-            log.warn("Brevo: gui email toi {} that bai: {}", to, ex.getMessage());
+            log.warn("Brevo: gui email toi {} that bai: {}", com.hoangthong.footballtracker.service.EmailAddresses.mask(to), ex.getMessage());
             return false;
         }
     }

@@ -162,6 +162,14 @@ public class User {
     }
 
     /** Tai khoan tao tu mot danh tinh Google da xac minh. Chu nhan khong biet mat khau (chuoi ngau nhien). */
+    /** Dang ky bang email da nhap dung ma (B1.1C): nguoi dang ky giu hop thu va tu dat mat khau. */
+    public static User fromVerifiedRegistration(String email, String passwordHash, Instant verifiedAt) {
+        User user = new User(email, passwordHash);
+        user.hasPassword = true;
+        user.emailVerifiedAt = verifiedAt;
+        return user;
+    }
+
     public static User fromGoogle(String email, String passwordHash, String googleSub) {
         User user = new User(email, passwordHash);
         user.hasPassword = false;

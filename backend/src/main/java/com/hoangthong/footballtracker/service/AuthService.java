@@ -41,43 +41,11 @@ public class AuthService {
         this.pushSubscriptions = pushSubscriptions;
     }
 
-    /**
-     * Dinh dang email toi thieu: co phan truoc @, co ten mien, VA ten mien phai co dau cham.
-     *
-     * Vi sao phai tu kiem: o <input type="email"> cua trinh duyet CHAP NHAN ten mien
-     * khong co dau cham (vd "a@gmail-cn") - dung theo chuan HTML vi dia chi noi bo la
-     * hop le - nen khong the tin no. Va quan trong hon: ai goi thang API thi khong co
-     * o input nao chan ho ca.
-     */
-    private static final java.util.regex.Pattern EMAIL_PATTERN =
-            java.util.regex.Pattern.compile("^[^\\s@]+@[^\\s@.]+(\\.[^\\s@.]+)+$");
-
-    private static final int MIN_PASSWORD_LENGTH = 6;
-    private static final int MAX_EMAIL_LENGTH = 254;
-
-    public AuthResponse register(AuthRequest request) {
-        String email = request.email() == null ? "" : request.email().trim();
-        if (email.length() > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.matcher(email).matches()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_email");
-        }
-        if (request.password() == null || request.password().length() < MIN_PASSWORD_LENGTH) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password_too_short");
-        }
-        if (userRepository.existsByEmail(email)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
-        }
-        User user = new User(email, passwordEncoder.encode(request.password()));
-        try {
-            userRepository.save(user);
-        } catch (DataIntegrityViolationException race) {
-            // Request khac (dang ky hoac Google) vua tao cung email giua hai buoc kiem tra va luu
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
-        }
-        return toAuthResponse(user);
-    }
+    static final int MIN_PASSWORD_LENGTH = 6;
 
     public AuthResponse login(AuthRequest request) {
-        User user = userRepository.findByEmail(request.email())
+        // G3: cung chinh sach email voi dang ky/Google - "A@Gmail.com " va "a@gmail.com" la mot tai khoan
+        User user = userRepository.findByEmail(EmailAddresses.normalize(request.email()))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials"));
         if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials");
@@ -101,10 +69,12 @@ public class AuthService {
      * thu tung dia chi vao o "Quen mat khau" va xem cai nao bao loi.
      */
     @Transactional
-    public void forgotPassword(String email, String appUrl) {
+    public void forgotPassword(String rawEmail, String appUrl) {
+        String email = EmailAddresses.normalize(rawEmail);
         User user = userRepository.findByEmail(email).orElse(null);
         if (user == null) {
-            log.info("Yeu cau dat lai mat khau cho email chua dang ky: {}", email);
+            // G5: khong ghi dia chi - log khong duoc thanh danh sach email nguoi ta da go thu
+            log.info("Yeu cau dat lai mat khau cho email chua dang ky");
             return;
         }
 
@@ -194,7 +164,7 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "account_disabled");
         }
         // Cung quy tac so email voi dang nhap: khop chinh xac. Sai tai khoan Google thi link van con, chon lai duoc
-        if (!user.getEmail().equals(identity.email())) {
+        if (!EmailAddresses.normalize(user.getEmail()).equals(identity.email())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "google_email_mismatch");
         }
         boolean alreadyLinked = identity.sub().equals(user.getGoogleSub());
@@ -346,7 +316,7 @@ public class AuthService {
         return m;
     }
 
-    private AuthResponse toAuthResponse(User user) {
+    AuthResponse toAuthResponse(User user) {
         String role = user.getRole().name();
         String token = jwtService.generateToken(user.getEmail(), role, user.getTokenVersion());
         // id null khi doi tuong chua duoc luu (chi xay ra trong test) -> tra 0 thay vi vo loi
