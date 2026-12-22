@@ -8,6 +8,45 @@ export function setMaintenanceBlocked(value) {
   maintenanceBlocked = !!value
 }
 
+/*
+ * F3 - cong khoi dong: luc mo app CHUA biet co dang bao tri hay khong. Truoc day request du lieu di thang ra mang cung luc
+ * voi /maintenance -> khach/nguoi dung thuong nhan mot loat 503 + console do. Gio cac request du lieu CHO den khi App da
+ * ap trang thai bao tri (releaseMaintenanceGate goi SAU setMaintenanceBlocked), roi moi danh gia lai: bi chan -> 503 gia
+ * nhu cu, khong bi chan -> di that. /maintenance va /auth/ khong bao gio phai cho.
+ *
+ * Trang thai: 'unknown' (dang cho) | 'resolved' (da biet) | 'unavailable' (/maintenance loi hoac qua han cho).
+ * 'unavailable' giu chinh sach CU: cho qua (backend van tu chan bang 503) - nen luc nay KHONG bao dam 0 request bao ve.
+ *
+ * Han cho 30 s: lon hon nhieu thoi gian /maintenance tra loi khi Render dang chay (~0,1-0,3 s), phu phan lon thoi gian
+ * Render thuc day (cac request du lieu luc do cung phai doi chinh may chu do), va NHO hon nhip poll ngan nhat (45 s) nen
+ * moi nguon chi co toi da mot request dang cho. Moi request chi duoc tha dung mot lan.
+ */
+const STARTUP_WAIT_MS = 30_000
+let readiness = 'unknown'
+let waiters = []
+let gateTimer = null
+
+export function releaseMaintenanceGate(state = 'resolved') {
+  if (readiness !== 'unknown') {
+    if (state === 'resolved') readiness = 'resolved' // /maintenance tra loi muon sau han cho / sau loi
+    return
+  }
+  readiness = state === 'resolved' ? 'resolved' : 'unavailable'
+  clearTimeout(gateTimer)
+  gateTimer = null
+  const list = waiters
+  waiters = []
+  list.forEach((release) => release())
+}
+
+function currentToken() {
+  try { return localStorage.getItem('ft_token') } catch { return null }
+}
+
+function abortError(message) {
+  return new DOMException(message, 'AbortError')
+}
+
 // Tu gan token (neu dang dang nhap) vao MOI request toi backend - ke ca cac endpoint CONG
 // KHAI von goi khong kem token (Hom nay, doi bong, tran dau, BXH...). Nho vay khi BAO TRI,
 // request cua admin luon mang token -> backend nhan ra admin va cho qua; neu khong thi cac
@@ -16,13 +55,40 @@ export function setMaintenanceBlocked(value) {
 if (typeof window !== 'undefined' && !window.__ftFetchPatched) {
   window.__ftFetchPatched = true
   const nativeFetch = window.fetch.bind(window)
-  window.fetch = (input, init = {}) => {
+
+  // Cho cong khoi dong. Tha ra thi chay lai lop boc (luc do da biet trang thai bao tri).
+  const waitForMaintenance = (input, init) => new Promise((resolve, reject) => {
+    const signal = init.signal
+    if (signal?.aborted) { reject(abortError('Request aborted')); return }
+    const tokenAtStart = currentToken()
+    let settled = false
+    const onAbort = () => {
+      if (settled) return
+      settled = true
+      waiters = waiters.filter((w) => w !== release)
+      reject(abortError('Request aborted'))
+    }
+    const release = () => {
+      if (settled) return
+      settled = true
+      signal?.removeEventListener('abort', onAbort)
+      // Dang nhap / dang xuat / doi tai khoan trong luc cho -> request nay thuoc phien cu: khong gui voi thong tin cu
+      if (currentToken() !== tokenAtStart) { reject(abortError('Session changed while waiting for maintenance status')); return }
+      resolve(patchedFetch(input, init))
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+    waiters.push(release)
+    if (!gateTimer) gateTimer = setTimeout(() => releaseMaintenanceGate('unavailable'), STARTUP_WAIT_MS)
+  })
+
+  const patchedFetch = (input, init = {}) => {
     if (typeof input === 'string' && input.startsWith(API_BASE)) {
+      // Van cho /maintenance (de biet khi tat) va /auth/ (de dang nhap admin, khoi phuc) di tiep.
+      const path = input.slice(API_BASE.length)
+      const allowed = path.startsWith('/maintenance') || path.startsWith('/auth/')
+      if (!allowed && readiness === 'unknown') return waitForMaintenance(input, init)
       // Bi chan boi bao tri -> cat cac request du lieu ngay tai cho (khong cham mang).
-      // Van cho /maintenance (de biet khi tat) va /auth/ (de dang nhap admin) di tiep.
       if (maintenanceBlocked) {
-        const path = input.slice(API_BASE.length)
-        const allowed = path.startsWith('/maintenance') || path.startsWith('/auth/')
         if (!allowed) {
           return Promise.resolve(new Response('{"maintenance":true}', {
             status: 503,
@@ -42,6 +108,7 @@ if (typeof window !== 'undefined' && !window.__ftFetchPatched) {
     }
     return nativeFetch(input, init)
   }
+  window.fetch = patchedFetch
 }
 
 // view -> đường dẫn API tương ứng.

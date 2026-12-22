@@ -6,7 +6,7 @@ import {
   isTokenExpired,
   loadSavedSession,
   clearSavedSession,
-  setMaintenanceBlocked,
+  setMaintenanceBlocked, releaseMaintenanceGate,
 } from "./api";
 import { LEAGUES, VIEWS } from "./constants";
 import { LanguageContext, translations } from "./i18n";
@@ -250,10 +250,19 @@ export default function App() {
   const viewKey = `${view}|${league}|${season ?? "auto"}|${token ?? ""}`;
   const [resultKey, setResultKey] = useState(null);
   const viewRequestRef = useRef(0);
-  /** Bo moi lan tai dang cho (vd bi bao tri chan): phan hoi cua chung ve sau se bi bo qua. */
+  // Huy lan tai truoc: con dang cho cong bao tri (F3) thi khong bao gio duoc gui; da gui thi trinh duyet bo phan hoi.
+  const viewAbortRef = useRef(null);
+  /*
+   * Bao tri chan app: bo moi lan tai dang cho VA ket qua cu (F3). Khong xoa, thi khi bao tri tat, loi 503 cua luc khoi dong
+   * van khop khoa (khach khong doi token) va chop len mot khung hinh truoc khi lan tai moi xoa no. Admin khong bao gio bi chan.
+   */
   const dropPendingViewData = () => {
     viewRequestRef.current += 1;
+    viewAbortRef.current?.abort();
+    viewAbortRef.current = null;
     setLoading(false);
+    setError(null);
+    setResultKey(null);
   };
 
   // silent=true: lam moi ngam (vd sau khi dat du doan) - KHONG chop spinner, giu nguyen
@@ -262,13 +271,16 @@ export default function App() {
     const silent = opts === true || opts?.silent;
     const requestId = ++viewRequestRef.current;
     const key = viewKey;
+    viewAbortRef.current?.abort();
+    const controller = new AbortController();
+    viewAbortRef.current = controller;
     const isLatest = () => viewRequestRef.current === requestId;
     if (!silent) setLoading(true);
     setError(null);
 
     // Gan them token (neu co) cho moi request: cac endpoint cong khai bo qua header nay,
     // rieng "predict" dung no de biet du doan hien tai cua nguoi dung.
-    fetch(endpointFor(view, league, season), { headers: authHeaders(token) })
+    fetch(endpointFor(view, league, season), { headers: authHeaders(token), signal: controller.signal })
       .then((res) => {
         // Da co lan tai moi hon: bo ca thanh cong lan loi cua lan nay (khong doc body, khong cham header)
         if (!isLatest()) return STALE;
@@ -331,17 +343,22 @@ export default function App() {
   // Kiem moi 60s (bo qua khi tab an); may admin cap nhat ngay qua su kien ft-maintenance-changed.
   const sawAppLive = useRef(false); // may chu da xac nhan KHONG bao tri -> nguoi dung dang dung app that
   const [maintenance, setMaintenance] = useState({ enabled: false, message: "" });
+  // F3: 'unknown' = chua co cau tra loi /maintenance dau tien (request du lieu dang cho o api.js); 'resolved' = da biet;
+  // 'unavailable' = /maintenance loi -> giu chinh sach cu (cho qua, backend tu chan). Khong bao gio quay lai 'unknown'.
+  const [maintReady, setMaintReady] = useState("unknown");
   const applyMaintenance = (d) => {
     if (!d) return;
     if (!d.enabled) sawAppLive.current = true; // xac nhan KHONG bao tri (khong phai mac dinh)
     setMaintenance({ enabled: !!d.enabled, message: d.message || "" });
+    setMaintReady("resolved");
   };
+  const maintenanceUnavailable = () => setMaintReady((s) => (s === "unknown" ? "unavailable" : s));
   useEffect(() => {
     // cache:no-store BAT BUOC: khong thi trinh duyet tra ban cu -> bat bao tri phai F5 moi thay
     const load = () => fetch(`${API_BASE}/maintenance`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then(applyMaintenance)
-      .catch(() => {});
+      .then((d) => (d ? applyMaintenance(d) : maintenanceUnavailable()))
+      .catch(maintenanceUnavailable);
     load();
     const id = setInterval(() => { if (!document.hidden) load(); }, 60000);
     // Admin gat cong tac -> cap nhat NGAY tren may admin, khong doi poll
@@ -390,7 +407,11 @@ export default function App() {
   // passive effect (useEffect) - ke ca effect mount cua component con (LiveTicker, MatchReminders...)
   // va cac hook khai bao phia tren. Dung useEffect thi khi admin vua dang nhap / bao tri vua tat,
   // cac request do chay LUC CO VAN CON BAT -> nhan 503 gia, app hien loi du da duoc phep vao.
-  useLayoutEffect(() => { setMaintenanceBlocked(blockedByMaintenance); }, [blockedByMaintenance]);
+  // F3: mo cong khoi dong SAU khi da dat co chan, de request dang cho danh gia lai dung trang thai bao tri.
+  useLayoutEffect(() => {
+    setMaintenanceBlocked(blockedByMaintenance);
+    if (maintReady !== "unknown") releaseMaintenanceGate(maintReady);
+  }, [blockedByMaintenance, maintReady]);
 
   // So tran sap da ma chua du doan -> huy hieu tren tab "Du doan". Dat SAU khi co blockedByMaintenance
   // (Phase 6): dang bi chan thi khong goi, het bi chan thi tu dem lai (khong doi logic bao tri).
