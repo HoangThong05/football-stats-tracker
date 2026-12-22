@@ -62,6 +62,10 @@ const TodayMatches = lazy(() => import("./components/TodayMatches"));
 // Khung xuong theo hinh dang noi dung cua tung tab (view khac: dang dong mac dinh)
 const LOADING_VARIANT = { standings: "standings", scorers: "table", upcoming: "matches", results: "matches" };
 
+
+/** Dau hieu "phan hoi nay da cu" trong chuoi promise cua loadViewData (F1). */
+const STALE = Symbol("stale-view-response");
+
 export default function App() {
   const [league, setLeague] = useState("PL");
   const [view, setView] = useState("standings");
@@ -238,10 +242,27 @@ export default function App() {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
+  /*
+   * F1 - phan hoi cu khong duoc ghi de: moi lan tai co mot so thu tu, chi lan MOI NHAT duoc ghi data / error / loading.
+   * Bam La Liga (cham) roi Premier League (nhanh): phan hoi La Liga ve sau bi bo qua, khong de bang La Liga nam duoi
+   * tieu de Premier League. viewKey = du lieu dang hien thuoc ve view/giai/mua/phien nao; lech thi khong hien.
+   */
+  const viewKey = `${view}|${league}|${season ?? "auto"}|${token ?? ""}`;
+  const [resultKey, setResultKey] = useState(null);
+  const viewRequestRef = useRef(0);
+  /** Bo moi lan tai dang cho (vd bi bao tri chan): phan hoi cua chung ve sau se bi bo qua. */
+  const dropPendingViewData = () => {
+    viewRequestRef.current += 1;
+    setLoading(false);
+  };
+
   // silent=true: lam moi ngam (vd sau khi dat du doan) - KHONG chop spinner, giu nguyen
   // noi dung dang hien de khong bi khung + chay lai hieu ung.
   const loadViewData = (opts = {}) => {
     const silent = opts === true || opts?.silent;
+    const requestId = ++viewRequestRef.current;
+    const key = viewKey;
+    const isLatest = () => viewRequestRef.current === requestId;
     if (!silent) setLoading(true);
     setError(null);
 
@@ -249,6 +270,8 @@ export default function App() {
     // rieng "predict" dung no de biet du doan hien tai cua nguoi dung.
     fetch(endpointFor(view, league, season), { headers: authHeaders(token) })
       .then((res) => {
+        // Da co lan tai moi hon: bo ca thanh cong lan loi cua lan nay (khong doc body, khong cham header)
+        if (!isLatest()) return STALE;
         if (!res.ok) throw new Error(`Loi ${res.status}`);
         // Standings/Scorers kem header nay: football-data.org tu chon "mua hien tai"
         // theo tung giai (khong nhan tham so season). Chi cap nhat moc "mua hien tai"
@@ -265,9 +288,18 @@ export default function App() {
         setFetchedAt(res.headers.get("X-Data-Fetched-At") || null);
         return res.json();
       })
-      .then((data) => setData(data))
-      .catch((err) => setError(err))
-      .finally(() => { if (!silent) setLoading(false); });
+      .then((result) => {
+        if (result === STALE || !isLatest()) return;
+        setData(result);
+        setResultKey(key);
+      })
+      .catch((err) => {
+        if (!isLatest()) return;
+        setError(err);
+        setResultKey(key);
+      })
+      // Lan moi nhat ket thuc thi tat spinner, ke ca khi no la lan "ngam" de len mot lan tai thuong dang cho
+      .finally(() => { if (isLatest()) setLoading(false); });
   };
 
   // (Effect tai du lieu view nam BEN DUOI, sau khi tinh blockedByMaintenance - xem F-33.)
@@ -374,7 +406,8 @@ export default function App() {
    * (500, 503 that...) van hien binh thuong vi loadViewData xu ly nhu cu.
    */
   useEffect(() => {
-    if (blockedByMaintenance) return;
+    // Bi chan: lan tai dang cho (neu co) khong con duoc ghi vao man hinh
+    if (blockedByMaintenance) { dropPendingViewData(); return; }
     loadViewData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, view, token, season, blockedByMaintenance]);
@@ -1189,13 +1222,14 @@ export default function App() {
                   <span className="ft-loading-note-hint">{t("loading_slow_hint")}</span>
                 </div>
               )}
-              {error && (
+              {error && resultKey === viewKey && (
                 <ErrorState error={error} prefix={t("error_prefix")} />
               )}
 
               {/* Doi key -> React thay the ca cay con -> hieu ung xuat hien chay lai.
                   Co ca season, neu khong thi doi mua giai se thay so lang le, khong co chuyen canh. */}
-              {!loading && !error && (
+              {/* resultKey === viewKey: khong bao gio hien du lieu cua giai/mua/view khac duoi tieu de hien tai */}
+              {!loading && !error && resultKey === viewKey && (
                 <div className="ft-fade" key={`${league}-${view}-${season ?? "auto"}`}>
                   {view === "standings" && (
                     <StandingsTable
