@@ -75,21 +75,26 @@ export default function CompareTeams({ rows, onSelectTeam }) {
         onClick={() => onSelectTeam(team.teamId)}
         title={team.teamName}
       >
-        {team.crest && <img src={team.crest} alt="" width="44" height="44" />}
+        <span className="ft-vs-crest">{team.crest && <img src={team.crest} alt="" width="72" height="72" />}</span>
         <span className="ft-vs-name">{shortTeamName(team.teamName)}</span>
       </button>
       <div className="ft-vs-meta">
-        <span>
-          #{team.position} · {team.points} {t('standings_col_points')}
+        <span className="ft-vs-stat">
+          <b className="ft-num">#{team.position}</b>
+          <small>{t('compare_metric_position')}</small>
         </span>
-        <FormDots form={team.form} />
+        <span className="ft-vs-stat">
+          <b className="ft-num">{team.points}</b>
+          <small>{t('standings_col_points')}</small>
+        </span>
       </div>
+      <FormDots form={team.form} />
     </div>
   )
 
   return (
     <div className="ft-compare">
-      <div className="ft-vs-header">
+      <div className="ft-vs-header" data-bs-theme="dark">
         {picker('a', idA, setIdA, teamA)}
         <span className="ft-vs-badge" aria-hidden="true">VS</span>
         {picker('b', idB, setIdB, teamB)}
@@ -112,14 +117,14 @@ export default function CompareTeams({ rows, onSelectTeam }) {
             </tr>
           </thead>
           <tbody className="ft-stagger">
-            {COMPARE_METRICS.map((m) => {
+            {COMPARE_METRICS.map((m, rowIndex) => {
               const a = teamA[m.key]
               const b = teamB[m.key]
               const bar = BAR_KEYS.has(m.key)
               const max = bar ? Math.max(a, b, 1) : 1
               const fmt = (v) => (m.key === 'goalDifference' && v > 0 ? `+${v}` : v)
               return (
-                <tr key={m.key}>
+                <tr key={m.key} style={{ '--ft-row-i': rowIndex }}>
                   <td className={`ft-cmp-side ft-cmp-a ${sideClass(m, 'A')}`}>
                     {bar && <span className="ft-cmp-bar" style={{ '--ft-cmp': a / max }} aria-hidden="true" />}
                     <span className="ft-cmp-val">{fmt(a)}</span>
@@ -201,8 +206,9 @@ export default function CompareTeams({ rows, onSelectTeam }) {
                 ))}
               </tbody>
             </table>
+            {/* Giai thich cach doc bieu do: dua vao muc "Xem so lieu" de khoi do chu duoi hinh */}
+            <p className="ft-legend text-secondary mb-0 mt-2">{t('radar_note')}</p>
           </details>
-          <p className="ft-legend text-secondary mb-0 mt-1">{t('radar_note')}</p>
         </div>
       )}
 

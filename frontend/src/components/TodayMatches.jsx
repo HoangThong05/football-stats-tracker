@@ -1,4 +1,3 @@
-import { shortTeamName } from '../utils'
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { LEAGUES } from '../constants'
@@ -7,7 +6,8 @@ import EmptyState from './EmptyState'
 import ErrorState from './ErrorState'
 import { Icon } from './icons'
 import Loading from './Loading'
-import Pitch3D from './Pitch3D'
+import MatchRow from './MatchRow'
+import { statusKind } from './MatchStatus'
 
 // Cua so ma MatchSyncService dong bo san trong DB (2 ngay truoc -> 14 ngay toi).
 // Ra ngoai khoang nay se khong co du lieu, nen chan luon o UI.
@@ -24,9 +24,18 @@ function dayRange(offset) {
   return { from: start.toISOString(), to: end.toISOString(), date: start }
 }
 
+/*
+ * Nhom trang thai cho bo loc (chi hien thi, khong doi du lieu): dang da + nghi = "dang da"; chua da + hoan / huy =
+ * "sap da"; da xong = "da xong". Thu tu trong moi giai: dang da truoc, roi sap da, da xong, hoan; cung nhom theo gio.
+ */
+const BUCKET = { live: 'live', break: 'live', scheduled: 'upcoming', off: 'upcoming', ft: 'finished' }
+const KIND_ORDER = { live: 0, break: 0, scheduled: 1, ft: 2, off: 3 }
+const FILTERS = ['all', 'live', 'upcoming', 'finished']
+
 /**
- * Tran dau cua MOI giai trong 1 ngay, nhom theo giai.
- * Doc tu DB (MatchSyncService dong bo moi 30 phut) nen ti so co the tre toi 30 phut.
+ * Trang Hom nay = Match Center (Phase 8 Package 2): tran cua MOI giai trong 1 ngay, nhom theo giai.
+ * Doc tu DB (MatchSyncService dong bo moi 30 phut) nen ti so co the tre toi 30 phut. Mot request moi lan doi ngay,
+ * bo loc trang thai chay tren du lieu da tai (khong goi them API).
  */
 export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) {
   const { t, lang } = useTranslation()
@@ -34,6 +43,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [filter, setFilter] = useState('all')
 
   const { from, to, date } = dayRange(offset)
 
@@ -53,11 +63,20 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset])
 
+  const locale = lang === 'en' ? 'en-GB' : 'vi-VN'
+  const bucketOf = (m) => BUCKET[statusKind(m.status)]
+  const counts = { all: matches.length, live: 0, upcoming: 0, finished: 0 }
+  for (const m of matches) counts[bucketOf(m)] += 1
+  const visible = filter === 'all' ? matches : matches.filter((m) => bucketOf(m) === filter)
+  const byStatus = (a, b) =>
+    KIND_ORDER[statusKind(a.status)] - KIND_ORDER[statusKind(b.status)] || new Date(a.utcDate) - new Date(b.utcDate)
+
   // Giu dung thu tu giai nhu tab chon giai o trang chinh
   const groups = LEAGUES.map((l) => ({
     code: l.code,
+    short: l.short,
     name: l.name,
-    matches: matches.filter((m) => m.competition === l.code),
+    matches: visible.filter((m) => m.competition === l.code).sort(byStatus),
   })).filter((g) => g.matches.length > 0)
 
   /*
@@ -68,164 +87,134 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
    * cho biet vi sao no duoc dua len tren.
    */
   const followedIds = new Set(favorites.map((f) => f.teamId))
-  const myMatches = followedIds.size
-    ? matches.filter((m) => followedIds.has(m.homeTeamId) || followedIds.has(m.awayTeamId))
-    : []
+  const isMine = (m) => followedIds.has(m.homeTeamId) || followedIds.has(m.awayTeamId)
+  const myMatches = followedIds.size ? visible.filter(isMine).sort(byStatus) : []
 
   const dayLabel =
     offset === 0
       ? t('today_label')
-      : date.toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', {
-          weekday: 'short',
-          day: '2-digit',
-          month: '2-digit',
-        })
+      : date.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })
+  const fullDate = date.toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+  const star = <Icon name="star" size={13} title={t('today_my_teams')} className="ft-icon-inline" />
 
-  const timeOf = (utcDate) =>
-    new Date(utcDate).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'vi-VN', {
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+  const rows = (list, withStar) => (
+    <ul className="ft-mgroup-list ft-stagger">
+      {list.map((m) => (
+        <li key={m.id}>
+          <MatchRow
+            match={m}
+            hide={['scheduled']}
+            lead={withStar && isMine(m) ? star : null}
+            onSelect={onSelectMatch}
+          />
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
-    <div className="ft-fade">
+    <div className="ft-fade ft-today">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back')}
       </button>
 
-      <Pitch3D height={190} className="mb-3">
-        <div className="text-center px-3">
-          <div className="ft-pitch-hero-title">{t('today_title')}</div>
-          <div className="ft-pitch-hero-sub ft-num">{dayLabel}</div>
+      <section className="ft-mc-head" data-bs-theme="dark" aria-labelledby="ft-mc-title">
+        <div className="ft-mc-top">
+          <div className="ft-mc-heading">
+            <h2 id="ft-mc-title" className="ft-mc-title">{t('today_title')}</h2>
+            <span className="ft-mc-date">{fullDate}</span>
+          </div>
+          <div className="ft-day-nav">
+            <button
+              className="btn btn-sm"
+              onClick={() => setOffset((o) => o - 1)}
+              disabled={offset <= MIN_OFFSET}
+              aria-label={t('today_prev_day')}
+            >
+              <Icon name="chevron-left" size={16} />
+            </button>
+            <span className="ft-day-label">{dayLabel}</span>
+            <button
+              className="btn btn-sm"
+              onClick={() => setOffset((o) => o + 1)}
+              disabled={offset >= MAX_OFFSET}
+              aria-label={t('today_next_day')}
+            >
+              <Icon name="chevron-right" size={16} />
+            </button>
+          </div>
         </div>
-      </Pitch3D>
 
-      {/* Tieu de da nam tren san bong phia tren -> o day chi con thanh chon ngay */}
-      <div className="d-flex justify-content-center mb-3">
-        <div className="ft-day-nav">
-          <button
-            className="btn btn-sm"
-            onClick={() => setOffset((o) => o - 1)}
-            disabled={offset <= MIN_OFFSET}
-            aria-label={t('today_prev_day')}
-          >
-            ‹
-          </button>
-          <span className="ft-day-label">{dayLabel}</span>
-          <button
-            className="btn btn-sm"
-            onClick={() => setOffset((o) => o + 1)}
-            disabled={offset >= MAX_OFFSET}
-            aria-label={t('today_next_day')}
-          >
-            ›
-          </button>
+        {/* Bo loc trang thai: so tran tung nhom tu du lieu da tai; dang tai -> "–" (giu cho, khong nhay bo cuc) */}
+        <div className="ft-mc-filters" role="group" aria-label={t('today_filter_label')}>
+          {FILTERS.map((f) => (
+            <button
+              key={f}
+              type="button"
+              className={`ft-mc-filter is-${f}${filter === f ? ' active' : ''}${f === 'live' && counts.live > 0 && !loading ? ' has-live' : ''}`}
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+            >
+              {f === 'live' && counts.live > 0 && <span className="ft-live-dot" aria-hidden="true" />}
+              {t(`today_filter_${f}`)}
+              <span className="ft-mc-count ft-num">{loading || error ? '–' : counts[f]}</span>
+            </button>
+          ))}
         </div>
-      </div>
+      </section>
 
       {loading && <Loading variant="matches" rows={5} />}
-      {error && (
-        <ErrorState error={error} />
-      )}
+      {error && <ErrorState error={error} />}
 
-      {!loading && !error && groups.length === 0 && (
+      {!loading && !error && matches.length === 0 && (
         <EmptyState icon="calendar">{t('today_empty')}</EmptyState>
       )}
+      {!loading && !error && matches.length > 0 && visible.length === 0 && (
+        <EmptyState icon="calendar">{t('today_filter_empty')}</EmptyState>
+      )}
 
-      {!loading &&
-        !error &&
-        <>
+      {!loading && !error && (
+        <div className="ft-mc-groups">
           {myMatches.length > 0 && (
-            <div className="mb-3">
-              <div className="ft-day-league"><Icon name="star" size={13} className="ft-icon-inline" /> {t('today_my_teams')}</div>
-              <div className="ft-card">
-                <ul className="list-group list-group-flush">
-                  {myMatches.map((m) => {
-                    const hasScore = m.homeScore != null && m.awayScore != null
-                    return (
-                      <li
-                        key={`mine-${m.id}`}
-                        className="list-group-item ft-match-row py-3"
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => onSelectMatch(m.id)}
-                        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
-                      >
-                        <small className="text-secondary ft-num">
-                          {timeOf(m.utcDate)}
-                        </small>
-                        <div className="d-flex align-items-center justify-content-end gap-2"
-                         >
-                          <span className="text-truncate fw-medium" title={m.homeTeam}>
-                            {shortTeamName(m.homeTeam)}
-                          </span>
-                          {m.homeCrest && <img src={m.homeCrest} alt="" width="22" height="22" loading="lazy" />}
-                        </div>
-                        <span className={hasScore ? 'ft-score-badge played text-center' : 'ft-score-badge upcoming text-center'}>
-                          {hasScore ? `${m.homeScore} - ${m.awayScore}` : t('matches_vs')}
-                        </span>
-                        <div className="d-flex align-items-center gap-2">
-                          {m.awayCrest && <img src={m.awayCrest} alt="" width="22" height="22" loading="lazy" />}
-                          <span className="text-truncate fw-medium" title={m.awayTeam}>
-                            {shortTeamName(m.awayTeam)}
-                          </span>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </div>
-            </div>
+            <section className="ft-mgroup has-side ft-mc-group is-mine">
+              <h3 className="ft-mgroup-head">
+                <span className="ft-mc-badge is-mine" aria-hidden="true">{star}</span>
+                <span className="ft-mc-group-name">{t('today_my_teams')}</span>
+                <span className="ft-mgroup-aside ft-num">{myMatches.length}</span>
+              </h3>
+              {rows(myMatches, false)}
+            </section>
           )}
 
-          {groups.map((g) => (
-          <div key={g.code} className="mb-3">
-            <div className="ft-day-league">{g.name}</div>
-            <div className="ft-card">
-              <ul className="list-group list-group-flush ft-stagger">
-                {g.matches.map((m) => {
-                  const hasScore = m.homeScore != null && m.awayScore != null
-                  const mine = followedIds.has(m.homeTeamId) || followedIds.has(m.awayTeamId)
-                  return (
-                    <li
-                      key={m.id}
-                      className="list-group-item ft-match-row py-3"
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => onSelectMatch(m.id)}
-                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
-                    >
-                      <small className="text-secondary ft-num">
-                        {mine && <span className="ft-day-star"><Icon name="star" size={12} title={t('today_my_teams')} className="ft-icon-inline" /></span>}
-                        {timeOf(m.utcDate)}
-                      </small>
+          {groups.map((g) => {
+            const live = g.matches.filter((m) => bucketOf(m) === 'live').length
+            return (
+              <section
+                key={g.code}
+                className={`ft-mgroup ft-mc-group${g.matches.some(isMine) ? ' has-side' : ''}`}
+                data-league={g.code}
+              >
+                <h3 className="ft-mgroup-head">
+                  <span className="ft-comp-badge ft-mc-badge" aria-hidden="true">{g.short}</span>
+                  <span className="ft-mc-group-name">{g.name}</span>
+                  {live > 0 && (
+                    <span className="ft-status is-live ft-mc-live">
+                      <span className="ft-live-dot" aria-hidden="true" />
+                      <span className="ft-num">{live}</span>
+                      <span className="visually-hidden">{t('today_filter_live')}</span>
+                    </span>
+                  )}
+                  <span className="ft-mgroup-aside ft-num">{g.matches.length}</span>
+                </h3>
+                {rows(g.matches, true)}
+              </section>
+            )
+          })}
+        </div>
+      )}
 
-                      <div
-                        className="d-flex align-items-center justify-content-end gap-2"
-                      >
-                        <span className="text-truncate fw-medium" title={m.homeTeam}>{shortTeamName(m.homeTeam)}</span>
-                        {m.homeCrest && <img src={m.homeCrest} alt="" width="22" height="22" loading="lazy" />}
-                      </div>
-
-                      <span className={hasScore ? 'ft-score-badge played text-center' : 'ft-score-badge upcoming text-center'}>
-                        {hasScore ? `${m.homeScore} - ${m.awayScore}` : t('matches_vs')}
-                      </span>
-
-                      <div className="d-flex align-items-center gap-2">
-                        {m.awayCrest && <img src={m.awayCrest} alt="" width="22" height="22" loading="lazy" />}
-                        <span className="text-truncate fw-medium" title={m.awayTeam}>{shortTeamName(m.awayTeam)}</span>
-                      </div>
-                    </li>
-                  )
-                })}
-              </ul>
-            </div>
-          </div>
-          ))}
-        </>}
-
-      {!loading && !error && groups.length > 0 && (
-        <p className="ft-legend text-secondary ps-1">{t('today_sync_note')}</p>
+      {!loading && !error && matches.length > 0 && (
+        <p className="ft-legend text-secondary ps-1 mt-3">{t('today_sync_note')}</p>
       )}
     </div>
   )

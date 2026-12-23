@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
-import { formatKickoff, shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
 import { Icon } from './icons'
+import MatchRow from './MatchRow'
 
 /** 5 tran gan nhat giua 2 doi. perspectiveTeamId (tuy chon) dung de to mau W/D/L. */
 export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
-  const { t, lang } = useTranslation()
+  const { t } = useTranslation()
   const [matches, setMatches] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -46,45 +46,41 @@ export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
     return refScore > oppScore ? 'W' : refScore < oppScore ? 'L' : 'D'
   })
   const count = (r) => outcomes.filter((o) => o === r).length
-  const letter = { W: t('standings_form_win'), D: t('standings_form_draw'), L: t('standings_form_loss') }
+
+  const decided = outcomes.filter(Boolean).length || 1
 
   return (
-    <div className="ft-card p-3 mt-3 ft-h2h">
-      <div className="ft-section-title">
+    <div className="ft-card mt-3 ft-h2h">
+      <div className="ft-section-title ft-h2h-head">
         <Icon name="history" size={16} />
         {t('h2h_title')}
       </div>
       {matches.length === 0 ? (
-        <div className="text-secondary small">{t('h2h_empty')}</div>
+        <div className="text-secondary small px-3 pb-3">{t('h2h_empty')}</div>
       ) : (
         <>
           <div className="ft-h2h-summary" aria-label={t('h2h_summary_label')}>
-            <span className="ft-h2h-count is-w"><b>{count('W')}</b> {t('standings_form_win')}</span>
-            <span className="ft-h2h-count is-d"><b>{count('D')}</b> {t('standings_form_draw')}</span>
-            <span className="ft-h2h-count is-l"><b>{count('L')}</b> {t('standings_form_loss')}</span>
+            <div className="ft-h2h-counts">
+              <span className="ft-h2h-count is-w"><b>{count('W')}</b> {t('standings_form_win')}</span>
+              <span className="ft-h2h-count is-d"><b>{count('D')}</b> {t('standings_form_draw')}</span>
+              <span className="ft-h2h-count is-l"><b>{count('L')}</b> {t('standings_form_loss')}</span>
+            </div>
+            {/* Ty le W / D / L tren cac tran dang hien (cung so lieu voi so dem ben tren) */}
+            <span className="ft-h2h-bar" aria-hidden="true">
+              {['W', 'D', 'L'].map((r) =>
+                count(r) > 0 ? (
+                  <span key={r} className={`is-${r.toLowerCase()}`} style={{ flexGrow: count(r) / decided }} />
+                ) : null,
+              )}
+            </span>
             <span className="ft-h2h-note">{t('h2h_summary_note').replace('{n}', matches.length)}</span>
           </div>
-          <ul className="ft-h2h-list ft-stagger">
-            {matches.map((m, i) => {
-              const o = outcomes[i]
-              return (
-                <li key={m.id} className="ft-h2h-row">
-                  <span className="ft-h2h-date">{formatKickoff(m.utcDate, lang, { includeYear: true })}</span>
-                  <span className="ft-h2h-team ft-h2h-home" title={m.homeTeam}>{shortTeamName(m.homeTeam)}</span>
-                  <span className="ft-h2h-score">
-                    {m.homeScore} – {m.awayScore}
-                  </span>
-                  <span className="ft-h2h-team ft-h2h-away" title={m.awayTeam}>{shortTeamName(m.awayTeam)}</span>
-                  {o ? (
-                    <span className={`ft-form-dot ft-form-${o.toLowerCase()}`} title={letter[o]}>
-                      {letter[o].charAt(0)}
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-                </li>
-              )
-            })}
+          <ul className="ft-mgroup-list ft-h2h-list ft-stagger">
+            {matches.map((m, i) => (
+              <li key={m.id}>
+                <MatchRow match={m} showDate="year" hide={['ft']} outcome={outcomes[i]} />
+              </li>
+            ))}
           </ul>
         </>
       )}

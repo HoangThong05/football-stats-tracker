@@ -31,6 +31,22 @@
   .ft-stage {
     transition: none !important;
   }
+
+  /* Phase 8 Package 2: Top 3, bieu do, thanh so sanh xuat hien ngay; hang tran khong nhun khi bam */
+  .ft-spot-card,
+  .ft-radar-area,
+  .ft-radar-dot,
+  .ft-cmp-bar::after,
+  .ft-h2h-bar span {
+    animation: none !important;
+  }
+
+  .ft-mrow,
+  .ft-mc-filter,
+  .ft-squad-card,
+  .ft-vs-crest {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

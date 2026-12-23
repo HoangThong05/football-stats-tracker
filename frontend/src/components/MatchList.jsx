@@ -1,7 +1,6 @@
-import { shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
 import EmptyState from './EmptyState'
-import { StatusChip, statusKind } from './MatchStatus'
+import MatchRow from './MatchRow'
 
 /** Khoa ngay theo GIO MAY nguoi dung (khong phai UTC) de nhom dung "ngay da" ho thay. */
 function dayKey(utcDate) {
@@ -10,15 +9,13 @@ function dayKey(utcDate) {
 }
 
 /**
- * Lich thi dau / Ket qua theo kieu bang dien truyen hinh (Phase 3).
+ * Lich thi dau / Ket qua (Phase 3 -> Phase 8 Package 2: the tran doi xung dung chung MatchRow).
  *
- * - Nhom theo NGAY (gio may nguoi dung), giu nguyen thu tu backend tra ve; tieu de nhom ghi
- *   them vong dau neu co (matchday).
- * - Moi tran la mot <button> that (ban phim mo duoc), van goi onSelectMatch nhu cu.
- * - O giua: ty so (tab Ket qua) hoac gio da (tab Lich) bang so Oswald, be rong co dinh.
- * - Chip trang thai dung chung voi thanh ty so (MatchStatus). Trang thai "binh thuong" cua
- *   tab thi an cho do nhieu: tab Ket qua khong ghi "KT" cho tung tran, tab Lich khong ghi
- *   "chua da"; chi hien khi khac thuong (dang da, nghi, hoan, huy...).
+ * - Nhom theo NGAY (gio may nguoi dung), giu nguyen thu tu backend tra ve. Tieu de ngay: o so ngay + thu / thang,
+ *   vong dau (matchday) ben phai neu co.
+ * - Moi tran la mot <button> that, van goi onSelectMatch nhu cu. Ty so (tab Ket qua) hoac gio da (tab Lich) o giua.
+ * - Trang thai "binh thuong" cua tab thi an cho do nhieu: tab Ket qua khong ghi "KT" cho tung tran (ghi gio da
+ *   thay vao), tab Lich khong ghi "chua da"; chi hien khi khac thuong (dang da, nghi, hoan, huy...).
  *
  * Khong bia phut thi dau / su kien - nguon du lieu goi mien phi khong co.
  */
@@ -43,9 +40,6 @@ export default function MatchList({ matches, showScore, onSelectMatch }) {
     g.items.push(m)
   }
 
-  const timeOf = (utcDate) =>
-    new Date(utcDate).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-
   const matchdayText = (items) => {
     const days = [...new Set(items.map((m) => m.matchday).filter((d) => d != null))].sort((a, b) => a - b)
     if (days.length === 0) return null
@@ -58,60 +52,29 @@ export default function MatchList({ matches, showScore, onSelectMatch }) {
       {groups.map((g) => {
         const md = matchdayText(g.items)
         return (
-          <section key={g.key} className="ft-fx-group">
-            <h3 className="ft-fx-group-head">
-              <span className="ft-fx-group-date">
-                {g.date.toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit' })}
+          <section key={g.key} className="ft-mgroup ft-fx-group">
+            <h3 className="ft-mgroup-head ft-fx-group-head">
+              <span className="ft-fx-day ft-num" aria-hidden="true">{g.date.getDate()}</span>
+              <span className="ft-fx-date">
+                <span className="ft-fx-weekday">{g.date.toLocaleDateString(locale, { weekday: 'long' })}</span>
+                <span className="ft-fx-full ft-num">
+                  {g.date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                </span>
               </span>
-              {md && <span className="ft-fx-group-md">{md}</span>}
+              {md && <span className="ft-mgroup-aside">{md}</span>}
             </h3>
-            <ul className="ft-fx-rows">
-              {g.items.map((m) => {
-                const kind = statusKind(m.status)
-                const hasScore = m.homeScore != null && m.awayScore != null
-                const scoreShown = (showScore || kind === 'live' || kind === 'break') && hasScore
-                return (
-                  <li key={m.id}>
-                    <button
-                      type="button"
-                      className={`ft-fx-row is-${kind}`}
-                      onClick={() => onSelectMatch(m.id)}
-                    >
-                      <span className="ft-fx-team ft-fx-home">
-                        <span className="ft-fx-name" title={m.homeTeam}>
-                          {shortTeamName(m.homeTeam)}
-                        </span>
-                        {m.homeCrest && <img src={m.homeCrest} alt="" width="24" height="24" loading="lazy" />}
-                      </span>
-
-                      {scoreShown ? (
-                        <span className="ft-fx-score">
-                          <span>{m.homeScore}</span>
-                          <span className="ft-fx-score-sep" aria-hidden="true">–</span>
-                          <span>{m.awayScore}</span>
-                        </span>
-                      ) : (
-                        <span className="ft-fx-score is-kickoff">
-                          <span className="visually-hidden">{t('match_kickoff_at')} </span>
-                          {timeOf(m.utcDate)}
-                        </span>
-                      )}
-
-                      <span className="ft-fx-team ft-fx-away">
-                        {m.awayCrest && <img src={m.awayCrest} alt="" width="24" height="24" loading="lazy" />}
-                        <span className="ft-fx-name" title={m.awayTeam}>
-                          {shortTeamName(m.awayTeam)}
-                        </span>
-                      </span>
-
-                      <span className="ft-fx-meta">
-                        {scoreShown && kind === 'ft' && <span className="ft-fx-time">{timeOf(m.utcDate)}</span>}
-                        <StatusChip status={m.status} hide={showScore ? ['ft', 'scheduled'] : ['scheduled']} />
-                      </span>
-                    </button>
-                  </li>
-                )
-              })}
+            <ul className="ft-mgroup-list">
+              {g.items.map((m) => (
+                <li key={m.id}>
+                  <MatchRow
+                    match={m}
+                    showScore={showScore}
+                    hide={showScore ? ['ft', 'scheduled'] : ['scheduled']}
+                    ftTime={showScore}
+                    onSelect={onSelectMatch}
+                  />
+                </li>
+              ))}
             </ul>
           </section>
         )

@@ -1,21 +1,22 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
-import { shortTeamName } from '../utils'
 import { useTranslation } from '../i18n'
+import MatchRow from './MatchRow'
 
 /**
- * Tran da xong / sap da cua mot doi.
+ * Tran da xong / sap da cua mot doi (Phase 8 Package 2: hang tran dung chung MatchRow).
  *
  * Doc tu database qua /api/teams/{id}/matches nen khong ton han muc API.
  * Hong hoac chua co du lieu thi khong hien gi - day la phan bo tro, khong duoc
- * lam vo trang doi bong.
+ * lam vo trang doi bong. Phong do = ket qua cac tran gan day DANG HIEN (tinh tu ty so), khong phai so lieu moi.
  */
-export default function TeamMatches({ teamId, teamName, onSelectMatch }) {
-  const { t, lang } = useTranslation()
+export default function TeamMatches({ teamId, teamName, onSelectMatch, onSettled }) {
+  const { t } = useTranslation()
   const [data, setData] = useState({ recent: [], upcoming: [] })
 
   useEffect(() => {
     let cancelled = false
+    setData({ recent: [], upcoming: [] })
     fetch(`${API_BASE}/teams/${teamId}/matches`)
       .then((res) => (res.ok ? res.json() : { recent: [], upcoming: [] }))
       .then((d) => {
@@ -28,6 +29,8 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch }) {
         }
       })
       .catch(() => {})
+      // Bao trang doi biet da xong (co tran / rong / loi deu tinh) - trang doi hien mot lan, khong nhay bo cuc
+      .finally(() => !cancelled && onSettled?.())
     return () => {
       cancelled = true
     }
@@ -44,63 +47,52 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch }) {
     return 'D'
   }
 
-  const when = (utcDate) =>
-    new Date(utcDate).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    })
-
-  const row = (m) => {
-    const outcome = outcomeOf(m)
-    const badge = { W: 'text-bg-success', D: 'text-bg-secondary', L: 'text-bg-danger' }[outcome]
-    return (
-      <li
-        key={m.id}
-        className="list-group-item d-flex align-items-center gap-2 py-2"
-        role="button"
-        tabIndex={0}
-        onClick={() => onSelectMatch(m.id)}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectMatch(m.id))}
-      >
-        <small className="text-secondary ft-num flex-shrink-0" style={{ minWidth: 88 }}>
-          {when(m.utcDate)}
-        </small>
-        <span className="text-truncate flex-grow-1 small" style={{ minWidth: 0 }}>
-          {shortTeamName(m.homeTeam)} — {shortTeamName(m.awayTeam)}
-        </span>
-        {outcome ? (
-          <>
-            <span className="ft-num fw-semibold flex-shrink-0">
-              {m.homeScore} - {m.awayScore}
-            </span>
-            <span className={`badge ${badge} flex-shrink-0`} style={{ minWidth: 26 }}>
-              {t(`standings_form_${outcome === 'W' ? 'win' : outcome === 'D' ? 'draw' : 'loss'}`).charAt(0)}
-            </span>
-          </>
-        ) : (
-          <span className="badge text-bg-secondary flex-shrink-0">{t('matches_vs')}</span>
-        )}
-      </li>
-    )
-  }
-
-  const block = (title, matches) =>
-    matches.length > 0 && (
-      <div className="mt-4">
-        <h3 className="h6 mb-2">{title}</h3>
-        <div className="ft-card">
-          <ul className="list-group list-group-flush">{matches.map(row)}</ul>
-        </div>
-      </div>
-    )
-
   if (data.recent.length === 0 && data.upcoming.length === 0) {
     return null
   }
 
+  const formLetter = (o) => t(`standings_form_${o === 'W' ? 'win' : o === 'D' ? 'draw' : 'loss'}`)
+  // Phong do doc tu cu -> moi (giong cot Phong do cua bang xep hang), khong phu thuoc thu tu backend tra ve
+  const recentOutcomes = [...data.recent]
+    .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
+    .map(outcomeOf)
+    .filter(Boolean)
+
+  const block = (title, matches, recent) =>
+    matches.length > 0 && (
+      <section className={`ft-mgroup ft-team-block${recent ? ' has-side' : ''}`}>
+        <h3 className="ft-mgroup-head">
+          <span className="ft-team-block-title">{title}</span>
+          {recent && recentOutcomes.length > 0 && (
+            <span className="ft-mgroup-aside ft-team-form" aria-label={t('standings_col_form')}>
+              {recentOutcomes.map((o, i) => (
+                <span key={i} className={`ft-form-dot ft-form-${o.toLowerCase()}`} title={formLetter(o)}>
+                  {formLetter(o).charAt(0)}
+                </span>
+              ))}
+            </span>
+          )}
+        </h3>
+        <ul className="ft-mgroup-list">
+          {matches.map((m) => (
+            <li key={m.id}>
+              <MatchRow
+                match={m}
+                showDate
+                hide={['scheduled', 'ft']}
+                outcome={recent ? outcomeOf(m) : null}
+                onSelect={onSelectMatch}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+
   return (
-    <div aria-label={teamName}>
-      {block(t('team_upcoming_title'), data.upcoming)}
-      {block(t('team_recent_title'), data.recent)}
+    <div className="ft-team-matches" aria-label={teamName}>
+      {block(t('team_upcoming_title'), data.upcoming, false)}
+      {block(t('team_recent_title'), data.recent, true)}
     </div>
   )
 }

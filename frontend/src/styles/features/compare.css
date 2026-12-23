@@ -1,46 +1,54 @@
 /* features/compare.css — So sanh doi va lich su doi dau (Phase 3).
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
-/* ---------- So sanh doi ---------- */
+/* ---------- So sanh doi (Phase 8 Package 2): khoi doi dau toi o ca hai theme ----------
+   Ben A anh sang mau radar A (cam), ben B mau radar B (xanh) - cung mau voi thanh so sanh va radar ben duoi. */
 .ft-vs-header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: stretch;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: var(--ft-r-2xl);
+  background:
+    radial-gradient(45% 120% at 0% 50%, color-mix(in srgb, var(--ft-radar-a) 22%, transparent), transparent 70%),
+    radial-gradient(45% 120% at 100% 50%, color-mix(in srgb, var(--ft-radar-b) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, #0f1724 0%, #0b111b 100%);
+  color: var(--ft-ink);
+  box-shadow: 0 18px 40px -24px rgba(2, 6, 14, 0.85);
 }
 
 .ft-vs-team {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--ft-border);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-surface);
-  box-shadow: var(--ft-shadow-rest);
-}
-
-.ft-vs-a {
-  border-top: 3px solid var(--ft-radar-a);
-}
-
-.ft-vs-b {
-  border-top: 3px solid var(--ft-radar-b);
+  padding: 4px 6px 6px;
 }
 
 .ft-vs-select {
   width: 100%;
+  max-width: 320px;
   margin: 0;
+}
+
+.ft-vs-select .form-select {
+  border-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--ft-ink);
 }
 
 .ft-vs-identity {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   max-width: 100%;
   padding: 4px 6px;
   border: 0;
@@ -48,6 +56,37 @@
   background: none;
   color: var(--ft-ink);
   cursor: pointer;
+}
+
+.ft-vs-identity:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-vs-crest {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 70%);
+  box-shadow: inset 0 0 0 2px var(--ft-vs-tone, var(--ft-radar-a));
+  transition: transform var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-vs-b .ft-vs-crest {
+  --ft-vs-tone: var(--ft-radar-b);
+}
+
+.ft-vs-crest img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.ft-vs-identity:hover .ft-vs-crest {
+  transform: translateY(-2px);
 }
 
 .ft-vs-identity:hover .ft-vs-name {
@@ -58,36 +97,53 @@
 .ft-vs-name {
   max-width: 100%;
   overflow: hidden;
-  font-family: var(--ft-num-font);
-  font-size: 1.15rem;
-  font-weight: var(--ft-fw-semibold);
-  letter-spacing: 0.02em;
+  font-size: 1.25rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.01em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .ft-vs-meta {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   justify-content: center;
-  gap: 6px 10px;
-  color: var(--ft-ink-2);
-  font-size: var(--ft-fs-meta);
-  font-variant-numeric: tabular-nums;
+  gap: 20px;
 }
 
+.ft-vs-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.ft-vs-stat b {
+  font-size: 1.25rem;
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-vs-stat small {
+  margin-top: 4px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
+}
+
+/* Huy hieu VS o giua */
 .ft-vs-badge {
   align-self: center;
-  padding: 6px 8px;
-  border-radius: var(--ft-r-md);
-  background: var(--ft-header-grad);
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1b2533, #0b111b);
   color: #ffffff;
-  font-family: var(--ft-num-font);
-  font-size: 0.95rem;
-  font-weight: var(--ft-fw-semibold);
-  letter-spacing: 0.06em;
+  font-size: 1rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.8);
 }
 
 .ft-compare-card {
@@ -105,7 +161,7 @@
 
 .ft-cmp-label {
   width: 9.5rem;
-  padding: 9px 8px;
+  padding: 11px 8px;
   color: var(--ft-ink-2);
   font-size: var(--ft-fs-caption);
   font-weight: var(--ft-fw-bold);
@@ -117,7 +173,7 @@
 
 .ft-cmp-side {
   width: calc(50% - 4.75rem);
-  padding: 9px 14px;
+  padding: 11px 16px;
   color: var(--ft-ink-2);
   font-family: var(--ft-num-font);
   font-size: 1.1rem;
@@ -144,8 +200,8 @@
 .ft-cmp-bar {
   display: inline-block;
   width: calc(100% - 3.5ch);
-  max-width: 260px;
-  height: 8px;
+  max-width: 280px;
+  height: 10px;
   vertical-align: middle;
   border-radius: var(--ft-r-sm);
   background: var(--ft-surface-2);
@@ -167,6 +223,16 @@
   inset: 0;
   border-radius: inherit;
   transform: scaleX(var(--ft-cmp, 0));
+  /* Doi doi: thanh doi do dai muot; lan dau: moc tu giua ra (so le theo hang, khong lam tre viec doc so) */
+  transition: transform var(--ft-dur-overlay) var(--ft-ease);
+  animation: ft-cmp-grow 560ms var(--ft-ease-emph) both;
+  animation-delay: calc(var(--ft-row-i, 0) * 35ms);
+}
+
+@keyframes ft-cmp-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .ft-cmp-a .ft-cmp-bar::after {
@@ -191,25 +257,42 @@
 
 @media (max-width: 575.98px) {
   .ft-vs-header {
-    gap: 6px;
+    gap: 4px;
+    padding: 12px 8px;
+    border-radius: var(--ft-r-xl);
   }
 
   .ft-vs-team {
-    padding: 8px 6px;
+    gap: 8px;
+    padding: 0;
   }
 
-  .ft-vs-identity img {
-    width: 34px;
-    height: 34px;
+  .ft-vs-crest {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ft-vs-crest img {
+    width: 42px;
+    height: 42px;
   }
 
   .ft-vs-name {
     font-size: 0.95rem;
   }
 
+  .ft-vs-meta {
+    gap: 12px;
+  }
+
+  .ft-vs-stat b {
+    font-size: 1rem;
+  }
+
   .ft-vs-badge {
-    padding: 4px 5px;
-    font-size: var(--ft-fs-meta);
+    width: 36px;
+    height: 36px;
+    font-size: var(--ft-fs-caption);
   }
 
   .ft-cmp-label {
@@ -239,20 +322,33 @@
   }
 }
 
-/* ---------- Lich su doi dau ---------- */
+/* ---------- Lich su doi dau (hang tran dung chung MatchRow) ---------- */
+.ft-h2h {
+  overflow: hidden;
+}
+
+.ft-h2h-head {
+  padding: 14px 16px 0;
+}
+
 .ft-h2h-summary {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 14px;
-  margin-bottom: 10px;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 6px 16px 14px;
+  border-bottom: 1px solid var(--ft-border);
   font-size: var(--ft-fs-sm);
 }
 
+.ft-h2h-counts {
+  display: flex;
+  gap: 14px;
+}
+
 .ft-h2h-count b {
-  font-family: var(--ft-num-font);
-  font-size: 1.2rem;
-  font-weight: var(--ft-fw-semibold);
+  font-size: 1.35rem;
+  font-weight: var(--ft-fw-heavy);
   font-variant-numeric: tabular-nums;
 }
 
@@ -268,73 +364,50 @@
   color: var(--ft-loss);
 }
 
+/* Ty le W / D / L */
+.ft-h2h-bar {
+  display: flex;
+  flex: 1 1 160px;
+  gap: 3px;
+  max-width: 280px;
+  height: 8px;
+}
+
+.ft-h2h-bar span {
+  flex-basis: 0;
+  border-radius: 4px;
+  transform-origin: left center;
+  animation: ft-cmp-grow 560ms var(--ft-ease-emph) both;
+}
+
+.ft-h2h-bar .is-w {
+  background: var(--ft-win);
+}
+
+.ft-h2h-bar .is-d {
+  background: var(--ft-draw);
+}
+
+.ft-h2h-bar .is-l {
+  background: var(--ft-loss);
+}
+
 .ft-h2h-note {
   color: var(--ft-ink-2);
   font-size: var(--ft-fs-meta);
 }
 
-.ft-h2h-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.ft-h2h .ft-mgroup-list {
+  --ft-mrow-side: 28px;
 }
 
-.ft-h2h-row {
-  display: grid;
-  grid-template-columns: 12.5rem minmax(0, 1fr) auto minmax(0, 1fr) 22px;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 0;
-  font-size: var(--ft-fs-sm);
-}
-
-.ft-h2h-row + .ft-h2h-row {
-  border-top: 1px solid var(--ft-border);
-}
-
-.ft-h2h-date {
-  overflow: hidden;
-  color: var(--ft-ink-2);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--ft-fs-meta);
-  font-variant-numeric: tabular-nums;
-}
-
-.ft-h2h-team {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: var(--ft-fw-medium, 500);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.ft-h2h-home {
-  text-align: right;
-}
-
-.ft-h2h-score {
-  min-width: 52px;
-  padding: 2px 8px;
-  border-radius: var(--ft-r-sm);
-  background: var(--ft-surface-2);
-  font-family: var(--ft-num-font);
-  font-weight: var(--ft-fw-semibold);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.ft-h2h .ft-mrow {
+  --ft-mrow-side: 28px;
 }
 
 @media (max-width: 575.98px) {
-  .ft-h2h-row {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 22px;
-    grid-template-areas:
-      'date date date date'
-      'home score away res';
-    row-gap: 3px;
-  }
-
-  .ft-h2h-date {
-    grid-area: date;
+  .ft-h2h .ft-mrow {
+    --ft-mrow-side: 22px;
   }
 }
 

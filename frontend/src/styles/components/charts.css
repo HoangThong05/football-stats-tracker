@@ -45,6 +45,29 @@
   cursor: help; /* bao hieu co tooltip khi ro chuot */
 }
 
+/* Phase 8 Package 2: radar mo ra tu tam mot lan khi hien (goc toa do SVG = tam) roi hien cac dinh */
+.ft-radar-area {
+  transform-origin: 0 0;
+  animation: ft-radar-in 560ms var(--ft-ease-emph) both;
+}
+
+.ft-radar-dot {
+  animation: ft-radar-dot-in 260ms var(--ft-ease) 380ms both;
+}
+
+@keyframes ft-radar-in {
+  from {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+}
+
+@keyframes ft-radar-dot-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .ft-radar-hit {
   fill: transparent;
   cursor: help;

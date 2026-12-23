@@ -254,6 +254,7 @@ export default function LiveTicker({ onSelectMatch }) {
         </span>
         {hasScore ? (
           <span className="ft-ticker-score">
+            {live && <span className="ft-live-dot" aria-hidden="true" />}
             <span>{m.homeScore}</span>
             <span className="ft-ticker-sep" aria-hidden="true">–</span>
             <span>{m.awayScore}</span>
@@ -267,7 +268,13 @@ export default function LiveTicker({ onSelectMatch }) {
             <img src={m.awayCrest} alt="" width="18" height="18" loading="lazy" decoding="async" />
           )}
         </span>
-        <StatusChip status={m.status} className="ft-ticker-status" />
+        {/* Dang da: o ty so do + cham da noi ro (nhan dau thanh cung ghi Truc tiep) -> khong lap chip chu, chi giu chu
+            cho trinh doc man hinh. Nghi / KT / hoan: giu chip chu ngan. */}
+        {live ? (
+          <span className="visually-hidden">{t('ticker_live')}</span>
+        ) : (
+          <StatusChip status={m.status} className="ft-ticker-status" />
+        )}
       </button>
     )
   }

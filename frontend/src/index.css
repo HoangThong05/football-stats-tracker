@@ -45,3 +45,4 @@
 @import './styles/features/fixtures.css';
 @import './styles/features/scorers.css';
 @import './styles/features/compare.css';
+@import './styles/components/match-card.css';

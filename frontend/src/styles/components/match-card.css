@@ -1,0 +1,271 @@
+/* components/match-card.css — Hang tran dau dung chung (MatchRow) + khung nhom tran (Phase 8 Package 2).
+   Dung o: Hom nay (TodayMatches), Lich thi dau / Ket qua (MatchList), trang doi (TeamMatches).
+   Bo cuc doi xung: hai cot phu cung be rong -> ty so luon dung giua hang. Chi transform / opacity / mau khi chuyen dong. */
+
+/* ---------- Khung nhom (theo ngay / theo giai) ---------- */
+.ft-mgroup {
+  overflow: hidden;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-xl);
+  background: var(--ft-surface);
+  box-shadow: var(--ft-shadow-rest);
+}
+
+.ft-mgroup-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ft-border);
+  background: var(--ft-surface-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-mgroup-aside {
+  margin-left: auto;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-medium);
+  white-space: nowrap;
+}
+
+.ft-mgroup-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-mgroup-list > li + li {
+  border-top: 1px solid var(--ft-border);
+}
+
+/* ---------- Hang tran ---------- */
+.ft-mrow {
+  --ft-mrow-side: 0px;
+  --ft-mrow-center: 96px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--ft-mrow-side) minmax(0, 1fr) var(--ft-mrow-center) minmax(0, 1fr) var(--ft-mrow-side);
+  align-items: center;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ft-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ft-dur-hover) var(--ft-ease),
+    transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+/* Co sao doi theo doi / ket qua W-D-L: hai cot phu cung mo rong (giu doi xung) */
+.ft-mgroup.has-side .ft-mrow {
+  --ft-mrow-side: 28px;
+}
+
+.ft-mrow.is-static {
+  cursor: default;
+}
+
+.ft-mrow:not(.is-static):hover {
+  background: color-mix(in srgb, var(--ft-accent) 7%, transparent);
+}
+
+.ft-mrow:not(.is-static):active {
+  background: color-mix(in srgb, var(--ft-accent) 11%, transparent);
+  transform: translateY(1px);
+}
+
+.ft-mrow:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: -3px;
+}
+
+/* Dang da / nghi: vach do mep trai (kem chip chu ben duoi ty so - khong chi dua vao mau) */
+.ft-mrow.is-live::before,
+.ft-mrow.is-break::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ft-live-strong);
+}
+
+.ft-mrow-side {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  color: var(--ft-reward-text);
+}
+
+.ft-mrow-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 0.9375rem;
+  font-weight: var(--ft-fw-semibold);
+  line-height: 1.25;
+}
+
+.ft-mrow-team.is-home {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.ft-mrow-crest {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.ft-mrow-crest img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+/* Ten dai: toi da 2 dong, khong cat mat ten, khong lam hang cao bat thuong */
+.ft-mrow-name {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+/* Khoi giua: ty so / gio + trang thai ngay duoi */
+.ft-mrow-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ft-mrow-score {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 76px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--ft-r-md);
+  background: #0e1624;
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.01em;
+  box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-bs-theme='dark'] .ft-mrow-score {
+  background: #f4f7fb;
+  color: #0b0f17;
+  box-shadow: none;
+}
+
+.ft-mrow-sep {
+  opacity: 0.45;
+  font-weight: var(--ft-fw-medium);
+}
+
+/* Chua da: gio bong lan - vien manh, khong to dac */
+.ft-mrow-score.is-kickoff,
+[data-bs-theme='dark'] .ft-mrow-score.is-kickoff {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--ft-border-strong);
+  color: var(--ft-ink);
+  font-size: 1.02rem;
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-mrow.is-live .ft-mrow-score,
+.ft-mrow.is-break .ft-mrow-score {
+  background: var(--ft-live-strong);
+  color: var(--ft-on-live);
+  box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--ft-live-strong) 80%, transparent);
+}
+
+/* Hoan / huy: ty so / gio mo + gach (kem chip chu) */
+.ft-mrow.is-off .ft-mrow-score {
+  color: var(--ft-ink-2);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.ft-mrow-status {
+  display: inline-flex;
+  min-height: 18px;
+  align-items: center;
+}
+
+.ft-mrow-time {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
+}
+
+/* ---------- Man hinh hep: logo tren, ten duoi, can giua (doi xung) ---------- */
+@media (max-width: 575.98px) {
+  .ft-mgroup-head {
+    padding: 8px 12px;
+  }
+
+  .ft-mrow {
+    --ft-mrow-center: 74px;
+    min-height: 76px;
+    padding: 10px 8px;
+  }
+
+  .ft-mgroup.has-side .ft-mrow {
+    --ft-mrow-side: 22px;
+  }
+
+  .ft-mrow-team,
+  .ft-mrow-team.is-home {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    padding: 0 6px;
+    font-size: var(--ft-fs-meta);
+    text-align: center;
+  }
+
+  /* Chu nha: logo van o tren (dao thu tu hien thi, giu thu tu doc) */
+  .ft-mrow-team.is-home .ft-mrow-crest {
+    order: -1;
+  }
+
+  .ft-mrow-crest,
+  .ft-mrow-crest img {
+    width: 24px;
+    height: 24px;
+  }
+
+  .ft-mrow-score {
+    min-width: 62px;
+    height: 32px;
+    padding: 0 8px;
+    font-size: 1.05rem;
+  }
+
+  .ft-mrow-score.is-kickoff {
+    font-size: 0.95rem;
+  }
+}

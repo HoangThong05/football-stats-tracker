@@ -47,29 +47,368 @@
 /* Phase 7: the squad uses the shared PlayerAvatar (features/scorers.css); the old letter-only
    .ft-player-avatar is no longer rendered and was removed. */
 
-/* ---------- Trang chi tiet doi ---------- */
-.ft-team-hero {
-  background: var(--ft-header-stripe), var(--ft-header-grad);
-  color: #fff;
-  border-radius: var(--ft-radius);
-  box-shadow: var(--ft-card-shadow);
+/* Trang doi luon cao it nhat mot man hinh: luc dang tai (khung xuong ngan) chan trang khong bi keo len roi bi day
+   xuong lai khi noi dung hien (layout shift). Trang doi that luon dai hon (doi hinh). */
+.ft-team-page {
+  min-height: 100vh;
 }
 
-.ft-team-hero .text-muted,
-.ft-team-hero a {
-  color: rgba(255, 255, 255, 0.75) !important;
+/* ---------- Trang chi tiet doi (Phase 8 Package 2): khoi nhan dien CLB ----------
+   Bang toi o ca hai theme (data-bs-theme="dark" tren khoi). Mau CLB (--ft-club-1/2) chi co khi doc duoc tu clubColors;
+   khong co -> anh sang mau thuong hieu. Vach cheo tinh, khong chuyen dong lien tuc. */
+.ft-club-hero {
+  --ft-club-1: var(--ft-brand);
+  --ft-club-2: var(--ft-brand);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 24px;
+  margin-bottom: 20px;
+  padding: 24px 26px;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: var(--ft-r-2xl);
+  background:
+    radial-gradient(55% 140% at 0% 50%, color-mix(in srgb, var(--ft-club-1) 34%, transparent), transparent 68%),
+    radial-gradient(40% 120% at 100% 0%, color-mix(in srgb, var(--ft-club-2) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, #0f1724 0%, #0b111b 100%);
+  color: var(--ft-ink);
+  box-shadow: 0 18px 40px -24px rgba(2, 6, 14, 0.85);
 }
 
-.ft-team-hero a {
-  text-decoration-color: rgba(255, 255, 255, 0.4);
+/* Hai vach cheo mau CLB ben phai (tinh) */
+.ft-club-hero::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  right: 8%;
+  bottom: -20%;
+  z-index: -1;
+  width: 180px;
+  background: linear-gradient(90deg,
+    color-mix(in srgb, var(--ft-club-1) 22%, transparent) 0 44%,
+    transparent 44% 56%,
+    color-mix(in srgb, var(--ft-club-2) 16%, transparent) 56% 100%);
+  transform: skewX(-18deg);
+  pointer-events: none;
 }
 
-.ft-team-hero img.crest-big {
+.ft-club-hero::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--ft-club-1), color-mix(in srgb, var(--ft-club-2) 60%, transparent) 55%, transparent);
+}
+
+.ft-club-crest {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04) 70%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 16px 34px -16px color-mix(in srgb, var(--ft-club-1) 80%, transparent);
+}
+
+.ft-club-crest img {
   width: 84px;
   height: 84px;
   object-fit: contain;
-  background: rgba(255, 255, 255, 0.92);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+}
+
+.ft-club-main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ft-club-name {
+  margin: 0;
+  overflow: hidden;
+  color: var(--ft-ink);
+  font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: var(--ft-ls-display);
+  line-height: 1.1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ft-club-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-club-facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-medium);
+}
+
+.ft-club-facts .ft-icon {
+  color: var(--ft-ink-2);
+}
+
+.ft-club-swatches {
+  display: inline-flex;
+}
+
+.ft-club-swatches span {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid #0b111b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.ft-club-swatches span + span {
+  margin-left: -4px;
+}
+
+.ft-club-site {
+  align-self: flex-start;
+  color: var(--ft-accent-text);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-club-action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ft-club-login {
+  max-width: 180px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  text-align: right;
+}
+
+/* ---------- Tran cua doi (MatchRow) + doi hinh ---------- */
+.ft-team-matches {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.ft-team-block-title {
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-body);
+}
+
+.ft-team-form {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.ft-club-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 14px;
+  font-size: 1.125rem;
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-club-section-count,
+.ft-squad-title .ft-num {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--ft-surface-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-squad-group {
+  margin-bottom: 20px;
+}
+
+.ft-squad-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.02em;
+}
+
+.ft-squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-squad-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--ft-border);
   border-radius: var(--ft-r-lg);
-  padding: 10px;
-  box-shadow: 0 6px 20px -8px rgba(15, 61, 38, 0.6);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  text-decoration: none;
+  box-shadow: var(--ft-shadow-rest);
+  transition:
+    border-color var(--ft-dur-hover) var(--ft-ease),
+    background-color var(--ft-dur-hover) var(--ft-ease),
+    transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-squad-card:hover {
+  border-color: color-mix(in srgb, var(--ft-accent) 55%, var(--ft-border));
+  background: color-mix(in srgb, var(--ft-accent) 5%, var(--ft-surface));
+  color: var(--ft-ink);
+}
+
+.ft-squad-card:active {
+  transform: translateY(1px);
+}
+
+.ft-squad-card:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+.ft-squad-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 26px;
+}
+
+.ft-squad-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.ft-squad-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+}
+
+.ft-squad-number {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-heavy);
+  opacity: 0.8;
+}
+
+@media (max-width: 767.98px) {
+  .ft-club-hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px 16px;
+    padding: 18px 16px;
+    border-radius: var(--ft-r-xl);
+  }
+
+  .ft-club-crest {
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+  }
+
+  .ft-club-crest img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .ft-club-name {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .ft-club-action {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+
+  .ft-club-action .ft-follow-wrap,
+  .ft-club-action .ft-follow-btn {
+    width: 100%;
+  }
+
+  .ft-club-login {
+    max-width: none;
+    text-align: left;
+  }
+
+  .ft-club-hero::before {
+    display: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ft-club-facts li {
+    min-height: 26px;
+    padding: 3px 8px;
+    font-size: var(--ft-fs-caption);
+  }
+
+  /* 2 cot, the doc: anh tren, ten + quoc tich duoi (gon hon 1 cot dai) */
+  .ft-squad-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ft-squad-card {
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 8px 12px;
+    text-align: center;
+  }
+
+  .ft-squad-text {
+    align-items: center;
+    padding-right: 0;
+  }
+
+  .ft-squad-meta {
+    justify-content: center;
+  }
 }

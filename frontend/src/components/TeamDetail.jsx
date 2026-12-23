@@ -9,29 +9,52 @@ import Loading from './Loading'
 import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import TeamMatches from './TeamMatches'
 
-const POSITION_LABELS = {
-  Goalkeeper: 'Thủ môn',
-  Defender: 'Hậu vệ',
-  Midfielder: 'Tiền vệ',
-  Attacker: 'Tiền đạo',
+/*
+ * Nhom vi tri (chi hien thi): football-data tra "Goalkeeper / Defence / Midfield / Offence" hoac vi tri chi tiet
+ * ("Centre-Back", "Left Winger"...). Gom ve 4 nhom co ban + "khac" (giu nguyen ten goc), nhan theo ngon ngu dang chon.
+ */
+const POSITION_ORDER = ['gk', 'def', 'mid', 'att', 'other']
+function positionGroup(position) {
+  const p = String(position || '')
+  if (/goal|keeper/i.test(p)) return 'gk'
+  if (/defen|back/i.test(p)) return 'def'
+  if (/midfield/i.test(p)) return 'mid'
+  if (/offen|attack|forward|wing|striker/i.test(p)) return 'att'
+  return 'other'
 }
-const POSITION_ORDER = ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker']
 
 function groupSquadByPosition(squad) {
   const groups = {}
   squad.forEach((p) => {
-    const key = p.position || 'Khác'
+    const key = positionGroup(p.position)
     if (!groups[key]) groups[key] = []
     groups[key].push(p)
   })
-  return POSITION_ORDER.filter((pos) => groups[pos])
-    .map((pos) => ({ position: pos, label: POSITION_LABELS[pos] || pos, players: groups[pos] }))
-    .concat(
-      Object.keys(groups)
-        .filter((k) => !POSITION_ORDER.includes(k))
-        .map((k) => ({ position: k, label: k, players: groups[k] }))
-    )
+  return POSITION_ORDER.filter((key) => groups[key]).map((key) => ({ key, players: groups[key] }))
 }
+
+/*
+ * Mau CLB tu truong `clubColors` co san (vd "Red / White", "Sky Blue / White"). Chi nhan ten mau biet chac;
+ * khong nhan ra -> khong to mau CLB (dung mau thuong hieu). Khong bia mau, khong goi API.
+ */
+const CLUB_COLORS = {
+  'sky blue': '#6cabdd', 'light blue': '#6cabdd', 'royal blue': '#1e40af', 'navy blue': '#13235b', 'dark blue': '#1e3a8a',
+  navy: '#13235b', blue: '#1d4ed8', red: '#d71920', white: '#f4f6f8', black: '#111827', yellow: '#facc15', gold: '#d4a017',
+  green: '#15803d', orange: '#f97316', claret: '#7a263a', maroon: '#7a1f2b', burgundy: '#800020', purple: '#6d28d9',
+  violet: '#7c3aed', grey: '#9ca3af', gray: '#9ca3af', silver: '#c0c4cc', amber: '#f59e0b', brown: '#7c4a1e',
+  pink: '#ec4899', cherry: '#b91c1c', granate: '#8b1e3f', garnet: '#8b1e3f',
+}
+const COLOR_KEYS = Object.keys(CLUB_COLORS).sort((a, b) => b.length - a.length)
+function parseClubColors(text) {
+  if (!text) return []
+  return String(text)
+    .split(/\s*(?:\/|,|\band\b|-)\s*/i)
+    .map((part) => COLOR_KEYS.find((k) => part.toLowerCase().includes(k)))
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((k) => CLUB_COLORS[k])
+}
+const NEUTRAL = new Set(['#f4f6f8', '#111827'])
 
 function playerSearchUrl(playerName, teamName) {
   // "&btnI=1" la tinh nang "I'm Feeling Lucky" cua Google -> tu dong nhay
@@ -48,11 +71,17 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
   const [followBusy, setFollowBusy] = useState(false)
   // Chi bat khi BAT theo doi (khong bat luc bo theo doi): an mung, khong phai bao tang
   const [followBurst, setFollowBurst] = useState(false)
+  /*
+   * Phase 8 Package 2: tran cua doi tai SONG SONG voi thong tin doi (cung 2 request nhu cu) va ca trang hien MOT lan
+   * khi ca hai xong -> phan tran khong con day doi hinh xuong sau khi da hien (CLS), trang hien som hon (khong tuan tu).
+   */
+  const [matchesSettled, setMatchesSettled] = useState(false)
 
   useEffect(() => {
     setLoading(true)
     setError(null)
     setTeam(null)
+    setMatchesSettled(false)
 
     fetch(`${API_BASE}/teams/${teamId}`)
       .then((res) => {
@@ -96,55 +125,74 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
       .finally(() => setFollowBusy(false))
   }
 
+  const colors = parseClubColors(team?.clubColors)
+  const vivid = colors.filter((c) => !NEUTRAL.has(c))
+  const accent = vivid[0] || null
+  const accent2 = vivid[1] || colors.find((c) => c !== accent) || accent
+
   return (
-    <div className="ft-fade">
+    <div className="ft-fade ft-team-page">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back_standings')}
       </button>
 
-      {loading && <Loading />}
+      {(loading || (team && !matchesSettled)) && !error && <Loading />}
       {error && (
         <ErrorState error={error} known={{ team_no_detail: t('team_no_detail') }} />
       )}
 
-      {!loading && !error && team && (
-        <>
-          <div className="ft-team-hero p-4 mb-4">
-            <div className="d-flex align-items-center gap-4 flex-wrap">
-              {team.crest && <img src={team.crest} alt="" className="crest-big" />}
-              <div className="flex-grow-1">
-                <h2 className="h3 mb-2 fw-bold" title={team.name}>{shortTeamName(team.name)}</h2>
-                <div className="d-flex flex-wrap column-gap-4 row-gap-1">
-                  {team.venue && (
-                    <div className="text-muted small">
-                      <Icon name="stadium" size={15} className="ft-icon-inline" /> {t('team_venue_prefix')} {team.venue}
-                    </div>
-                  )}
-                  {team.founded != null && (
-                    <div className="text-muted small">
-                      <Icon name="calendar" size={15} className="ft-icon-inline" /> {t('team_founded_prefix')} {team.founded}
-                    </div>
-                  )}
-                  {team.clubColors && (
-                    <div className="text-muted small">
-                      <Icon name="shirt" size={15} className="ft-icon-inline" /> {team.clubColors}
-                    </div>
-                  )}
-                  {team.coachName && (
-                    <div className="text-muted small">
-                      <Icon name="user" size={15} className="ft-icon-inline" /> {t('team_coach_prefix')} {team.coachName}
-                    </div>
-                  )}
-                </div>
-                {team.website && (
-                  <div className="small mt-2">
-                    <a href={team.website} target="_blank" rel="noreferrer">
-                      {t('team_website')} <Icon name="external" size={14} className="ft-icon-inline" />
-                    </a>
-                  </div>
+      {!error && (
+        <div hidden={loading || !team || !matchesSettled}>
+          {team && (
+          <section
+            className={`ft-club-hero${accent ? ' has-club-color' : ''}`}
+            data-bs-theme="dark"
+            style={accent ? { '--ft-club-1': accent, '--ft-club-2': accent2 } : undefined}
+            aria-labelledby="ft-club-name"
+          >
+            <span className="ft-club-crest">
+              {team.crest && <img src={team.crest} alt="" width="96" height="96" />}
+            </span>
+            <div className="ft-club-main">
+              <h2 id="ft-club-name" className="ft-club-name" title={team.name}>{shortTeamName(team.name)}</h2>
+              <ul className="ft-club-facts">
+                {team.venue && (
+                  <li>
+                    <Icon name="stadium" size={15} />
+                    <span className="visually-hidden">{t('team_venue_prefix')}</span> {team.venue}
+                  </li>
                 )}
-              </div>
+                {team.founded != null && (
+                  <li>
+                    <Icon name="calendar" size={15} /> {t('team_founded_prefix')} <span className="ft-num">{team.founded}</span>
+                  </li>
+                )}
+                {team.coachName && (
+                  <li>
+                    <Icon name="user" size={15} /> {t('team_coach_prefix')} {team.coachName}
+                  </li>
+                )}
+                {team.clubColors && (
+                  <li>
+                    {colors.length > 0 ? (
+                      <span className="ft-club-swatches" aria-hidden="true">
+                        {colors.map((c, i) => <span key={i} style={{ background: c }} />)}
+                      </span>
+                    ) : (
+                      <Icon name="shirt" size={15} />
+                    )}
+                    {team.clubColors}
+                  </li>
+                )}
+              </ul>
+              {team.website && (
+                <a className="ft-club-site" href={team.website} target="_blank" rel="noreferrer">
+                  {t('team_website')} <Icon name="external" size={14} className="ft-icon-inline" />
+                </a>
+              )}
+            </div>
 
+            <div className="ft-club-action">
               {token ? (
                 /*
                  * Vong tia phai la the RIENG ben canh nut, khong the dung ::before cua nut:
@@ -170,62 +218,74 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                   )}
                 </span>
               ) : (
-                <span className="text-muted small">{t('team_login_to_follow')}</span>
+                <span className="ft-club-login">{t('team_login_to_follow')}</span>
               )}
             </div>
-          </div>
+          </section>
+          )}
 
-          <TeamMatches teamId={teamId} teamName={team.name} onSelectMatch={onSelectMatch} />
+          <TeamMatches
+            teamId={teamId}
+            teamName={team?.name}
+            onSelectMatch={onSelectMatch}
+            onSettled={() => setMatchesSettled(true)}
+          />
 
           {/*
             F-37 (Phase 6): API co the khong tra `squad` (thieu du lieu) - truoc day doc .length cua
             undefined lam vo ca trang. Thieu du lieu va doi hinh rong deu hien cung thong bao
             "chua co doi hinh" (nguon du lieu khong co), khong bia cau thu.
           */}
-          {!Array.isArray(team.squad) || team.squad.length === 0 ? (
+          {!team ? null : !Array.isArray(team.squad) || team.squad.length === 0 ? (
             <>
-              <h3 className="h5 mb-3">{t('team_squad')}</h3>
+              <h3 className="ft-club-section">{t('team_squad')}</h3>
               <EmptyState icon="community">{t('team_squad_unavailable')}</EmptyState>
             </>
           ) : (
             <>
-              <h3 className="h5 mb-3">{t('team_squad')}</h3>
+              <h3 className="ft-club-section">
+                {t('team_squad')} <span className="ft-club-section-count ft-num">{team.squad.length}</span>
+              </h3>
               {groupSquadByPosition(team.squad).map((group) => (
-                <div key={group.position} className="mb-4">
-                  <h6 className="fw-bold text-uppercase small text-secondary mb-3" style={{ letterSpacing: '1px' }}>
-                    {group.label}
-                  </h6>
-                  <div className="row g-3">
+                <section key={group.key} className="ft-squad-group" aria-label={t(`team_pos_${group.key}`)}>
+                  <h4 className="ft-squad-title">
+                    {t(`team_pos_${group.key}`)} <span className="ft-num">{group.players.length}</span>
+                  </h4>
+                  <ul className="ft-squad-grid ft-stagger">
                     {group.players.map((p) => (
-                      <div key={p.id} className="col-6 col-md-3">
-                        <a href={playerSearchUrl(p.name, team.name)} target="_blank" rel="noreferrer" className="text-decoration-none">
-                          <div className="ft-card p-3 text-center h-100">
-                            {/* Phase 7: avatar dung chung - anh Commons da xac minh (id + ten) hoac chu cai dau.
-                                p.photoUrl cua backend (ghep theo ten, P-07c) co chu dich khong dung. */}
-                            <PlayerAvatar name={p.name} playerId={p.id} size={72} className="mb-2" />
-                            {p.jerseyNumber != null && (
-                              <div className="fw-bold small text-secondary mb-1">#{p.jerseyNumber}</div>
-                            )}
-                            <div className="fw-semibold small text-body">{p.name}</div>
-                            {p.nationality && (
-                              <div className="text-secondary small text-truncate">{p.nationality}</div>
-                            )}
-                            {p.age != null && (
-                              <div className="text-secondary small">
-                                <span className="ft-num">{p.age}</span> {t('team_player_age_suffix')}
-                              </div>
-                            )}
-                          </div>
+                      <li key={p.id}>
+                        <a
+                          href={playerSearchUrl(p.name, team.name)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="ft-squad-card"
+                        >
+                          {/* Phase 7: avatar dung chung - anh da xac minh (id + ten) hoac chu cai dau.
+                              p.photoUrl cua backend (ghep theo ten, P-07c) co chu dich khong dung. */}
+                          <PlayerAvatar name={p.name} playerId={p.id} size={64} />
+                          <span className="ft-squad-text">
+                            <span className="ft-squad-name">{p.name}</span>
+                            <span className="ft-squad-meta">
+                              {p.nationality && <span>{p.nationality}</span>}
+                              {p.age != null && (
+                                <span>
+                                  <span className="ft-num">{p.age}</span> {t('team_player_age_suffix')}
+                                </span>
+                              )}
+                              {group.key === 'other' && p.position && <span>{p.position}</span>}
+                            </span>
+                          </span>
+                          {p.jerseyNumber != null && <span className="ft-squad-number ft-num">{p.jerseyNumber}</span>}
                         </a>
-                      </div>
+                      </li>
                     ))}
-                  </div>
-                </div>
+                  </ul>
+                </section>
               ))}
               <PhotoCredits players={team.squad.map((p) => ({ id: p.id, name: p.name }))} />
             </>
           )}
-        </>
+        </div>
       )}
     </div>
   )

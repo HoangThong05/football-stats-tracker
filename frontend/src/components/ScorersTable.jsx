@@ -13,6 +13,9 @@ import { Icon } from './icons'
  *
  * Man hinh hep: an cot Doi va So tran, dua logo + ten doi xuong duoi ten cau thu -> bang vua
  * 360px, khong phai cuon ngang, cot Ban thang luon nhin thay.
+ *
+ * Phase 8 Package 2: 3 nguoi dau len khoi "Top 3" (anh chan dung co san, cung PlayerAvatar -> khong them request anh),
+ * nguoi dan dau noi bat nhat; bang ben duoi chi con tu nguoi thu 4. Moi so lieu giu nguyen (ban, kien tao, so tran).
  */
 export default function ScorersTable({ scorers, onSelectTeam }) {
   const { t } = useTranslation()
@@ -37,8 +40,43 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
     </button>
   )
 
+  const top = scorers.slice(0, 3)
+  const rest = scorers.slice(3)
+
+  const stat = (value, label) => (
+    <span className="ft-spot-stat">
+      <b className="ft-num">{value ?? '—'}</b>
+      <small>{label}</small>
+    </span>
+  )
+
   return (
     <>
+      <section className="ft-spot" aria-label={t('scorers_spotlight')} data-bs-theme="dark">
+        {top.map((s, i) => (
+          <article key={s.playerId} className={`ft-spot-card is-place-${i + 1}`} style={{ '--ft-spot-i': i }}>
+            <span className="ft-spot-rank ft-num">
+              <span className="visually-hidden">{t('scorers_col_rank')} </span>
+              {i === 0 ? <Icon name="trophy" size={16} /> : null}
+              {s.rank}
+            </span>
+            <PlayerAvatar name={s.playerName} playerId={s.playerId} size={i === 0 ? 112 : 88} className="ft-spot-photo" />
+            <h3 className="ft-spot-name">{s.playerName}</h3>
+            <div className="ft-spot-club">{teamButton(s, true)}</div>
+            <div className="ft-spot-stats">
+              <span className="ft-spot-goals">
+                <b className="ft-num">{s.goals ?? '—'}</b>
+                <small>{t('scorers_col_goals')}</small>
+              </span>
+              {stat(s.assists, t('scorers_col_assists'))}
+              {stat(s.playedMatches, t('scorers_col_played'))}
+            </div>
+            {s.nationality && <span className="ft-spot-nation">{s.nationality}</span>}
+          </article>
+        ))}
+      </section>
+
+      {rest.length > 0 && (
       <div className="ft-card table-responsive ft-sticky-head">
         <table className="table align-middle mb-0 ft-scorers">
           <caption className="visually-hidden">{t('view_scorers')}</caption>
@@ -55,7 +93,7 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
             </tr>
           </thead>
           <tbody className="ft-stagger">
-            {scorers.map((s) => (
+            {rest.map((s) => (
               <tr key={s.playerId} className={s.rank <= 3 ? `ft-scorer-top ft-scorer-top-${s.rank}` : undefined}>
                 <td className="ft-col-pos">
                   <span className="ft-pos-wrap">
@@ -90,6 +128,7 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
           </tbody>
         </table>
       </div>
+      )}
       <PhotoCredits players={scorers.map((s) => ({ id: s.playerId, name: s.playerName }))} />
     </>
   )
