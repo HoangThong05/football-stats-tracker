@@ -27,7 +27,7 @@ class MatchesServiceTest {
     @BeforeEach
     void setUp() {
         client = mock(FootballDataClient.class);
-        service = new MatchesService(client);
+        service = new MatchesService(client, new FootballDataGuard());
     }
 
     private static Team team(long id, String name) {

@@ -29,6 +29,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findByGoogleSub(String googleSub);
 
     /**
+     * Khoa dong tai khoan (SELECT ... FOR UPDATE) trong giao dich dang chay - xep hang cac thao tac phai di lan luot cua
+     * CUNG mot nguoi (SR-03: hai lan dat x2 cung luc).
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.id = :id")
+    Optional<User> lockById(@Param("id") Long id);
+
+    /**
      * Gan ma Google vao tai khoan CHUA lien ket. Dieu kien nam ngay trong cau UPDATE nen hai request dong thoi, ke ca
      * tren hai may chu, khong the ghi de lien ket cua nhau. passwordHash: mat khau vua duoc doi giua chung thi xac nhan
      * bang mat khau cu khong con gia tri.

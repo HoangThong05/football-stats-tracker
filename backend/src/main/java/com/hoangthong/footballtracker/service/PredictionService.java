@@ -216,6 +216,9 @@ public class PredictionService {
     @org.springframework.transaction.annotation.Transactional
     public void setDouble(String email, long matchId, boolean doubled) {
         User user = findUser(email);
+        // SR-03: hai request x2 cung luc deu doc "tuan nay chua co x2" roi cung ghi -> 2 tran x2. Khoa dong tai khoan de
+        // chung di lan luot: request sau thay x2 cua request truoc (da commit) va chuyen luot dung quy tac cu.
+        userRepository.lockById(user.getId());
         Prediction p = predictionRepository.findByUserIdAndMatchId(user.getId(), matchId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "must_predict_first"));
         MatchFixture m = p.getMatch();

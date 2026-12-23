@@ -16,7 +16,7 @@ public class MiniLeagueDto {
             Long id,
             String name,
             String inviteCode,
-            String ownerEmail,
+            // SR-05: khong tra email chu phong (frontend khong dung; moi thanh vien deu doc duoc)
             int memberCount,
             Instant createdAt,
             boolean isOwner

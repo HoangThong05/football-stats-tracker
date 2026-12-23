@@ -41,7 +41,10 @@ class MatchSyncLiveTest {
         repository = mock(MatchFixtureRepository.class);
         when(client.getMatches(anyString(), any(), any()))
                 .thenReturn(new MatchesApiResponse(List.of()));
-        service = new MatchSyncService(client, repository, mock(PredictionScoringService.class));
+        // Dong ho gia: cho cua so han muc (SR-06) chi tien dong ho, khong ngu that
+        java.util.concurrent.atomic.AtomicLong clock = new java.util.concurrent.atomic.AtomicLong(1_000_000);
+        service = new MatchSyncService(client, repository, mock(PredictionScoringService.class),
+                new FootballDataGuard(clock::get, clock::addAndGet, since -> null));
     }
 
     private void dangCoBongLan(String... codes) {

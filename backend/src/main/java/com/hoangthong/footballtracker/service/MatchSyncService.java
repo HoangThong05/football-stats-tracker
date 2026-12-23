@@ -64,11 +64,14 @@ public class MatchSyncService {
     // ma van rong (vd trai mua) moi thuc su "khong co gi de dong bo".
     private volatile boolean kickoffsLoaded = false;
 
+    private final FootballDataGuard guard;
+
     public MatchSyncService(FootballDataClient client, MatchFixtureRepository repository,
-                            PredictionScoringService scoringService) {
+                            PredictionScoringService scoringService, FootballDataGuard guard) {
         this.client = client;
         this.repository = repository;
         this.scoringService = scoringService;
+        this.guard = guard;
     }
 
     /**
@@ -215,6 +218,8 @@ public class MatchSyncService {
      * cua tung tran vao do (syncAll dung de nap cache cong tac live).
      */
     private int syncCompetition(String code, LocalDate from, LocalDate to, List<Instant> kickoffSink) {
+        // SR-06: dung chung han muc 10/phut voi nguoi dung - cron luon con phan de danh, day thi cho cua so truot
+        guard.acquireScheduled();
         MatchesApiResponse response = client.getMatches(code, from, to);
         if (response == null || response.matches() == null) {
             return 0;

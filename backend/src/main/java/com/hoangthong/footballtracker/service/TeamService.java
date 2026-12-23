@@ -22,16 +22,28 @@ public class TeamService {
     private final FootballDataClient client;
     private final TeamSquadService squadService;
 
-    public TeamService(FootballDataClient client, TeamSquadService squadService) {
+    private final FootballDataGuard guard;
+
+    public TeamService(FootballDataClient client, TeamSquadService squadService, FootballDataGuard guard) {
         this.client = client;
         this.squadService = squadService;
+        this.guard = guard;
     }
 
     @Cacheable(value = CacheConfig.TEAMS_CACHE, key = "#teamId")
     public TeamDetailDto getTeam(long teamId) {
         log.info("CACHE MISS -> goi football-data.org cho doi bong id: {}", teamId);
-
-        TeamApiResponse response = client.getTeam(teamId);
+        // SR-06: moi ma doi la (khong co trong cache) la mot lan goi -> ngan sach DETAIL + nho ma khong ton tai
+        String key = "team:" + teamId;
+        guard.acquireDetail(key);
+        TeamApiResponse response;
+        try {
+            response = client.getTeam(teamId);
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound
+                 | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
+            guard.rememberMissing(key);
+            throw ex; // TeamController van doi 403 -> 404 nhu cu
+        }
         String coachName = response.coach() != null ? response.coach().name() : null;
 
         /*

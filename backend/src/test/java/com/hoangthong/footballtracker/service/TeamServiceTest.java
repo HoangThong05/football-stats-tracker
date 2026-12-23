@@ -26,7 +26,7 @@ class TeamServiceTest {
     void setUp() {
         client = mock(FootballDataClient.class);
         squadService = mock(TeamSquadService.class);
-        service = new TeamService(client, squadService);
+        service = new TeamService(client, squadService, new FootballDataGuard());
     }
 
     private static TeamApiResponse teamWith(List<TeamApiResponse.Player> squad) {

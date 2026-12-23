@@ -20,8 +20,11 @@ public class StandingsService {
 
     private final FootballDataClient client;
 
-    public StandingsService(FootballDataClient client) {
+    private final FootballDataGuard guard;
+
+    public StandingsService(FootballDataClient client, FootballDataGuard guard) {
         this.client = client;
+        this.guard = guard;
     }
 
     /**
@@ -34,6 +37,11 @@ public class StandingsService {
     @Cacheable(value = CacheConfig.STANDINGS_CACHE, key = "#competitionCode + ':' + #season")
     public Result getStandings(String competitionCode, Integer season) {
         log.info("CACHE MISS -> goi football-data.org cho giai: {} (season={})", competitionCode, season);
+        // SR-06: giai / mua ngoai pham vi -> dung ket qua "khong co du lieu" nhu khi nguon tu choi, nhung khong ton luot goi
+        if (!guard.allowsCompetition(competitionCode) || !guard.allowsSeason(season)) {
+            return new Result(List.of(), season != null ? SeasonLabel.ofStartYear(season) : null, null, Instant.now());
+        }
+        guard.acquireCore();
 
         StandingsApiResponse response;
         try {

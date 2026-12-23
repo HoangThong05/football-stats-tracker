@@ -33,8 +33,11 @@ public class MatchesService {
 
     private final FootballDataClient client;
 
-    public MatchesService(FootballDataClient client) {
+    private final FootballDataGuard guard;
+
+    public MatchesService(FootballDataClient client, FootballDataGuard guard) {
         this.client = client;
+        this.guard = guard;
     }
 
     /**
@@ -48,6 +51,12 @@ public class MatchesService {
      * nao", sai han voi "chua lay duoc". Dau mua giai ma bao khong co tran la danh lua.
      */
     private MatchesApiResponse fetchMatches(String competitionCode, LocalDate from, LocalDate to) {
+        // SR-06: giai ngoai 6 giai -> cung loi nhu khi nguon tu choi, nhung khong ton luot goi
+        if (!guard.allowsCompetition(competitionCode)) {
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                    "Nguon du lieu dang qua tai hoac tam gian doan. Thu lai sau it phut.");
+        }
+        guard.acquireCore();
         try {
             return client.getMatches(competitionCode, from, to);
         } catch (RestClientException ex) {
@@ -108,8 +117,16 @@ public class MatchesService {
     @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'DETAIL:' + #matchId")
     public MatchDetailDto getMatchDetail(long matchId) {
         log.info("CACHE MISS -> goi football-data.org lay chi tiet tran: {}", matchId);
-
-        MatchDetailApiResponse r = client.getMatchDetail(matchId);
+        String key = "match:" + matchId;
+        guard.acquireDetail(key);
+        MatchDetailApiResponse r;
+        try {
+            r = client.getMatchDetail(matchId);
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound
+                 | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
+            guard.rememberMissing(key); // ma tran khong ton tai / ngoai goi -> lan sau khong ton luot
+            throw ex;
+        }
 
         Integer homeScore = null;
         Integer awayScore = null;
@@ -166,8 +183,17 @@ public class MatchesService {
 
         // football-data.org khong cong khai gioi han khoang ngay toi da cho endpoint nay;
         // dung 1 nam (~1 mua giai) de vua bat duoc it nhat 1 lan doi dau, vua tranh bi tu choi vi khoang qua rong.
+        String key = "h2h:" + Math.min(teamAId, teamBId) + ":" + Math.max(teamAId, teamBId);
+        guard.acquireDetail(key);
         LocalDate today = LocalDate.now();
-        MatchesApiResponse response = client.getTeamMatches(teamAId, today.minusYears(1), today);
+        MatchesApiResponse response;
+        try {
+            response = client.getTeamMatches(teamAId, today.minusYears(1), today);
+        } catch (org.springframework.web.client.HttpClientErrorException.NotFound
+                 | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
+            guard.rememberMissing(key);
+            throw ex;
+        }
 
         return response.matches().stream()
                 .filter(m -> "FINISHED".equals(m.status()))

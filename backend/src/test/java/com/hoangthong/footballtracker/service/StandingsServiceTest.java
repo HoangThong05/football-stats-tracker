@@ -25,7 +25,7 @@ class StandingsServiceTest {
     @BeforeEach
     void setUp() {
         client = mock(FootballDataClient.class);
-        service = new StandingsService(client);
+        service = new StandingsService(client, new FootballDataGuard());
     }
 
     private static Team team(long id, String name) {
@@ -83,9 +83,9 @@ class StandingsServiceTest {
     @Test
     void khong_co_block_TOTAL_thi_nem_ngoai_le() {
         StandingBlock home = new StandingBlock("LEAGUE", "HOME", List.of(entry(1, team(1, "X"), 10)));
-        when(client.getStandings("XX", null)).thenReturn(new StandingsApiResponse(null, List.of(home), null));
+        when(client.getStandings("PL", null)).thenReturn(new StandingsApiResponse(null, List.of(home), null));
 
-        assertThatThrownBy(() -> service.getStandings("XX", null))
+        assertThatThrownBy(() -> service.getStandings("PL", null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("TOTAL");
     }
@@ -146,12 +146,13 @@ class StandingsServiceTest {
     void chon_mua_tuong_minh_thi_truyen_dung_season_toi_client_va_gan_nhan_chac_chan() {
         Team barca = team(81, "FC Barcelona");
         StandingBlock total = new StandingBlock("LEAGUE", "TOTAL", List.of(entry(1, barca, 94)));
-        when(client.getStandings("PD", 2024)).thenReturn(new StandingsApiResponse(null, List.of(total), null));
+        int season = java.time.Year.now(java.time.ZoneOffset.UTC).getValue() - 2; // trong pham vi SR-06, khong tu hong theo nam
+        when(client.getStandings("PD", season)).thenReturn(new StandingsApiResponse(null, List.of(total), null));
 
-        StandingsService.Result result = service.getStandings("PD", 2024);
+        StandingsService.Result result = service.getStandings("PD", season);
 
         assertThat(result.rows()).hasSize(1);
-        assertThat(result.seasonLabel()).isEqualTo("2024/25");
+        assertThat(result.seasonLabel()).isEqualTo(SeasonLabel.ofStartYear(season));
     }
 
     @Test

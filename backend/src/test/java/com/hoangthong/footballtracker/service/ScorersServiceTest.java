@@ -30,7 +30,7 @@ class ScorersServiceTest {
     @BeforeEach
     void setUp() {
         client = mock(FootballDataClient.class);
-        service = new ScorersService(client);
+        service = new ScorersService(client, new FootballDataGuard());
     }
 
     private static Scorer scorer(long playerId, String name, Integer goals, Integer assists) {
@@ -155,13 +155,15 @@ class ScorersServiceTest {
 
     @Test
     void chon_mua_tuong_minh_thi_truyen_dung_toi_client_khong_can_thu_lai() {
-        when(client.getScorers("CL", 2023))
+        // Mua tuong doi (SR-06 chi cho mua trong [nam nay - 3, nam nay + 1]) - test khong tu hong khi sang nam moi
+        int season = java.time.Year.now(java.time.ZoneOffset.UTC).getValue() - 1;
+        when(client.getScorers("CL", season))
                 .thenReturn(new ScorersApiResponse(List.of(scorer(1, "Mbappe", 15, 1)), null));
 
-        ScorersService.Result result = service.getScorers("CL", 2023);
+        ScorersService.Result result = service.getScorers("CL", season);
 
         assertThat(result.scorers()).hasSize(1);
-        assertThat(result.seasonLabel()).isEqualTo("2023/24");
+        assertThat(result.seasonLabel()).isEqualTo(SeasonLabel.ofStartYear(season));
     }
 
     @Test

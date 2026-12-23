@@ -21,8 +21,11 @@ public class ScorersService {
 
     private final FootballDataClient client;
 
-    public ScorersService(FootballDataClient client) {
+    private final FootballDataGuard guard;
+
+    public ScorersService(FootballDataClient client, FootballDataGuard guard) {
         this.client = client;
+        this.guard = guard;
     }
 
     /**
@@ -33,6 +36,11 @@ public class ScorersService {
     public Result getScorers(String competitionCode, Integer requestedSeason) {
         log.info("CACHE MISS -> goi football-data.org lay vua pha luoi giai: {} (season={})",
                 competitionCode, requestedSeason);
+        // SR-06: giai / mua ngoai pham vi -> ket qua rong nhu truoc, khong ton luot goi
+        if (!guard.allowsCompetition(competitionCode) || !guard.allowsSeason(requestedSeason)) {
+            return new Result(List.of(), requestedSeason != null ? SeasonLabel.ofStartYear(requestedSeason) : null);
+        }
+        guard.acquireCore();
 
         ScorersApiResponse response;
         Integer fallbackSeasonYear = null;

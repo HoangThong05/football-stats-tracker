@@ -241,6 +241,8 @@ public class MiniLeagueService {
         if (!league.getOwner().getId().equals(user.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "not_owner");
         }
+        // SR-08: tin nhan tro toi phong (khoa ngoai room_message.league_id) -> xoa truoc, cung giao dich; khong thi 500
+        messageRepo.deleteByLeagueId(league.getId());
         memberRepo.deleteAll(memberRepo.findByLeague(league));
         leagueRepo.delete(league);
     }
@@ -265,7 +267,6 @@ public class MiniLeagueService {
                 l.getId(),
                 l.getName(),
                 l.getInviteCode(),
-                l.getOwner().getEmail(),
                 memberCount,
                 l.getCreatedAt(),
                 l.getOwner().getId().equals(currentUser.getId())

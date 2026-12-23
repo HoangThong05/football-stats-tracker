@@ -10,6 +10,11 @@ import java.util.List;
 
 public interface RoomMessageRepository extends JpaRepository<RoomMessage, Long> {
 
+    /** SR-08: xoa tin nhan cua MOT phong (goi trong giao dich xoa phong, truoc khi xoa phong). */
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("DELETE FROM RoomMessage m WHERE m.league.id = :leagueId")
+    int deleteByLeagueId(@Param("leagueId") Long leagueId);
+
     /**
      * Tin MOI NHAT truoc, gioi han so luong bang Pageable.
      *

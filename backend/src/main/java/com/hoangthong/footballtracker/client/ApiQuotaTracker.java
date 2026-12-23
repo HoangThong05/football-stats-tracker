@@ -24,9 +24,31 @@ public class ApiQuotaTracker {
     }
 
     private final AtomicReference<Snapshot> latest = new AtomicReference<>(new Snapshot(null, null));
+    /** SR-06: cac lan bao trong ~2 phut gan day (toi da vai chuc muc), de lay so con lai THAP nhat. */
+    private final java.util.ArrayDeque<Snapshot> recent = new java.util.ArrayDeque<>();
 
     public void record(int remaining) {
-        latest.set(new Snapshot(remaining, Instant.now()));
+        Snapshot s = new Snapshot(remaining, Instant.now());
+        latest.set(s);
+        synchronized (recent) {
+            recent.addLast(s);
+            Instant cutoff = s.seenAt().minusSeconds(120);
+            while (!recent.isEmpty() && recent.peekFirst().seenAt().isBefore(cutoff)) recent.pollFirst();
+        }
+    }
+
+    /**
+     * Lan bao co so con lai THAP nhat tu 'since' toi nay (null = khong co). Lay thap nhat chu khong lay moi nhat: response
+     * ve muon / khong theo thu tu chi co the lam chat hon, khong bao gio noi long gioi han (SR-06).
+     */
+    public Snapshot lowestSince(Instant since) {
+        synchronized (recent) {
+            Snapshot low = null;
+            for (Snapshot s : recent) {
+                if (!s.seenAt().isBefore(since) && (low == null || s.remaining() < low.remaining())) low = s;
+            }
+            return low;
+        }
     }
 
     public Snapshot latest() {

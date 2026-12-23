@@ -1,0 +1,186 @@
+package com.hoangthong.footballtracker.service;
+
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
+import com.hoangthong.footballtracker.client.ApiQuotaTracker;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.time.Year;
+import java.time.ZoneOffset;
+import java.util.ArrayDeque;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
+
+/**
+ * SR-06: football-data.org goi mien phi cho 10 request / phut / khoa, dung CHUNG cho nguoi dung va cron dong bo.
+ *
+ * Mot cua so truot 60 s dem MOI lan duoc phep goi ra ngoai (ghi ngay luc cho phep -> tinh ca request dang bay), kiem va
+ * ghi trong cung mot khoi synchronized (nhieu request dong thoi khong vuot duoc):
+ * - nguoi dung (cache truot): toi da UPSTREAM_LIMIT - SCHEDULED_RESERVE = 8 trong 60 s, het thi 503 upstream_busy ngay;
+ * - cron dong bo: toi da 10, day thi CHO cua so truot (toi da ~65 s) - luon con it nhat 2 luot cho cron.
+ * Header X-Requests-Available-Minute (ApiQuotaTracker) chi dung de SIET THEM khi khoa con bi dung o noi khac: lay so con
+ * lai thap nhat trong 60 s; header thieu / cu hon 60 s -> bo qua; ve muon / sai thu tu -> khong noi long duoc.
+ *
+ * Them hai ngan sach nho theo nhom (CORE: BXH / vua pha luoi / lich / ket qua 6 giai; DETAIL: doi / tran / doi dau) de
+ * nhom nay khong an het phan cua nhom kia, va nho ma doi / tran / doi dau khong ton tai 6 gio. Khong dua vao IP.
+ */
+@Component
+public class FootballDataGuard {
+
+    /** Dung 6 giai cua app (frontend constants.js LEAGUES). */
+    public static final Set<String> COMPETITIONS = Set.of("PL", "PD", "BL1", "SA", "FL1", "CL");
+    public static final int UPSTREAM_LIMIT = 10;
+    static final int SCHEDULED_RESERVE = 2;
+    private static final long WINDOW_MS = 60_000;
+    private static final long SCHEDULED_MAX_WAIT_MS = 65_000;
+
+    private final Bucket core;
+    private final Bucket detail;
+    private final LongSupplier millis;
+    private final LongConsumer sleeper;
+    private final Function<Instant, ApiQuotaTracker.Snapshot> lowestHeaderSince;
+    /** Moc (ms) cua moi lan duoc phep goi trong 60 s gan nhat - ca nguoi dung lan cron. */
+    private final ArrayDeque<Long> admitted = new ArrayDeque<>();
+    private final Cache<String, Boolean> missing = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofHours(6))
+            .maximumSize(20_000)
+            .build();
+
+    @Autowired
+    public FootballDataGuard(ApiQuotaTracker quota) {
+        this(System::currentTimeMillis, FootballDataGuard::sleep, quota::lowestSince);
+    }
+
+    /** Cho test va noi khong co Spring: khong co header. */
+    public FootballDataGuard() {
+        this(new ApiQuotaTracker());
+    }
+
+    FootballDataGuard(LongSupplier millis, LongConsumer sleeper, Function<Instant, ApiQuotaTracker.Snapshot> lowestHeaderSince) {
+        this.millis = millis;
+        this.sleeper = sleeper;
+        this.lowestHeaderSince = lowestHeaderSince;
+        LongSupplier nanos = () -> millis.getAsLong() * 1_000_000L;
+        // CORE dot 8 (hoi 8/phut), DETAIL dot 3 (hoi 3/phut); tong nguoi dung van bi cua so chung chan o 8 / 60 s
+        this.core = new Bucket(8, Duration.ofMillis(7_500), nanos);
+        this.detail = new Bucket(3, Duration.ofSeconds(20), nanos);
+    }
+
+    /** Chi 6 giai cua app. Ngoai danh sach thi service tra dung ket qua "khong co du lieu" nhu truoc, khong goi ra ngoai. */
+    public boolean allowsCompetition(String code) {
+        return code != null && COMPETITIONS.contains(code);
+    }
+
+    /** Mua (nam bat dau) null hoac trong [nam nay - 3, nam nay + 1]: frontend chi cho chon mua hien tai va 2 mua truoc. */
+    public boolean allowsSeason(Integer season) {
+        if (season == null) return true;
+        int year = Year.now(ZoneOffset.UTC).getValue();
+        return season >= year - 3 && season <= year + 1;
+    }
+
+    /** Truoc moi lan goi ra ngoai cua nhom CORE (chi chay khi cache truot). */
+    public void acquireCore() {
+        admitUser(core);
+    }
+
+    /** Truoc moi lan goi ra ngoai cua nhom DETAIL. key = "team:57" / "match:123" / "h2h:1:2". Ma da biet khong ton tai -> 404, khong ton luot. */
+    public void acquireDetail(String key) {
+        if (missing.getIfPresent(key) != null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "not_found");
+        }
+        admitUser(detail);
+    }
+
+    /** Nguon tra 404/403 cho khoa nay -> nho 6 gio, lan sau khong ton luot. */
+    public void rememberMissing(String key) {
+        missing.put(key, Boolean.TRUE);
+    }
+
+    /**
+     * Truoc moi lan cron dong bo goi ra ngoai. Duoc dung toi 10 luot / 60 s; day thi cho cua so truot (khong bao gio cho qua
+     * ~65 s, de cron khong bi treo). Khong nem loi: dong bo van chay nhu cu, chi co the cham vai giay khi dang bi dung nhieu.
+     */
+    public void acquireScheduled() {
+        long deadline = millis.getAsLong() + SCHEDULED_MAX_WAIT_MS;
+        while (true) {
+            long waitMs;
+            synchronized (this) {
+                long now = millis.getAsLong();
+                if (usedInWindow(now) < UPSTREAM_LIMIT || now >= deadline) {
+                    admitted.addLast(now);
+                    return;
+                }
+                waitMs = admitted.isEmpty() ? 1_000 : Math.max(100, admitted.peekFirst() + WINDOW_MS - now + 10);
+            }
+            sleeper.accept(Math.min(waitMs, 5_000));
+        }
+    }
+
+    private synchronized void admitUser(Bucket bucket) {
+        long now = millis.getAsLong();
+        // Kiem cua so chung TRUOC roi moi tru ngan sach nhom -> khong mat luot oan khi bi tu choi
+        if (usedInWindow(now) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE || !bucket.tryAcquire()) throw busy();
+        admitted.addLast(now);
+    }
+
+    /** So luot da dung trong 60 s (chi goi khi dang giu khoa this). */
+    private int usedInWindow(long now) {
+        while (!admitted.isEmpty() && admitted.peekFirst() <= now - WINDOW_MS) admitted.pollFirst();
+        int used = admitted.size();
+        ApiQuotaTracker.Snapshot low = lowestHeaderSince.apply(Instant.ofEpochMilli(now - WINDOW_MS));
+        if (low != null && low.remaining() != null && low.seenAt() != null) {
+            long seen = low.seenAt().toEpochMilli();
+            // >= : luot cap cung mili-giay voi luc nhan header cung phai tinh (dem trung chi lam chat hon, khong noi long)
+            long after = admitted.stream().filter(t -> t >= seen).count();
+            used = Math.max(used, (int) (UPSTREAM_LIMIT - Math.max(0, low.remaining()) + after));
+        }
+        return used;
+    }
+
+    private static ResponseStatusException busy() {
+        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "upstream_busy");
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /** Token bucket don gian (goi trong khoi synchronized cua guard). */
+    static final class Bucket {
+        private final int capacity;
+        private final long refillNanos;
+        private final LongSupplier clock;
+        private double tokens;
+        private long last;
+
+        Bucket(int capacity, Duration refillEvery, LongSupplier clock) {
+            this.capacity = capacity;
+            this.refillNanos = refillEvery.toNanos();
+            this.clock = clock;
+            this.tokens = capacity;
+            this.last = clock.getAsLong();
+        }
+
+        synchronized boolean tryAcquire() {
+            long now = clock.getAsLong();
+            tokens = Math.min(capacity, tokens + (now - last) / (double) refillNanos);
+            last = now;
+            if (tokens >= 1) {
+                tokens -= 1;
+                return true;
+            }
+            return false;
+        }
+    }
+}

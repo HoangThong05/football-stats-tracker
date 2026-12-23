@@ -4,9 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hoangthong.footballtracker.entity.PushSubscription;
 import com.hoangthong.footballtracker.entity.User;
 import com.hoangthong.footballtracker.repository.PushSubscriptionRepository;
+import nl.martijndwars.webpush.AbstractPushService;
+import nl.martijndwars.webpush.Encoding;
 import nl.martijndwars.webpush.Notification;
-import nl.martijndwars.webpush.PushService;
-import org.apache.http.HttpResponse;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.security.GeneralSecurityException;
 import java.security.Security;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -42,7 +48,37 @@ public class WebPushService {
     /** Khoa cong khai - frontend can de dang ky (tra qua endpoint /api/push/public-key). */
     private final String publicKey;
     private final boolean enabled;
-    private PushService pushService;
+    private PushTransport pushService;
+
+    /** Gui mot thong bao da ma hoa, tra ma HTTP. Tach ra de test thay duoc ma khong goi mang. */
+    interface PushTransport {
+        int send(Notification notification) throws Exception;
+    }
+
+    /*
+     * SR-04: gui bang client cua JDK, KHONG theo chuyen huong. Thu vien web-push tu gui bang Apache HttpAsyncClient mac
+     * dinh (theo 303 sang GET toi dia chi khac). Thu vien van lo phan ma hoa + chu ky VAPID (prepareRequest).
+     */
+    static final class NoRedirectPushTransport extends AbstractPushService<NoRedirectPushTransport> implements PushTransport {
+        private final HttpClient http = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+
+        NoRedirectPushTransport(String publicKey, String privateKey, String subject) throws GeneralSecurityException {
+            super(publicKey, privateKey, subject);
+        }
+
+        @Override
+        public int send(Notification notification) throws Exception {
+            nl.martijndwars.webpush.HttpRequest prepared = prepareRequest(notification, Encoding.AESGCM);
+            HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(prepared.getUrl()))
+                    .timeout(Duration.ofSeconds(15))
+                    .POST(HttpRequest.BodyPublishers.ofByteArray(prepared.getBody() == null ? new byte[0] : prepared.getBody()));
+            prepared.getHeaders().forEach(req::header);
+            return http.send(req.build(), HttpResponse.BodyHandlers.discarding()).statusCode();
+        }
+    }
 
     public WebPushService(
             PushSubscriptionRepository repo,
@@ -64,7 +100,7 @@ public class WebPushService {
             if (Security.getProvider("BC") == null) {
                 Security.addProvider(new BouncyCastleProvider());
             }
-            this.pushService = new PushService(this.publicKey, privateKey.trim(), subject);
+            this.pushService = new NoRedirectPushTransport(this.publicKey, privateKey.trim(), subject);
             ok = true;
             log.info("Web Push: da san sang.");
         } catch (Exception e) {
@@ -94,8 +130,8 @@ public class WebPushService {
                 || auth == null || auth.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_subscription");
         }
-        // Endpoint that cua dich vu push luon la https - chan luu chuoi rac / URL la
-        if (endpoint.length() > 1000 || !endpoint.startsWith("https://")) {
+        // SR-04: chi endpoint cua dich vu day that (FCM, Mozilla, Apple, WNS) - khong luu URL tuy y
+        if (!PushEndpoints.isAllowed(endpoint)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_subscription");
         }
         repo.findByEndpoint(endpoint).ifPresent(repo::delete);
@@ -142,14 +178,20 @@ public class WebPushService {
         }
 
         for (PushSubscription sub : subs) {
+            // SR-04: dang ky cu (luu truoc khi co kiem tra) tro toi dia chi la -> bo, khong bao gio goi toi
+            if (!PushEndpoints.isAllowed(sub.getEndpoint())) {
+                repo.deleteByEndpoint(sub.getEndpoint());
+                log.warn("Web Push: bo mot dang ky co endpoint khong hop le.");
+                continue;
+            }
             try {
                 Notification n = new Notification(sub.getEndpoint(), sub.getP256dh(), sub.getAuth(), payload);
-                HttpResponse res = pushService.send(n);
-                int code = res.getStatusLine().getStatusCode();
+                int code = pushService.send(n);
                 // 404/410 = dang ky da chet (nguoi dung go app / xoa quyen) -> don di
                 if (code == 404 || code == 410) {
                     repo.deleteByEndpoint(sub.getEndpoint());
-                } else if (code >= 400) {
+                } else if (code >= 300) {
+                    // 3xx khong duoc theo (SR-04) -> coi nhu that bai, chi ghi log
                     log.warn("Web Push: may chu day tra ma {}.", code);
                 }
             } catch (Exception e) {

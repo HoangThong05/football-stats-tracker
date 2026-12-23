@@ -23,6 +23,9 @@ public class UserController {
             @PathVariable long id,
             // Khong bat buoc dang nhap: khach van xem duoc ho so, chi khong co nut ket ban
             @org.springframework.security.core.annotation.AuthenticationPrincipal String viewerEmail) {
-        return service.get(id, viewerEmail);
+        // SR-09: khach chua dang nhap -> Spring Security dat principal la chuoi "anonymousUser" (khong phai null). Tra no nhu
+        // mot email thi bi tra cuu nhu tai khoan -> 401. Khach = khong co nguoi xem (khong co nut ket ban), nhu y do ban dau.
+        String viewer = viewerEmail == null || "anonymousUser".equals(viewerEmail) ? null : viewerEmail;
+        return service.get(id, viewer);
     }
 }
