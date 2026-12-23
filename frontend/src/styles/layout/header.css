@@ -1,5 +1,6 @@
 /* layout/header.css — Header: hang dinh, thuong hieu, 4 trang chinh, cum dieu khien, menu tai khoan/hien thi/chuong, hang dieu huong phu, dien thoai, avatar nut tai khoan, hieu ung mo menu.
-   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+   Tach tu index.css (Phase 3.5). Phase 8 "Stadium Elite": dai dem + vach sang mep duoi, huy hieu thuong hieu,
+   trang thai dang chon ro (vach teal + quang sang), nut Dang nhap teal. Khong doi cau truc / hanh vi. */
 
 /* ============================================================
    HEADER — Stadium Data UI 2.0 (Phase 2A/2D)
@@ -9,44 +10,22 @@
    bo token --ft-header-* rieng, khong doc --ft-ink cua theme.
    ============================================================ */
 .ft-navbar {
-  background: var(--ft-header-stripe), var(--ft-header-grad);
+  /* Vach sang mong teal -> cham o mep duoi (lop dau), roi dai dem */
+  background: var(--ft-header-edge) left bottom / 100% 1px no-repeat, var(--ft-header-grad);
   color: var(--ft-header-ink);
   position: sticky;
   top: 0;
   z-index: 1030;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
   transition: box-shadow var(--ft-dur-state) var(--ft-ease);
 }
 
 /* Cuon xuong: bong do xuong noi dung de hang dinh tach lop (nen da duc, khong can kinh mo) */
 .ft-navbar.scrolled {
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.28), 0 8px 22px -6px rgba(6, 22, 14, 0.5);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35), 0 10px 26px -8px rgba(2, 6, 14, 0.6);
 }
 
-/**
- * Vet sang "den pha" di theo con tro tren dai san co.
- * JS chi ghi --ft-glow-x/y (xem App.jsx); tat o may khong co chuot that.
- */
-.ft-navbar::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    260px circle at var(--ft-glow-x, 50%) var(--ft-glow-y, 50%),
-    rgba(255, 255, 255, 0.1),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity var(--ft-dur-state) var(--ft-ease);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .ft-navbar:hover::after {
-    opacity: 1;
-  }
-}
+/* Phase 8: vet sang di theo con tro da bo (owner 2026-12-23 - khong hieu ung bam theo chuot) */
 
 /* Khung noi dung dung chung cho header va trang (Phase 2G) */
 .ft-container {
@@ -84,13 +63,22 @@
   flex-shrink: 1;
 }
 
+/* Huy hieu thuong hieu: o vuong bo goc, vien teal mong, qua bong o giua */
 .ft-ball {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background:
+    radial-gradient(120% 120% at 30% 15%, rgba(94, 234, 212, 0.28), transparent 60%),
+    linear-gradient(145deg, #13324a 0%, #0c1626 100%);
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.38), 0 6px 16px -8px rgba(34, 211, 197, 0.55);
+}
+
+.ft-ball svg {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
 }
 
 /* Qua bong lan 72 do khi ro chuot vao thuong hieu: ngu giac doi xung nen dung lai van "khop" */
@@ -109,14 +97,13 @@
   min-width: 0;
 }
 
-/* Wordmark kieu bang ty so: Oswald in hoa, "Tracker" mau co non */
+/* Wordmark: chu dam 800, khong in hoa / khong condensed; "Tracker" mau teal */
 .ft-brand {
-  font-family: var(--ft-num-font);
-  font-weight: var(--ft-fw-semibold);
-  font-size: 1.15rem;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-  line-height: 1.05;
+  font-family: var(--ft-font-display);
+  font-weight: var(--ft-fw-heavy);
+  font-size: 1.0625rem;
+  letter-spacing: var(--ft-ls-display);
+  line-height: 1.1;
   color: var(--ft-header-ink);
   white-space: nowrap;
   overflow: hidden;
@@ -125,16 +112,6 @@
 
 .ft-brand-l2 {
   color: var(--ft-header-accent);
-}
-
-.ft-brand-sub {
-  margin-top: 2px;
-  color: var(--ft-header-ink-2);
-  font-size: var(--ft-fs-caption);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* ---------- 4 trang chinh ---------- */
@@ -158,8 +135,8 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 0 12px;
+  gap: 8px;
+  padding: 0 14px;
   border: 0;
   background: none;
   color: var(--ft-header-ink-2);
@@ -174,15 +151,21 @@
 .ft-pnav-btn::after {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: 12px;
+  right: 12px;
   bottom: 0;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--ft-header-active);
+  box-shadow: 0 0 12px 1px rgba(94, 234, 212, 0.55);
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform var(--ft-dur-state) var(--ft-ease);
+  transition: transform var(--ft-dur-state) var(--ft-ease-emph);
+}
+
+.ft-pnav-btn > .ft-icon {
+  flex-shrink: 0;
+  transition: color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-state) var(--ft-spring);
 }
 
 .ft-pnav-btn:hover {
@@ -196,6 +179,15 @@
 
 .ft-pnav-btn.active {
   color: var(--ft-header-ink);
+  background: linear-gradient(to top, rgba(94, 234, 212, 0.13), transparent 75%);
+}
+
+.ft-pnav-btn.active > .ft-icon {
+  color: var(--ft-header-active);
+}
+
+.ft-pnav-btn:active > .ft-icon {
+  transform: scale(0.88);
 }
 
 .ft-pnav-btn.active::after {
@@ -251,7 +243,7 @@
   height: 40px;
   padding: 0 9px;
   border: 0;
-  border-radius: var(--ft-r-lg);
+  border-radius: 10px;
   background: none;
   color: var(--ft-header-ink);
   cursor: pointer;
@@ -288,23 +280,26 @@
 .ft-login-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 36px;
-  margin-left: 4px;
-  padding: 0 14px 0 11px;
+  gap: 7px;
+  height: 38px;
+  margin-left: 6px;
+  padding: 0 15px 0 12px;
   border: 0;
-  border-radius: var(--ft-r-lg);
-  background: #ffffff;
-  color: var(--ft-pitch-strong);
+  border-radius: 10px;
+  background: var(--ft-header-cta);
+  color: var(--ft-on-header-cta);
   font-size: var(--ft-fs-sm);
-  font-weight: var(--ft-fw-semibold);
+  font-weight: var(--ft-fw-bold);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease);
+  box-shadow: 0 8px 20px -10px rgba(34, 211, 197, 0.7);
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease),
+    box-shadow var(--ft-dur-hover) var(--ft-ease);
 }
 
 .ft-login-btn:hover {
-  background: #e3f2ea;
+  background: var(--ft-header-cta-hover);
+  box-shadow: 0 10px 24px -10px rgba(34, 211, 197, 0.9);
 }
 
 .ft-login-btn:active {
@@ -348,7 +343,7 @@
   height: 10px;
   border-radius: 50%;
   background: var(--ft-live-strong);
-  box-shadow: 0 0 0 2px var(--ft-pitch-strong);
+  box-shadow: 0 0 0 2px var(--ft-header-base);
 }
 
 .ft-user-role {
@@ -377,8 +372,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  background: rgba(94, 234, 212, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.45);
   font-size: var(--ft-fs-meta);
   font-weight: var(--ft-fw-bold);
   flex-shrink: 0;
@@ -598,19 +593,19 @@
   }
 
   .ft-ball {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
   }
 
   .ft-ball svg {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
   }
 
-  /* Wordmark xep 2 dong: "FOOTBALL STATS" / "TRACKER" - gon ma van du ten */
+  /* Wordmark xep 2 dong: "Football Stats" / "Tracker" - gon ma van du ten */
   .ft-brand {
-    font-size: 0.95rem;
-    line-height: 1;
+    font-size: 0.9375rem;
+    line-height: 1.08;
   }
 
   .ft-brand-l1,
@@ -618,8 +613,8 @@
     display: block;
   }
 
-  .ft-brand-sub {
-    display: none;
+  .ft-ball {
+    border-radius: 10px;
   }
 
   .ft-display-inline,

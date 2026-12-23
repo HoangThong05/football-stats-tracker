@@ -7,9 +7,10 @@ import { useLayoutEffect, useRef } from 'react'
  * Tab dang chon luon duoc keo vao tam nhin (vd chon "Champions League" o cuoi hang) -
  * chi cuon NGANG trong chinh hang tab, khong lam trang cuon doc.
  *
- * `innerRef` cho phep noi them ref ben ngoai (useSlidingIndicator cua tab muc du lieu).
+ * `innerRef` cho phep noi them ref ben ngoai (useSlidingIndicator cua tab giai / tab muc du lieu).
+ * Thuoc tinh khac (vd data-league) duoc gan thang len khung tab.
  */
-export default function TabStrip({ className, activeKey, label, innerRef, children }) {
+export default function TabStrip({ className, activeKey, label, innerRef, children, ...rest }) {
   const localRef = useRef(null)
 
   const setRef = (el) => {
@@ -30,7 +31,7 @@ export default function TabStrip({ className, activeKey, label, innerRef, childr
   }, [activeKey])
 
   return (
-    <div ref={setRef} className={className} role="group" aria-label={label}>
+    <div ref={setRef} className={className} role="group" aria-label={label} {...rest}>
       {children}
     </div>
   )

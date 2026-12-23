@@ -1,21 +1,23 @@
 // zones: to mau vi tri tren BXH (top = suat du cup chau Au / vong sau, bottom = nguy hiem/xuong hang)
+// short: ky hieu 2 chu trong huy hieu mau giai (Phase 8) - chi de hien thi, khong phai logo giai
 export const LEAGUES = [
-  { code: 'PL', name: 'Premier League', zones: { top: 4, bottom: 3 } },
-  { code: 'PD', name: 'La Liga', zones: { top: 4, bottom: 3 } },
-  { code: 'BL1', name: 'Bundesliga', zones: { top: 4, bottom: 3 } },
-  { code: 'SA', name: 'Serie A', zones: { top: 4, bottom: 3 } },
-  { code: 'FL1', name: 'Ligue 1', zones: { top: 4, bottom: 3 } },
+  { code: 'PL', short: 'PL', name: 'Premier League', zones: { top: 4, bottom: 3 } },
+  { code: 'PD', short: 'LL', name: 'La Liga', zones: { top: 4, bottom: 3 } },
+  { code: 'BL1', short: 'BL', name: 'Bundesliga', zones: { top: 4, bottom: 3 } },
+  { code: 'SA', short: 'SA', name: 'Serie A', zones: { top: 4, bottom: 3 } },
+  { code: 'FL1', short: 'L1', name: 'Ligue 1', zones: { top: 4, bottom: 3 } },
   // League phase CL: top 8 vao thang vong 1/8, tu 25 tro xuong bi loai
-  { code: 'CL', name: 'Champions League', zones: { top: 8, bottom: 12 } },
+  { code: 'CL', short: 'CL', name: 'Champions League', zones: { top: 8, bottom: 12 } },
 ]
 
+// icon: ten trong components/icons.jsx (tab muc du lieu, Phase 8)
 export const VIEWS = [
-  { key: 'standings', nameKey: 'view_standings' },
-  { key: 'upcoming', nameKey: 'view_upcoming' },
-  { key: 'results', nameKey: 'view_results' },
-  { key: 'scorers', nameKey: 'view_scorers' },
-  { key: 'compare', nameKey: 'view_compare' },
-  { key: 'predict', nameKey: 'view_predict' },
+  { key: 'standings', nameKey: 'view_standings', icon: 'standings' },
+  { key: 'upcoming', nameKey: 'view_upcoming', icon: 'calendar' },
+  { key: 'results', nameKey: 'view_results', icon: 'scoreboard' },
+  { key: 'scorers', nameKey: 'view_scorers', icon: 'ball' },
+  { key: 'compare', nameKey: 'view_compare', icon: 'compare' },
+  { key: 'predict', nameKey: 'view_predict', icon: 'target' },
 ]
 
 // Chi so so sanh. better: 'high' = cao hon thi tot hon, 'low' = thap hon tot hon, null = khong so sanh

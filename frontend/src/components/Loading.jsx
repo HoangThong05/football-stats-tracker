@@ -1,13 +1,15 @@
 import { useTranslation } from '../i18n'
+import LeagueArt from './LeagueArt'
 
 /**
  * Khung xuong trong luc tai. Hinh dang theo noi dung sap hien de trang khong nhay khi du lieu ve:
  *   lines (mac dinh) - danh sach / the chung
  *   table            - bang vua pha luoi: hang tieu de + hang so lieu
- *   standings        - dai ten giai + o tim + bang
+ *   standings        - khoi tom tat giai + o tim + bang. Phase 8: truyen `league` thi khoi tom tat hien NGAY
+ *                      huy hieu + ten giai (biet truoc, khong can du lieu) - chi phan so lieu cho tai.
  *   matches          - nhan nhom + hang tran (nha | ty so | khach)
  */
-export default function Loading({ rows, variant = 'lines' }) {
+export default function Loading({ rows, variant = 'lines', league, art = false }) {
   const { t } = useTranslation()
   const n = rows ?? { lines: 6, matches: 6 }[variant] ?? 10
   const list = Array.from({ length: n })
@@ -50,7 +52,19 @@ export default function Loading({ rows, variant = 'lines' }) {
       <div className="ft-skel" aria-hidden="true">
         {variant === 'standings' && (
           <>
-            <div className="ft-card ft-skel-strip"><span className="ft-skel-bar" /></div>
+            {league ? (
+              <div className="ft-league-hero ft-skel-strip ft-skel-hero" data-league={league.code} data-bs-theme="dark">
+                {art && <LeagueArt code={league.code} />}
+                <span className="ft-league-hero-emblem">{league.short}</span>
+                <div className="ft-league-hero-main">
+                  <span className="ft-league-hero-name">{league.name}</span>
+                  <span className="ft-skel-bar ft-skel-meta" />
+                </div>
+                <span className="ft-skel-leader" />
+              </div>
+            ) : (
+              <div className="ft-card ft-skel-strip"><span className="ft-skel-bar" /></div>
+            )}
             <div className="ft-card ft-skel-search" />
           </>
         )}

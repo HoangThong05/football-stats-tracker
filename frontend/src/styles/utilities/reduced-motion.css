@@ -12,13 +12,24 @@
   }
 
   /*
-   * Hai lop trang tri thuan tuy: tat han thay vi de dung yen.
-   * Quy tac tren chi lam chung DUNG LAI - quang sang nen se ket o khung cuoi,
-   * con vet sang navbar thanh dom sang chet cung giua thanh, nhin nhu loi hien thi.
+   * Lop trang tri thuan tuy: tat han thay vi de dung yen.
+   * Quy tac tren chi lam chung DUNG LAI - vet sang navbar thanh dom sang chet cung giua thanh,
+   * vet quet khung xuong dung giua chung, nhin nhu loi hien thi.
    */
-  body::before,
-  .ft-navbar::after {
+  .ft-navbar::after,
+  .ft-skel::after {
     display: none;
+  }
+
+  /* Phase 8: cau thu buoc vao, vet sang quet, doi mau anh sang -> tat (anh hien ngay) */
+  .ft-hero-scene,
+  .ft-hero-cast,
+  .ft-hero-art::after {
+    animation: none !important;
+  }
+
+  .ft-stage {
+    transition: none !important;
   }
 }
 

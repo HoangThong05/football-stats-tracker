@@ -56,6 +56,101 @@
   color: var(--ft-accent-strong);
 }
 
+/* ---------- Gioi thieu + ghi cong hinh anh (AboutDialog, Phase 8) ---------- */
+.ft-about {
+  max-height: min(80vh, 760px);
+  overflow-y: auto;
+  padding: 22px 22px 18px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-2xl);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  box-shadow: var(--ft-shadow-overlay, 0 24px 60px -20px rgba(0, 0, 0, 0.5));
+}
+
+.ft-about p {
+  margin-bottom: 10px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-about-title {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-about-subtitle {
+  margin: 18px 0 6px;
+  font-size: 1rem;
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-credit-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-credit-item {
+  padding: 10px 12px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2, var(--ft-elevated));
+}
+
+.ft-credit-subject {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-credit-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0 0 4px;
+  font-size: var(--ft-fs-micro);
+}
+
+.ft-credit-meta div {
+  display: flex;
+  gap: 4px;
+}
+
+.ft-credit-meta dt {
+  flex-shrink: 0;
+  color: var(--ft-ink-2);
+  font-weight: var(--ft-fw-medium);
+  white-space: nowrap;
+}
+
+.ft-credit-meta dt::after {
+  content: ':';
+}
+
+.ft-credit-meta dd {
+  margin: 0;
+}
+
+.ft-about .ft-credit-edit {
+  margin-bottom: 4px;
+  font-size: var(--ft-fs-micro);
+}
+
+.ft-credit-source,
+.ft-credit-meta a {
+  color: var(--ft-accent-text, var(--ft-brand));
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-about .ft-about-note {
+  font-size: var(--ft-fs-micro);
+}
+
 /* ================= Hop xac nhan ================= */
 .ft-confirm-overlay {
   position: fixed;

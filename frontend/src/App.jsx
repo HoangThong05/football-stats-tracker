@@ -56,6 +56,8 @@ const Forum = lazy(() => import("./components/Forum"));
 const TeamDetail = lazy(() => import("./components/TeamDetail"));
 const MatchDetail = lazy(() => import("./components/MatchDetail"));
 const MiniLeague = lazy(() => import("./components/MiniLeague"));
+// Gioi thieu + ghi cong hinh anh (Phase 8): chi tai khi mo tu chan trang
+const AboutDialog = lazy(() => import("./components/AboutDialog"));
 const Profile = lazy(() => import("./components/Profile"));
 const TodayMatches = lazy(() => import("./components/TodayMatches"));
 
@@ -129,6 +131,7 @@ export default function App() {
     },
   );
   const [showAdmin, setShowAdmin] = useState(false);
+  const [showAbout, setShowAbout] = useState(false);
   const [favorites, setFavorites] = useState([]);
   const [theme, setTheme] = useState(
     () => localStorage.getItem("ft_theme") || "light",
@@ -145,6 +148,8 @@ export default function App() {
   // Vien truot trong thanh chon che do xem. Do lai khi doi tab HOAC doi ngon ngu
   // (nhan tieng Anh dai ngan khac tieng Viet -> nut rong khac -> vien phai chinh theo).
   const viewTabsRef = useSlidingIndicator(`${view}-${lang}`);
+  // Phase 8: khoi "dang chon" truot giua cac giai (chi do vi tri nut, khong goi mang)
+  const leagueTabsRef = useSlidingIndicator(`${league}-${lang}`);
 
   // Bootstrap 5.3 doi giao dien toi khi <html data-bs-theme="dark">
   useEffect(() => {
@@ -189,38 +194,7 @@ export default function App() {
     return () => observer.disconnect();
   }, []);
 
-  /**
-   * Vet sang den pha di theo con tro tren navbar.
-   * Chi ghi 2 bien CSS (--ft-glow-x/y), phan ve de CSS lo -> khong gay reflow.
-   * Bo qua o may khong co chuot that hoac khi nguoi dung bat "giam chuyen dong".
-   */
-  useEffect(() => {
-    const nav = navbarRef.current;
-    if (!nav) return undefined;
-
-    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!finePointer || reduceMotion) return undefined;
-
-    let frame = 0;
-
-    // Gop nhieu su kien chuot vao 1 khung hinh -> khong tinh toan thua
-    const onMove = (e) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const r = nav.getBoundingClientRect();
-        nav.style.setProperty("--ft-glow-x", `${e.clientX - r.left}px`);
-        nav.style.setProperty("--ft-glow-y", `${e.clientY - r.top}px`);
-      });
-    };
-
-    nav.addEventListener("pointermove", onMove);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      nav.removeEventListener("pointermove", onMove);
-    };
-  }, []);
+  // Phase 8 (owner 2026-12-23): bo vet sang di theo con tro tren navbar - khong con hieu ung bam theo chuot.
 
   /**
    * Ghi diem bam vao --ft-rx/--ft-ry de gon song lan ra tu dung ngon tay/con tro
@@ -823,7 +797,9 @@ export default function App() {
         </>
       ) : (
       <>
-        <PitchBackdrop />
+        {/* Anh nen giai chi tai SAU khi biet trang thai bao tri (cung cong khoi dong voi request du lieu):
+            dang bao tri thi app bi thay bang man bao tri -> khong tai anh nao */}
+        <PitchBackdrop league={maintReady !== "unknown" ? league : null} />
 
         {/* Dem nguoc bao truoc khi phu kin - cho nguoi dang thao tac kip hoan tat */}
         {inMaintGrace && (
@@ -878,7 +854,6 @@ export default function App() {
                   <span className="ft-brand-l1">Football Stats</span>{" "}
                   <span className="ft-brand-l2">Tracker</span>
                 </div>
-                <div className="ft-brand-sub">{t("app_subtitle")}</div>
               </div>
             </div>
 
@@ -1159,8 +1134,10 @@ export default function App() {
               {/* Chon giai: moi nut mang data-league -> mau rieng cua giai (L3), khong theo accent */}
               <TabStrip
                 className="ft-league-tabs ft-comp-tabs"
+                innerRef={leagueTabsRef}
                 activeKey={league}
                 label={t("league_tabs_label")}
+                data-league={league}
               >
                 {LEAGUES.map((l) => (
                   <button
@@ -1171,7 +1148,7 @@ export default function App() {
                     aria-pressed={l.code === league}
                     onClick={() => changeLeague(l.code)}
                   >
-                    <span className="ft-comp-dot" aria-hidden="true" />
+                    <span className="ft-comp-badge" aria-hidden="true">{l.short}</span>
                     {l.name}
                   </button>
                 ))}
@@ -1192,6 +1169,7 @@ export default function App() {
                       aria-pressed={v.key === view}
                       onClick={() => setView(v.key)}
                     >
+                      <Icon name={v.icon} size={17} />
                       {t(v.nameKey)}
                       {/* Chi tab Du doan moi co huy hieu, va chi khi that su con tran chua doan */}
                       {v.key === "predict" && pendingPredictions > 0 && (
@@ -1236,8 +1214,10 @@ export default function App() {
                 onSelectTeam={setSelectedTeamId}
               />
 
-              {showLoading && <Loading variant={LOADING_VARIANT[view]} />}
-              {showLoading && slowLoading && (
+              {/* showLoading chi tat trong effect (sau khi ve) -> them "&& loading" de khung xuong khong
+                  cung hien MOT khung hinh voi du lieu (day noi dung xuong roi nhay len = CLS, Phase 8) */}
+              {showLoading && loading && <Loading variant={LOADING_VARIANT[view]} league={currentLeague} art={maintReady !== "unknown"} />}
+              {showLoading && loading && slowLoading && (
                 <div className="ft-loading-note ft-fade" role="status">
                   <span className="ft-loading-note-title">{t("loading_slow")}</span>
                   <span className="ft-loading-note-hint">{t("loading_slow_hint")}</span>
@@ -1310,6 +1290,10 @@ export default function App() {
               {t("statue_open")}
             </button>
             <div>© {new Date().getFullYear()} Football Stats Tracker</div>
+            {/* Ghi cong anh (CC BY / CC BY-SA) gom vao hop thoai Gioi thieu - khong ghi chu len anh (owner 2026-12-23) */}
+            <button type="button" className="ft-footer-about" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
+              {t("about_open")}
+            </button>
           </footer>
         </main>
 
@@ -1331,6 +1315,12 @@ export default function App() {
           >
             <AuthPanel onSuccess={handleAuthSuccess} />
           </Modal>
+        )}
+
+        {showAbout && (
+          <Suspense fallback={null}>
+            <AboutDialog onClose={() => setShowAbout(false)} />
+          </Suspense>
         )}
 
         <StatueDrawer />

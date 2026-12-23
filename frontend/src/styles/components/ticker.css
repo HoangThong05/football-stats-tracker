@@ -10,7 +10,7 @@
   display: flex;
   align-items: stretch;
   min-height: 46px;
-  background: #07140d;
+  background: #070b12; /* Phase 8: dem navy cung header (truoc: xanh rung #07140d) */
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--ft-ink);
@@ -208,7 +208,7 @@
 /* Dang da / nghi: khoi ty so noi bat bang nen trang, chu toi (khong dung accent) */
 .ft-ticker-item.is-live .ft-ticker-score {
   background: #ffffff;
-  color: #07140d;
+  color: #0b0f17;
 }
 
 .ft-ticker-item.is-ft .ft-ticker-score {

@@ -1,11 +1,22 @@
-/* foundation/base.css — Nen tang dung chung: so Oswald, bang, mau chu phu, focus, o nhap, .btn-primary, chuyen theme, nhan nut.
+/* foundation/base.css — Nen tang dung chung: so tabular, bang, mau chu phu, focus, o nhap, .btn-primary, chuyen theme, nhan nut.
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
-/* So lieu/ty so: Oswald condensed, dung font-variant-numeric cho cot thang hang */
+/* Phase 8: chu muot tren nen toi, tieu de cung ho chu voi khoang chu am nhe */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--ft-font-display);
+  letter-spacing: -0.01em;
+}
+
+/* So lieu/ty so: Plus Jakarta Sans + tabular-nums cho cot thang hang (Phase 8: thay Oswald condensed) */
 .ft-num {
   font-family: var(--ft-num-font);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
 }
 
 /* ---------- Nen tang dung chung (Phase 1): noi Bootstrap vao he token ---------- */

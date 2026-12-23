@@ -8,12 +8,18 @@
 [data-league='SA'] { --ft-league: #1d4ed8; --ft-on-league: #ffffff; }
 [data-league='FL1'] { --ft-league: #0f766e; --ft-on-league: #ffffff; }
 [data-league='CL'] { --ft-league: #1e3a8a; --ft-on-league: #ffffff; }
-[data-bs-theme='dark'] [data-league='PL'] { --ft-league: #b48ce0; --ft-on-league: #091710; }
-[data-bs-theme='dark'] [data-league='PD'] { --ft-league: #fb923c; --ft-on-league: #091710; }
-[data-bs-theme='dark'] [data-league='BL1'] { --ft-league: #fca5a5; --ft-on-league: #091710; }
-[data-bs-theme='dark'] [data-league='SA'] { --ft-league: #60a5fa; --ft-on-league: #091710; }
-[data-bs-theme='dark'] [data-league='FL1'] { --ft-league: #2dd4bf; --ft-on-league: #091710; }
-[data-bs-theme='dark'] [data-league='CL'] { --ft-league: #93c5fd; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='PL'],
+[data-bs-theme='dark'][data-league='PL'] { --ft-league: #b48ce0; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='PD'],
+[data-bs-theme='dark'][data-league='PD'] { --ft-league: #fb923c; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='BL1'],
+[data-bs-theme='dark'][data-league='BL1'] { --ft-league: #fca5a5; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='SA'],
+[data-bs-theme='dark'][data-league='SA'] { --ft-league: #60a5fa; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='FL1'],
+[data-bs-theme='dark'][data-league='FL1'] { --ft-league: #2dd4bf; --ft-on-league: #091710; }
+[data-bs-theme='dark'] [data-league='CL'],
+[data-bs-theme='dark'][data-league='CL'] { --ft-league: #93c5fd; --ft-on-league: #091710; }
 
 body {
   position: relative;

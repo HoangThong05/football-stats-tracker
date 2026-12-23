@@ -1,97 +1,102 @@
-/* foundation/tokens.css — He token Stadium Data UI 2.0 (L0-L5), theme sang/toi, anh xa bien Bootstrap, token huy chuong.
-   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+/* foundation/tokens.css — He token (L0-L5), theme sang/toi, anh xa bien Bootstrap, token huy chuong.
+   Phase 8 "Stadium Elite" (2026-12-23): bang mau, chu, bo goc va chuyen dong moi. Ten bien cu duoc GIU
+   (cac man hinh khac doc chung), chi doi gia tri; token moi duoc them, khong co he token thu hai. */
 
 /* ============================================================
-   Football Stats Tracker — lop "ao" thiet ke phu len Bootstrap
-   Chu de "Tren san" (Pitch & Floodlights):
-   - Xanh san co (pitch) lam mau CAU TRUC: navbar, header bang, hero doi
-   - Vang den pha (floodlight amber) la mau HANH DONG/TRANG THAI DUY NHAT:
-     nut chinh, tab active, badge dat duoc, vung du cup tren BXH, focus ring
-   - Do (danger) giu nguyen cho canh bao/xuong hang - khong doi
-   - Font: Be Vietnam Pro cho toan bo chu (ho tro dau tieng Viet);
-     Oswald (condensed) chi danh rieng cho SO LIEU/TY SO - kieu bang dien tu san van dong
-   ============================================================ */
-
-/* ============================================================
-   STADIUM DATA UI 2.0 — HE TOKEN (Phase 1)
-   Sau lop doc lap, chi doc tu lop cua minh (xem docs/ui/DESIGN_SYSTEM.md):
-     L0 Nen theme   L1 Thuong hieu   L2 Accent nguoi dung (theme.js ghi de inline)
-     L3 Giai dau (theo [data-league])   L4 Phan thuong (vang)   L5 Ngu nghia (trang thai)
-   Ten bien cu (--ft-accent*, --ft-body-bg, --ft-radius, --ft-fast...) duoc GIU, tro vao token moi.
+   STADIUM ELITE — Premium Football UI (Phase 8, thay "Pitch & Floodlights")
+   - Nen: dem san van dong (toi) / ban ngay sang mat (sang), nhieu lop, khong phang.
+   - Thuong hieu: xanh ngoc (teal) - ke thua mau co, hien dai hon; header la dai toi o CA HAI theme.
+   - Anh sang khi quyen: teal + chàm (indigo) + tim, dung co kiem soat (nen, vung sang), khong vien neon.
+   - Chu: Plus Jakarta Sans cho moi chu VA so (so dung tabular-nums), mot ho chu duy nhat.
+   - L2 accent nguoi dung, L3 mau giai, L4 phan thuong, L5 ngu nghia: giu nguyen vai tro.
    ============================================================ */
 
 :root {
-  /* ---------- L0 · Nen theme (sang) ---------- */
-  /*
-   * Nen sang van la MAT CO, nhung nhat hon ban cu (#c8ddbd): chu phu va link dat AA ngay tren nen.
-   * The (.ft-card) van trang tinh de noi len ro tren nen nay.
-   */
-  --ft-bg: #e3eddf;
+  /* ---------- L0 · Nen theme (sang: san ban ngay) ---------- */
+  --ft-bg: #edf1f6;
   --ft-body-bg: var(--ft-bg);
   --ft-surface: #ffffff;
-  --ft-surface-2: #f3f7f1;
+  --ft-surface-2: #f4f7fa;
   --ft-elevated: #ffffff;
-  --ft-ink: #182c22;
-  --ft-ink-2: #526459;
-  --ft-ink-2-rgb: 82, 100, 89;
+  --ft-ink: #0e1624;
+  --ft-ink-2: #4e5b6e;
+  --ft-ink-2-rgb: 78, 91, 110;
+  --ft-ink-3: #6b7789;
   --ft-text-muted: var(--ft-ink-2);
-  --ft-border: #d3ded5;
+  --ft-border: #dce3ec;
   /* Vien cua o nhap / thanh phan tuong tac: >= 3:1 voi be mat (WCAG 1.4.11) */
-  --ft-border-strong: #7d9186;
+  --ft-border-strong: #8090a4;
+  /* Tieu de bang: mot bac tren be mat, khong con dai co xanh */
+  --ft-thead-bg: #f4f7fa;
+  --ft-thead-ink: #4e5b6e;
 
-  /* ---------- L1 · Thuong hieu ---------- */
-  --ft-brand: #047857;
-  --ft-brand-strong: #065f46;
-  --ft-brand-bright: #10b981;
-  --ft-brand-soft: rgba(4, 120, 87, 0.12);
+  /* ---------- L1 · Thuong hieu (teal) ---------- */
+  --ft-brand: #0f766e;
+  --ft-brand-strong: #115e59;
+  --ft-brand-bright: #14b8a6;
+  --ft-brand-soft: rgba(15, 118, 110, 0.1);
   --ft-on-brand: #ffffff;
-  --ft-brand-rgb: 4, 120, 87;
-  --ft-brand-strong-rgb: 6, 95, 70;
+  --ft-brand-rgb: 15, 118, 110;
+  --ft-brand-strong-rgb: 17, 94, 89;
 
-  /* Xanh san (cau truc: navbar, header bang, hero doi) */
+  /* Anh sang khi quyen (chi cho nen / vung sang, khong cho chu) */
+  --ft-atmos-teal: #22d3c5;
+  --ft-atmos-indigo: #6366f1;
+  --ft-atmos-violet: #8b5cf6;
+
+  /* Xanh san: chi con cho banner trai mua va vach san cua man bao tri */
   --ft-pitch: #1b5e3a;
   --ft-pitch-strong: #0f3d26;
-  /*
-   * Phase 2: diem cuoi gradient dam lai (#2e7d4f -> #1f6844) de chu trang 85% van >= 4.5:1
-   * o mep phai, noi dat nut dieu khien (F-32). Soc cheo nhat hon va thua hon (danh gia Phase 1).
-   */
-  --ft-header-grad: linear-gradient(120deg, #0f3d26 0%, #17543a 58%, #1f6844 100%);
-  --ft-header-stripe: repeating-linear-gradient(
-    115deg,
-    rgba(255, 255, 255, 0.028) 0px,
-    rgba(255, 255, 255, 0.028) 34px,
-    rgba(0, 0, 0, 0.022) 34px,
-    rgba(0, 0, 0, 0.022) 68px
-  );
-  /* Hang dieu huong thu hai (man hinh hep): cung dai co, toi hon mot bac */
-  --ft-subnav-bg: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), var(--ft-header-grad);
 
-  /* Chu/nut tren header: header la dai co toi o CA HAI theme nen dung bo mau rieng */
-  --ft-header-ink: #ffffff;
-  --ft-header-ink-2: rgba(255, 255, 255, 0.86);
-  --ft-header-accent: #8be0b5;
-  --ft-header-active: #ffffff;
-  --ft-header-hover: rgba(255, 255, 255, 0.1);
-  --ft-header-press: rgba(255, 255, 255, 0.17);
-  --ft-header-line: rgba(255, 255, 255, 0.16);
-  --ft-header-h: 60px;
-  --ft-header-h-mobile: 54px;
+  /* ---------- Header: dai toi o CA HAI theme (kieu bang ty so truyen hinh) ---------- */
+  --ft-header-base: #0a0f18;
+  --ft-header-grad: linear-gradient(100deg, #090d15 0%, #0d1420 52%, #111b2b 100%);
+  /* Ten cu: lop soc cheo da bo - giu bien (anh trong suot) vi nhieu noi dang ghep "stripe, grad" */
+  --ft-header-stripe: linear-gradient(transparent, transparent);
+  /* Hang dieu huong thu hai (man hinh hep): cung dai toi, toi hon mot bac */
+  --ft-subnav-bg: linear-gradient(rgba(0, 0, 0, 0.24), rgba(0, 0, 0, 0.24)), var(--ft-header-grad);
+  /* Vach sang mong o mep duoi header */
+  --ft-header-edge: linear-gradient(90deg, transparent 0%, rgba(34, 211, 197, 0.55) 30%, rgba(99, 102, 241, 0.45) 70%, transparent 100%);
 
-  /* Quang sang nen: ha nhe, bo quang vang (vang gio danh cho phan thuong) */
-  --ft-aurora-1: rgba(46, 125, 79, 0.1);
-  --ft-aurora-2: rgba(16, 185, 129, 0.05);
+  --ft-header-ink: #f4f7fb;
+  --ft-header-ink-2: rgba(226, 232, 240, 0.78);
+  --ft-header-accent: #5eead4;
+  --ft-header-active: #5eead4;
+  --ft-header-hover: rgba(255, 255, 255, 0.07);
+  --ft-header-press: rgba(255, 255, 255, 0.12);
+  --ft-header-line: rgba(148, 163, 184, 0.18);
+  /* Nut chinh tren header (Dang nhap): teal dac, chu toi - khong doi theo accent nguoi dung */
+  --ft-header-cta: #22d3c5;
+  --ft-header-cta-hover: #5eead4;
+  --ft-on-header-cta: #061014;
+  --ft-header-h: 64px;
+  --ft-header-h-mobile: 56px;
 
-  /*
-   * San bong chim phia sau. Nen sang -> vach VOI TRANG tren mat co nhat; soc cat co la vet
-   * XANH rat mo (nen da sang nen soc trang khong con thay).
-   */
-  /* Phase 2J: vach va soc nhat hon o giao dien sang (danh gia Phase 1: qua noi) - van nhan ra san */
+  /* ---------- San van dong phia sau (PitchBackdrop / layout/background.css) ---------- */
+  --ft-stage-sky: linear-gradient(180deg, #f6f8fb 0%, #eaf0f6 46%, #e3eaf2 100%);
+  --ft-stage-haze-1: rgba(20, 184, 166, 0.16);
+  --ft-stage-haze-2: rgba(99, 102, 241, 0.1);
+  --ft-stage-stand: rgba(30, 41, 59, 0.07);
+  --ft-stage-stand-2: rgba(30, 41, 59, 0.045);
+  --ft-stage-lamp: rgba(148, 163, 184, 0.45);
+  --ft-stage-lamp-glow: rgba(255, 255, 255, 0);
+  --ft-stage-beam: rgba(255, 255, 255, 0.55);
+  --ft-stage-line: rgba(15, 118, 110, 0.16);
+  --ft-stage-turf: rgba(15, 118, 110, 0.05);
+  --ft-stage-vignette: rgba(226, 232, 240, 0);
+  /* Anh cau thu / san phia sau (Phase 8): do dam anh + lop chinh mau (sang: ban ngay, mo; toi: dem, dam) */
+  --ft-stage-photo-o: 0.3;
+  --ft-stage-photo-grade: linear-gradient(180deg, rgba(237, 241, 246, 0.45) 0%, rgba(237, 241, 246, 0.62) 38%,
+    rgba(237, 241, 246, 0.9) 72%, #edf1f6 100%);
+  /* Nen cot noi dung tren anh: chu ngoai the van dat AA */
+  --ft-main-backing: rgba(237, 241, 246, 0.9);
+  /* Ten cu (man bao tri, Phase 1) */
   --ft-pitch-line: rgba(255, 255, 255, 0.7);
   --ft-mow-stripe: rgba(27, 94, 58, 0.03);
 
-  /* Khung san khau 3D: xanh san co dam, KHONG ha xuong den (xem .ft-statue-card) */
-  --ft-stage-grad: linear-gradient(160deg, #216541 0%, #123a24 100%);
-  --ft-stage-border: rgba(18, 58, 36, 0.35);
+  /* Khung san khau 3D (tuong CR7): dem san van dong */
+  --ft-stage-grad: linear-gradient(160deg, #13324a 0%, #0b1220 100%);
+  --ft-stage-border: rgba(15, 23, 42, 0.3);
 
   /* ---------- L2 · Accent nguoi dung (mac dinh = thuong hieu; theme.js ghi de inline) ---------- */
   --ft-accent: var(--ft-brand);
@@ -137,10 +142,10 @@
   --ft-on-live: #ffffff;
   /* Vung BXH: xanh duong (du cup) vs do (xuong hang) - phan biet duoc ca voi mu mau do-luc */
   --ft-zone-qualify: #075985;
-  --ft-zone-qualify-soft: rgba(7, 89, 133, 0.12);
+  --ft-zone-qualify-soft: rgba(7, 89, 133, 0.1);
   --ft-zone-relegate: #b91c1c;
-  --ft-zone-relegate-soft: rgba(185, 28, 28, 0.1);
-  --ft-zone-relegate-row: rgba(185, 28, 28, 0.045);
+  --ft-zone-relegate-soft: rgba(185, 28, 28, 0.08);
+  --ft-zone-relegate-row: rgba(185, 28, 28, 0.04);
   /* Chu trong huy hieu vung (tach khoi mau vach de chinh tuong phan rieng) */
   --ft-zone-qualify-text: var(--ft-zone-qualify);
   --ft-zone-relegate-text: #b91c1c;
@@ -153,9 +158,12 @@
   --ft-radar-a: #b45309;
   --ft-radar-b: #0072b2;
 
-  /* ---------- Chu ---------- */
-  --ft-font-sans: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --ft-num-font: 'Oswald', 'Be Vietnam Pro', system-ui, sans-serif;
+  /* ---------- Chu (Phase 8: Plus Jakarta Sans - mot ho chu, bien the 400-800) ---------- */
+  --ft-font-sans: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Tieu de lon: cung ho chu, dam 800, khoang chu am nhe */
+  --ft-font-display: var(--ft-font-sans);
+  /* So lieu: cung ho chu, LUON kem font-variant-numeric: tabular-nums (khong con Oswald condensed) */
+  --ft-num-font: var(--ft-font-sans);
   --ft-fs-micro: 0.6875rem; /* 11px - nhan phu ngan (chip, nhan so lieu); khong dung cho cau */
   --ft-fs-caption: 0.75rem;
   --ft-fs-meta: 0.8125rem;
@@ -163,14 +171,18 @@
   --ft-fs-body: 1rem;
   --ft-fs-title: 1.125rem;
   --ft-fs-page: 1.375rem;
+  --ft-fs-display: clamp(1.375rem, 1.05rem + 1.1vw, 1.875rem);
   --ft-fs-score: 1.5rem;
   --ft-fs-score-lg: 2.25rem;
   --ft-fw-regular: 400;
   --ft-fw-medium: 500;
   --ft-fw-semibold: 600;
   --ft-fw-bold: 700;
+  --ft-fw-heavy: 800;
   --ft-lh-tight: 1.2;
   --ft-lh-body: 1.5;
+  --ft-ls-display: -0.02em;
+  --ft-ls-label: 0.02em;
 
   /* ---------- Khoang cach (4px / nhip 8px) ---------- */
   --ft-space-1: 4px;
@@ -181,25 +193,29 @@
   --ft-space-6: 32px;
   --ft-space-7: 48px;
 
-  /* ---------- Bo goc ---------- */
+  /* ---------- Bo goc: dieu khien 8, the 12, khoi noi bat 16 ---------- */
   --ft-r-sm: 4px;
   --ft-r-md: 6px;
   --ft-r-lg: 8px;
+  --ft-r-xl: 12px;
+  --ft-r-2xl: 16px;
   --ft-r-pill: 999px;
-  --ft-radius: var(--ft-r-lg); /* ten cu - truoc la 12px */
+  --ft-radius: var(--ft-r-xl); /* .ft-card - Phase 8: 8 -> 12px */
 
   /* ---------- Man che duoi hop thoai: mot mau + mot muc mo cho moi lop phu ---------- */
-  --ft-scrim: rgba(3, 8, 5, 0.62);
+  --ft-scrim: rgba(5, 8, 14, 0.64);
   --ft-scrim-filter: blur(3px);
 
-  /* ---------- Be mat & bong (2 muc) ---------- */
-  --ft-card-shadow: 0 1px 2px rgba(18, 38, 27, 0.07), 0 8px 24px -12px rgba(18, 38, 27, 0.22);
+  /* ---------- Be mat & bong (2 muc) + anh sang chon loc ---------- */
+  --ft-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 10px 28px -14px rgba(15, 23, 42, 0.22);
   --ft-shadow-rest:
-    0 1px 2px rgba(18, 38, 27, 0.06),
-    0 4px 10px -4px rgba(18, 38, 27, 0.1);
+    0 1px 2px rgba(15, 23, 42, 0.05),
+    0 4px 14px -6px rgba(15, 23, 42, 0.1);
   --ft-shadow-lift:
-    0 2px 4px rgba(18, 38, 27, 0.08),
-    0 10px 22px -8px rgba(18, 38, 27, 0.18);
+    0 2px 4px rgba(15, 23, 42, 0.07),
+    0 14px 30px -12px rgba(15, 23, 42, 0.22);
+  /* Anh sang chon loc quanh phan tu DANG CHON (khong dung cho moi the) */
+  --ft-glow-accent: 0 8px 22px -10px rgba(var(--ft-accent-rgb), 0.55);
 
   /* ---------- Focus ---------- */
   --ft-focus-color: var(--ft-accent);
@@ -207,16 +223,22 @@
   --ft-focus-offset: 2px;
   --ft-focus-ring: 0 0 0 0.2rem rgba(var(--ft-accent-rgb), 0.32);
 
-  /* ---------- Chuyen dong ---------- */
+  /* ---------- Chuyen dong (Phase 8: he chuyen dong dung chung) ---------- */
   /* Vao nhanh - ra cham, cam giac "co da" thay vi tuyen tinh may moc */
   --ft-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Nhan manh: tang toc ro, ha canh mem - chi bao chuyen tab, khoi xuat hien */
+  --ft-ease-emph: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ft-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
   /* Nhun qua muc roi tra ve - dung cho phan hoi khi bam/xuat hien */
   --ft-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ft-dur-fast: 140ms;
-  --ft-dur-hover: 160ms;
-  --ft-dur-state: 200ms;
-  --ft-dur-overlay: 260ms;
-  /* Ten cu: fast/base/slow tro vao thang moi (truoc la 0.16s / 0.28s / 0.45s) */
+  --ft-dur-fast: 140ms; /* phan hoi bam (micro 120-180) */
+  --ft-dur-hover: 160ms; /* ro chuot (micro) */
+  --ft-dur-state: 220ms; /* doi trang thai / chi bao tab truot (180-280) */
+  --ft-dur-overlay: 260ms; /* hop thoai, menu */
+  --ft-dur-enter: 360ms; /* noi dung xuat hien (250-450) */
+  --ft-dur-ambient: 26s; /* anh sang nen - chu ky cham */
+  --ft-stagger-step: 22ms; /* do tre giua cac hang lien tiep */
+  /* Ten cu: fast/base/slow tro vao thang moi */
   --ft-fast: var(--ft-dur-hover);
   --ft-base: var(--ft-dur-state);
   --ft-slow: var(--ft-dur-overlay);
@@ -228,6 +250,9 @@
   --ft-container-xl: 1360px;
   /* Be rong toi da cua khung noi dung, tang dan theo man hinh (xem media query ben duoi) */
   --ft-content-max: 100%;
+  /* Chieu cao khoi tom tat giai (BXH) - dung chung cho khung xuong de khong nhay bo cuc.
+     Phase 8 (anh dien anh): 132 -> 196 / 108 -> 232 de anh cau thu du lon */
+  --ft-hero-h: 188px;
 
   /* ---------- Bootstrap tro vao token ---------- */
   --bs-primary: var(--ft-accent);
@@ -237,18 +262,25 @@
   --bs-link-hover-color: var(--ft-accent-strong);
   --bs-link-hover-color-rgb: var(--ft-accent-strong-rgb);
   --bs-body-color: var(--ft-ink);
-  --bs-body-color-rgb: 24, 44, 34;
+  --bs-body-color-rgb: 14, 22, 36;
+  --bs-body-font-family: var(--ft-font-sans);
   --bs-secondary-color: var(--ft-ink-2);
   --bs-tertiary-color: var(--ft-ink-2);
   --bs-body-bg: var(--ft-surface);
-  --bs-tertiary-bg: #f1f5ef;
-  --bs-secondary-bg: #e7eee5;
+  --bs-tertiary-bg: #f1f4f8;
+  --bs-secondary-bg: #e6ebf2;
   --bs-border-color: var(--ft-border);
 }
 
 @media (min-width: 576px) {
   :root {
     --ft-gutter: 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --ft-hero-h: 220px;
   }
 }
 
@@ -272,40 +304,55 @@
 }
 
 [data-bs-theme='dark'] {
-  /* ---------- L0 · Nen theme (toi - rung dem) ---------- */
-  --ft-bg: #091710;
-  --ft-surface: #10231a;
-  --ft-surface-2: #13281e;
-  --ft-elevated: #162b21;
-  --ft-ink: #f0f5f2;
-  --ft-ink-2: #91a69a;
-  --ft-ink-2-rgb: 145, 166, 154;
-  --ft-border: #243e34;
-  --ft-border-strong: #557868;
+  /* ---------- L0 · Nen theme (toi - dem san van dong) ---------- */
+  --ft-bg: #0b0f17;
+  --ft-surface: #131a25;
+  --ft-surface-2: #172030;
+  --ft-elevated: #1b2533;
+  --ft-ink: #f4f7fb;
+  --ft-ink-2: #a0adbd;
+  --ft-ink-2-rgb: 160, 173, 189;
+  --ft-ink-3: #8593a6;
+  --ft-border: #263244;
+  --ft-border-strong: #5b6c82;
+  --ft-thead-bg: #1b2533;
+  --ft-thead-ink: #a0adbd;
 
   /* ---------- L1 · Thuong hieu ---------- */
-  --ft-brand: #10b981;
-  --ft-brand-strong: #34d399;
-  --ft-brand-bright: #6ee7b7;
-  --ft-brand-soft: rgba(16, 185, 129, 0.16);
-  --ft-on-brand: #091710;
-  --ft-brand-rgb: 16, 185, 129;
-  --ft-brand-strong-rgb: 52, 211, 153;
+  --ft-brand: #22d3c5;
+  --ft-brand-strong: #5eead4;
+  --ft-brand-bright: #99f6e4;
+  --ft-brand-soft: rgba(34, 211, 197, 0.14);
+  --ft-on-brand: #061014;
+  --ft-brand-rgb: 34, 211, 197;
+  --ft-brand-strong-rgb: 94, 234, 212;
 
   --ft-pitch: #2e7d4f;
   --ft-pitch-strong: #163524;
-  --ft-header-grad: linear-gradient(120deg, #0b1d14 0%, #19382b 55%, #1d4032 100%);
-  --ft-subnav-bg: linear-gradient(rgba(0, 0, 0, 0.22), rgba(0, 0, 0, 0.22)), var(--ft-header-grad);
+  --ft-subnav-bg: linear-gradient(rgba(0, 0, 0, 0.26), rgba(0, 0, 0, 0.26)), var(--ft-header-grad);
 
-  /* Nen toi nuot mau manh hon nen sang - van giu nhe de khong "phat sang" sau so lieu */
-  --ft-aurora-1: rgba(46, 125, 79, 0.22);
-  --ft-aurora-2: rgba(16, 185, 129, 0.06);
-
+  /* San van dong ban dem */
+  --ft-stage-sky: linear-gradient(180deg, #070a11 0%, #0a0f18 38%, #0b1119 70%, #0a1414 100%);
+  --ft-stage-haze-1: rgba(34, 211, 197, 0.13);
+  --ft-stage-haze-2: rgba(99, 102, 241, 0.13);
+  --ft-stage-stand: rgba(148, 163, 184, 0.1);
+  --ft-stage-stand-2: rgba(148, 163, 184, 0.045);
+  --ft-stage-lamp: rgba(236, 254, 255, 0.92);
+  --ft-stage-lamp-glow: rgba(204, 251, 241, 0.32);
+  --ft-stage-beam: rgba(186, 230, 253, 0.16);
+  --ft-stage-line: rgba(94, 234, 212, 0.1);
+  --ft-stage-turf: rgba(34, 211, 197, 0.03);
+  --ft-stage-vignette: rgba(3, 5, 9, 0.55);
+  --ft-stage-photo-o: 0.62;
+  /* Navy phu len anh san xam + toi dan xuong duoi: khong vung sang nao sau chu */
+  --ft-stage-photo-grade: linear-gradient(180deg, rgba(9, 16, 30, 0.5) 0%, rgba(9, 16, 30, 0.58) 35%,
+    rgba(11, 15, 23, 0.86) 70%, #0b0f17 100%);
+  --ft-main-backing: rgba(11, 15, 23, 0.9);
   --ft-pitch-line: rgba(255, 255, 255, 0.06);
   --ft-mow-stripe: rgba(255, 255, 255, 0.016);
 
-  /* Nen trang da toi san, khung san khau ha sau them cho tach lop */
-  --ft-stage-grad: linear-gradient(160deg, rgba(15, 61, 38, 0.92) 0%, rgba(9, 23, 16, 0.96) 100%);
+  /* Nen da toi san, khung san khau ha sau them cho tach lop */
+  --ft-stage-grad: linear-gradient(160deg, rgba(20, 44, 66, 0.92) 0%, rgba(8, 12, 20, 0.96) 100%);
   --ft-stage-border: rgba(255, 255, 255, 0.12);
 
   /* ---------- L2 · Accent mac dinh o theme toi: chu dung ban sang hon ---------- */
@@ -318,34 +365,36 @@
   --ft-reward-bright: #ffc24b;
   --ft-reward-soft: rgba(240, 169, 58, 0.16);
   --ft-reward-text: #f0a93a;
-  --ft-on-reward: #091710;
+  --ft-on-reward: #0b0f17;
 
   /* ---------- L5 · Ngu nghia ---------- */
   --ft-success: #22c55e;
-  --ft-on-success: #091710;
+  --ft-on-success: #0b0f17;
   --ft-warning: #f59e0b;
   --ft-warning-text: #fbbf24;
   --ft-danger: #f87171;
-  --ft-on-danger: #091710;
+  --ft-on-danger: #0b0f17;
   --ft-info: #38bdf8;
   --ft-win: #16a34a;
   --ft-draw: #a8a29e;
   --ft-loss: #f87171;
-  --ft-on-form: #091710;
+  --ft-on-form: #0b0f17;
   --ft-live: #f87171;
   --ft-zone-qualify: #38bdf8;
-  --ft-zone-qualify-soft: rgba(56, 189, 248, 0.16);
+  --ft-zone-qualify-soft: rgba(56, 189, 248, 0.14);
   --ft-zone-relegate: #f87171;
-  --ft-zone-relegate-soft: rgba(248, 113, 113, 0.16);
-  --ft-zone-relegate-row: rgba(248, 113, 113, 0.08);
+  --ft-zone-relegate-soft: rgba(248, 113, 113, 0.14);
+  --ft-zone-relegate-row: rgba(248, 113, 113, 0.06);
   --ft-zone-relegate-text: #fca5a5;
 
   /* Van cap Okabe-Ito nhung ban sang hon, de noi tren nen toi */
   --ft-radar-a: #f0a93a;
   --ft-radar-b: #56b4e9;
-  --ft-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -14px rgba(0, 0, 0, 0.75);
-  --ft-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px -8px rgba(0, 0, 0, 0.5);
-  --ft-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.4), 0 12px 26px -10px rgba(0, 0, 0, 0.6);
+  --ft-scrim: rgba(2, 4, 8, 0.7);
+  --ft-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 14px 32px -16px rgba(0, 0, 0, 0.8);
+  --ft-shadow-rest: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+  --ft-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 36px -14px rgba(0, 0, 0, 0.75);
+  --ft-glow-accent: 0 8px 26px -10px rgba(var(--ft-accent-rgb), 0.6);
 
   /* ---------- Bootstrap (phai lap lai o day vi Bootstrap cung dinh nghia lai cho dark) ---------- */
   --bs-primary: var(--ft-accent);
@@ -355,12 +404,12 @@
   --bs-link-hover-color: var(--ft-accent-strong);
   --bs-link-hover-color-rgb: var(--ft-accent-strong-rgb);
   --bs-body-color: var(--ft-ink);
-  --bs-body-color-rgb: 240, 245, 242;
+  --bs-body-color-rgb: 244, 247, 251;
   --bs-secondary-color: var(--ft-ink-2);
   --bs-tertiary-color: var(--ft-ink-2);
   --bs-body-bg: var(--ft-surface);
-  --bs-tertiary-bg: #162b21;
-  --bs-secondary-bg: #1b3328;
+  --bs-tertiary-bg: #1b2533;
+  --bs-secondary-bg: #222d3d;
   --bs-border-color: var(--ft-border);
 }
 

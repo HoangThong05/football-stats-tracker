@@ -6,6 +6,7 @@ import CountUp from './CountUp'
 import DataFreshness from './DataFreshness'
 import EmptyState from './EmptyState'
 import FormDots, { parseForm } from './FormDots'
+import LeagueArt from './LeagueArt'
 import { Icon } from './icons'
 
 // Tra ve class huy hieu vi tri theo vung (suat cup chau Au / nguy hiem)
@@ -130,32 +131,51 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
 
   return (
     <div className={allCols ? 'ft-standings-block is-all-cols' : 'ft-standings-block'}>
+      {/*
+        Khoi tom tat giai (Phase 8): ten giai, so doi / so tran, doi dan dau + diem + T/H/B.
+        Moi con so lay tu chinh cac hang BXH dang co - khong goi them API, khong tinh lai thu hang.
+        Chieu cao co dinh (--ft-hero-h) bang khung xuong -> khong nhay bo cuc khi du lieu ve.
+      */}
       {rows.length > 0 && (
-        <div className="ft-league-context" data-league={league?.code}>
-          <span className="ft-league-context-bar" aria-hidden="true" />
-          <div className="ft-league-context-main">
-            <span className="ft-league-context-name">{league?.name}</span>
-            <span className="ft-league-context-meta">
-              {t('standings_ctx_teams').replace('{n}', rows.length)}
-              {seasonStarted && <> · {t('standings_ctx_played').replace('{n}', maxPlayed)}</>}
-            </span>
+        <section className="ft-league-hero" data-league={league?.code} data-bs-theme="dark" aria-label={league?.name}>
+          <LeagueArt code={league?.code} />
+          <span className="ft-league-hero-emblem" aria-hidden="true">{league?.short}</span>
+          <div className="ft-league-hero-main">
+            <h2 className="ft-league-hero-name">{league?.name}</h2>
+            <p className="ft-league-hero-meta m-0">
+              <span>{t('standings_ctx_teams').replace('{n}', rows.length)}</span>
+              {seasonStarted && <span>{t('standings_ctx_played').replace('{n}', maxPlayed)}</span>}
+            </p>
           </div>
           {leader && (
             <button
               type="button"
-              className="ft-league-context-leader"
+              className="ft-league-hero-leader"
               onClick={() => onSelectTeam(leader.teamId)}
               title={leader.teamName}
             >
-              <span className="ft-league-context-label">{t('standings_ctx_leader')}</span>
-              {leader.crest && <img src={leader.crest} alt="" width="20" height="20" loading="lazy" />}
-              <span className="ft-league-context-team">{shortTeamName(leader.teamName)}</span>
-              <span className="ft-league-context-pts">
-                {leader.points} <small>{t('standings_col_points')}</small>
+              {leader.crest && (
+                <img className="ft-league-hero-crest" src={leader.crest} alt="" width="40" height="40" />
+              )}
+              <span className="ft-league-hero-body">
+                <span className="ft-league-hero-label">
+                  <Icon name="trophy" size={13} />
+                  {t('standings_ctx_leader')}
+                </span>
+                <span className="ft-league-hero-team">{shortTeamName(leader.teamName)}</span>
+                <span className="ft-league-hero-record">
+                  <span><b>{leader.won}</b> <abbr title={t('compare_metric_won')}>{t('standings_col_won')}</abbr></span>
+                  <span><b>{leader.draw}</b> <abbr title={t('compare_metric_draw')}>{t('standings_col_draw')}</abbr></span>
+                  <span><b>{leader.lost}</b> <abbr title={t('compare_metric_lost')}>{t('standings_col_lost')}</abbr></span>
+                </span>
+              </span>
+              <span className="ft-league-hero-pts">
+                <CountUp value={leader.points} className="ft-league-hero-pts-num" />
+                <small>{t('standings_col_points')}</small>
               </span>
             </button>
           )}
-        </div>
+        </section>
       )}
 
       <div className="ft-table-toolbar">

@@ -1,121 +1,156 @@
-/* layout/background.css — Nen trang: quang sang mo + san bong chim phia sau.
-   Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
+/* layout/background.css — Nen trang "Stadium Elite" (Phase 8): san van dong ban dem phia sau noi dung.
+   Markup: components/PitchBackdrop.jsx. Mau: token --ft-stage-* (foundation/tokens.css).
+   Owner 2026-12-23: KHONG chuyen dong lien tuc, KHONG theo con tro, KHONG zoom/troi. Nen dung yen; doi giai chi
+   doi mau anh sang (--ft-stage-tint, 450ms). Khong an chuot. Giam chuyen dong -> doi mau tuc thi. */
 
-/**
- * Hai quang sang rat mo troi cham phia sau toan trang, cho nen bot phang.
- *
- * position:fixed + z-index:-1 -> nam duoi moi noi dung, khong an chuot, khong cuon theo.
- * Chu ky 32s va bien do nho: de mat cam nhan duoc chieu sau chu khong thay no "dang chay".
- */
-body::before {
-  content: '';
-  position: fixed;
-  inset: -25%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(38% 32% at 18% 22%, var(--ft-aurora-1), transparent 70%),
-    radial-gradient(34% 30% at 82% 14%, var(--ft-aurora-2), transparent 70%);
-  animation: ft-aurora 32s var(--ft-ease) infinite alternate;
+/* Mau anh sang theo giai: dang ky de chuyen mau muot (trinh duyet cu: doi tuc thi, khong loi) */
+@property --ft-stage-tint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: rgba(34, 211, 197, 1);
 }
 
-@keyframes ft-aurora {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(2%, 2.5%, 0) scale(1.08);
-  }
-}
-
-/* ---------- San bong chim phia sau toan trang ---------- */
-
-/*
- * Lop nen: soc cat co chay doc, kieu san van dong nhin tu tren xuong.
- * z-index -1 -> nam duoi moi noi dung; the .ft-card co nen duc se che phan giua,
- * chi con hai ben le lo ra vach san.
- */
-.ft-pitch-backdrop {
+.ft-stage {
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--ft-mow-stripe) 0 96px,
-    transparent 96px 192px
-  );
+  background: var(--ft-stage-sky);
+  /* Lop rieng tren GPU: cuon trang khong ve lai nen */
+  contain: strict;
+  transform: translateZ(0);
+  --ft-stage-tint: var(--ft-atmos-teal);
+  transition: --ft-stage-tint 450ms var(--ft-ease-inout);
 }
 
-.ft-pitch-backdrop > * {
+.ft-stage[data-league] {
+  --ft-stage-tint: var(--ft-league);
+}
+
+.ft-stage > * {
   position: absolute;
-  border: 2px solid var(--ft-pitch-line);
 }
 
-/* Vach giua san */
-.ft-pitch-halfway {
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  border-width: 0 0 0 2px;
+/* ---------- Anh san van dong ban dem (STADIUM) ----------
+   Dung chung moi giai, khong doi khi doi giai. Hien ngay khi tai xong (khong hoa dan - nen on dinh, LCP khong cho). Co anh (.has-art): san SVG an,
+   giu den pha tinh. Khong anh: SVG la du phong. */
+.ft-stage-photos {
+  inset: 0;
 }
 
-/* Vong tron giua san */
-.ft-pitch-circle {
-  top: 50%;
-  left: 50%;
-  width: 200px;
-  height: 200px;
-  margin: -100px 0 0 -100px;
-  border-radius: 50%;
+.ft-stage-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0%;
+  opacity: 0;
 }
 
-.ft-pitch-spot {
-  top: 50%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  margin: -4px 0 0 -4px;
-  border-radius: 50%;
-  background: var(--ft-pitch-line);
+/* Hien ngay khi tai xong (khong hoa dan): nen dung yen; anh + lop chinh mau xuat hien cung mot khung hinh */
+.ft-stage-photo.is-ready {
+  opacity: var(--ft-stage-photo-o);
 }
 
-/* Vong cam - mo ra ngoai man hinh de chi thay phan cung nhu san that */
-.ft-pitch-box {
-  top: 50%;
-  width: 240px;
-  height: 460px;
-  margin-top: -230px;
+/* Lop chinh mau: navy dam (che vung sang sau chu) + anh sang mau giai rat nhe o goc tren */
+.ft-stage-grade {
+  inset: 0;
+  background:
+    radial-gradient(55% 45% at 50% 0%, color-mix(in srgb, var(--ft-stage-tint) 16%, transparent), transparent 70%),
+    radial-gradient(40% 35% at 0% 30%, color-mix(in srgb, var(--ft-atmos-indigo) 12%, transparent), transparent 70%),
+    var(--ft-stage-photo-grade);
+  opacity: 0;
 }
 
-.ft-pitch-box-left {
-  left: -2px;
+.ft-stage.has-art .ft-stage-grade {
+  opacity: 1;
 }
 
-.ft-pitch-box-right {
-  right: -2px;
+.ft-stage.has-art .ft-stage-arena {
+  opacity: 0;
 }
 
-/* Vong 5m50 */
-.ft-pitch-goal {
-  top: 50%;
-  width: 110px;
-  height: 220px;
-  margin-top: -110px;
+/* ---------- Quang sang khi quyen (tinh) ---------- */
+.ft-stage-haze {
+  inset: 0;
 }
 
-.ft-pitch-goal-left {
-  left: -2px;
+.ft-stage-haze-a {
+  background: radial-gradient(42% 34% at 50% 78%, var(--ft-stage-haze-1), transparent 72%);
 }
 
-.ft-pitch-goal-right {
-  right: -2px;
+/* ---------- Khan dai, cot den, mat san (SVG tinh) ---------- */
+.ft-stage-arena,
+.ft-stage-beams,
+.ft-stage-beams > svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
-/* Man hinh hep: le hai ben khong con -> vach chi lam roi mat, an di */
-@media (max-width: 1199.98px) {
-  .ft-pitch-backdrop > * {
+.ft-stage-stand-mass { fill: var(--ft-stage-stand-2); }
+.ft-stage-roof { fill: var(--ft-stage-stand); }
+
+.ft-stage-roof-edge,
+.ft-stage-stand-rows {
+  fill: none;
+  stroke: var(--ft-stage-stand);
+  stroke-width: 2;
+}
+
+.ft-stage-board-a { stop-color: var(--ft-atmos-teal); stop-opacity: 0.1; }
+.ft-stage-board-b { stop-color: var(--ft-atmos-indigo); stop-opacity: 0.22; }
+
+.ft-stage-turf { fill: var(--ft-stage-turf); }
+
+.ft-stage-lines {
+  fill: none;
+  stroke: var(--ft-stage-line);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+.ft-stage-spot { fill: var(--ft-stage-line); }
+
+.ft-stage-mast,
+.ft-stage-panel { fill: var(--ft-stage-stand); }
+
+.ft-stage-panel {
+  stroke: var(--ft-stage-stand);
+  stroke-width: 2;
+}
+
+.ft-stage-lamp { fill: var(--ft-stage-lamp); }
+.ft-stage-glow-in { stop-color: var(--ft-stage-lamp-glow); }
+.ft-stage-glow-out { stop-color: var(--ft-stage-lamp-glow); stop-opacity: 0; }
+
+/* ---------- Vet sang den pha (tinh) ---------- */
+.ft-stage-beam-in { stop-color: var(--ft-stage-beam); stop-opacity: 1; }
+.ft-stage-beam-out { stop-color: var(--ft-stage-beam); stop-opacity: 0; }
+
+.ft-stage-beams {
+  opacity: 0.8;
+}
+
+/* ---------- Toi dan ra mep (theme toi) ---------- */
+.ft-stage-vignette {
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 42%, transparent 55%, var(--ft-stage-vignette) 100%);
+}
+
+/* Cot den chi hien khi le hai ben du rong (>= 1700px); hep hon chi con vet sang chieu tu ngoai khung,
+   tranh bong den lo ra sat mep the trong nhu loi hien thi */
+@media (max-width: 1699.98px) {
+  .ft-stage-tower {
     display: none;
+  }
+}
+
+/* Man hinh hep: noi dung phu gan het be ngang - giam cuong do de khong "loe" sau the */
+@media (max-width: 767.98px) {
+  .ft-stage-beams {
+    opacity: 0.5;
   }
 }

@@ -73,56 +73,70 @@
   border-bottom: 0;
 }
 
-/* ---------- Bang: tieu de gradient + hang hover ---------- */
+/* ---------- Bang: tieu de + hang hover ----------
+   Phase 8: tieu de bang la mot bac be mat (khong con dai co xanh), chu thuong, nho, mau phu.
+   Hang hover KHONG truot ngang nua (lam lech cot so voi tieu de / cot dinh) - chi doi nen + vach accent. */
 .ft-card thead th {
-  background: var(--ft-header-stripe), var(--ft-header-grad);
-  color: rgba(255, 255, 255, 0.92);
-  font-size: var(--ft-fs-meta);
+  background: var(--ft-thead-bg);
+  color: var(--ft-thead-ink);
+  font-size: var(--ft-fs-caption);
   font-weight: var(--ft-fw-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--ft-ls-label);
   border: 0;
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--ft-border);
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
   white-space: nowrap;
 }
 
-.ft-card tbody tr {
-  transition: background-color var(--ft-fast) var(--ft-ease), transform var(--ft-base) var(--ft-ease),
-    box-shadow var(--ft-base) var(--ft-ease);
+.ft-card .table {
+  --bs-table-hover-bg: rgba(var(--ft-accent-rgb), 0.07);
+  --bs-table-hover-color: var(--ft-ink);
 }
 
-/* Hang duoc ro chuot: truot nhe + co vien sang ben trai lam "diem neo" thi giac */
+.ft-card tbody tr {
+  transition: background-color var(--ft-fast) var(--ft-ease);
+}
+
 .ft-card tbody tr[role='button']:hover {
   background: var(--ft-accent-soft);
-  transform: translateX(4px);
-  box-shadow: inset 3px 0 0 var(--ft-accent);
+}
+
+/* Vach accent ben trai hang dang ro / dang nhan (ve tren o dau, khong dich hang) */
+.ft-card tbody tr[role='button'] > :first-child {
+  box-shadow: inset 0 0 0 9999px var(--bs-table-bg-state, var(--bs-table-bg-type, var(--bs-table-accent-bg, transparent)));
+  transition: box-shadow var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-card tbody tr[role='button']:hover > :first-child {
+  box-shadow: inset 3px 0 0 var(--ft-accent), inset 0 0 0 9999px var(--bs-table-bg-state, transparent);
+}
+
+.ft-card tbody tr[role='button']:active > * {
+  --bs-table-bg-state: rgba(var(--ft-accent-rgb), 0.13);
 }
 
 .ft-card td {
   vertical-align: middle;
 }
 
-/* Hang/the co the bam: nang nhe + doi mau khi hover, anh logo phong to theo */
+/* Hang/the co the bam: doi nen + vach accent khi hover (khong dich chuyen) */
 .ft-card .list-group-item[role='button'] {
-  transition: background-color var(--ft-fast) var(--ft-ease), transform var(--ft-base) var(--ft-ease),
-    box-shadow var(--ft-base) var(--ft-ease);
+  transition: background-color var(--ft-fast) var(--ft-ease), box-shadow var(--ft-base) var(--ft-ease);
 }
 
 .ft-card .list-group-item[role='button']:hover {
   background: var(--ft-accent-soft);
-  transform: translateX(4px);
   box-shadow: inset 3px 0 0 var(--ft-accent);
 }
 
-/* Logo doi: phong to + lat 3D nhe, tao chieu sau khi ro chuot vao hang */
+/* Logo doi: phong nhe khi ro chuot vao hang (Phase 8: bo lat 3D - lam logo bi meo) */
 tr[role='button'] img,
 .list-group-item[role='button'] img {
-  transition: transform var(--ft-base) var(--ft-spring), filter var(--ft-base) var(--ft-ease);
+  transition: transform var(--ft-dur-state) var(--ft-spring);
 }
 
 tr[role='button']:hover img,
 .list-group-item[role='button']:hover img {
-  transform: perspective(320px) rotateY(18deg) scale(1.22);
-  filter: drop-shadow(0 4px 8px rgba(18, 38, 27, 0.35));
+  transform: scale(1.1);
 }

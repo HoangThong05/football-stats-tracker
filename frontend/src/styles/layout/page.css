@@ -2,6 +2,31 @@
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
 /* ---------- Footer ---------- */
+/* Nut mo Gioi thieu + ghi cong hinh anh (Phase 8): chu nho nhu lien ket, vung bam du lon */
+.ft-footer-about {
+  display: inline-block;
+  min-height: 32px;
+  margin-top: 2px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--ft-r-sm);
+  background: none;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-micro);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.ft-footer-about:hover {
+  color: var(--ft-ink);
+}
+
+.ft-footer-about:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
 .ft-footer {
   padding-bottom: 10px;
   color: var(--bs-secondary-color);
@@ -9,11 +34,36 @@
   text-align: center;
 }
 
-/* ---------- Hieu ung xuat hien nhe khi doi tab ---------- */
+/* ---------- He chuyen dong (Phase 8) ----------
+   - Noi dung xuat hien: khoi chinh sang dan 0.35 -> 1 (280ms); hang truot len 6px + hien dan (--ft-dur-enter), KHONG lam tre viec doc.
+   - Chi chay khi khoi duoc MOUNT (doi giai / muc / mua -> key moi). Lam moi ngam, poll, re-render: khong chay lai.
+   - Hang so le: moi hang tre them --ft-stagger-step (22ms), toi da 12 buoc (~264ms) roi dung.
+   - Chi transform/opacity; giam chuyen dong -> tat (utilities/reduced-motion.css). */
+/*
+ * Khoi noi dung chinh KHONG bat dau tu vo hinh (0.35): doc duoc ngay khung dau (LCP khong cho hieu ung).
+ * Chi opacity, KHONG translate: phan tu da hien (opacity > 0) ma con dich bang transform o khung dau thi
+ * Chrome tinh la dich chuyen bo cuc (do thuc te: CLS 0.53 khi du lieu ve cham). Chuyen dong truot do hang
+ * so le, huy hieu giai va khoi doi dau bang dam nhan (deu bat dau tu opacity 0).
+ */
 @keyframes ft-fade-up {
   from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ft-fade {
+  /* Khoi noi dung chinh: ngan hon hang so le (280ms) - khong lam cham luc doc duoc tieu de / bang */
+  animation: ft-fade-up 280ms var(--ft-ease-emph);
+}
+
+/* ---------- Xuat hien so le cho tung hang trong bang/danh sach ---------- */
+@keyframes ft-row-in {
+  from {
     opacity: 0;
-    transform: translateY(10px) scale(0.995);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -21,36 +71,52 @@
   }
 }
 
-.ft-fade {
-  animation: ft-fade-up var(--ft-base) var(--ft-ease);
-}
-
-/* ---------- Xuat hien so le cho tung hang trong bang/danh sach ---------- */
 .ft-stagger > * {
-  animation: ft-fade-up var(--ft-slow) var(--ft-ease) both;
+  animation: ft-row-in var(--ft-dur-enter) var(--ft-ease-emph) both;
+  animation-delay: calc(var(--ft-stagger-i, 12) * var(--ft-stagger-step));
 }
 
-.ft-stagger > *:nth-child(1) { animation-delay: 0.01s; }
-.ft-stagger > *:nth-child(2) { animation-delay: 0.03s; }
-.ft-stagger > *:nth-child(3) { animation-delay: 0.05s; }
-.ft-stagger > *:nth-child(4) { animation-delay: 0.07s; }
-.ft-stagger > *:nth-child(5) { animation-delay: 0.09s; }
-.ft-stagger > *:nth-child(6) { animation-delay: 0.11s; }
-.ft-stagger > *:nth-child(7) { animation-delay: 0.13s; }
-.ft-stagger > *:nth-child(8) { animation-delay: 0.15s; }
-.ft-stagger > *:nth-child(9) { animation-delay: 0.17s; }
-.ft-stagger > *:nth-child(10) { animation-delay: 0.19s; }
-.ft-stagger > *:nth-child(n + 11) { animation-delay: 0.2s; }
+.ft-stagger > *:nth-child(1) { --ft-stagger-i: 0; }
+.ft-stagger > *:nth-child(2) { --ft-stagger-i: 1; }
+.ft-stagger > *:nth-child(3) { --ft-stagger-i: 2; }
+.ft-stagger > *:nth-child(4) { --ft-stagger-i: 3; }
+.ft-stagger > *:nth-child(5) { --ft-stagger-i: 4; }
+.ft-stagger > *:nth-child(6) { --ft-stagger-i: 5; }
+.ft-stagger > *:nth-child(7) { --ft-stagger-i: 6; }
+.ft-stagger > *:nth-child(8) { --ft-stagger-i: 7; }
+.ft-stagger > *:nth-child(9) { --ft-stagger-i: 8; }
+.ft-stagger > *:nth-child(10) { --ft-stagger-i: 9; }
+.ft-stagger > *:nth-child(11) { --ft-stagger-i: 10; }
+.ft-stagger > *:nth-child(12) { --ft-stagger-i: 11; }
 
 /* ---------- Khung xuong luc tai (Loading.jsx) ----------
-   Ca khung nhap nhay chung bang MOT hieu ung opacity (khong ve lai tung hang). Kich thuoc bam theo noi dung that. */
-@keyframes ft-skel-pulse {
-  from { opacity: 1; }
-  to { opacity: 0.55; }
+   Phase 8: mot vet sang quet ngang ca khung (MOT lop ::after, chi transform) thay cho nhap nhay opacity.
+   Kich thuoc bam theo noi dung that (khoi tom tat giai = --ft-hero-h). */
+@keyframes ft-skel-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
 }
 
 .ft-skel {
-  animation: ft-skel-pulse 0.9s ease-in-out infinite alternate;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --ft-skel-sheen: rgba(255, 255, 255, 0.75);
+}
+
+[data-bs-theme='dark'] .ft-skel {
+  --ft-skel-sheen: rgba(255, 255, 255, 0.05);
+}
+
+.ft-skel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(100deg, transparent 20%, var(--ft-skel-sheen) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: ft-skel-sweep 1.4s var(--ft-ease-inout) infinite;
+  pointer-events: none;
 }
 
 .ft-skeleton-row {
@@ -69,17 +135,58 @@
 .ft-skel-strip {
   display: flex;
   align-items: center;
-  height: 62px;
+  height: var(--ft-hero-h);
   margin-bottom: var(--ft-space-3);
   padding: 0 var(--ft-space-4);
+  border-radius: var(--ft-r-2xl);
 }
 
-.ft-skel-strip .ft-skel-bar { width: min(180px, 50%); height: 16px; }
-.ft-skel-search { width: min(300px, 60%); height: 38px; margin-bottom: var(--ft-space-3); }
+.ft-skel-strip .ft-skel-bar { width: min(220px, 50%); height: 18px; }
+.ft-skel-search { width: min(320px, 60%); height: 40px; margin-bottom: var(--ft-space-3); border-radius: 10px; }
+
+@media (max-width: 767.98px) {
+  .ft-skel-strip { border-radius: var(--ft-r-xl); }
+}
+
+/* Khung xuong BXH mang san huy hieu + ten giai (Phase 8): cung bo cuc voi .ft-league-hero, chi so lieu la thanh xam */
+.ft-skel-hero {
+  display: grid;
+  padding: 0 18px 0 20px;
+}
+
+.ft-skel-hero .ft-league-hero-emblem {
+  animation: none;
+}
+
+.ft-skel-meta {
+  width: 120px;
+  height: 12px;
+}
+
+/* Cho cua khoi doi dau bang (cung kich thuoc khoi that, hang duoi cua luoi) */
+.ft-skel-leader {
+  grid-column: 1 / -1;
+  width: min(300px, 40%);
+  height: 66px;
+  border-radius: var(--ft-r-xl);
+  background: var(--bs-tertiary-bg);
+}
+
+@media (max-width: 767.98px) {
+  .ft-skel-hero {
+    padding: 0 12px;
+  }
+
+  .ft-skel-leader {
+    width: min(68%, 420px);
+    height: 52px;
+  }
+}
 
 .ft-skel-head {
   height: 42px;
-  background: var(--ft-header-grad);
+  background: var(--ft-thead-bg);
+  border-bottom: 1px solid var(--ft-border);
 }
 
 .ft-skel-tr {
@@ -87,7 +194,7 @@
   grid-template-columns: 28px minmax(0, 1fr) minmax(60px, 28%);
   align-items: center;
   gap: var(--ft-space-4);
-  height: 48px;
+  height: 50px;
   padding: 0 var(--ft-space-3);
   border-top: 1px solid var(--ft-border);
 }
@@ -209,6 +316,10 @@
 /* ---------- Khung noi dung chinh ---------- */
 .ft-main {
   outline: none;
+  /* Phase 8: nen ban duc cho cot noi dung - anh san/cau thu phia sau chi con la ket cau mo, moi dong chu nam
+     ngoai the (tab muc, chu thich, cap nhat luc, chan trang) van dat tuong phan AA. Hai mep (le ngoai) mo dan. */
+  background: linear-gradient(90deg, transparent 0, var(--ft-main-backing) var(--ft-gutter),
+    var(--ft-main-backing) calc(100% - var(--ft-gutter)), transparent 100%);
 }
 
 /* F-70 (Phase 8, O1): trang chu luc CHUA co du lieu (khoang cho 250ms truoc khung xuong, khung xuong, man khoi dong)

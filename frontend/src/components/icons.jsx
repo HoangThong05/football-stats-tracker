@@ -227,6 +227,34 @@ const PATHS = {
     </>
   ),
   external: <path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5M17.5 13.5v6h-13v-13h6" />,
+  /* Phase 8: icon cho tab muc du lieu (BXH, ket qua, vua pha luoi, so sanh, du doan) */
+  standings: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+      <path d="M3.5 9.5h17M3.5 14.5h17M8.5 4.5v15" />
+    </>
+  ),
+  scoreboard: (
+    <>
+      <rect x="3" y="5" width="18" height="12.5" rx="2" />
+      <path d="M12 8v6.5M6.8 9.6l1.2-.9v5.3M14.8 8.7h2.4v5.3h-2.4ZM8 20.5h8" />
+    </>
+  ),
+  ball: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="m12 8.2 3.1 2.25-1.18 3.65h-3.84L8.9 10.45 12 8.2Z" />
+      <path d="M12 8.2V3.6M15.1 10.45l4.3-1.4M13.92 14.1l2.6 3.6M10.08 14.1l-2.6 3.6M8.9 10.45l-4.3-1.4" />
+    </>
+  ),
+  compare: <path d="M12 4v16M4.5 8h5M6.5 12h3M3.5 16h6M14.5 8h4M14.5 12h6M14.5 16h3" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="4.5" />
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
+    </>
+  ),
 }
 
 /**

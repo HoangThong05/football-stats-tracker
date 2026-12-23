@@ -43,12 +43,13 @@ const VARS = [
 
 /*
  * Nen tham chieu dung de do tuong phan - PHAI khop token trong index.css.
- * Theme sang do tren NEN TRANG (#e3eddf, toi hon the trang) -> dat o day thi dat ca tren the trang.
- * Theme toi do tren be mat noi #162b21 (sang nhat trong cac be mat toi) -> dat o day thi dat o moi noi.
+ * Theme sang do tren NEN TRANG (#edf1f6, toi hon the trang) -> dat o day thi dat ca tren the trang.
+ * Theme toi do tren be mat noi #1b2533 (sang nhat trong cac be mat toi) -> dat o day thi dat o moi noi.
+ * Phase 8 (Stadium Elite): cap nhat theo bang mau moi trong styles/foundation/tokens.css.
  */
 const SURFACES = {
-  light: { surface: "#e3eddf", card: "#ffffff", onDark: "#091710" },
-  dark: { surface: "#162b21", card: "#10231a", onDark: "#091710" },
+  light: { surface: "#edf1f6", card: "#ffffff", onDark: "#0b0f17" },
+  dark: { surface: "#1b2533", card: "#131a25", onDark: "#0b0f17" },
 };
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
