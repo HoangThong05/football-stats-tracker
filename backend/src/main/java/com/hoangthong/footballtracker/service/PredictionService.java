@@ -111,6 +111,7 @@ public class PredictionService {
     private static final int MAX_SCORE = 99;
 
     /** Tao moi hoac sua du doan (chi khi tran chua bat dau). */
+    @org.springframework.transaction.annotation.Transactional
     public void submitPrediction(String email, PredictionRequest request) {
         if (request.homeScore() < 0 || request.awayScore() < 0
                 || request.homeScore() > MAX_SCORE || request.awayScore() > MAX_SCORE) {
@@ -118,6 +119,10 @@ public class PredictionService {
         }
 
         User user = findUser(email);
+        // V-06: hai request tao moi cung luc deu thay "chua co du doan" roi cung INSERT -> request sau vap rang buoc
+        // (user_id, match_id) va tra 500. Khoa dong tai khoan (cung thu tu voi setDouble/SR-03) de chung di lan luot:
+        // request sau thay ban ghi da commit va chuyen sang sua. Kiem tra gio da bat dau chay SAU khi co khoa.
+        userRepository.lockById(user.getId());
 
         MatchFixture match = matchRepository.findById(request.matchId())
                 .orElseThrow(() -> new ResponseStatusException(

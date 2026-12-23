@@ -87,6 +87,21 @@ class PredictionServiceTest {
     }
 
     @Test
+    void gui_du_doan_khoa_dong_tai_khoan_truoc_khi_tim_du_doan_cu() {
+        // V-06: khoa phai dung TRUOC lan doc "da co du doan chua" thi request song song moi thay ban ghi da commit.
+        MatchFixture match = upcomingMatch(1, Instant.now().plus(2, ChronoUnit.DAYS));
+        when(matchRepository.findById(1L)).thenReturn(Optional.of(match));
+        when(predictionRepository.findByUserIdAndMatchId(any(), anyLong())).thenReturn(Optional.empty());
+
+        service.submitPrediction(EMAIL, new PredictionRequest(1, 2, 1));
+
+        var order = org.mockito.Mockito.inOrder(userRepository, predictionRepository);
+        order.verify(userRepository).lockById(user.getId());
+        order.verify(predictionRepository).findByUserIdAndMatchId(any(), anyLong());
+        order.verify(predictionRepository).save(any(Prediction.class));
+    }
+
+    @Test
     void tran_da_bat_dau_thi_tu_choi_du_doan_409() {
         MatchFixture match = upcomingMatch(1, Instant.now().minus(1, ChronoUnit.HOURS));
         when(matchRepository.findById(1L)).thenReturn(Optional.of(match));

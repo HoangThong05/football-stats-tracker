@@ -211,6 +211,16 @@
   outline: none;
 }
 
+/* F-70 (Phase 8, O1): trang chu luc CHUA co du lieu (khoang cho 250ms truoc khung xuong, khung xuong, man khoi dong)
+   chi cao vai tram px -> chan trang nam giua man hinh roi bi bang du lieu day xuong (CLS ~0.68). Giu cho mot man hinh
+   cho phan du lieu: chan trang bat dau duoi mep man hinh cho toi khi co noi dung hoac thong bao loi, roi tro ve vi tri
+   thuong (trang ngan khong con khoang trong). Chi trang co .ft-view-bar (trang chu); trang con khong doi.
+   Ghi de !important vi mt-5 cua Bootstrap la tien ich !important. Trinh duyet khong ho tro :has() giu nhu cu. */
+.ft-main:has(> .ft-view-bar):not(:has(> .ft-error-state, > .ft-fade:not(.ft-loading-note, .ft-season-break))) > .ft-footer {
+  margin-top: 100vh !important;
+  margin-top: 100dvh !important;
+}
+
 .ft-footer {
   color: var(--ft-ink-2);
 }

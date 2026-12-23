@@ -148,7 +148,7 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
                   <div className="ft-season-break-item-value">
                     {champion.crest && <img src={champion.crest} alt="" width="18" height="18" />}
                     <span title={champion.teamName}>{shortTeamName(champion.teamName)}</span>
-                    <span className="text-secondary ft-num">{champion.points}đ</span>
+                    <span className="text-secondary ft-num">{champion.points} {t('myp_points_suffix')}</span>
                   </div>
                 </div>
               </div>
