@@ -26,7 +26,7 @@ export default function CoverAddDialog({ title, onUpload, onGif, onClose }) {
             <span>{t('community:cover.pick_upload')}</span>
           </button>
           <button type="button" className="ft-cover-card" onClick={onGif}>
-            <span className="ft-cover-card-badge" aria-hidden="true">GIF</span>
+            <span className="ft-cover-card-badge" aria-hidden="true">{t('community:gif.btn')}</span>
             <span>{t('community:cover.pick_gif')}</span>
           </button>
         </div>

@@ -622,7 +622,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 {p.commentCount > p.comments.length && (
                   <button type="button" className="ft-comment-tool align-self-start"
                     onClick={() => loadAllComments(p.id)}>
-                    {t('community:forum.view_more_comments', { n: p.commentCount - p.comments.length })}
+                    {t('community:forum.view_more_comments', { count: p.commentCount - p.comments.length })}
                   </button>
                 )}
                 {p.comments.filter((c) => c.parentId == null).map((root) => (

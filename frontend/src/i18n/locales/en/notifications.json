@@ -12,7 +12,6 @@
   "notif": {
     "heading": "Notifications",
     "upcoming": "Upcoming matches",
-    "empty": "Nobody has commented on or liked your posts yet.",
     "comment": "commented on your post",
     "reply": "replied to your comment",
     "mention": "mentioned you",

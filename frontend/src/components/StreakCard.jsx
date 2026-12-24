@@ -78,7 +78,7 @@ export default function StreakCard({ points: series, celebrate = false }) {
         <div className="mt-2">
           <div className="ft-streak-bar"><span style={{ width: `${pct}%` }} /></div>
           <div className="text-secondary small mt-1">
-            {t('predictions:streak.next', { n: next - current, unit: t('predictions:streak.matches'), m: next })}
+            {t('predictions:streak.next', { count: next - current, m: next })}
           </div>
         </div>
       ) : (

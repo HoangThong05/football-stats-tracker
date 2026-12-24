@@ -28,11 +28,11 @@
     "err_not_yours": "This is not yours to change.",
     "err_comment_empty": "A comment cannot be empty.",
     "err_comment_too_long": "That comment is too long.",
-    "report": "Report",
     "comment_placeholder": "Write a comment...",
-    "view_more_comments": "View {{n}} more comments",
+    "view_more_comments_one": "View {{count}} more comment",
+    "view_more_comments_other": "View {{count}} more comments",
     "empty": "No posts yet. Be the first!",
-    "login_hint": "Sign in to post, comment and like.",
+    "login_hint": "Log in to post, comment and react.",
     "err_empty": "A post cannot be empty.",
     "err_too_long": "That post is too long.",
     "err_image": "That image link is not valid.",
@@ -61,7 +61,8 @@
     "btn": "GIF",
     "search_placeholder": "Search GIFs…",
     "empty": "No GIFs found.",
-    "error": "Could not load GIFs. Please try again."
+    "error": "Could not load GIFs. Please try again.",
+    "powered_by": "Powered by GIPHY"
   },
   "react": {
     "pick": "Choose a reaction",

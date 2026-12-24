@@ -14,7 +14,7 @@ import { renderMentions } from '../mentions'
 import { toast } from '../ui/toast'
 import { usePresence, presenceTag } from '../usePresence'
 import { Icon } from './icons'
-import { formatDateTime } from '../i18n/format'
+import { formatShortDateTime } from '../i18n/format'
 
 const MAX_LENGTH = 500
 const REFRESH_MS = 15_000
@@ -265,10 +265,7 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
     deliver((imageUrl) => ({ content: '', imageUrl }), gif)
   }
 
-  const when = (iso) =>
-    formatDateTime(new Date(iso), lang, {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-    })
+  const when = (iso) => formatShortDateTime(iso, lang)
 
   return (
     <div className="mt-4">

@@ -22,7 +22,7 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
 
   const toggleLang = () => setLang((l) => (l === 'vi' ? 'en' : 'vi'))
   const toggleTheme = () => setTheme((th) => (th === 'dark' ? 'light' : 'dark'))
-  const langName = lang === 'vi' ? 'Tiếng Việt' : 'English'
+  const langName = t(lang === 'vi' ? 'common:lang.name_vi' : 'common:lang.name_en')
 
   return (
     <>

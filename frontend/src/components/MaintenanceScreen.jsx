@@ -38,7 +38,7 @@ export default function MaintenanceScreen({ message, onLogin }) {
       <div className="ft-maint-card">
         <div className="ft-maint-brand">
           <FootballMark size={26} />
-          <span>Football Stats Tracker</span>
+          <span>{t('common:app.name')}</span>
         </div>
         {/* Khong con con tro/tooltip: nhin nhu bieu tuong trang tri, nguoi thuong khong biet
             la bam duoc. Admin go du TAPS_NEEDED lan moi mo dang nhap. */}

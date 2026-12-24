@@ -2,7 +2,6 @@
   "maint": {
     "title": "Under maintenance",
     "default_msg": "The app is under maintenance. Please check back in a few minutes. Thanks for your patience!",
-    "admin_login": "Admin sign in",
     "admin_active": "Maintenance mode is ON — regular users are blocked.",
     "admin_title": "Maintenance mode",
     "admin_on": "On — regular users are blocked (admins still have access).",
@@ -30,6 +29,15 @@
     "edit_stadium": "Cropped, resized, contrast increased, LED advertising band blurred and darkened; in the league artwork also blurred, desaturated and tinted in the league colour.",
     "edit_player": "Cropped, background removed automatically, colour graded, rim light and shadow added, composited into the league artwork.",
     "edit_trophy": "Cropped, background removed automatically, brightened, composited into the Champions League artwork.",
-    "players_note": "Player portraits on team and top scorer pages are credited on those pages."
+    "players_note": "Player portraits on team and top scorer pages are credited on those pages.",
+    "subject_match": "{{venue}} — {{home}} v {{away}}, {{date}}",
+    "subject_player": "{{name}} ({{team}}), {{date}}",
+    "subject_player_vs": "{{name}} ({{team}}) v {{opponent}}, {{date}}",
+    "subject_player_competition": "{{name}} ({{team}}), {{competition}} {{date}}",
+    "subject_trophy": "UEFA Champions League trophy",
+    "country_spain": "Spain",
+    "country_germany": "Germany",
+    "country_argentina": "Argentina",
+    "country_france": "France"
   }
 }

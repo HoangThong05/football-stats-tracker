@@ -14,5 +14,29 @@
   },
   "session": {
     "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục."
+  },
+  "api": {
+    "announcement_empty": "Tiêu đề và nội dung thông báo không được để trống.",
+    "announcement_too_long": "Tiêu đề hoặc nội dung thông báo quá dài.",
+    "badge_not_earned": "Bạn chưa đạt huy hiệu này nên chưa thể ghim.",
+    "cannot_friend_self": "Bạn không thể tự kết bạn với chính mình.",
+    "cannot_message_self": "Bạn không thể nhắn tin cho chính mình.",
+    "comment_not_found": "Bình luận này không còn tồn tại.",
+    "friend_request_exists": "Đã có lời mời kết bạn giữa hai người.",
+    "google_email_not_verified": "Email của tài khoản Google này chưa được Google xác minh.",
+    "google_login_not_configured": "Đăng nhập bằng Google hiện chưa khả dụng.",
+    "google_token_missing_email": "Không đọc được email từ tài khoản Google này. Hãy thử tài khoản khác.",
+    "invalid_role": "Vai trò không hợp lệ.",
+    "invalid_subscription": "Không đăng ký được thông báo đẩy trên trình duyệt này.",
+    "message_empty": "Tin nhắn không được để trống.",
+    "message_not_found": "Tin nhắn này không còn tồn tại.",
+    "missing_token": "Thiếu thông tin đăng nhập Google. Hãy thử lại.",
+    "not_in_conversation": "Bạn không thuộc cuộc trò chuyện này.",
+    "not_your_message": "Bạn chỉ có thể thao tác với tin nhắn của chính mình.",
+    "post_not_found": "Bài viết này không còn tồn tại.",
+    "recovery_consent_required": "Hãy xác nhận đồng ý trước khi khôi phục tài khoản bằng Google.",
+    "registration_requires_verification": "Cách đăng ký cũ đã ngừng. Hãy tải lại trang và đăng ký bằng mã xác minh qua email.",
+    "request_not_found": "Lời mời kết bạn này không còn tồn tại.",
+    "upstream_busy": "Nguồn dữ liệu bóng đá đang bận. Thử lại sau ít phút."
   }
 }

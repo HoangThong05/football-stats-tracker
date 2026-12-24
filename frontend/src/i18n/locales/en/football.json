@@ -41,7 +41,8 @@
     "cols_all": "All stats",
     "cols_less": "Compact",
     "ctx_teams": "{{n}} teams",
-    "ctx_played": "After {{n}} matches",
+    "ctx_played_one": "After {{count}} match",
+    "ctx_played_other": "After {{count}} matches",
     "ctx_leader": "Leader"
   },
   "today": {
@@ -113,9 +114,7 @@
     "metric_gd": "Goal difference",
     "metric_points": "Points",
     "not_enough_data": "Not enough data in this league to compare yet.",
-    "legend_prefix": "The better metric is",
-    "legend_highlight": "highlighted in green",
-    "legend_suffix": ". Click a team name to view its details.",
+    "legend": "The better metric is <hl>highlighted in green</hl>. Click a team name to view its details.",
     "pick_a": "First team",
     "pick_b": "Second team"
   },
@@ -135,7 +134,8 @@
     "empty": "No head-to-head data between these two teams yet.",
     "loading": "Loading head-to-head history...",
     "summary_label": "Head-to-head summary",
-    "summary_note": "in the last {{n}} meetings, from the left team’s view"
+    "summary_note_one": "in the last {{count}} meeting, from the left team’s view",
+    "summary_note_other": "in the last {{count}} meetings, from the left team’s view"
   },
   "scorers": {
     "empty": "No top scorer data for this league yet.",
@@ -161,7 +161,8 @@
     "open": "View 3D CR7 statue",
     "sound_on": "Turn on crowd sound",
     "sound_off": "Turn off crowd sound",
-    "missing_file": "No ronaldo.glb found in the public/ folder"
+    "missing_file": "No ronaldo.glb found in the public/ folder",
+    "country_portugal": "Portugal"
   },
   "ticker": {
     "label": "Matches",

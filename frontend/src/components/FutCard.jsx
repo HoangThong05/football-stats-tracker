@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 /**
  * Bang ten kieu the FUT, de goc canvas 3D.
  *
@@ -10,10 +11,9 @@
 const NAME_FIRST = 'CRISTIANO'
 const NAME_LAST = 'RONALDO'
 const SHIRT_NUMBER = 7
-const COUNTRY = 'Bồ Đào Nha'
-const COUNTRY_EN = 'Portugal'
 
-export default function FutCard({ lang = 'vi' }) {
+export default function FutCard() {
+  const { t } = useTranslation()
   return (
     <div className="ft-fut-card" aria-hidden="true">
       <div className="ft-fut-shine" />
@@ -25,7 +25,7 @@ export default function FutCard({ lang = 'vi' }) {
         <span className="ft-fut-name-last">{NAME_LAST}</span>
       </div>
 
-      <div className="ft-fut-country">{lang === 'en' ? COUNTRY_EN : COUNTRY}</div>
+      <div className="ft-fut-country">{t('football:statue.country_portugal')}</div>
     </div>
   )
 }

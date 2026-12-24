@@ -29,12 +29,10 @@
     "err_too_high": "Score too high: {{max}} goals per team at most.",
     "match_unavailable": "This match is not in the system yet, so it cannot be predicted. Try again later.",
     "started": "The match has started, predictions are closed.",
-    "scoring_rule": "Exact score: 3 points · Correct outcome: 1 point · You can edit your prediction until kickoff.",
     "x2_btn": "x2",
     "x2_for": "Double points for {{match}}",
     "x2_on_hint": "Double this match (1 per week)",
     "x2_off_hint": "Remove double",
-    "x2_available": "You have 1 Double left this week — tap x2 on a match (only counts if you predict right; use it or lose it).",
     "x2_used": "Your x2 this week is on: {{match}}",
     "x2_need_predict": "Predict this match first, then set x2.",
     "x2_started": "The match has started, x2 can no longer be set.",
@@ -43,10 +41,6 @@
   },
   "lb": {
     "title": "Prediction Leaderboard",
-    "scoring_rule_prefix": "Exact score:",
-    "scoring_rule_exact": "3 points",
-    "scoring_rule_mid": "· Correct outcome (wrong score):",
-    "scoring_rule_partial": "1 point",
     "empty": "No one has been scored yet. Join in via the \"Predict\" tab — points appear once a match finishes.",
     "period_all": "All season",
     "period_week": "This week",
@@ -65,13 +59,11 @@
     "your_rank": "Your position"
   },
   "champ": {
-    "congrats": "Congrats! You topped the week with {{points}} points"
+    "congrats_one": "Congrats! You topped the week with {{count}} point",
+    "congrats_other": "Congrats! You topped the week with {{count}} points"
   },
   "myp": {
     "title": "My Prediction History",
-    "scored_prefix": "Scored",
-    "scored_mid": "predictions · Total",
-    "scored_suffix": "points",
     "badges_error": "Failed to load badges:",
     "empty": "You haven't made any predictions yet. Go to the \"Predict\" tab on the standings page to get started.",
     "your_guess": "Your guess",
@@ -88,9 +80,12 @@
     "chart_accuracy_matches": "matches",
     "chart_accuracy_hint": "Exact score or correct result, out of matches already scored.",
     "chart_need_more": "The chart appears once at least 3 predictions are scored (currently {{n}}).",
-    "chart_points_summary": "{{n}} scored predictions, {{total}} points in total",
-    "chart_first": "Pick 1",
-    "chart_last": "Pick {{n}}",
+    "chart_points_summary_one": "{{count}} scored prediction, $t(predictions:myp.points_in_total, {\"count\": {{total}} })",
+    "chart_points_summary_other": "{{count}} scored predictions, $t(predictions:myp.points_in_total, {\"count\": {{total}} })",
+    "points_in_total_one": "{{count}} point in total",
+    "points_in_total_other": "{{count}} points in total",
+    "chart_first": "Prediction 1",
+    "chart_last": "Prediction {{n}}",
     "stat_points": "Total points",
     "stat_scored": "Scored",
     "stat_exact": "Exact",
@@ -110,7 +105,7 @@
   },
   "badge": {
     "earned": "Earned",
-    "congrats": "Congrats! You just earned",
+    "congrats_named": "Congrats! You just earned {{badge}}",
     "celebrate_hint": "Head to your profile to pin this badge next to your name!",
     "celebrate_pin": "Pin by my name",
     "celebrate_later": "Later",
@@ -138,14 +133,15 @@
     "title": "Correct-prediction streak",
     "current": "Current streak",
     "best": "Longest",
-    "matches": "matches",
-    "next": "{{n}} more {{unit}} to reach {{m}}",
+    "next_one": "{{count}} more match to reach {{m}}",
+    "next_other": "{{count}} more matches to reach {{m}}",
     "maxed": "Legendary! Keep the form going",
     "none": "Predict the right result to start a new streak!",
     "hint": "Consecutive predictions with the correct result (win/draw/loss). A wrong one resets to 0.",
     "toast": "🔥 {{m}}-match correct streak! Amazing!"
   },
   "x2": {
-    "earned": "Points doubled by your x2"
+    "earned": "Points doubled by your x2",
+    "mark": "×2"
   }
 }

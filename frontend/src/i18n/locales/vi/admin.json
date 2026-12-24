@@ -10,15 +10,15 @@
     "col_role": "Vai trò",
     "col_created": "Ngày tạo",
     "col_action": "Thao tác",
-    "promote": "Cấp quyền admin",
-    "demote": "Thu quyền admin",
+    "promote": "Cấp quyền quản trị",
+    "demote": "Thu quyền quản trị",
     "lock": "Khoá",
     "unlock": "Mở khoá",
     "locked": "ĐÃ KHOÁ",
     "search_placeholder": "Tìm theo email...",
     "filter_all": "Tất cả vai trò",
-    "filter_user": "Chỉ USER",
-    "filter_admin": "Chỉ ADMIN",
+    "filter_user": "Chỉ người dùng",
+    "filter_admin": "Chỉ quản trị viên",
     "filter_locked": "Đã khoá",
     "reports_title": "Bài bị báo cáo",
     "reports_empty": "Không có bài nào bị báo cáo.",
@@ -30,11 +30,11 @@
     "bc_title_ph": "Tiêu đề (vd: Bảo trì hệ thống)",
     "bc_body_ph": "Nội dung thông báo...",
     "bc_send": "Gửi tới mọi người",
-    "bc_sent": "Đã gửi thông báo tới {{n}} người.",
+    "bc_sent": "Đã gửi thông báo tới {{count}} người.",
     "bc_note": "Hiện trên chuông của mọi người và đẩy thông báo (với ai đã bật).",
     "err_self": "Không thể tự thu quyền của chính mình.",
     "err_disable_self": "Không thể tự khoá tài khoản của chính mình.",
-    "err_last_admin": "Đây là admin cuối cùng — thu quyền sẽ không còn ai quản trị được.",
+    "err_last_admin": "Đây là quản trị viên cuối cùng — thu quyền sẽ không còn ai quản trị được.",
     "ops_title": "Vận hành",
     "stat_users": "Người dùng",
     "stat_admins": "Quản trị",
@@ -47,12 +47,13 @@
     "clear_cache": "Xoá cache",
     "sync_now": "Đồng bộ trận ngay",
     "refresh_squads": "Làm mới ảnh cầu thủ",
-    "refresh_squads_done": "Đã map {{n}} đội từ API-Football. Mở lại đội hình để thấy ảnh (0 = key/hạn mức chưa ổn).",
+    "refresh_squads_done": "Đã ghép ảnh cho {{count}} đội từ API-Football. Mở lại đội hình để thấy ảnh (0 = khoá API hoặc hạn mức chưa sẵn sàng).",
     "cache_cleared": "Đã xoá cache. Lần xem tiếp theo sẽ lấy dữ liệu mới.",
     "synced": "Đã đồng bộ xong lịch thi đấu.",
-    "ops_note": "Hạn mức là số request còn lại trong phút hiện tại của football-data.org (tối đa 10). Chạm trần thì các trang lấy dữ liệu sẽ báo lỗi tạm thời."
+    "ops_note": "Hạn mức là số lượt gọi còn lại trong phút hiện tại của football-data.org (tối đa 10). Chạm trần thì các trang lấy dữ liệu sẽ báo lỗi tạm thời."
   },
   "role": {
-    "admin": "ADMIN"
+    "admin": "Quản trị viên",
+    "user": "Người dùng"
   }
 }

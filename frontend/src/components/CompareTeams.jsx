@@ -96,7 +96,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
     <div className="ft-compare">
       <div className="ft-vs-header" data-bs-theme="dark">
         {picker('a', idA, setIdA, teamA)}
-        <span className="ft-vs-badge" aria-hidden="true">VS</span>
+        <span className="ft-vs-badge" aria-hidden="true">{t('football:matches.vs')}</span>
         {picker('b', idB, setIdB, teamB)}
       </div>
 
@@ -142,8 +142,8 @@ export default function CompareTeams({ rows, onSelectTeam }) {
       </div>
 
       <p className="ft-legend text-secondary mt-2 ps-1">
-        {t('football:compare.legend_prefix')} <span className="fw-bold text-success">{t('football:compare.legend_highlight')}</span>
-        {t('football:compare.legend_suffix')}
+        {/* Mot cau hoan chinh trong ban dich, phan to xanh danh dau bang <hl>...</hl> (khong ghep manh cau, khong can <Trans>) */}
+        {t('football:compare.legend').split(/<\/?hl>/).map((part, i) => (i === 1 ? <span key={i} className="fw-bold text-success">{part}</span> : part))}
       </p>
 
       {radar.hasData && (

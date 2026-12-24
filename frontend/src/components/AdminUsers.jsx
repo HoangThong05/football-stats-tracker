@@ -154,7 +154,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
                     </td>
                     <td>
                       <span className={u.role === 'ADMIN' ? 'badge text-bg-danger' : 'badge text-bg-secondary'}>
-                        {u.role}
+                        {t(u.role === 'ADMIN' ? 'admin:role.admin' : 'admin:role.user')}
                       </span>
                       {!u.enabled && (
                         <span className="badge text-bg-warning ms-1">{t('admin:admin.locked')}</span>

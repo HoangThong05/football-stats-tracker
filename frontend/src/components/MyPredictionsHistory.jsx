@@ -198,7 +198,9 @@ export default function MyPredictionsHistory({ token, onBack }) {
 
                   <div className="ft-myp-team ft-myp-home">
                     <span className="ft-myp-name" title={h.homeTeam}>{shortTeamName(h.homeTeam)}</span>
-                    {h.homeCrest && <img src={h.homeCrest} alt="" width="22" height="22" loading="lazy" />}
+                    {h.homeCrest
+                      ? <img src={h.homeCrest} alt="" width="22" height="22" loading="lazy" />
+                      : <Icon name="shield" size={18} className="ft-crest-empty" />}
                   </div>
 
                   <div className="ft-myp-scores">
@@ -208,7 +210,13 @@ export default function MyPredictionsHistory({ token, onBack }) {
                         {h.predictedHomeScore}–{h.predictedAwayScore}
                       </span>
                     </span>
-                    {!pending && (
+                    {pending ? (
+                      /* Chua co ket qua: o "Ket qua" net dut giu cho -> moi dong thang cot */
+                      <span className="ft-myp-score is-actual is-empty" aria-hidden="true">
+                        <span className="ft-myp-score-label">{t('predictions:myp.result_prefix')}</span>
+                        <span className="ft-myp-score-num">–</span>
+                      </span>
+                    ) : (
                       <span className="ft-myp-score is-actual" title={t('predictions:myp.result_prefix')}>
                         <span className="ft-myp-score-label">{t('predictions:myp.result_prefix')}</span>
                         <span className="ft-myp-score-num">
@@ -219,7 +227,9 @@ export default function MyPredictionsHistory({ token, onBack }) {
                   </div>
 
                   <div className="ft-myp-team ft-myp-away">
-                    {h.awayCrest && <img src={h.awayCrest} alt="" width="22" height="22" loading="lazy" />}
+                    {h.awayCrest
+                      ? <img src={h.awayCrest} alt="" width="22" height="22" loading="lazy" />
+                      : <Icon name="shield" size={18} className="ft-crest-empty" />}
                     <span className="ft-myp-name" title={h.awayTeam}>{shortTeamName(h.awayTeam)}</span>
                   </div>
 
@@ -236,11 +246,12 @@ export default function MyPredictionsHistory({ token, onBack }) {
                         <span className={`ft-myp-points is-${o}`}>
                           <Icon name={o === 'exact' ? 'target' : o === 'outcome' ? 'check' : 'close'} size={14} />
                           +{h.points} <small>{t('predictions:myp.points_suffix')}</small>
+                          {/* x2 nam ngay trong chip diem (diem da nhan doi) */}
+                          {doubled && (
+                            <span className="ft-x2-chip ft-myp-x2" title={t('predictions:x2.earned')}>{t('predictions:x2.mark')}</span>
+                          )}
                         </span>
                         <span className="ft-myp-outcome">{t(`predictions:myp.stat_${o}`)}</span>
-                        {doubled && (
-                          <span className="ft-x2-chip" title={t('predictions:x2.earned')}>×2</span>
-                        )}
                       </>
                     )}
                   </div>

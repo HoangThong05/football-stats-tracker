@@ -747,3 +747,26 @@
 #ft-account-menu .ft-user-menu-item-danger:hover > .ft-icon {
   background: color-mix(in srgb, var(--ft-zone-relegate-text) 14%, transparent);
 }
+
+/* Localization Step 3: nhan vai tro dich ("Quan tri vien") dai hon "ADMIN". Man rat hep (< 390px) chi hien bieu tuong
+   khien; chu giu cho trinh doc man hinh (visually hidden) va o title -> ten thuong hieu khong bi cat. */
+.ft-user-role {
+  display: inline-flex;
+  align-items: center;
+}
+.ft-user-role-icon {
+  display: none;
+}
+@media (max-width: 389.98px) {
+  .ft-user-role-icon {
+    display: block;
+  }
+  .ft-user-role-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

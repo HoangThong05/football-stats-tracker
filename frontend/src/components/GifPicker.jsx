@@ -83,7 +83,7 @@ export default function GifPicker({ onPick, onClose }) {
           )}
         </div>
 
-        <div className="ft-gif-foot">Powered by GIPHY</div>
+        <div className="ft-gif-foot">{t('community:gif.powered_by')}</div>
       </div>
     </div>
   )

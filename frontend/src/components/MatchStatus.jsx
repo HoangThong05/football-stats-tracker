@@ -60,7 +60,7 @@ export function StatusChip({ status, className = 'ft-status', hide = [] }) {
   // AWARDED cung thuoc nhom "ft" nhung la truong hop dac biet -> luon hien
   if (!key || (hide.includes(kind) && status !== 'AWARDED')) return null
   return (
-    <span className={`${className} is-${kind}`} title={t(`football:match.status_${status}`)}>
+    <span className={`${className} is-${kind}`} title={t(`football:match.status_${status}`, { defaultValue: status })}>
       {kind === 'live' && <span className="ft-live-dot" aria-hidden="true" />}
       {t(key)}
     </span>

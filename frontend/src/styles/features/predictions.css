@@ -1283,3 +1283,156 @@
     white-space: nowrap;
   }
 }
+
+/* ============================================================
+   Prediction UI polish (owner feedback, 2026-12-24) — layout only, same tokens / states / logic.
+   ============================================================ */
+
+/* Card: a little tighter, same hierarchy (phones keep their own 12px padding) */
+.ft-pcard {
+  gap: 8px;
+}
+
+@media (min-width: 576px) {
+  .ft-pcard {
+    padding: 12px 18px;
+  }
+}
+
+/* Missing crest (source data has none): neutral shield instead of an empty gap */
+.ft-crest-empty {
+  color: var(--ft-border-strong);
+  opacity: 0.85;
+}
+
+/* Score stepper: [-] [n] [+] = 44 + 48 + 44 x 44 px (touch targets stay 44 px), heavier number, visible empty slot */
+.ft-stepper-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 1.125rem;
+}
+
+.form-control.ft-stepper-input {
+  width: 48px;
+  height: 44px;
+  font-size: 1.375rem;
+  line-height: 44px;
+}
+
+.form-control.ft-stepper-input::placeholder {
+  color: var(--ft-ink-2);
+  opacity: 0.45;
+  font-weight: var(--ft-fw-bold);
+}
+
+/* Action group: x2 + Predict / Update share height, radius and spacing */
+.ft-pcard-actions {
+  gap: 8px;
+}
+
+.ft-x2-btn,
+.btn.ft-x2-btn {
+  width: 56px;
+  min-width: 56px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: var(--ft-r-lg);
+}
+
+.ft-pcard-actions .btn.ft-pcard-save {
+  height: 44px;
+  min-width: 8rem;
+  border-radius: var(--ft-r-lg);
+}
+
+/* ---------- Prediction history ---------- */
+
+/* Team names: balanced lines (no orphan "PL 17"), never cut - mobile has no hover title */
+.ft-myp-name {
+  text-wrap: balance;
+}
+
+.ft-myp-team img,
+.ft-myp-team .ft-crest-empty {
+  flex-shrink: 0;
+  align-self: center;
+}
+
+/* Score boxes: two equal slots (1fr in an auto-sized column = width of the longer label in the current language,
+   so every row matches and no label is clipped); pending rows keep an empty "Result" slot */
+.ft-myp-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(4.25rem, 1fr));
+  gap: 6px;
+}
+
+.ft-myp-score {
+  justify-content: center;
+  min-width: 0;
+}
+
+.ft-myp-score.is-actual.is-empty,
+[data-bs-theme='dark'] .ft-myp-score.is-actual.is-empty {
+  padding: 2px 7px 3px; /* 1px dashed border inside the same 42px box as the filled slots */
+  background: transparent;
+  border: 1px dashed var(--ft-border-strong);
+  color: var(--ft-ink-2);
+}
+
+/* x2 sits inside the points chip it doubled */
+.ft-myp-x2 {
+  margin-left: 4px;
+  padding: 0 6px;
+  font-size: var(--ft-fs-micro);
+  line-height: 1.5;
+}
+
+.ft-myp-outcome {
+  white-space: nowrap;
+}
+
+/* Desktop row: points chip on top, outcome label under it - the narrow fixed result column leaves the width
+   to the team names. Only >= 992px: the narrow layout (<= 991.98px, 2-column grid) stays as it was. */
+@media (min-width: 992px) {
+  .ft-myp-row {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto minmax(0, 1fr) 9.5rem;
+  }
+
+  .ft-myp-result {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .ft-myp-result .ft-myp-points {
+    min-height: 26px;
+  }
+
+  .ft-myp-outcome {
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ft-myp-scores {
+    grid-template-columns: repeat(2, minmax(3.25rem, 1fr));
+    gap: var(--ft-space-1);
+  }
+
+  .ft-myp-score {
+    padding-inline: 4px;
+  }
+
+  .ft-myp-score.is-actual.is-empty,
+  [data-bs-theme='dark'] .ft-myp-score.is-actual.is-empty {
+    padding-inline: 3px;
+  }
+
+  .ft-x2-btn,
+  .btn.ft-x2-btn {
+    flex: 0 0 56px;
+  }
+}

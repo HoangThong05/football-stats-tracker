@@ -119,9 +119,8 @@ export default function MatchDetail({ matchId, onBack, token }) {
             {match.matchday != null && <> · {t('football:matches.matchday_prefix')} {match.matchday}</>}
             <div>{formatKickoff(match.utcDate, lang)}</div>
             <span className="badge text-bg-secondary mt-1">
-              {t(`football:match.status_${match.status}`) !== `football:match.status_${match.status}`
-                ? t(`football:match.status_${match.status}`)
-                : match.status}
+              {/* Trang thai la tu API: chua co ban dich thi hien ma goc (defaultValue), khong de trong */}
+              {t(`football:match.status_${match.status}`, { defaultValue: match.status })}
             </span>
           </div>
 

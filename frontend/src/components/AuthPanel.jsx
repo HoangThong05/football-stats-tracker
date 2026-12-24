@@ -456,7 +456,7 @@ export default function AuthPanel({ onSuccess }) {
         {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && mode !== 'verify' && (
           <div>
             <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('account:auth.email_label')}</label>
-            <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
+            <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder={t('account:auth.email_placeholder')}
               value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </div>
         )}

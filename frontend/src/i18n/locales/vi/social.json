@@ -2,7 +2,6 @@
   "profile": {
     "weekly_wins": "Nhất tuần",
     "badges_title": "Huy hiệu",
-    "title": "Hồ sơ của bạn",
     "favorites_title": "Đội yêu thích",
     "mini_league_title": "Phòng Mini League",
     "settings": "Cài đặt",
@@ -100,16 +99,14 @@
     "recalled": "Tin nhắn đã được thu hồi",
     "conv_pinned": "Đã ghim",
     "conv_muted": "Đã tắt thông báo",
-    "unread_count": "{{n}} tin chưa đọc",
+    "unread_count": "{{count}} tin chưa đọc",
     "react": "Thả cảm xúc"
   },
   "presence": {
     "title": "Trạng thái hoạt động",
     "online": "Đang hoạt động",
     "last_active": "Hoạt động",
-    "on_btn": "Tắt",
-    "off_btn": "Bật",
-    "on_hint": "Bạn bè thấy chấm xanh khi bạn đang online. Bấm để tắt.",
-    "off_hint": "Đang ẩn — không ai thấy bạn online. Bấm để bật lại."
+    "on_hint": "Bạn bè thấy chấm xanh khi bạn đang trực tuyến. Bấm để tắt.",
+    "off_hint": "Đang ẩn — không ai thấy bạn trực tuyến. Bấm để bật lại."
   }
 }

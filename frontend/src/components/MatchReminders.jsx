@@ -308,7 +308,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
                 <Icon name={m.myPoints > 0 ? 'check' : 'close'} size={12} className="ft-icon-inline" /> {label}
                 {m.myPoints > 0 && <span className="ft-num ms-1">+{m.myPoints}</span>}
                 {(m.myPoints === 2 || m.myPoints === 6) && (
-                  <span className="ft-x2-tag" title={t('predictions:x2.earned')}>×2</span>
+                  <span className="ft-x2-tag" title={t('predictions:x2.earned')}>{t('predictions:x2.mark')}</span>
                 )}
               </span>
             )
@@ -364,7 +364,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || c.awardedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-            {t('predictions:champ.congrats', { points: c.points })}
+            {t('predictions:champ.congrats', { count: c.points })}
           </span>
           <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
             {dm(monday)} – {dm(sunday)}
@@ -385,7 +385,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || b.earnedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-            {t('predictions:badge.congrats')} {t(meta.titleKey)}
+            {t('predictions:badge.congrats_named', { badge: t(meta.titleKey) })}
           </span>
           <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
             {relativeTime(b.earnedAt, t, lang)}
@@ -584,7 +584,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
           <div className="ft-badge-celebrate-backdrop" onClick={() => setCelebrate(null)}>
             <div className="ft-badge-celebrate ft-fade" onClick={(e) => e.stopPropagation()}>
               <div className="ft-badge-celebrate-icon"><BadgeEmblem code={celebrate.code} size={88} /></div>
-              <div className="ft-badge-celebrate-title">{t('predictions:badge.congrats')} {t(meta.titleKey)}</div>
+              <div className="ft-badge-celebrate-title">{t('predictions:badge.congrats_named', { badge: t(meta.titleKey) })}</div>
               <div className="ft-badge-celebrate-desc">{t(meta.descKey)}</div>
               <p className="text-secondary small mb-3">{t('predictions:badge.celebrate_hint')}</p>
               <div className="d-flex gap-2 justify-content-center">

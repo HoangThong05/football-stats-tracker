@@ -11,6 +11,8 @@ import Modal from './Modal'
  */
 export default function AboutDialog({ onClose }) {
   const { t } = useTranslation()
+  // Ten rieng giu nguyen; ten quoc gia (teamKey) dich theo ngon ngu dang chon
+  const subjectOf = ({ key, values }) => t(key, { ...values, team: values.teamKey ? t(values.teamKey) : values.team })
   const leagueName = (code) => (code === 'bg' ? t('system:credits.used_bg') : LEAGUES.find((l) => l.code === code)?.name || code)
 
   return (
@@ -25,7 +27,7 @@ export default function AboutDialog({ onClose }) {
           <ul className="ft-credit-list">
             {IMAGE_CREDITS.map((c) => (
               <li key={c.page} className="ft-credit-item">
-                <strong className="ft-credit-subject">{c.subject}</strong>
+                <strong className="ft-credit-subject">{subjectOf(c.subject)}</strong>
                 <dl className="ft-credit-meta">
                   <div>
                     <dt>{t('system:credits.author')}</dt>

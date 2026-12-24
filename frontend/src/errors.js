@@ -9,6 +9,18 @@ const STATUS_KEYS = { 401: 'errors:err.session', 403: 'errors:err.forbidden', 40
 const NETWORK = /failed to fetch|networkerror|load failed/i
 // Backend tra 401 voi cau khong dau nay khi tai khoan cua token khong con
 const CODE_KEYS = { 'Nguoi dung khong ton tai': 'errors:err.session' }
+/*
+ * Ma loi backend { message: '<ma>' } co cau rieng (errors:api.<ma>, vi + en). Cau rieng cua tung man hinh (known) van
+ * uu tien truoc. Danh sach nay cung la "ho khoa dong" errors:api.* ma npm run i18n:check doi chieu voi tu dien.
+ */
+export const API_ERROR_CODES = [
+  'announcement_empty', 'announcement_too_long', 'badge_not_earned', 'cannot_friend_self', 'cannot_message_self',
+  'comment_not_found', 'friend_request_exists', 'google_email_not_verified', 'google_login_not_configured',
+  'google_token_missing_email', 'invalid_role', 'invalid_subscription', 'message_empty', 'message_not_found',
+  'missing_token', 'not_in_conversation', 'not_your_message', 'post_not_found', 'recovery_consent_required',
+  'registration_requires_verification', 'request_not_found', 'upstream_busy',
+]
+const API_CODES = new Set(API_ERROR_CODES)
 
 /** Phan hoi loi cua backend { message: '<ma>' } -> Error giu ca ma lan ma HTTP. */
 export async function responseError(res) {
@@ -23,6 +35,7 @@ export function describeError(err, t, known = {}) {
   const code = messageOf(err)
   if (known[code]) return known[code]
   if (CODE_KEYS[code]) return t(CODE_KEYS[code])
+  if (API_CODES.has(code)) return t(`errors:api.${code}`)
   if (NETWORK.test(code)) return t('errors:err.network')
   const status = err?.status || Number(/^(?:Loi|HTTP) (\d{3})$/.exec(code)?.[1])
   if (STATUS_KEYS[status]) return t(STATUS_KEYS[status])

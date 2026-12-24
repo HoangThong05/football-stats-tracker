@@ -1,6 +1,8 @@
 {
   "app": {
-    "subtitle": "6 giải hàng đầu châu Âu"
+    "name": "Football Stats Tracker",
+    "name_l1": "Football Stats",
+    "name_l2": "Tracker"
   },
   "theme": {
     "toggle_title": "Chuyển giao diện sáng/tối",
@@ -13,7 +15,9 @@
   },
   "lang": {
     "toggle_title": "Chuyển ngôn ngữ",
-    "label": "Ngôn ngữ"
+    "label": "Ngôn ngữ",
+    "name_vi": "Tiếng Việt",
+    "name_en": "English"
   },
   "nav": {
     "today": "Hôm nay",

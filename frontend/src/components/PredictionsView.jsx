@@ -76,6 +76,7 @@ function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t })
         min={STEP_MIN}
         max={STEP_MAX}
         className="form-control ft-stepper-input"
+        placeholder="–"
         value={value}
         disabled={disabled}
         aria-label={label}
@@ -269,7 +270,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         </div>
         {token && (currentDouble || hasEligible) && (
           <div className={`ft-predict-x2 ${currentDouble ? 'is-used' : 'is-available'}`} role="status">
-            <span className="ft-x2-mark" aria-hidden="true">×2</span>
+            <span className="ft-x2-mark" aria-hidden="true">{t('predictions:x2.mark')}</span>
             <span>
               {currentDouble
                 ? t('predictions:predict.x2_used', { match: `${shortTeamName(currentDouble.homeTeam)} - ${shortTeamName(currentDouble.awayTeam)}` })
@@ -358,7 +359,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                         )}
                         {token && state === 'none' && <span className="ft-pstatus is-none">{t('predictions:predict.status_none')}</span>}
                         {m.myDoubled && (
-                          <span className="ft-x2-chip" title={t('predictions:predict.x2_on_hint')}>×2</span>
+                          <span className="ft-x2-chip" title={t('predictions:predict.x2_on_hint')}>{t('predictions:x2.mark')}</span>
                         )}
                       </div>
                     </div>
@@ -367,7 +368,10 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                       <div className="ft-pcard-team ft-pcard-home">
                         <span className="ft-pcard-name" title={m.homeTeam}>{homeName}</span>
                         <span className="ft-pcard-crest">
-                          {m.homeCrest && <img src={m.homeCrest} alt="" width="32" height="32" loading="lazy" />}
+                          {/* Thieu logo tu nguon du lieu -> khien trung tinh, khong de o trong (nhin nhu loi) */}
+                          {m.homeCrest
+                            ? <img src={m.homeCrest} alt="" width="32" height="32" loading="lazy" />
+                            : <Icon name="shield" size={22} className="ft-crest-empty" />}
                         </span>
                       </div>
 
@@ -399,7 +403,9 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
                       <div className="ft-pcard-team ft-pcard-away">
                         <span className="ft-pcard-crest">
-                          {m.awayCrest && <img src={m.awayCrest} alt="" width="32" height="32" loading="lazy" />}
+                          {m.awayCrest
+                            ? <img src={m.awayCrest} alt="" width="32" height="32" loading="lazy" />
+                            : <Icon name="shield" size={22} className="ft-crest-empty" />}
                         </span>
                         <span className="ft-pcard-name" title={m.awayTeam}>{awayName}</span>
                       </div>
@@ -417,7 +423,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                               (giai thich bang title), giu cho de nut luu khong nhay. Ngoai tuan nay -> khong hien. */}
                           {m.weekEligible && x2State === 'needs-pick' && (
                             <span className="ft-x2-btn is-needs-pick" title={t('predictions:predict.x2_need_predict')} aria-hidden="true">
-                              ×2
+                              {t('predictions:x2.mark')}
                             </span>
                           )}
                           {already && m.weekEligible && (
@@ -432,7 +438,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                               title={m.myDoubled ? t('predictions:predict.x2_off_hint') : x2State === 'spent' ? t('predictions:predict.x2_locked') : t('predictions:predict.x2_on_hint')}
                             >
                               {x2State === 'spent' && <Icon name="lock" size={12} />}
-                              ×2
+                              {t('predictions:x2.mark')}
                             </button>
                           )}
                           <button

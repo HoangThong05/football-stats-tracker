@@ -1,6 +1,17 @@
 /* foundation/base.css — Nen tang dung chung: so tabular, bang, mau chu phu, focus, o nhap, .btn-primary, chuyen theme, nhan nut.
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
+/* Localization Steps 3-4 closure: luon hien thanh cuon doc (thanh cuon co dien, vd Chrome/Windows) khi dang o app ->
+   doi trang ngan <-> dai (skeleton -> noi dung) khong lam ca trang giat ngang ~7px.
+   overflow-y: scroll chu khong scrollbar-gutter: stable - trang ngan hon man hinh hien ranh cuon cua trinh duyet
+   (theo color-scheme cua theme) thay vi mot dai trong 15px lech mau canh header.
+   Chi khi khung app (main.ft-main) dang hien va KHONG khoa cuon: splash (index.html), man bao tri (main.ft-maint) va
+   hop thoai (useDialogA11y dat body overflow hidden - chi lan ra viewport khi html overflow = visible) giu nhu cu.
+   Thanh cuon overlay (dien thoai, macOS) hoac trinh duyet khong ho tro :has() -> nhu cu. */
+html:has(main.ft-main):not(:has(> body[style*='overflow: hidden'])) {
+  overflow-y: scroll;
+}
+
 /* Phase 8: chu muot tren nen toi, tieu de cung ho chu voi khoang chu am nhe */
 body {
   -webkit-font-smoothing: antialiased;

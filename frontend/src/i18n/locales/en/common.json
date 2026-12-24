@@ -1,6 +1,8 @@
 {
   "app": {
-    "subtitle": "Europe's top 6 leagues"
+    "name": "Football Stats Tracker",
+    "name_l1": "Football Stats",
+    "name_l2": "Tracker"
   },
   "theme": {
     "toggle_title": "Toggle light/dark theme",
@@ -13,7 +15,9 @@
   },
   "lang": {
     "toggle_title": "Switch language",
-    "label": "Language"
+    "label": "Language",
+    "name_vi": "Tiếng Việt",
+    "name_en": "English"
   },
   "nav": {
     "today": "Today",

@@ -5,8 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/i18n/check-locales.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "i18n:check": "node scripts/i18n/check-locales.mjs",
+    "i18n:lint": "i18next-cli lint",
+    "i18n:extract:check": "i18next-cli extract --dry-run --ci",
+    "i18n:status": "i18next-cli status",
+    "i18n:ci": "npm run i18n:check && npm run i18n:extract:check && npm run i18n:lint && npm run i18n:status"
   },
   "dependencies": {
     "bootstrap": "^5.3.8",

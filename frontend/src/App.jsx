@@ -846,8 +846,8 @@ export default function App() {
               </span>
               <div className="ft-brand-text">
                 <div className="ft-brand">
-                  <span className="ft-brand-l1">Football Stats</span>{" "}
-                  <span className="ft-brand-l2">Tracker</span>
+                  <span className="ft-brand-l1">{t("common:app.name_l1")}</span>{" "}
+                  <span className="ft-brand-l2">{t("common:app.name_l2")}</span>
                 </div>
               </div>
             </div>
@@ -903,7 +903,11 @@ export default function App() {
                       {dmUnread.count > 0 && <span className="ft-user-dot" />}
                     </span>
                     {userRole === "ADMIN" && (
-                      <span className="ft-user-role">ADMIN</span>
+                      <span className="ft-user-role" title={t("admin:role.admin")}>
+                        {/* Man hep (< 390px): chi hien bieu tuong de "Quan tri vien" khong day ten thuong hieu; chu van doc duoc (visually hidden) */}
+                        <Icon name="admin" size={12} className="ft-user-role-icon" />
+                        <span className="ft-user-role-text">{t("admin:role.admin")}</span>
+                      </span>
                     )}
                     <Icon name="chevron-down" size={14} className="ft-user-caret" />
                   </button>
@@ -1284,7 +1288,7 @@ export default function App() {
               <Icon name="trophy" size={16} />
               {t("football:statue.open")}
             </button>
-            <div>© {new Date().getFullYear()} Football Stats Tracker</div>
+            <div>© {new Date().getFullYear()} {t("common:app.name")}</div>
             {/* Ghi cong anh (CC BY / CC BY-SA) gom vao hop thoai Gioi thieu - khong ghi chu len anh (owner 2026-12-23) */}
             <button type="button" className="ft-footer-about" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
               {t("system:about.open")}

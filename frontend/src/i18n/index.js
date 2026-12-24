@@ -7,8 +7,12 @@
  * - Ngon ngu: doc localStorage "ft_lang" (giu nguyen khoa cu), mac dinh tieng Viet, KHONG tu nhan dien trinh duyet.
  *   Doi ngon ngu -> ghi lai ft_lang + <html lang> (khong tai lai trang).
  * - Khoa: "namespace:khu_vuc.ten" (vd "football:standings.col_points"); bien chen {{ten}}.
- * - Thieu ban dich: dev ghi console.error; ban dich tieng Anh thieu thi lay tieng Viet (fallbackLng); thieu ca hai
- *   thi production hien chuoi rong, KHONG bao gio hien khoa tho cho nguoi dung.
+ * - Thieu ban dich (chinh sach, Step 3):
+ *   1. CI va ca `npm run build` (prebuild = npm run i18n:check, ke ca tren Vercel) tu choi khoa thieu / dang so nhieu
+ *      thieu / ho khoa dong thieu -> khong build duoc, khong toi runtime.
+ *   2. Dev: console.error + hien khoa tho de thay ngay.
+ *   3. Production: thieu tieng Anh -> dung tieng Viet (fallbackLng); thieu ca hai -> defaultValue neu noi goi truyen
+ *      (vd ma trang thai tu API), khong thi chuoi rong (KHONG lo khoa tho); kem console.warn mot lan moi khoa.
  */
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
@@ -43,6 +47,12 @@ function applyLanguage(lng) {
 }
 
 const DEV = import.meta.env.DEV
+const warnedMissing = new Set()
+function warnMissingOnce(key) {
+  if (warnedMissing.has(key)) return
+  warnedMissing.add(key)
+  console.warn(`[i18n] missing translation: ${key}`)
+}
 
 i18n.use(initReactI18next).init({
   resources,
@@ -59,8 +69,12 @@ i18n.use(initReactI18next).init({
   missingKeyHandler: DEV
     ? (lngs, ns, key) => console.error(`[i18n] missing key "${ns}:${key}" (${lngs.join(', ')})`)
     : undefined,
-  // Production: khong lo khoa tho (vd "football:standings.col_points") ra giao dien
-  parseMissingKeyHandler: DEV ? undefined : () => '',
+  // Production: khong lo khoa tho (vd "football:standings.col_points") ra giao dien, nhung bao mot lan tren console
+  // defaultValue (vd ma trang thai tu API) duoc giu; khong co thi chuoi rong
+  parseMissingKeyHandler: DEV ? undefined : (key, defaultValue) => {
+    warnMissingOnce(key)
+    return typeof defaultValue === 'string' && defaultValue !== key ? defaultValue : ''
+  },
 })
 
 applyLanguage(i18n.resolvedLanguage || DEFAULT_LANG)

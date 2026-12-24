@@ -485,7 +485,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                               {p.points == null ? '…' : `+${p.points}`}
                             </span>
                             {(p.points === 2 || p.points === 6) && (
-                              <span className="ft-x2-chip" title={t('predictions:x2.earned')}>×2</span>
+                              <span className="ft-x2-chip" title={t('predictions:x2.earned')}>{t('predictions:x2.mark')}</span>
                             )}
                           </li>
                         )

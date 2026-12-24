@@ -28,9 +28,8 @@
     "err_not_yours": "Đây không phải bài của bạn.",
     "err_comment_empty": "Bình luận không được để trống.",
     "err_comment_too_long": "Bình luận quá dài.",
-    "report": "Báo cáo",
     "comment_placeholder": "Viết bình luận...",
-    "view_more_comments": "Xem thêm {{n}} bình luận",
+    "view_more_comments": "Xem thêm {{count}} bình luận",
     "empty": "Chưa có bài viết nào. Hãy là người đầu tiên!",
     "login_hint": "Đăng nhập để đăng bài, bình luận và thích.",
     "err_empty": "Bài viết không được để trống.",
@@ -53,15 +52,16 @@
     "cancel_reply": "Hủy trả lời"
   },
   "mod": {
-    "post_removed": "Bài viết của bạn đã bị admin gỡ",
-    "comment_removed": "Bình luận của bạn đã bị admin gỡ",
+    "post_removed": "Bài viết của bạn đã bị quản trị viên gỡ",
+    "comment_removed": "Bình luận của bạn đã bị quản trị viên gỡ",
     "reason_label": "Lý do:"
   },
   "gif": {
     "btn": "GIF",
     "search_placeholder": "Tìm GIF…",
     "empty": "Không tìm thấy GIF nào.",
-    "error": "Không tải được GIF. Thử lại nhé."
+    "error": "Không tải được GIF. Thử lại nhé.",
+    "powered_by": "Powered by GIPHY"
   },
   "react": {
     "pick": "Chọn cảm xúc",

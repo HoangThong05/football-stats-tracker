@@ -1,0 +1,62 @@
+# Localization quality gate (Localization Step 4).
+# Validates the i18next dictionaries and builds the frontend. No secrets, no deployment, no network access to
+# Render / Neon / production: everything runs on the checked-out code with `npm ci`.
+name: Frontend localization
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-localization.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-localization.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-localization-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  localization:
+    name: Localization check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Dictionary and source check
+        run: npm run i18n:check
+
+      - name: i18next-cli extract (dry run, must not change files)
+        run: npm run i18n:extract:check
+
+      - name: i18next-cli lint (hardcoded strings, concatenation, placeholders)
+        run: npm run i18n:lint
+
+      - name: i18next-cli status
+        run: npm run i18n:status
+
+      - name: Production build
+        run: npm run build

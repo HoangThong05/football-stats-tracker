@@ -35,7 +35,7 @@ export default function PointsAreaChart({ points, ariaLabel, startLabel, endLabe
   const y = (v) => 100 - (v / top) * 100
   const line = `M ${cumulative.map((v, i) => `${x(i)} ${y(v)}`).join(' L ')}`
   const area = `${line} L ${x(n - 1)} 100 L ${x(0)} 100 Z`
-  const summary = t('predictions:myp.chart_points_summary', { n: n, total: total })
+  const summary = t('predictions:myp.chart_points_summary', { count: n, total })
 
   return (
     <div className="ft-area-chart" role="img" aria-label={`${ariaLabel}: ${summary}`}>

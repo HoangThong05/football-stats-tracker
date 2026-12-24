@@ -1,0 +1,22 @@
+{
+  "$comment": "Config for scripts/i18n/check-locales.mjs. Lists CODES (enumerations used to build dynamic keys) and narrowly scoped exceptions only - never translations. Dictionaries live in src/i18n/locales/ only.",
+  "families": {
+    "football:match.status_": ["LIVE", "EXTRA_TIME", "PENALTY_SHOOTOUT", "SCHEDULED", "TIMED", "IN_PLAY", "PAUSED", "FINISHED", "POSTPONED", "SUSPENDED", "CANCELLED", "AWARDED"],
+    "football:status.short_": ["POSTPONED", "SUSPENDED", "CANCELLED", "AWARDED"],
+    "football:standings.form_": ["win", "draw", "loss"],
+    "football:team.pos_": ["gk", "def", "mid", "att", "other"],
+    "football:today.filter_": ["all", "live", "upcoming", "finished"],
+    "miniLeague:ml.err_": ["already_joined", "rate_limited", "invite_code_invalid", "league_not_found", "owner_cannot_leave", "not_a_member", "not_owner", "room_name_blank", "user_not_found"],
+    "predictions:myp.stat_": ["exact", "outcome", "miss"],
+    "predictions:predict.err_": ["missing", "not_number", "negative", "not_integer", "too_high"],
+    "errors:api.": { "source": "src/errors.js", "array": "API_ERROR_CODES" }
+  },
+  "allow": {
+    "englishWithVietnameseLetters": [
+      { "key": "common:lang.name_vi", "reason": "Language endonym 'Tiếng Việt' is shown the same in every language" }
+    ],
+    "hardcodedAttributes": [],
+    "vietnameseInSource": []
+  },
+  "bootText": { "file": "index.html", "key": "common:loading.slow" }
+}

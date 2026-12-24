@@ -14,5 +14,29 @@
   },
   "session": {
     "expired": "Your session has expired. Please log in again to continue."
+  },
+  "api": {
+    "announcement_empty": "The announcement title and message cannot be empty.",
+    "announcement_too_long": "The announcement title or message is too long.",
+    "badge_not_earned": "You haven’t earned this badge yet, so it can’t be pinned.",
+    "cannot_friend_self": "You can’t add yourself as a friend.",
+    "cannot_message_self": "You can’t send a message to yourself.",
+    "comment_not_found": "This comment no longer exists.",
+    "friend_request_exists": "A friend request between you already exists.",
+    "google_email_not_verified": "This Google account’s email address hasn’t been verified by Google.",
+    "google_login_not_configured": "Google login isn’t available right now.",
+    "google_token_missing_email": "Couldn’t read an email address from this Google account. Try another account.",
+    "invalid_role": "Invalid role.",
+    "invalid_subscription": "Push notifications couldn’t be set up on this browser.",
+    "message_empty": "The message can’t be empty.",
+    "message_not_found": "This message no longer exists.",
+    "missing_token": "Google login data is missing. Please try again.",
+    "not_in_conversation": "You’re not part of this conversation.",
+    "not_your_message": "You can only change your own messages.",
+    "post_not_found": "This post no longer exists.",
+    "recovery_consent_required": "Please confirm before recovering your account with Google.",
+    "registration_requires_verification": "This sign-up method is no longer available. Reload the page and sign up with an email verification code.",
+    "request_not_found": "This friend request no longer exists.",
+    "upstream_busy": "The football data source is busy. Please try again in a minute."
   }
 }

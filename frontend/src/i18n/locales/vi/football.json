@@ -41,7 +41,7 @@
     "cols_all": "Xem đủ chỉ số",
     "cols_less": "Thu gọn",
     "ctx_teams": "{{n}} đội",
-    "ctx_played": "Sau {{n}} trận",
+    "ctx_played": "Sau {{count}} trận",
     "ctx_leader": "Dẫn đầu"
   },
   "today": {
@@ -113,9 +113,7 @@
     "metric_gd": "Hiệu số",
     "metric_points": "Điểm",
     "not_enough_data": "Giải này chưa đủ dữ liệu để so sánh.",
-    "legend_prefix": "Chỉ số tốt hơn được",
-    "legend_highlight": "tô xanh",
-    "legend_suffix": ". Bấm vào tên đội để xem chi tiết.",
+    "legend": "Chỉ số tốt hơn được <hl>tô xanh</hl>. Bấm vào tên đội để xem chi tiết.",
     "pick_a": "Đội thứ nhất",
     "pick_b": "Đội thứ hai"
   },
@@ -135,7 +133,7 @@
     "empty": "Chưa có dữ liệu đối đầu giữa 2 đội này.",
     "loading": "Đang tải lịch sử đối đầu...",
     "summary_label": "Tổng hợp đối đầu",
-    "summary_note": "trong {{n}} trận gần nhất, tính theo đội bên trái"
+    "summary_note": "trong {{count}} trận gần nhất, tính theo đội bên trái"
   },
   "scorers": {
     "empty": "Chưa có dữ liệu vua phá lưới cho giải này.",
@@ -161,7 +159,8 @@
     "open": "Xem tượng CR7 3D",
     "sound_on": "Bật tiếng cổ vũ",
     "sound_off": "Tắt tiếng cổ vũ",
-    "missing_file": "Chưa có file ronaldo.glb trong thư mục public/"
+    "missing_file": "Chưa có file ronaldo.glb trong thư mục public/",
+    "country_portugal": "Bồ Đào Nha"
   },
   "ticker": {
     "label": "Trận đấu",

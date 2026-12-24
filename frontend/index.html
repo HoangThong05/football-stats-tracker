@@ -17,6 +17,11 @@
         var theme = "light";
         try { theme = localStorage.getItem("ft_theme") || "light"; } catch (e) { /* che do rieng tu */ }
         document.documentElement.setAttribute("data-bs-theme", theme);
+        // Ban dia hoa (L-07): <html lang> theo ngon ngu da luu TRUOC khi bundle chay, cung quy tac voi src/i18n/index.js
+        // (chi "vi" / "en", mac dinh "vi", localStorage loi -> "vi").
+        var lang = "vi";
+        try { var saved = localStorage.getItem("ft_lang"); if (saved === "en" || saved === "vi") lang = saved; } catch (e) { /* che do rieng tu */ }
+        document.documentElement.lang = lang;
       })();
     </script>
     <!-- Favicon qua bang emoji, khong can file anh rieng -->
@@ -94,7 +99,15 @@
             <animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="0.9s" repeatCount="indefinite" />
           </path>
         </svg>
-        <div style="font-size:15px;font-weight:500;opacity:0.9;">Đang tải… chờ xíu nhé ⚽</div>
+        <!-- L-08: chu cho hien theo ngon ngu da luu. Hai chuoi = common:loading.slow (vi / en), duoc npm run i18n:check
+             doi chieu voi tu dien - khong phai ban dich thu hai. Khong co JS: giu tieng Viet (mac dinh). -->
+        <div id="ft-boot-text" data-text-vi="Đang tải… chờ xíu nhé" data-text-en="Loading… hang tight" style="font-size:15px;font-weight:500;opacity:0.9;">Đang tải… chờ xíu nhé ⚽</div>
+        <script>
+          (function () {
+            var el = document.getElementById("ft-boot-text");
+            if (el && document.documentElement.lang === "en") el.textContent = el.getAttribute("data-text-en") + " \u26BD";
+          })();
+        </script>
       </div>
     </div>
 

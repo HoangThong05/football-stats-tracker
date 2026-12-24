@@ -73,7 +73,7 @@ export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
                 ) : null,
               )}
             </span>
-            <span className="ft-h2h-note">{t('football:h2h.summary_note', { n: matches.length })}</span>
+            <span className="ft-h2h-note">{t('football:h2h.summary_note', { count: matches.length })}</span>
           </div>
           <ul className="ft-mgroup-list ft-h2h-list ft-stagger">
             {matches.map((m, i) => (

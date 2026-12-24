@@ -17,8 +17,8 @@
     "locked": "LOCKED",
     "search_placeholder": "Search by email...",
     "filter_all": "All roles",
-    "filter_user": "USER only",
-    "filter_admin": "ADMIN only",
+    "filter_user": "Users only",
+    "filter_admin": "Admins only",
     "filter_locked": "Locked",
     "reports_title": "Reported posts",
     "reports_empty": "No reported posts.",
@@ -30,7 +30,8 @@
     "bc_title_ph": "Title (e.g. Scheduled maintenance)",
     "bc_body_ph": "Announcement content...",
     "bc_send": "Send to everyone",
-    "bc_sent": "Announcement sent to {{n}} people.",
+    "bc_sent_one": "Announcement sent to {{count}} person.",
+    "bc_sent_other": "Announcement sent to {{count}} people.",
     "bc_note": "Shows on everyone’s bell and pushes a notification (to those who enabled it).",
     "err_self": "You cannot remove your own admin rights.",
     "err_disable_self": "You cannot lock your own account.",
@@ -47,12 +48,14 @@
     "clear_cache": "Clear cache",
     "sync_now": "Sync matches now",
     "refresh_squads": "Refresh player photos",
-    "refresh_squads_done": "Mapped {{n}} teams from API-Football. Reopen a squad to see photos (0 = key/quota not ready).",
+    "refresh_squads_done_one": "Mapped {{count}} team from API-Football. Reopen a squad to see photos (0 = key/quota not ready).",
+    "refresh_squads_done_other": "Mapped {{count}} teams from API-Football. Reopen a squad to see photos (0 = key/quota not ready).",
     "cache_cleared": "Cache cleared. The next view will fetch fresh data.",
     "synced": "Fixtures synced.",
     "ops_note": "Quota is how many requests remain this minute on football-data.org (10 max). Hitting the limit makes data pages fail temporarily."
   },
   "role": {
-    "admin": "ADMIN"
+    "admin": "Admin",
+    "user": "User"
   }
 }

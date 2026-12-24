@@ -2,7 +2,6 @@
   "profile": {
     "weekly_wins": "Week wins",
     "badges_title": "Badges",
-    "title": "Your Profile",
     "favorites_title": "Favorite Teams",
     "mini_league_title": "Mini League Rooms",
     "settings": "Settings",
@@ -100,15 +99,14 @@
     "recalled": "Message unsent",
     "conv_pinned": "Pinned",
     "conv_muted": "Muted",
-    "unread_count": "{{n}} unread messages",
+    "unread_count_one": "{{count}} unread message",
+    "unread_count_other": "{{count}} unread messages",
     "react": "React"
   },
   "presence": {
     "title": "Active status",
     "online": "Active now",
     "last_active": "Active",
-    "on_btn": "Turn off",
-    "off_btn": "Turn on",
     "on_hint": "Friends see a green dot when you are online. Tap to turn off.",
     "off_hint": "Hidden — nobody sees you online. Tap to turn back on."
   }

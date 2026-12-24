@@ -144,7 +144,7 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
             <h2 className="ft-league-hero-name">{league?.name}</h2>
             <p className="ft-league-hero-meta m-0">
               <span>{t('football:standings.ctx_teams', { n: rows.length })}</span>
-              {seasonStarted && <span>{t('football:standings.ctx_played', { n: maxPlayed })}</span>}
+              {seasonStarted && <span>{t('football:standings.ctx_played', { count: maxPlayed })}</span>}
             </p>
           </div>
           {leader && (

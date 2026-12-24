@@ -213,7 +213,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
                             )}
                           </span>
                           {c.unread > 0 && (
-                            <span className="ft-dm-unread" aria-label={t('social:dm.unread_count', { n: c.unread })}>{c.unread}</span>
+                            <span className="ft-dm-unread" aria-label={t('social:dm.unread_count', { count: c.unread })}>{c.unread}</span>
                           )}
                         </div>
                         <div className="ft-dm-conv-line">

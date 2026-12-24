@@ -29,12 +29,10 @@
     "err_too_high": "Tỉ số quá lớn: mỗi đội tối đa {{max}} bàn.",
     "match_unavailable": "Trận này chưa có trên hệ thống nên chưa dự đoán được. Thử lại sau.",
     "started": "Trận đã bắt đầu, không thể dự đoán nữa.",
-    "scoring_rule": "Đúng chính xác tỉ số: 3 điểm · Đúng thắng/hòa/thua: 1 điểm · Có thể sửa dự đoán tới trước giờ bóng lăn.",
     "x2_btn": "x2",
     "x2_for": "Nhân đôi điểm trận {{match}}",
     "x2_on_hint": "Nhân đôi điểm trận này (1 lượt/tuần)",
     "x2_off_hint": "Bỏ nhân đôi",
-    "x2_available": "Tuần này bạn còn 1 lượt Nhân đôi điểm — bấm x2 trên một trận (chỉ tính khi đoán đúng, không dùng thì mất).",
     "x2_used": "Tuần này bạn đã đặt x2 cho: {{match}}",
     "x2_need_predict": "Hãy dự đoán trận này trước rồi mới đặt x2.",
     "x2_started": "Trận đã bắt đầu, không đặt x2 được nữa.",
@@ -43,11 +41,7 @@
   },
   "lb": {
     "title": "Bảng xếp hạng dự đoán",
-    "scoring_rule_prefix": "Đúng chính xác tỉ số:",
-    "scoring_rule_exact": "3 điểm",
-    "scoring_rule_mid": "· Đúng thắng/hòa/thua (sai tỉ số):",
-    "scoring_rule_partial": "1 điểm",
-    "empty": "Chưa có ai được chấm điểm. Vào tab \"Dự đoán\" để tham gia — điểm sẽ hiện sau khi trận đấu kết thúc.",
+    "empty": "Chưa có ai được chấm điểm. Vào mục \"Dự đoán\" để tham gia — điểm sẽ hiện sau khi trận đấu kết thúc.",
     "period_all": "Toàn mùa",
     "period_week": "Tuần này",
     "week_empty": "Tuần này chưa có dự đoán nào được chấm điểm. Thử xem tuần trước hoặc bảng toàn mùa.",
@@ -65,15 +59,12 @@
     "your_rank": "Vị trí của bạn"
   },
   "champ": {
-    "congrats": "Chúc mừng! Bạn đứng nhất tuần với {{points}} điểm"
+    "congrats": "Chúc mừng! Bạn đứng nhất tuần với {{count}} điểm"
   },
   "myp": {
     "title": "Lịch sử dự đoán của tôi",
-    "scored_prefix": "Đã chấm điểm",
-    "scored_mid": "lượt · Tổng",
-    "scored_suffix": "điểm",
     "badges_error": "Không tải được huy hiệu:",
-    "empty": "Bạn chưa dự đoán trận nào. Vào tab \"Dự đoán\" trên bảng xếp hạng để bắt đầu.",
+    "empty": "Bạn chưa dự đoán trận nào. Vào mục \"Dự đoán\" trên bảng xếp hạng để bắt đầu.",
     "your_guess": "Bạn đoán",
     "result_prefix": "Kết quả",
     "points_suffix": "điểm",
@@ -88,7 +79,8 @@
     "chart_accuracy_matches": "trận",
     "chart_accuracy_hint": "Đúng tỉ số hoặc đúng kết quả, tính trên số trận đã chấm điểm.",
     "chart_need_more": "Biểu đồ sẽ hiện khi có ít nhất 3 dự đoán đã chấm điểm (hiện có {{n}}).",
-    "chart_points_summary": "{{n}} dự đoán đã chấm, tổng {{total}} điểm",
+    "chart_points_summary": "{{count}} dự đoán đã chấm, tổng $t(predictions:myp.points_in_total, {\"count\": {{total}} })",
+    "points_in_total": "{{count}} điểm",
     "chart_first": "Lượt 1",
     "chart_last": "Lượt {{n}}",
     "stat_points": "Tổng điểm",
@@ -110,7 +102,7 @@
   },
   "badge": {
     "earned": "Đã đạt",
-    "congrats": "Chúc mừng! Bạn vừa đạt huy hiệu",
+    "congrats_named": "Chúc mừng! Bạn vừa đạt huy hiệu {{badge}}",
     "celebrate_hint": "Vào trang cá nhân để ghim huy hiệu này cạnh tên bạn nhé!",
     "celebrate_pin": "Ghim cạnh tên",
     "celebrate_later": "Để sau",
@@ -138,14 +130,14 @@
     "title": "Chuỗi dự đoán đúng",
     "current": "Chuỗi hiện tại",
     "best": "Dài nhất",
-    "matches": "trận",
-    "next": "Còn {{n}} {{unit}} nữa tới mốc {{m}}",
+    "next": "Còn {{count}} trận nữa tới mốc {{m}}",
     "maxed": "Huyền thoại! Giữ vững phong độ nhé",
     "none": "Đoán đúng kết quả để bắt đầu một chuỗi mới!",
     "hint": "Số trận đoán đúng kết quả (thắng/hòa/thua) liên tiếp. Đoán sai sẽ về lại 0.",
     "toast": "🔥 Chuỗi {{m}} trận đúng liên tiếp! Quá đỉnh!"
   },
   "x2": {
-    "earned": "Điểm đã nhân đôi nhờ lượt x2"
+    "earned": "Điểm đã nhân đôi nhờ lượt x2",
+    "mark": "×2"
   }
 }

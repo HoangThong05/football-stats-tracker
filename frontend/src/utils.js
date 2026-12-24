@@ -1,4 +1,4 @@
-import { formatDateTime } from './i18n/format'
+import { formatDateTime, formatShortDateTime } from './i18n/format'
 
 // URL Cloudinary cua video chua '/video/upload/'. Dung de render <video> thay vi <img>.
 export function isVideoUrl(url) {
@@ -53,7 +53,7 @@ export function formatKickoff(utcDate, lang = 'vi', { includeYear = false } = {}
  * "5 phut truoc" / "3 gio truoc" / ngay thang neu qua mot ngay.
  *
  * Voi mot viec vua xay ra thi khoang cach doc nhanh hon dong ho: "5 phut truoc" hieu
- * ngay, con "13:20 22-08" thi phai tu tinh xem la bao lau roi.
+ * ngay, con "13:20 22/08" thi phai tu tinh xem la bao lau roi.
  *
  * @param {(key: string) => string} t ham dich, can 3 khoa forum_just_now/minutes_ago/hours_ago
  */
@@ -62,7 +62,5 @@ export function relativeTime(iso, t, lang = 'vi') {
   if (diffMin < 1) return t('community:forum.just_now')
   if (diffMin < 60) return t('community:forum.minutes_ago', { n: diffMin })
   if (diffMin < 24 * 60) return t('community:forum.hours_ago', { n: Math.floor(diffMin / 60) })
-  return formatDateTime(new Date(iso), lang, {
-    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
-  })
+  return formatShortDateTime(iso, lang)
 }

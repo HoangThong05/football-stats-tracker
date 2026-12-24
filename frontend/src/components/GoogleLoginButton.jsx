@@ -59,7 +59,7 @@ function loadGoogleScript() {
  *        mat khau roi gui lai CHINH token nay. Token chi di qua bo nho, khong luu lai o dau.
  */
 export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, onCredential }) {
-  const { t } = useTranslation()
+  const { t, i18n: { language } } = useTranslation()
   const boxRef = useRef(null)
   const [clientId, setClientId] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -149,11 +149,14 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
          * thi nut tu vua khung cua minh, con hinh chu nhat bo goc thi dong bo voi o nhap
          * va nut xanh phia tren.
          */
+        // locale: chu tren nut theo ngon ngu cua app (khong theo trinh duyet); ve lai khi doi ngon ngu
+        boxRef.current.replaceChildren()
         window.google.accounts.id.renderButton(boxRef.current, {
           theme: 'outline',
           size: 'large',
           shape: 'rectangular',
           text: 'signin_with',
+          locale: language === 'en' ? 'en' : 'vi',
         })
       })
       .catch(() => {
@@ -165,8 +168,8 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
       cancelled = true
       if (activeGoogleCallback === handle) activeGoogleCallback = null
     }
-    // Chi phu thuoc clientId: nut ve dung mot lan, khong ve lai theo tung phim go
-  }, [clientId])
+    // Chi phu thuoc clientId + ngon ngu: nut ve mot lan, khong ve lai theo tung phim go
+  }, [clientId, language])
 
   if (!clientId || failed) return null
 

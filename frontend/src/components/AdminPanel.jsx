@@ -91,7 +91,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
       })
       if (!res.ok) throw await responseError(res)
       const data = await res.json().catch(() => ({}))
-      setMessage({ type: 'ok', text: t('admin:admin.bc_sent', { n: data.sent ?? 0 }) })
+      setMessage({ type: 'ok', text: t('admin:admin.bc_sent', { count: data.sent ?? 0 }) })
       setBc({ title: '', body: '' })
     } catch (e) {
       setMessage({ type: 'err', text: explainError(e, t) })
@@ -133,7 +133,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
       const d = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(`Loi ${res.status}`)
       setMessage({ type: (d.teams ?? 0) > 0 ? 'ok' : 'err',
-        text: t('admin:admin.refresh_squads_done', { n: d.teams ?? 0 }) })
+        text: t('admin:admin.refresh_squads_done', { count: d.teams ?? 0 }) })
       loadStats()
     } catch (e) {
       setMessage({ type: 'err', text: explainError(e, t) })
