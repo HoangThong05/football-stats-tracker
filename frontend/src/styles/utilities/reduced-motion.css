@@ -47,6 +47,24 @@
   .ft-vs-crest {
     transform: none !important;
   }
+
+  /* Phase 8 Package 3: buc vinh danh, hien huy hieu, kich hoat x2, xac nhan luu, moc chuoi -> hien ngay, khong nay */
+  .ft-podium-place,
+  .ft-badge-celebrate-icon .ft-emblem,
+  .btn.ft-x2-btn.is-activated,
+  .ft-pcard.is-just-saved,
+  .ft-pcard.is-just-saved .ft-pstatus,
+  .ft-streak-pop .ft-streak-cell.is-on,
+  .ft-streak-pop .ft-streak-flame {
+    animation: none !important;
+  }
+
+  .ft-podium-card,
+  .ft-ml-room,
+  .ft-stepper-btn > span,
+  .btn.ft-x2-btn {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

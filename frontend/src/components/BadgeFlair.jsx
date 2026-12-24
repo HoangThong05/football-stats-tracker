@@ -1,4 +1,5 @@
 import { BADGE_META } from '../constants'
+import BadgeEmblem from './BadgeEmblem'
 import { useTranslation } from '../i18n'
 
 /**
@@ -9,5 +10,9 @@ export default function BadgeFlair({ code }) {
   const { t } = useTranslation()
   const meta = code && BADGE_META[code]
   if (!meta) return null
-  return <span className="ft-name-flair" title={t(meta.titleKey)}>{meta.icon}</span>
+  return (
+    <span className="ft-name-flair" title={t(meta.titleKey)}>
+      <BadgeEmblem code={code} size={20} />
+    </span>
+  )
 }

@@ -48,7 +48,8 @@ const VARS = [
  * Phase 8 (Stadium Elite): cap nhat theo bang mau moi trong styles/foundation/tokens.css.
  */
 const SURFACES = {
-  light: { surface: "#edf1f6", card: "#ffffff", onDark: "#0b0f17" },
+  // Phase 8 Soft Light (2026-12-24): nen + the cua theme sang de mau nhan tuy chon van dat 4.5:1
+  light: { surface: "#dde6ed", card: "#f3f6f8", onDark: "#0b0f17" },
   dark: { surface: "#1b2533", card: "#131a25", onDark: "#0b0f17" },
 };
 

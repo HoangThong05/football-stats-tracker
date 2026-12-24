@@ -94,6 +94,12 @@
   --bs-table-hover-color: var(--ft-ink);
 }
 
+/* Soft Light (chi theme sang, 2026-12-24): hang chan xen ke mot bac toi hon de mat doc theo hang tren be mat diu.
+   Khong ap cho hang vung xuong hang / hang "cua ban" (giu mau ngu nghia cua chung). Theme toi khong doi. */
+[data-bs-theme='light'] .ft-card .table > tbody > tr:nth-of-type(even):not(.ft-zone-danger):not(.is-me) > * {
+  --bs-table-bg-type: var(--ft-row-alt);
+}
+
 .ft-card tbody tr {
   transition: background-color var(--ft-fast) var(--ft-ease);
 }

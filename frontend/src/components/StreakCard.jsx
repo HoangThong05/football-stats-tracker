@@ -14,8 +14,8 @@ const CELEBRATED_KEY = 'ft_streak_celebrated'
  *               lay tu /predictions/mine ma trang Ho so da tai). Mang phai giu nguyen tham chieu giua cac lan ve.
  *
  * Tinh toan hoan toan o client tu du lieu da co -> khong them truy van/polling nao,
- * khong dung them compute cua DB. celebrate=true (ho so cua minh) thi ban phao giay +
- * toast khi chuoi cham mot moc MOI.
+ * khong dung them compute cua DB. celebrate=true (ho so cua minh): o chuoi sang vang mot lan +
+ * toast khi chuoi cham mot moc MOI (diem da cham tu may chu, khong bao truoc).
  */
 export default function StreakCard({ points: series, celebrate = false }) {
   const { t } = useTranslation()
@@ -34,7 +34,7 @@ export default function StreakCard({ points: series, celebrate = false }) {
       setBurst(true)
       toast.success(t('streak_toast').replace('{m}', reached))
       clearTimeout(timerRef.current)
-      timerRef.current = setTimeout(() => setBurst(false), 2200)
+      timerRef.current = setTimeout(() => setBurst(false), 1200)
     }
     return () => clearTimeout(timerRef.current)
   }, [celebrate, series, current, t])
@@ -48,23 +48,7 @@ export default function StreakCard({ points: series, celebrate = false }) {
 
   return (
     <div className={`ft-card p-3 mb-3 ft-streak-card${burst ? ' ft-streak-pop' : ''}`}>
-      {burst && (
-        <div className="ft-confetti" aria-hidden="true">
-          {Array.from({ length: 28 }).map((_, i) => (
-            <span
-              key={i}
-              className="ft-confetti-bit"
-              style={{
-                left: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 0.4}s`,
-                fontSize: `${12 + Math.random() * 14}px`,
-              }}
-            >
-              {['⚽', '🔥', '🎉', '✨'][i % 4]}
-            </span>
-          ))}
-        </div>
-      )}
+      {/* Phase 8 Package 3: bo phao giay emoji - dat moc moi chi sang o chuoi mot lan (CSS .ft-streak-pop) + toast */}
 
       <div className="ft-section-title mb-2">
         <Icon name="flame" size={16} />

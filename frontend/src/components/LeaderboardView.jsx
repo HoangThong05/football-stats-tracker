@@ -6,6 +6,8 @@ import BadgeFlair from './BadgeFlair'
 import EmptyState from './EmptyState'
 import ErrorState from './ErrorState'
 import Loading from './Loading'
+import CountUp from './CountUp'
+import Podium from './Podium'
 import { Icon } from './icons'
 
 /**
@@ -66,6 +68,18 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
   const emptyMessage = period === 'week' ? t('lb_week_empty') : t('lb_empty')
   // Vi tri cua chinh minh - chi tim trong danh sach backend da tra ve (khong tinh lai)
   const me = myName ? rows.find((r) => r.name === myName) : null
+  /*
+   * Phase 8 Package 3: 3 hang dau len buc vinh danh, bang chi con tu nguoi thu 4 (khong lap). Thu tu / hang / diem giu
+   * nguyen tu backend (dong hang van giu so hang backend tra ve).
+   */
+  const top = rows.slice(0, 3)
+  const rest = rows.slice(3)
+  const crownOf = (r) =>
+    r.rank === 1 && period === 'all'
+      ? t('lb_season_leader')
+      : r.rank === 1 && period === 'week' && weekOffset < 0
+        ? t('lb_week_champion')
+        : null
 
   return (
     <div className="ft-fade ft-lb">
@@ -134,14 +148,34 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
       {!loading && !error && me && (
         <div className="ft-lb-me" role="status">
           <span className="ft-lb-me-label">{t('lb_your_rank')}</span>
-          <span className="ft-lb-me-rank">#{me.rank}</span>
+          <span className="ft-lb-me-rank ft-num">#{me.rank}</span>
           <span className="ft-lb-me-pts">
-            {me.totalPoints} <small>{t('lb_col_points')}</small>
+            <CountUp value={me.totalPoints} className="ft-num" /> <small>{t('lb_col_points')}</small>
           </span>
         </div>
       )}
 
-      {!loading && !error && rows.length > 0 && (
+      {!loading && !error && top.length > 0 && (
+        <Podium
+          label={t('lb_podium')}
+          pointsLabel={t('lb_col_points')}
+          youLabel={t('lb_you')}
+          items={top.map((r) => ({
+            key: r.userId ?? r.name,
+            rank: r.rank,
+            name: r.name,
+            avatarUrl: r.avatarUrl,
+            points: r.totalPoints,
+            meta: `${r.totalPredictions} ${t('lb_col_predictions').toLowerCase()}`,
+            flair: r.featuredBadge,
+            crown: crownOf(r),
+            isMe: r.name === myName,
+            onSelect: () => onSelectUser(r.userId),
+          }))}
+        />
+      )}
+
+      {!loading && !error && rest.length > 0 && (
         <div className="ft-card table-responsive">
           <table className="table align-middle mb-0 ft-lb-table">
             <caption className="visually-hidden">
@@ -156,7 +190,7 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
               </tr>
             </thead>
             <tbody className="ft-stagger">
-              {rows.map((r) => {
+              {rest.map((r) => {
                 const mine = r.name === myName
                 return (
                   <tr key={r.name} className={mine ? 'is-me' : r.rank <= 3 ? `is-top is-top-${r.rank}` : undefined}>

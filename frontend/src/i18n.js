@@ -229,6 +229,11 @@ export const translations = {
     lb_col_predictions: 'Lượt đoán',
     lb_col_points: 'Điểm',
     lb_you: 'Bạn',
+    lb_podium: 'Top 3 bảng xếp hạng',
+    ml_podium: 'Top 3 trong phòng',
+    ml_role_owner: 'Chủ phòng',
+    ml_role_member: 'Thành viên',
+    predict_x2_short: 'Tuần này còn 1 lượt nhân đôi điểm',
 
     myp_title: 'Lịch sử dự đoán của tôi',
     myp_scored_prefix: 'Đã chấm điểm',
@@ -1031,6 +1036,11 @@ export const translations = {
     lb_col_predictions: 'Predictions',
     lb_col_points: 'Points',
     lb_you: 'You',
+    lb_podium: 'Top 3 leaderboard',
+    ml_podium: 'Top 3 in this room',
+    ml_role_owner: 'Owner',
+    ml_role_member: 'Member',
+    predict_x2_short: '1 double-points boost left this week',
 
     myp_title: 'My Prediction History',
     myp_scored_prefix: 'Scored',

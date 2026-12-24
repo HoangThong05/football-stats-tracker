@@ -1,6 +1,62 @@
 /* features/gamification.css — Huy hieu thanh tich, the chuoi du doan, phao giay, x2, chuc mung huy hieu.
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
 
+/* ---------- Khien huy hieu (BadgeEmblem, Phase 8 Package 3) ----------
+   Mot hinh dang chung: luc giac. Da dat = vien vang + nen toi am + icon vang; chua dat = vien xam + icon mo.
+   Vang chi dung cho thanh tich (L4 reward), khong dung cho trang tri khac. */
+.ft-emblem {
+  --ft-emblem-gold: var(--ft-reward-bright);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: var(--ft-emblem-size, 44px);
+  height: calc(var(--ft-emblem-size, 44px) * 1.083);
+  vertical-align: middle;
+  line-height: 0;
+}
+
+.ft-emblem-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ft-emblem-rim {
+  fill: color-mix(in srgb, var(--ft-emblem-gold) 30%, #1b2533);
+  stroke: var(--ft-emblem-gold);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ft-emblem-core {
+  fill: #121a26;
+  stroke: color-mix(in srgb, var(--ft-emblem-gold) 45%, transparent);
+  stroke-width: 1;
+}
+
+.ft-emblem > .ft-icon {
+  position: relative;
+  color: var(--ft-emblem-gold);
+}
+
+.ft-emblem.is-locked .ft-emblem-rim {
+  fill: var(--ft-surface-2);
+  stroke: var(--ft-border-strong);
+}
+
+.ft-emblem.is-locked .ft-emblem-core {
+  fill: var(--ft-surface);
+  stroke: var(--ft-border);
+}
+
+.ft-emblem.is-locked > .ft-icon {
+  color: var(--ft-ink-2);
+  opacity: 0.7;
+}
+
 /* ---------- Huy hieu thanh tich du doan ---------- */
 /* Chip huy hieu da dat - dung o ho so cong khai (chi khoe cai da mo khoa, co icon) */
 .ft-badge-chips {
@@ -21,7 +77,7 @@
   font-weight: var(--ft-fw-semibold);
   color: var(--ft-ink);
 }
-.ft-badge-chip-icon { font-size: 1.05rem; line-height: 1; }
+.ft-badge-chip-icon { margin-left: -2px; }
 
 /* Luoi huy hieu: tu lap day theo be ngang, thu gon, deu hang */
 .ft-badge-grid {
@@ -33,18 +89,13 @@
 .ft-badge {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: var(--ft-space-3);
+  gap: 12px;
+  min-height: 84px;
+  padding: 12px 14px;
   border-radius: var(--ft-r-lg);
   border: 1px solid var(--ft-border);
   background: var(--ft-surface-2);
   min-width: 0;
-}
-
-/* Chua dat: chi BIEU TUONG mo di; chu va tien do van du tuong phan de doc con bao xa */
-.ft-badge:not(.earned) .ft-badge-icon {
-  opacity: 0.45;
-  filter: grayscale(1);
 }
 
 .ft-badge:not(.earned) .ft-badge-title {
@@ -98,28 +149,25 @@
   border: 1px solid var(--ft-reward);
   white-space: nowrap;
 }
-.ft-name-badge-icon { font-size: 0.85rem; line-height: 1; }
+.ft-name-badge-icon { margin-left: -3px; }
 
 /* Icon huy hieu ghim, hien gon canh ten o dien dan (ten day o tooltip) */
 .ft-name-flair {
+  display: inline-flex;
   margin-left: var(--ft-space-1);
-  font-size: 0.9rem;
   vertical-align: middle;
 }
 
-/* Da dat: nen sang + vach phan thuong ben trai. Dang ghim: them vien phan thuong quanh the */
+/* Da dat: nen sang + anh vang nhe phia khien. Dang ghim: vien vang quanh the */
 .ft-badge.earned {
-  border-left: 3px solid var(--ft-reward);
-  background: var(--ft-surface);
+  background:
+    radial-gradient(60% 120% at 0% 50%, var(--ft-reward-soft), transparent 70%),
+    var(--ft-surface);
 }
 
 .ft-badge.featured {
   border-color: var(--ft-reward);
-}
-
-.ft-badge-icon {
-  font-size: 1.7rem;
-  line-height: 1;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ft-reward) 35%, transparent);
 }
 
 .ft-badge-title {
@@ -205,35 +253,25 @@
   color: var(--ft-ink-2);
 }
 
-/* Nhip "pop" nhe khi dat moc moi */
-.ft-streak-pop { animation: ft-streak-pop 0.5s ease; }
-@keyframes ft-streak-pop {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.025); }
-  100% { transform: scale(1); }
+/* Dat moc moi (du lieu da cham tu may chu): o chuoi sang vang mot lan + ngon lua nay nhe. Khong phao giay (Phase 8 Package 3) */
+.ft-streak-pop .ft-streak-cell.is-on {
+  animation: ft-streak-glow 900ms var(--ft-ease) both;
 }
 
-/* Phao giay: cac manh roi tu tren xuong, tu bien mat sau ~2s */
-.ft-confetti {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-  z-index: 2;
+.ft-streak-pop .ft-streak-cell.is-on .ft-streak-flame {
+  animation: ft-streak-flame 600ms var(--ft-spring) both;
 }
-.ft-confetti-bit {
-  position: absolute;
-  top: -10%;
-  line-height: 1;
-  animation: ft-confetti-fall 1.8s ease-in forwards;
+
+@keyframes ft-streak-glow {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ft-reward) 0%, transparent); }
+  35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ft-reward) 55%, transparent); }
+  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ft-reward) 0%, transparent); }
 }
-@keyframes ft-confetti-fall {
-  0% { transform: translateY(-10%) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(260%) rotate(320deg); opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ft-streak-pop { animation: none; }
-  .ft-confetti-bit { animation-duration: 0.01s; opacity: 0; }
+
+@keyframes ft-streak-flame {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 
 /* Dau hieu diem duoc NHAN DOI nho luot x2 - gan canh so diem o chuong/lich su/mini league */
@@ -272,10 +310,22 @@
   box-shadow: var(--ft-shadow-lift);
 }
 .ft-badge-celebrate-icon {
-  font-size: 3.4rem;
-  line-height: 1;
-  margin-bottom: 8px;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+  display: grid;
+  place-items: center;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--ft-reward) 35%, transparent));
+}
+
+/* Hien huy hieu: khien phong to tu 0.6 + hien dan mot lan khi mo hop chuc mung */
+.ft-badge-celebrate-icon .ft-emblem {
+  animation: ft-emblem-reveal 520ms var(--ft-spring) 80ms both;
+}
+
+@keyframes ft-emblem-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+  }
 }
 .ft-badge-celebrate-title {
   font-weight: var(--ft-fw-bold);
@@ -293,39 +343,18 @@
 .ft-x2-chip {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
-  border-radius: var(--ft-r-sm);
-  background: var(--ft-reward);
-  color: var(--ft-on-reward);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #ffd36a, var(--ft-reward-bright) 55%, #c9821c);
+  color: #1a1204;
   font-family: var(--ft-num-font);
   font-size: var(--ft-fs-meta);
-  font-weight: var(--ft-fw-semibold);
+  font-weight: var(--ft-fw-heavy);
   letter-spacing: 0.02em;
   line-height: 1.35;
 }
 
-.btn.ft-x2-btn {
-  --bs-btn-color: var(--ft-reward-text);
-  --bs-btn-bg: transparent;
-  --bs-btn-border-color: var(--ft-reward);
-  --bs-btn-hover-color: var(--ft-reward-text);
-  --bs-btn-hover-bg: var(--ft-reward-soft);
-  --bs-btn-hover-border-color: var(--ft-reward);
-  --bs-btn-active-color: var(--ft-on-reward);
-  --bs-btn-active-bg: var(--ft-reward);
-  --bs-btn-active-border-color: var(--ft-reward);
-  --bs-btn-disabled-color: var(--ft-reward-text);
-  --bs-btn-disabled-border-color: var(--ft-reward);
-  font-family: var(--ft-num-font);
-  font-weight: 600;
-}
-
-.btn.ft-x2-btn.is-on {
-  --bs-btn-color: var(--ft-on-reward);
-  --bs-btn-bg: var(--ft-reward);
-  --bs-btn-hover-color: var(--ft-on-reward);
-  --bs-btn-hover-bg: var(--ft-reward);
-}
+/* Nut x2 (the du doan): features/predictions.css (Phase 8 Package 3) */
 
 /* ---------- Icon SVG trong huy hieu ---------- */
 .ft-badge-check {

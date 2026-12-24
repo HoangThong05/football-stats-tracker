@@ -12,23 +12,27 @@
    ============================================================ */
 
 :root {
-  /* ---------- L0 · Nen theme (sang: san ban ngay) ---------- */
-  --ft-bg: #edf1f6;
+  /* ---------- L0 · Nen theme (sang: "Soft Light" - xam xanh diu mat, Phase 8 owner 2026-12-24) ----------
+     Khong con be mat trang tinh lon: nen #dde6ed, the / bang #f3f6f8 (sang hon nen mot bac -> co chieu sau),
+     hang xen ke / be mat phu #e8eef3. Tuong phan da do (WCAG): chu chinh >= 10.6:1, chu phu >= 5.4:1 tren moi nen. */
+  --ft-bg: #dde6ed;
   --ft-body-bg: var(--ft-bg);
-  --ft-surface: #ffffff;
-  --ft-surface-2: #f4f7fa;
-  --ft-elevated: #ffffff;
-  --ft-ink: #0e1624;
-  --ft-ink-2: #4e5b6e;
-  --ft-ink-2-rgb: 78, 91, 110;
+  --ft-surface: #f3f6f8;
+  --ft-surface-2: #e8eef3;
+  --ft-elevated: #f6f8fa;
+  --ft-ink: #182638;
+  --ft-ink-2: #465366;
+  --ft-ink-2-rgb: 70, 83, 102;
   --ft-ink-3: #6b7789;
   --ft-text-muted: var(--ft-ink-2);
-  --ft-border: #dce3ec;
-  /* Vien cua o nhap / thanh phan tuong tac: >= 3:1 voi be mat (WCAG 1.4.11) */
-  --ft-border-strong: #8090a4;
+  --ft-border: #c8d5df;
+  /* Vien cua o nhap / thanh phan tuong tac: >= 3:1 voi be mat va nen (WCAG 1.4.11): 3.7 / 3.2 */
+  --ft-border-strong: #6f8095;
   /* Tieu de bang: mot bac tren be mat, khong con dai co xanh */
-  --ft-thead-bg: #f4f7fa;
-  --ft-thead-ink: #4e5b6e;
+  --ft-thead-bg: #e2e9ef;
+  --ft-thead-ink: #465366;
+  /* Hang xen ke trong bang (chi theme sang - components/cards-tables.css) */
+  --ft-row-alt: #e8eef3;
 
   /* ---------- L1 · Thuong hieu (teal) ---------- */
   --ft-brand: #0f766e;
@@ -73,23 +77,25 @@
   --ft-header-h-mobile: 56px;
 
   /* ---------- San van dong phia sau (PitchBackdrop / layout/background.css) ---------- */
-  --ft-stage-sky: linear-gradient(180deg, #f6f8fb 0%, #eaf0f6 46%, #e3eaf2 100%);
-  --ft-stage-haze-1: rgba(20, 184, 166, 0.16);
-  --ft-stage-haze-2: rgba(99, 102, 241, 0.1);
+  /* Soft Light: xam xanh + teal pastel, khong vung trang choi */
+  --ft-stage-sky: linear-gradient(180deg, #d5e5e4 0%, #dde6ed 42%, #cbd9e5 100%);
+  --ft-stage-haze-1: rgba(20, 184, 166, 0.1);
+  --ft-stage-haze-2: rgba(99, 102, 241, 0.06);
   --ft-stage-stand: rgba(30, 41, 59, 0.07);
   --ft-stage-stand-2: rgba(30, 41, 59, 0.045);
   --ft-stage-lamp: rgba(148, 163, 184, 0.45);
   --ft-stage-lamp-glow: rgba(255, 255, 255, 0);
-  --ft-stage-beam: rgba(255, 255, 255, 0.55);
+  --ft-stage-beam: rgba(255, 255, 255, 0.28);
   --ft-stage-line: rgba(15, 118, 110, 0.16);
   --ft-stage-turf: rgba(15, 118, 110, 0.05);
-  --ft-stage-vignette: rgba(226, 232, 240, 0);
+  --ft-stage-vignette: rgba(203, 217, 229, 0);
   /* Anh cau thu / san phia sau (Phase 8): do dam anh + lop chinh mau (sang: ban ngay, mo; toi: dem, dam) */
-  --ft-stage-photo-o: 0.3;
-  --ft-stage-photo-grade: linear-gradient(180deg, rgba(237, 241, 246, 0.45) 0%, rgba(237, 241, 246, 0.62) 38%,
-    rgba(237, 241, 246, 0.9) 72%, #edf1f6 100%);
+  /* Anh san tinh, tuong phan thap: lop phu teal pastel -> xam xanh */
+  --ft-stage-photo-o: 0.22;
+  --ft-stage-photo-grade: linear-gradient(180deg, rgba(213, 229, 228, 0.55) 0%, rgba(221, 230, 237, 0.7) 38%,
+    rgba(221, 230, 237, 0.92) 72%, #dde6ed 100%);
   /* Nen cot noi dung tren anh: chu ngoai the van dat AA */
-  --ft-main-backing: rgba(237, 241, 246, 0.9);
+  --ft-main-backing: rgba(221, 230, 237, 0.9);
   /* Ten cu (man bao tri, Phase 1) */
   --ft-pitch-line: rgba(255, 255, 255, 0.7);
   --ft-mow-stripe: rgba(27, 94, 58, 0.03);
@@ -104,9 +110,10 @@
   --ft-accent-bright: var(--ft-brand-bright);
   --ft-accent-soft: var(--ft-brand-soft);
   --ft-on-accent: var(--ft-on-brand);
-  --ft-accent-text: var(--ft-brand);
+  /* Chu / lien ket teal: #115e59 (6.0:1 tren nen, 7.0 tren the); #0f766e chi con 4.3 tren nen Soft Light */
+  --ft-accent-text: var(--ft-brand-strong);
   --ft-accent-rgb: var(--ft-brand-rgb);
-  --ft-accent-text-rgb: var(--ft-brand-rgb);
+  --ft-accent-text-rgb: var(--ft-brand-strong-rgb);
   --ft-accent-strong-rgb: var(--ft-brand-strong-rgb);
 
   /* ---------- L3 · Giai dau (mac dinh; tung giai dat trong [data-league]) ---------- */
@@ -122,7 +129,7 @@
   --ft-on-reward: #ffffff;
 
   /* ---------- L5 · Ngu nghia (doc lap voi moi accent) ---------- */
-  --ft-success: #15803d;
+  --ft-success: #137a3a; /* chu xanh >= 4.6:1 tren the va hang xen ke (Soft Light) */
   --ft-on-success: #ffffff;
   --ft-warning: #d97706;
   --ft-warning-text: #92400e;
@@ -262,13 +269,13 @@
   --bs-link-hover-color: var(--ft-accent-strong);
   --bs-link-hover-color-rgb: var(--ft-accent-strong-rgb);
   --bs-body-color: var(--ft-ink);
-  --bs-body-color-rgb: 14, 22, 36;
+  --bs-body-color-rgb: 24, 38, 56;
   --bs-body-font-family: var(--ft-font-sans);
   --bs-secondary-color: var(--ft-ink-2);
   --bs-tertiary-color: var(--ft-ink-2);
   --bs-body-bg: var(--ft-surface);
-  --bs-tertiary-bg: #f1f4f8;
-  --bs-secondary-bg: #e6ebf2;
+  --bs-tertiary-bg: #e8eef3;
+  --bs-secondary-bg: #dbe4ec;
   --bs-border-color: var(--ft-border);
 }
 

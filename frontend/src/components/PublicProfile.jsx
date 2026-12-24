@@ -10,6 +10,7 @@ import CoverMedia from './CoverMedia'
 import Loading from './Loading'
 import PointsAreaChart from './PointsAreaChart'
 import StreakCard from './StreakCard'
+import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 
 /**
@@ -146,7 +147,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
                 const meta = f ? BADGE_META[f.code] : null
                 return meta ? (
                   <span className="ft-name-badge" title={t(meta.descKey)}>
-                    <span className="ft-name-badge-icon">{meta.icon}</span>
+                    <BadgeEmblem code={f.code} size={18} className="ft-name-badge-icon" />
                     {t(meta.titleKey)}
                   </span>
                 ) : null
@@ -209,7 +210,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
               if (!meta) return null
               return (
                 <span key={b.code} className="ft-badge-chip" title={t(meta.descKey)}>
-                  <span className="ft-badge-chip-icon">{meta.icon}</span>
+                  <BadgeEmblem code={b.code} size={22} className="ft-badge-chip-icon" />
                   {t(meta.titleKey)}
                 </span>
               )

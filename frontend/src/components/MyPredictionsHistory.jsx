@@ -10,6 +10,7 @@ import Badges from './Badges'
 import EmptyState from './EmptyState'
 import PredictionPointsChart from './PredictionPointsChart'
 import { Icon } from './icons'
+import CountUp from './CountUp'
 
 /*
  * Ket qua cham diem doc tu so diem backend tra ve (KHONG tinh lai):
@@ -104,10 +105,11 @@ export default function MyPredictionsHistory({ token, onBack }) {
       </h3>
 
       {scored.length > 0 && (
-        <dl className="ft-myp-stats">
+        <dl className="ft-myp-stats" data-bs-theme="dark">
           <div className="ft-myp-stat is-total">
             <dt>{t('myp_stat_points')}</dt>
-            <dd>{totalPoints}</dd>
+            {/* Dem len khi tong diem (da cham tu may chu) thay doi - khong bao diem truoc */}
+            <dd><CountUp value={totalPoints} /></dd>
           </div>
           <div className="ft-myp-stat">
             <dt>{t('myp_stat_scored')}</dt>
@@ -225,10 +227,14 @@ export default function MyPredictionsHistory({ token, onBack }) {
                     {pending ? (
                       // Da qua gio nhung chua cham diem -> tran chua duoc dong bo ket qua
                       // (vd dong bo tung chet luc het quota). Job sua tran cu se cham bu.
-                      <span className="ft-pstatus is-none">{past ? t('myp_awaiting_result') : t('myp_not_played')}</span>
+                      <span className="ft-pstatus is-none ft-myp-pending">
+                        <Icon name="history" size={13} />
+                        {past ? t('myp_awaiting_result') : t('myp_not_played')}
+                      </span>
                     ) : (
                       <>
                         <span className={`ft-myp-points is-${o}`}>
+                          <Icon name={o === 'exact' ? 'target' : o === 'outcome' ? 'check' : 'close'} size={14} />
                           +{h.points} <small>{t('myp_points_suffix')}</small>
                         </span>
                         <span className="ft-myp-outcome">{t(`myp_stat_${o}`)}</span>

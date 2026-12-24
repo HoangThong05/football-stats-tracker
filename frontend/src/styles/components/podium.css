@@ -1,0 +1,254 @@
+/* components/podium.css — Buc vinh danh Top 3 (Podium, Phase 8 Package 3): BXH du doan + BXH Mini League.
+   The toi o ca hai theme (data-bs-theme="dark" tren <ol>). Vang / bac / dong chi danh cho hang 1 / 2 / 3.
+   Xuat hien MOT lan khi danh sach duoc ve (opacity + truot len, so le 80ms); khong chuyen dong lien tuc. */
+.ft-podium {
+  --ft-podium-gold: #f5b83d;
+  --ft-podium-silver: #cbd5e1;
+  --ft-podium-bronze: #d9925a;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-podium.is-n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.ft-podium.is-n1 {
+  grid-template-columns: minmax(0, 360px);
+  justify-content: center;
+}
+
+.ft-podium-place {
+  --ft-podium-tone: var(--ft-podium-silver);
+  min-width: 0;
+  animation: ft-podium-in 460ms var(--ft-ease-emph) both;
+  animation-delay: calc(var(--ft-podium-i, 0) * 80ms);
+}
+
+.ft-podium-place.is-gold { --ft-podium-tone: var(--ft-podium-gold); }
+.ft-podium-place.is-bronze { --ft-podium-tone: var(--ft-podium-bronze); }
+
+/* Man rong: 2 - 1 - 3 (nguoi dan dau o giua, cao nhat) */
+.ft-podium-place.is-place-1 { order: 2; }
+.ft-podium-place.is-place-2 { order: 1; }
+.ft-podium-place.is-place-3 { order: 3; }
+
+@keyframes ft-podium-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+.ft-podium-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 200px;
+  padding: 18px 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--ft-podium-tone) 30%, rgba(148, 163, 184, 0.16));
+  border-radius: var(--ft-r-2xl);
+  background:
+    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--ft-podium-tone) 20%, transparent), transparent 70%),
+    linear-gradient(180deg, #111a28 0%, #0b111b 100%);
+  color: #f4f7fb;
+  font: inherit;
+  text-align: center;
+  box-shadow: 0 16px 34px -22px rgba(2, 6, 14, 0.9);
+  transition:
+    border-color var(--ft-dur-hover) var(--ft-ease),
+    transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+button.ft-podium-card {
+  cursor: pointer;
+}
+
+button.ft-podium-card:hover {
+  border-color: color-mix(in srgb, var(--ft-podium-tone) 60%, transparent);
+}
+
+button.ft-podium-card:active {
+  transform: translateY(1px);
+}
+
+button.ft-podium-card:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 2px;
+}
+
+/* Vach sang mau hang o mep tren */
+.ft-podium-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ft-podium-tone), transparent);
+}
+
+.is-place-1 .ft-podium-card {
+  min-height: 228px;
+  padding-top: 24px;
+  border-color: color-mix(in srgb, var(--ft-podium-tone) 50%, transparent);
+}
+
+.ft-podium-rank {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ft-podium-tone) 20%, transparent);
+  color: var(--ft-podium-tone);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-podium-avatar {
+  display: inline-grid;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px #0b111b,
+    0 0 0 5px var(--ft-podium-tone),
+    0 12px 26px -12px color-mix(in srgb, var(--ft-podium-tone) 60%, transparent);
+}
+
+.ft-podium-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+  margin-top: 6px;
+  font-size: 1rem;
+  font-weight: var(--ft-fw-heavy);
+  line-height: 1.25;
+}
+
+.ft-podium-name-text {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.is-place-1 .ft-podium-name {
+  font-size: 1.125rem;
+}
+
+.ft-podium-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.ft-podium-crown {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ft-podium-gold) 18%, transparent);
+  color: var(--ft-podium-gold);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-podium-points {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 6px;
+  line-height: 1;
+}
+
+.ft-podium-points b {
+  font-size: 2rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.02em;
+}
+
+.is-place-1 .ft-podium-points b {
+  color: var(--ft-podium-gold);
+  font-size: 2.5rem;
+}
+
+.ft-podium-points small {
+  margin-top: 4px;
+  color: #a0adbd;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-podium-meta {
+  color: #a0adbd;
+  font-size: var(--ft-fs-caption);
+}
+
+/* Nguoi dang xem nam tren buc: vien teal (cung quy uoc hang "ban" o bang) */
+.ft-podium-place.is-me .ft-podium-card {
+  box-shadow:
+    0 16px 34px -22px rgba(2, 6, 14, 0.9),
+    inset 0 0 0 2px color-mix(in srgb, var(--ft-brand) 70%, transparent);
+}
+
+@media (max-width: 575.98px) {
+  .ft-podium {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ft-podium-place.is-place-1 {
+    grid-column: 1 / -1;
+    order: 0;
+  }
+
+  .ft-podium.is-n2 .ft-podium-place.is-place-1 {
+    grid-column: auto;
+  }
+
+  .ft-podium-place.is-place-2 { order: 1; }
+  .ft-podium-place.is-place-3 { order: 2; }
+
+  .ft-podium-card,
+  .is-place-1 .ft-podium-card {
+    min-height: 0;
+    padding: 14px 8px 12px;
+  }
+
+  .ft-podium-points b {
+    font-size: 1.625rem;
+  }
+
+  .is-place-1 .ft-podium-points b {
+    font-size: 2rem;
+  }
+
+  .ft-podium-name {
+    font-size: var(--ft-fs-sm);
+  }
+}

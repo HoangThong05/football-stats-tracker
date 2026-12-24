@@ -5,6 +5,7 @@ import { relativeTime, shortTeamName } from '../utils'
 import { REACTION_EMOJI, BADGE_META } from '../constants'
 import Avatar from './Avatar'
 import { Icon } from './icons'
+import BadgeEmblem from './BadgeEmblem'
 import { handleMenuKeys } from '../ui/menuKeys'
 
 /*
@@ -363,7 +364,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
     return (
       <button key={key} type="button" className="ft-user-menu-item ft-notif-item"
         onClick={() => { setOpen(false); setCelebrate(b) }}>
-        <span style={{ fontSize: '1.3rem', lineHeight: 1 }}>{meta.icon}</span>
+        <BadgeEmblem code={b.code} size={26} />
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || b.earnedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -555,7 +556,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         return (
           <div className="ft-badge-celebrate-backdrop" onClick={() => setCelebrate(null)}>
             <div className="ft-badge-celebrate ft-fade" onClick={(e) => e.stopPropagation()}>
-              <div className="ft-badge-celebrate-icon">{meta.icon}</div>
+              <div className="ft-badge-celebrate-icon"><BadgeEmblem code={celebrate.code} size={88} /></div>
               <div className="ft-badge-celebrate-title">{t('badge_congrats')} {t(meta.titleKey)}</div>
               <div className="ft-badge-celebrate-desc">{t(meta.descKey)}</div>
               <p className="text-secondary small mb-3">{t('badge_celebrate_hint')}</p>

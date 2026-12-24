@@ -11,6 +11,7 @@ import EmptyState from './EmptyState'
 import ErrorState from './ErrorState'
 import Loading from './Loading'
 import { Icon } from './icons'
+import Podium from './Podium'
 
 // Ma loi nghiep vu cua API phong -> cau rieng. Con lai (mat mang, 5xx...) errors.js phan theo ma HTTP
 const ERROR_CODES = ['already_joined', 'rate_limited', 'invite_code_invalid', 'league_not_found', 'owner_cannot_leave',
@@ -215,6 +216,15 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   }
 
   /** Ket qua cham diem cua mot du doan trong phong (doc tu points backend, khong tinh lai). */
+  /** Ky tu dau ten phong (o nhan dien phong) - chi trang tri. */
+  const monogram = (name) => (String(name || '?').trim().charAt(0) || '?').toUpperCase()
+  const roleChip = (isOwner) => (
+    <span className={`ft-ml-role ${isOwner ? 'is-owner' : 'is-member'}`}>
+      <Icon name={isOwner ? 'key' : 'user'} size={12} />
+      {isOwner ? t('ml_role_owner') : t('ml_role_member')}
+    </span>
+  )
+
   const pickOutcome = (pts) =>
     pts == null ? 'pending' : pts === 3 || pts === 6 ? 'exact' : pts === 1 || pts === 2 ? 'outcome' : 'miss'
 
@@ -298,8 +308,16 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                 aria-pressed={l.id === selected?.id}
                 title={l.name}
                 onClick={() => setSelected(l)}>
-                <span className="ft-ml-room-name">{l.name}</span>
-                <span className="ft-ml-room-count">{l.memberCount} {t('ml_members_count')}</span>
+                <span className="ft-ml-room-mono" aria-hidden="true">{monogram(l.name)}</span>
+                <span className="ft-ml-room-text">
+                  <span className="ft-ml-room-name">{l.name}</span>
+                  <span className="ft-ml-room-meta">
+                    <span className="ft-ml-room-count">
+                      <Icon name="community" size={13} /> {l.memberCount} {t('ml_members_count')}
+                    </span>
+                    {roleChip(l.isOwner)}
+                  </span>
+                </span>
               </button>
             ))}
           </div>
@@ -308,10 +326,16 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
 
       {selected && (
         <section className="ft-ml-detail">
-          <header className="ft-ml-detail-head">
+          <header className="ft-ml-detail-head" data-bs-theme="dark">
+            <span className="ft-ml-detail-mono" aria-hidden="true">{monogram(selected.name)}</span>
             <div className="ft-ml-detail-id">
               <h4 className="ft-ml-detail-name">{selected.name}</h4>
-              <span className="ft-ml-room-count">{selected.memberCount} {t('ml_members_count')}</span>
+              <span className="ft-ml-detail-meta">
+                <span className="ft-ml-room-count">
+                  <Icon name="community" size={14} /> {selected.memberCount} {t('ml_members_count')}
+                </span>
+                {roleChip(selected.isOwner)}
+              </span>
             </div>
             <div className="ft-ml-detail-act">
               {selected.isOwner ? (
@@ -347,6 +371,24 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
           ) : leaderboard.entries.length === 0 ? (
             <EmptyState icon="trophy">{t('ml_no_predictions')}</EmptyState>
           ) : (
+            <>
+            <Podium
+              label={t('ml_podium')}
+              pointsLabel={t('ml_col_points')}
+              youLabel={t('lb_you')}
+              items={leaderboard.entries.slice(0, 3).map((e) => ({
+                key: e.userId ?? e.name,
+                rank: e.rank,
+                name: e.name,
+                avatarUrl: null,
+                points: e.totalPoints,
+                meta: `${e.exactScores} ${t('ml_col_exact').toLowerCase()} · ${e.scoredPredictions} ${t('ml_col_played').toLowerCase()}`,
+                flair: e.featuredBadge,
+                isMe: myUserId != null && Number(e.userId) === Number(myUserId),
+                onSelect: () => onSelectUser(e.userId),
+              }))}
+            />
+            {leaderboard.entries.length > 3 && (
             <div className="table-responsive ft-ml-table-wrap">
               <table className="table align-middle mb-0 ft-ml-table">
                 <caption className="visually-hidden">
@@ -362,7 +404,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {leaderboard.entries.map((e) => {
+                  {leaderboard.entries.slice(3).map((e) => {
                     const mine = myUserId != null && Number(e.userId) === Number(myUserId)
                     return (
                       <tr key={e.name} className={mine ? 'is-me' : undefined}>
@@ -397,6 +439,8 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                 </tbody>
               </table>
             </div>
+            )}
+            </>
           )}
 
           <RoomChat key={selected.id} token={token} leagueId={selected.id} roomName={selected.name}

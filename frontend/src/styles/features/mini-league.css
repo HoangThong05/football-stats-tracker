@@ -117,6 +117,13 @@
 }
 
 .ft-ml-action-title .ft-icon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--ft-brand) 16%, transparent);
   color: var(--ft-accent-text);
 }
 
@@ -127,8 +134,12 @@
 
 .ft-ml-action .btn {
   grid-area: btn;
-  min-height: 38px;
+  min-height: 44px;
   white-space: nowrap;
+}
+
+.ft-ml-action .form-control {
+  min-height: 44px;
 }
 
 .ft-ml-code-input {
@@ -165,38 +176,44 @@
   color: var(--ft-accent-text);
 }
 
-/* Danh sach phong: hang cuon ngang, nut chon kieu tab co gach chan */
+/* ---------- Danh sach phong (Phase 8 Package 3): the phong co o ky tu, so nguoi, vai tro ---------- */
 .ft-ml-rooms {
-  display: flex;
-  gap: 8px;
-  padding-bottom: 4px;
-  overflow-x: auto;
-  scrollbar-width: thin;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
 }
 
 .ft-ml-room {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 0 0 auto;
-  max-width: 16rem;
-  padding: 8px 12px;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 12px 14px;
   border: 1px solid var(--ft-border);
   border-radius: var(--ft-r-lg);
   background: var(--ft-surface);
   color: var(--ft-ink);
   text-align: left;
-  box-shadow: inset 0 -3px 0 transparent;
-  transition: border-color var(--ft-dur-hover) var(--ft-ease), box-shadow var(--ft-dur-hover) var(--ft-ease);
+  box-shadow: var(--ft-shadow-rest);
+  transition:
+    border-color var(--ft-dur-hover) var(--ft-ease),
+    background-color var(--ft-dur-hover) var(--ft-ease),
+    transform var(--ft-dur-fast) var(--ft-ease);
 }
 
 .ft-ml-room:hover {
   border-color: var(--ft-border-strong);
 }
 
+.ft-ml-room:active {
+  transform: translateY(1px);
+}
+
 .ft-ml-room.active {
-  border-color: var(--ft-accent);
-  box-shadow: inset 0 -3px 0 var(--ft-accent);
+  border-color: color-mix(in srgb, var(--ft-brand) 70%, transparent);
+  background: color-mix(in srgb, var(--ft-brand) 7%, var(--ft-surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ft-brand) 35%, transparent), var(--ft-shadow-rest);
 }
 
 .ft-ml-room:focus-visible {
@@ -204,55 +221,127 @@
   outline-offset: 2px;
 }
 
+/* O ky tu dau ten phong */
+.ft-ml-room-mono,
+.ft-ml-detail-mono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ft-brand) 85%, #ffffff), color-mix(in srgb, var(--ft-brand) 70%, #0b111b));
+  color: #061014;
+  font-size: 1.125rem;
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-ml-room-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 /* Ten phong dai: toi da hai dong o the chon; ten day du nam o dau phong va tooltip */
 .ft-ml-room-name {
   display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  font-weight: var(--ft-fw-semibold);
-  line-height: 1.35;
+  font-weight: var(--ft-fw-bold);
+  line-height: 1.3;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
+.ft-ml-room-meta,
+.ft-ml-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
 .ft-ml-room-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--ft-ink-2);
   font-size: var(--ft-fs-meta);
 }
 
-/* Chi tiet phong */
+/* Vai tro: chu phong (vang, khoa) / thanh vien (trung tinh) - chu + icon, khong chi mau */
+.ft-ml-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.ft-ml-role.is-owner {
+  background: var(--ft-reward-soft);
+  color: var(--ft-reward-text);
+}
+
+.ft-ml-role.is-member {
+  background: var(--ft-surface-2);
+  color: var(--ft-ink-2);
+  box-shadow: inset 0 0 0 1px var(--ft-border);
+}
+
+/* ---------- Chi tiet phong ---------- */
 .ft-ml-detail {
+  overflow: hidden;
   padding: var(--ft-space-4);
   border: 1px solid var(--ft-border);
-  border-radius: var(--ft-r-lg);
+  border-radius: var(--ft-r-xl);
   background: var(--ft-surface);
   box-shadow: var(--ft-shadow-rest);
 }
 
-/* Hang 1: ten + so nguoi | roi/xoa phong. Hang 2: ma moi */
+/* Dau phong: bang toi (data-bs-theme="dark") sat mep the - o ky tu | ten + so nguoi + vai tro | roi/xoa; ma moi duoi */
 .ft-ml-detail-head {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--ft-space-3);
-  margin-bottom: var(--ft-space-4);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 14px;
+  margin: calc(-1 * var(--ft-space-4)) calc(-1 * var(--ft-space-4)) var(--ft-space-4);
+  padding: 18px var(--ft-space-4) 16px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background:
+    radial-gradient(60% 140% at 0% 0%, color-mix(in srgb, var(--ft-brand) 22%, transparent), transparent 65%),
+    linear-gradient(180deg, #0f1724 0%, #0b111b 100%);
+  color: var(--ft-ink);
+}
+
+.ft-ml-detail-mono {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  font-size: 1.375rem;
 }
 
 .ft-ml-detail-id {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   min-width: 0;
 }
 
 .ft-ml-detail-name {
   margin: 0;
   color: var(--ft-ink);
-  font-family: var(--ft-num-font);
   font-size: var(--ft-fs-page);
-  font-weight: var(--ft-fw-semibold);
-  letter-spacing: 0.02em;
-  line-height: 1.35; /* du cho dau tieng Viet khi ten xuong dong */
+  font-weight: var(--ft-fw-heavy);
+  line-height: 1.3; /* du cho dau tieng Viet khi ten xuong dong */
   overflow-wrap: anywhere;
-  text-transform: uppercase;
 }
 
 .ft-ml-invite {
@@ -260,7 +349,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 6px;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.2);
 }
 
 .ft-ml-invite-label {
@@ -269,15 +360,15 @@
 }
 
 .ft-ml-invite-code {
-  padding: 3px 10px;
-  border: 1px dashed var(--ft-border-strong);
+  padding: 4px 12px;
+  border: 1px dashed color-mix(in srgb, var(--ft-brand) 60%, transparent);
   border-radius: var(--ft-r-md);
-  background: var(--ft-surface-2);
+  background: rgba(255, 255, 255, 0.05);
   color: var(--ft-ink);
   font-family: var(--ft-num-font);
   font-size: var(--ft-fs-title);
-  font-weight: var(--ft-fw-semibold);
-  letter-spacing: 0.2em;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: 0.22em;
 }
 
 /* "Sao chep" <-> "Da sao chep": giu be rong de hang ma moi khong nhay */
@@ -494,6 +585,20 @@
 
   .ft-ml-detail-name {
     font-size: var(--ft-fs-title);
+  }
+
+  .ft-ml-detail-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    margin: calc(-1 * var(--ft-space-3)) calc(-1 * var(--ft-space-3)) var(--ft-space-3);
+    padding: 14px var(--ft-space-3);
+  }
+
+  .ft-ml-detail-act {
+    grid-column: 1 / -1;
+  }
+
+  .ft-ml-rooms {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ft-ml-pick-teams {

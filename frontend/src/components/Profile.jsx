@@ -16,6 +16,7 @@ import StreakCard from './StreakCard'
 import FriendsList from './FriendsList'
 import Loading from './Loading'
 import PredictionPointsChart from './PredictionPointsChart'
+import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 
 /*
@@ -192,7 +193,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
               {isAdmin && <span className="ft-admin-tag">{t('role_admin')}</span>}
               {featuredMeta && (
                 <span className="ft-name-badge" title={t(featuredMeta.descKey)}>
-                  <span className="ft-name-badge-icon">{featuredMeta.icon}</span>
+                  <BadgeEmblem code={featured.code} size={18} className="ft-name-badge-icon" />
                   {t(featuredMeta.titleKey)}
                 </span>
               )}

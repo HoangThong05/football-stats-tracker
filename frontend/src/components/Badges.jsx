@@ -1,6 +1,6 @@
 import { BADGE_META } from '../constants'
 import { useTranslation } from '../i18n'
-import { useTilt } from '../useTilt'
+import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 
 /**
@@ -37,15 +37,16 @@ export default function Badges({ badges, onSetFeatured }) {
   )
 }
 
-/** Tách riêng để mỗi thẻ có ref nghiêng 3D của chính nó (hook không gọi được trong map). */
+/*
+ * Mot the huy hieu. Phase 8 Package 3: bo hieu ung nghieng 3D theo con tro (quy tac V3: khong hieu ung theo chuot);
+ * khien SVG chung (BadgeEmblem) thay emoji. Da dat: vien vang; chua dat: xam + thanh tien do.
+ */
 function BadgeCard({ badge, meta, t, onSetFeatured }) {
-  const tiltRef = useTilt()
   const pct = Math.min(100, Math.round((badge.progress / badge.target) * 100))
 
   return (
-    <div ref={tiltRef}
-      className={`ft-badge ft-tilt${badge.earned ? ' earned' : ''}${badge.featured ? ' featured' : ''}`}>
-      <span className="ft-badge-icon" aria-hidden="true">{meta.icon}</span>
+    <div className={`ft-badge${badge.earned ? ' earned' : ''}${badge.featured ? ' featured' : ''}`}>
+      <BadgeEmblem code={badge.code} size={48} earned={badge.earned} className="ft-badge-icon" />
       <div className="ft-badge-body">
         <div className="ft-badge-title">
           {t(meta.titleKey)}
