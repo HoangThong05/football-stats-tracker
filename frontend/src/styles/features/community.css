@@ -1147,14 +1147,19 @@ button.ft-mention:hover { opacity: 0.8; }
   justify-content: center;
   background: #0a0f17;
 }
+/* D-13 (Package 5): khung giu cho 4:3 TRUOC khi anh tai (aspect-ratio "auto 4 / 3" = dung ti le that khi da co anh)
+   -> bai ben duoi khong bi xo manh khi anh ve. Rong 100% + contain tren nen toi: anh da tai nhin y nhu ban da duyet
+   (doc / vuong / GIF van hien tron, hai ben nen toi). Chua co kich thuoc luu san nen anh ngang van lech it (4:3 -> 16:9). */
 img.ft-post-image {
-  width: auto;
+  width: 100%;
   max-width: 100%;
+  aspect-ratio: auto 4 / 3;
   max-height: min(600px, 75vh);
   object-fit: contain;
   cursor: zoom-in;
 }
 video.ft-post-image {
+  aspect-ratio: auto 16 / 9;
   max-height: min(600px, 75vh);
 }
 

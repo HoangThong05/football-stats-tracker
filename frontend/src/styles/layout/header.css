@@ -736,6 +736,11 @@
   border-radius: var(--ft-r-md);
   background: var(--ft-surface-2);
 }
+/* D-16 (Package 5): toi - --ft-surface-2 (#172030) con toi hon nen menu --ft-elevated (#1b2533), o gan nhu vo hinh
+   (1.06:1). Pha 10% mau chu vao nen menu -> o nhin ro (1.32:1), khong doi bang mau chung. */
+[data-bs-theme='dark'] #ft-account-menu .ft-user-menu-item > .ft-icon {
+  background: color-mix(in srgb, var(--ft-ink) 10%, var(--ft-elevated));
+}
 #ft-account-menu .ft-user-menu-item:hover > .ft-icon {
   background: color-mix(in srgb, var(--ft-brand) 16%, transparent);
 }

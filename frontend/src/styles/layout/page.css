@@ -332,6 +332,15 @@
   margin-top: 100dvh !important;
 }
 
+/* D-5 (Phase 8 Package 5): trang con (cong dong, tin nhan, ho so, Mini League...) luc chunk lazy / du lieu dang tai chi
+   con khung xuong ngan -> chan trang tung hien giua man hinh roi bi day di (CLS 0.6-0.8 o 1440px). Con khung xuong
+   (.ft-skel - moi bien the cua Loading) thi AN chan trang tai cho: khong ai thay no giua man hinh, va phan tu an khong
+   tinh la dich chuyen bo cuc. Khong doi vi tri -> trang ngan (tin nhan) khong bi chan trang nhay tu duoi len khi tai xong.
+   (Day chan trang xuong 100dvh nhu trang chu da thu: trang ngan lai bi CLS 0.15 khi tai xong.) */
+.ft-main:has(.ft-skel) > .ft-footer {
+  visibility: hidden;
+}
+
 .ft-footer {
   color: var(--ft-ink-2);
 }

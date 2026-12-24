@@ -9,7 +9,7 @@ direction only.
 
 | File | Size | Content |
 |---|---|---|
-| `stadium-night-1920.webp` / `stadium-night-768.webp` | 144 KB / 58 KB | Page background (all leagues, static) |
+| `stadium-night-1920.webp` / `stadium-night-768.webp` | 123 KB / 48 KB | Page background (all leagues, static) |
 | `pl-scene-1760.webp` / `pl-scene-1080.webp` | 26 / 13 KB | Premier League lighting layer (purple) |
 | `pl-cast-1760.webp` / `pl-cast-1080.webp` | 35 / 26 KB | Bukayo Saka |
 | `pd-scene-1760.webp` / `pd-scene-1080.webp` | 29 / 15 KB | La Liga lighting layer (blaugrana vs white / gold) |
@@ -49,7 +49,9 @@ https://creativecommons.org/licenses/by/2.0/
   Musiala additionally limited to a hand-drawn outline and cleaned of neighbouring players; small mask holes filled; resized;
   contrast +7 %, shadows tinted in the league colour, coloured rim light, glow and contact shadow added, lower body faded
   into haze; composited into one layer per league.
-- Stadium: cropped, resized, contrast +8 % (page background); in the league scenes also blurred, desaturated and tinted.
+- Stadium: cropped, resized, contrast +8 % (page background); the LED advertising band (competition / sponsor lettering)
+  blurred (Gaussian 9 px) and darkened 18 % in both page-background files (2026-12-24, D-8 — the lettering was readable at
+  the page edges on wide screens); in the league scenes also blurred, desaturated and tinted.
 - League scenes: the blurred stadium plus generated lighting (glows, beams, light shards, particles) — the generated
   shapes are original, no logos or league marks are drawn.
 - All layers converted to WebP. The league artwork contains CC BY-SA material and is shared under **CC BY-SA 4.0**.
@@ -62,10 +64,18 @@ original, licence with link, where it is used, modification notice) is in the ap
 allow attribution "in any reasonable manner based on the medium"; none of the source files asks for a credit placed on or
 next to the image. Bryan Berlin's files request the credit line "Bryan Berlin / WikiPortraits", which is used.
 
+## Verification status (2026-12-24, Commons API)
+
+All 10 source pages exist; author and licence above match the Commons metadata. No file carries an editorial-only /
+accreditation template (the Haaland photo by Steffen Prößdorf has no DFL template). Saka is marked "AI upscaled" by its uploader.
+**Unresolved (not verifiable from here):** the Mbappé PNG is an uploader-declared "own work" (provenance rests on that
+declaration); Yamal, Musiala, Lautaro and Dembélé appear in national-team kits. Personal / non-commercial use does not by
+itself clear personality or trademark rights.
+
 ## Restrictions (not covered by the CC licences)
 
-- Personality rights (marked on the Saka and Haaland files; applies to every identifiable
-  person): decorative / editorial context only; never suggest that a player, club or competition endorses this app; no
+- Personality rights (Commons template on the Saka, Haaland, Musiala, Lautaro Martínez and Dembélé files — re-checked
+  with the Commons API 2026-12-24; applies to every identifiable person): decorative / editorial context only; never suggest that a player, club or competition endorses this app; no
   advertising use.
 - No source file carries an accreditation / editorial-only restriction. The former Musiala photo (Steffen Prößdorf, DFL-Supercup
   2022, DFL note "editorial publications only") was replaced on 2026-12-23 by an unrestricted photo; do not reintroduce

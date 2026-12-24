@@ -391,13 +391,17 @@
   color: var(--ft-reward-text);
 }
 
+/* D-7 (Package 5): ten dai xuong toi da 2 dong roi moi cat ba cham (ten day du o title) - khoi tom tat cao co dinh */
 .ft-league-hero-team {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   overflow: hidden;
+  overflow-wrap: anywhere;
   font-size: 0.9375rem;
   font-weight: var(--ft-fw-bold);
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 /* Thanh tich doi dau bang: T / H / B (so lieu co san trong hang BXH) */
@@ -765,6 +769,12 @@
 
   .ft-league-hero-body {
     flex: 1 1 auto;
+  }
+
+  /* D-7: the hep chi con ~10 ky tu mot dong -> chu nho hon mot nac cho 2 dong gon trong the */
+  .ft-league-hero-team {
+    font-size: 0.875rem;
+    line-height: 1.2;
   }
 
   /* The hep (chua cho cau thu): diem xep doc nhu desktop, thanh tich mot dong */
