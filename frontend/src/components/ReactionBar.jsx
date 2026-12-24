@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { REACTIONS, REACTION_EMOJI } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Thanh cam xuc kieu Facebook cho bai viet / binh luan.
@@ -39,7 +39,7 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
         className={`ft-react-btn ${cur ? `reacted reacted-${cur.type.toLowerCase()}` : ''}`}
         disabled={disabled}
         aria-expanded={open}
-        aria-label={cur ? t('react_mine').replace('{r}', t(cur.labelKey)) : t('react_like')}
+        aria-label={cur ? t('community:react.mine', { r: t(cur.labelKey) }) : t('community:react.like')}
         onClick={() => setOpen((o) => !o)}
         onPointerEnter={(e) => !disabled && e.pointerType === 'mouse' && setOpen(true)}
       >
@@ -53,11 +53,11 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
             <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" />
           </svg>
         )}
-        <span className="ft-react-btn-label">{cur ? t(cur.labelKey) : t('react_like')}</span>
+        <span className="ft-react-btn-label">{cur ? t(cur.labelKey) : t('community:react.like')}</span>
       </button>
 
       {open && !disabled && (
-        <span className="ft-react-picker" role="group" aria-label={t('react_pick')}>
+        <span className="ft-react-picker" role="group" aria-label={t('community:react.pick')}>
           {REACTIONS.map((r) => (
             <button
               key={r.type}
@@ -75,8 +75,8 @@ export default function ReactionBar({ current, counts, total, onReact, onShowRea
       )}
 
       {total > 0 && (
-        <button type="button" className="ft-react-summary" title={t('reactors_see')}
-          aria-label={`${t('reactors_see')} (${total})`}
+        <button type="button" className="ft-react-summary" title={t('community:reactors.see')}
+          aria-label={`${t('community:reactors.see')} (${total})`}
           onClick={onShowReactors}>
           <span className="ft-react-top">{topEmojis.join('')}</span> <span className="ft-num">{total}</span>
         </button>

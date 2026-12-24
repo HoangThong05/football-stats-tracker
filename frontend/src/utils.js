@@ -1,3 +1,5 @@
+import { formatDateTime } from './i18n/format'
+
 // URL Cloudinary cua video chua '/video/upload/'. Dung de render <video> thay vi <img>.
 export function isVideoUrl(url) {
   return typeof url === 'string' && url.includes('/video/upload/')
@@ -37,7 +39,7 @@ export function shortTeamName(name) {
 }
 
 export function formatKickoff(utcDate, lang = 'vi', { includeYear = false } = {}) {
-  return new Date(utcDate).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN', {
+  return formatDateTime(new Date(utcDate), lang, {
     weekday: 'short',
     day: '2-digit',
     month: '2-digit',
@@ -57,10 +59,10 @@ export function formatKickoff(utcDate, lang = 'vi', { includeYear = false } = {}
  */
 export function relativeTime(iso, t, lang = 'vi') {
   const diffMin = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
-  if (diffMin < 1) return t('forum_just_now')
-  if (diffMin < 60) return t('forum_minutes_ago').replace('{n}', diffMin)
-  if (diffMin < 24 * 60) return t('forum_hours_ago').replace('{n}', Math.floor(diffMin / 60))
-  return new Date(iso).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', {
+  if (diffMin < 1) return t('community:forum.just_now')
+  if (diffMin < 60) return t('community:forum.minutes_ago', { n: diffMin })
+  if (diffMin < 24 * 60) return t('community:forum.hours_ago', { n: Math.floor(diffMin / 60) })
+  return formatDateTime(new Date(iso), lang, {
     day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
   })
 }

@@ -1,0 +1,207 @@
+{
+  "view": {
+    "standings": "Standings",
+    "upcoming": "Fixtures",
+    "results": "Results",
+    "scorers": "Top Scorers",
+    "compare": "Compare Teams",
+    "predict": "Predict",
+    "tabs_label": "Choose data view"
+  },
+  "fav": {
+    "title": "Favorite Teams",
+    "empty": "You're not following any team yet. Go to the standings and click a team to follow it."
+  },
+  "standings": {
+    "search_placeholder": "Search teams...",
+    "no_match_prefix": "No team matches",
+    "empty_season": "No standings for this season yet. Try picking another one.",
+    "not_started": "The season has not kicked off — positions appear after the first round.",
+    "live_hint": "This team is playing right now. The data source counts points while the match is still going, so this row may change once it ends.",
+    "col_pos": "#",
+    "col_team": "Team",
+    "col_played": "Pld",
+    "col_won": "W",
+    "col_draw": "D",
+    "col_lost": "L",
+    "col_gf": "GF",
+    "col_ga": "GA",
+    "col_gd": "GD",
+    "col_points": "Pts",
+    "col_form": "Form",
+    "form_win": "Win",
+    "form_draw": "Draw",
+    "form_loss": "Loss",
+    "form_legend": "Form: up to last 5 matches (oldest → newest)",
+    "legend_ucl_top": "Straight to round of 16",
+    "legend_euro_top": "European qualification",
+    "legend_eliminated": "Eliminated",
+    "legend_relegation": "Relegation zone",
+    "search_label": "Search the standings",
+    "cols_all": "All stats",
+    "cols_less": "Compact",
+    "ctx_teams": "{{n}} teams",
+    "ctx_played": "After {{n}} matches",
+    "ctx_leader": "Leader"
+  },
+  "today": {
+    "my_teams": "Your teams",
+    "title": "Today's Matches",
+    "label": "Today",
+    "prev_day": "Previous day",
+    "next_day": "Next day",
+    "empty": "No matches across the 6 leagues on this day.",
+    "sync_note": "Scores refresh every 30 minutes, so they may lag behind live play.",
+    "filter_label": "Filter matches by status",
+    "filter_all": "All",
+    "filter_live": "Live",
+    "filter_upcoming": "Upcoming",
+    "filter_finished": "Finished",
+    "filter_empty": "No matches in this group."
+  },
+  "match": {
+    "form_title": "Recent form",
+    "my_prediction": "Your prediction",
+    "kickoff_at": "Kick-off",
+    "status_LIVE": "Live",
+    "status_EXTRA_TIME": "Extra time",
+    "status_PENALTY_SHOOTOUT": "Penalty shoot-out",
+    "detail_error": "Failed to load match details:",
+    "venue": "Venue",
+    "referee": "Referee",
+    "referees": "Referees",
+    "status_SCHEDULED": "Scheduled",
+    "status_TIMED": "Scheduled",
+    "status_IN_PLAY": "Live",
+    "status_PAUSED": "Break",
+    "status_FINISHED": "Finished",
+    "status_POSTPONED": "Postponed",
+    "status_SUSPENDED": "Suspended",
+    "status_CANCELLED": "Cancelled",
+    "status_AWARDED": "Awarded"
+  },
+  "team": {
+    "upcoming_title": "Upcoming matches",
+    "recent_title": "Recent results",
+    "venue_prefix": "Stadium:",
+    "founded_prefix": "Founded",
+    "coach_prefix": "Coach:",
+    "website": "Official website",
+    "no_detail": "No detailed data for this team yet.",
+    "following": "Following",
+    "follow": "Follow",
+    "login_to_follow": "Log in to follow this team",
+    "pos_gk": "Goalkeepers",
+    "pos_def": "Defenders",
+    "pos_mid": "Midfielders",
+    "pos_att": "Forwards",
+    "pos_other": "Other",
+    "squad": "Squad",
+    "squad_unavailable": "Player data is temporarily unavailable. The player data provider is down — the rest of the page still works normally.",
+    "player_age_suffix": "years old"
+  },
+  "compare": {
+    "same_team_warning": "You picked the same team on both sides.",
+    "metric_col": "Metric",
+    "metric_position": "Position",
+    "metric_played": "Played",
+    "metric_won": "Won",
+    "metric_draw": "Drawn",
+    "metric_lost": "Lost",
+    "metric_gf": "Goals for",
+    "metric_ga": "Goals against",
+    "metric_gd": "Goal difference",
+    "metric_points": "Points",
+    "not_enough_data": "Not enough data in this league to compare yet.",
+    "legend_prefix": "The better metric is",
+    "legend_highlight": "highlighted in green",
+    "legend_suffix": ". Click a team name to view its details.",
+    "pick_a": "First team",
+    "pick_b": "Second team"
+  },
+  "radar": {
+    "title": "Comparison chart",
+    "attack": "Attack",
+    "defence": "Defence",
+    "win_rate": "Win rate",
+    "form": "Form",
+    "goals": "Goals scored",
+    "per_match": "per match",
+    "note": "Each axis is scaled against the league's best, so the shape shows where a team sits within the whole league. The Defence axis is inverted: wider means fewer goals conceded. Open “Show values per axis” for the real figures; with a mouse you can also hover a vertex.",
+    "values": "Show values per axis"
+  },
+  "h2h": {
+    "title": "Head-to-head",
+    "empty": "No head-to-head data between these two teams yet.",
+    "loading": "Loading head-to-head history...",
+    "summary_label": "Head-to-head summary",
+    "summary_note": "in the last {{n}} meetings, from the left team’s view"
+  },
+  "scorers": {
+    "empty": "No top scorer data for this league yet.",
+    "spotlight": "Top 3 scorers",
+    "col_rank": "#",
+    "col_player": "Player",
+    "col_team": "Team",
+    "col_played": "Played",
+    "col_goals": "Goals",
+    "col_assists": "Assists",
+    "col_assists_short": "Ast"
+  },
+  "photo": {
+    "credits_title": "Player photos: sources, authors and licences",
+    "credits_photo": "Photo"
+  },
+  "statue": {
+    "loading": "Loading 3D model...",
+    "celebrate": "SIUUU CELEBRATION",
+    "pause": "Pause",
+    "play": "Play",
+    "drag_hint": "Drag to rotate · Scroll to zoom",
+    "open": "View 3D CR7 statue",
+    "sound_on": "Turn on crowd sound",
+    "sound_off": "Turn off crowd sound",
+    "missing_file": "No ronaldo.glb found in the public/ folder"
+  },
+  "ticker": {
+    "label": "Matches",
+    "label_live": "Live",
+    "live": "LIVE",
+    "finished": "FT",
+    "break": "BREAK",
+    "region": "Today's match scores",
+    "pause": "Pause the score ticker",
+    "play": "Resume the score ticker",
+    "prev": "Show previous matches",
+    "next": "Show next matches"
+  },
+  "league": {
+    "tabs_label": "Choose competition"
+  },
+  "break": {
+    "title": "New season kicks off",
+    "days": "days to go",
+    "recap_title": "Looking back at",
+    "champion": "Champions",
+    "top_scorer": "Top scorer",
+    "goals": "goals"
+  },
+  "season": {
+    "label_prefix": "Season",
+    "current_suffix": "current"
+  },
+  "matches": {
+    "empty": "No matches in the next 14 days. European leagues are usually on summer break from June to mid-August.",
+    "matchday_prefix": "· Matchday",
+    "vs": "VS"
+  },
+  "matchday": {
+    "label": "Matchday"
+  },
+  "status": {
+    "short_POSTPONED": "PPD",
+    "short_SUSPENDED": "SUSP",
+    "short_CANCELLED": "CANC",
+    "short_AWARDED": "AWD"
+  }
+}

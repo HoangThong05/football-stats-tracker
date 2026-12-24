@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { relativeTime } from '../utils'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
@@ -27,7 +27,7 @@ const REFRESH_MS = 10000
  * initialUser (tu nut "Nhan tin" o ho so, hoac deep-link ?dm=) -> mo thang hoi thoai do.
  */
 export default function Messages({ token, myName, myAvatar, initialUser, onBack, onSelectUser }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const feed = useFeed(`${API_BASE}/messages`, token, 'no-store')
   const { data: list, load } = feed
   const [open, setOpen] = useState(initialUser || null)
@@ -115,8 +115,8 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   const deleteConv = async (userId) => {
     setMenu(null)
     const ok = await confirmDialog({
-      message: t('dm_conv_delete_confirm'),
-      confirmText: t('forum_delete'),
+      message: t('social:dm.conv_delete_confirm'),
+      confirmText: t('community:forum.delete'),
       danger: true,
     })
     if (!ok) return
@@ -143,7 +143,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
     friends === null ? (
       <Loading rows={4} />
     ) : friends.length === 0 ? (
-      <EmptyState icon="user">{t('dm_no_friends')}</EmptyState>
+      <EmptyState icon="user">{t('social:dm.no_friends')}</EmptyState>
     ) : (
       <div className="ft-card ft-dm-list-card">
         <ul className="list-group list-group-flush">
@@ -162,16 +162,16 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   return (
     <div className={`ft-fade ft-dm-page${open ? ' is-open' : ''}`}>
       <div className="ft-dm-top">
-        <button className="btn btn-link ps-0 mb-3" onClick={composing ? () => setComposing(false) : onBack}>{t('back')}</button>
+        <button className="btn btn-link ps-0 mb-3" onClick={composing ? () => setComposing(false) : onBack}>{t('common:back.default')}</button>
         <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
           <h3 className="ft-page-title mb-0">
             <Icon name="mail" size={20} />
-            {composing ? t('dm_new') : t('dm_title')}
+            {composing ? t('social:dm.new') : t('social:dm.title')}
           </h3>
           {!composing && (
             <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" onClick={openCompose}>
               <Icon name="edit" size={15} />
-              {t('dm_new')}
+              {t('social:dm.new')}
             </button>
           )}
         </div>
@@ -179,11 +179,11 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
 
       <div className="ft-dm-panes">
         <div className="ft-dm-list">
-          {!composing && list && feed.error && <p className="ft-chat-notice" role="status">{t('dm_list_stale')}</p>}
+          {!composing && list && feed.error && <p className="ft-chat-notice" role="status">{t('social:dm.list_stale')}</p>}
           {composing ? friendPicker() : list === null ? (
             feed.error ? <FeedError feed={feed} /> : <Loading rows={4} />
           ) : list.length === 0 ? (
-            <EmptyState icon="mail">{t('dm_inbox_empty')}</EmptyState>
+            <EmptyState icon="mail">{t('social:dm.inbox_empty')}</EmptyState>
           ) : (
             <div className="ft-card ft-dm-list-card">
               <ul className="list-group list-group-flush">
@@ -200,32 +200,32 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
                         <div className="ft-dm-conv-line">
                           <span className="ft-dm-conv-name">
                             {c.pinned && (
-                              <span className="ft-dm-conv-flag" title={t('dm_conv_pinned')}>
-                                <Icon name="pin" size={13} title={t('dm_conv_pinned')} />
+                              <span className="ft-dm-conv-flag" title={t('social:dm.conv_pinned')}>
+                                <Icon name="pin" size={13} title={t('social:dm.conv_pinned')} />
                               </span>
                             )}
                             <span className="ft-dm-conv-text">{c.name}</span>
                             <BadgeFlair code={c.featuredBadge} />
                             {c.muted && (
-                              <span className="ft-dm-conv-flag" title={t('dm_conv_muted')}>
-                                <Icon name="bell-off" size={13} title={t('dm_conv_muted')} />
+                              <span className="ft-dm-conv-flag" title={t('social:dm.conv_muted')}>
+                                <Icon name="bell-off" size={13} title={t('social:dm.conv_muted')} />
                               </span>
                             )}
                           </span>
                           {c.unread > 0 && (
-                            <span className="ft-dm-unread" aria-label={t('dm_unread_count').replace('{n}', c.unread)}>{c.unread}</span>
+                            <span className="ft-dm-unread" aria-label={t('social:dm.unread_count', { n: c.unread })}>{c.unread}</span>
                           )}
                         </div>
                         <div className="ft-dm-conv-line">
                           <span className="ft-dm-conv-preview">
-                            {c.lastFromMe ? `${t('dm_you_prefix')} ` : ''}
-                            {c.lastHasImage && !c.lastContent ? t('dm_sent_image') : stripMentions(c.lastContent)}
+                            {c.lastFromMe ? `${t('social:dm.you_prefix')} ` : ''}
+                            {c.lastHasImage && !c.lastContent ? t('social:dm.sent_image') : stripMentions(c.lastContent)}
                           </span>
                           <time className="ft-dm-when" dateTime={c.lastAt}>{relativeTime(c.lastAt, t, lang)}</time>
                         </div>
                       </div>
                       <button type="button" className="ft-dm-conv-more"
-                        title={t('dm_more')} aria-label={t('dm_more')} aria-haspopup="menu" onClick={(e) => openMenu(e, c)}>
+                        title={t('social:dm.more')} aria-label={t('social:dm.more')} aria-haspopup="menu" onClick={(e) => openMenu(e, c)}>
                         <Icon name="more" size={18} />
                       </button>
                     </li>
@@ -242,7 +242,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
             <DmChat key={open.userId} token={token} other={open} myName={myName} myAvatar={myAvatar} onLoaded={onLoaded}
               onBack={() => { setOpen(null); load() }} onSelectUser={onSelectUser} />
           ) : (
-            <EmptyState icon="mail">{t('dm_pick')}</EmptyState>
+            <EmptyState icon="mail">{t('social:dm.pick')}</EmptyState>
           )}
         </div>
       </div>
@@ -255,16 +255,16 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
             <button type="button"
               onClick={() => convAction(menu.userId, '/pin', 'POST', { pinned: !menu.pinned })}>
               <Icon name="pin" size={16} />
-              {menu.pinned ? t('dm_conv_unpin') : t('dm_conv_pin')}
+              {menu.pinned ? t('social:dm.conv_unpin') : t('social:dm.conv_pin')}
             </button>
             <button type="button"
               onClick={() => convAction(menu.userId, '/mute', 'POST', { muted: !menu.muted })}>
               <Icon name={menu.muted ? 'bell' : 'bell-off'} size={16} />
-              {menu.muted ? t('dm_conv_unmute') : t('dm_conv_mute')}
+              {menu.muted ? t('social:dm.conv_unmute') : t('social:dm.conv_mute')}
             </button>
             <button type="button" className="text-danger" onClick={() => deleteConv(menu.userId)}>
               <Icon name="trash" size={16} />
-              {t('dm_conv_delete')}
+              {t('social:dm.conv_delete')}
             </button>
           </div>
         </>

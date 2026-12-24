@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 
 /**
@@ -34,8 +34,8 @@ export default function ScrollTopButton() {
     <button
       type="button"
       className="ft-scrolltop"
-      aria-label={t('scroll_top')}
-      title={t('scroll_top')}
+      aria-label={t('common:scroll.top')}
+      title={t('common:scroll.top')}
       onClick={() =>
         window.scrollTo({
           top: 0,

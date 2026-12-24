@@ -1,10 +1,11 @@
 import { shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { StatusChip, statusKind } from './MatchStatus'
+import { formatDate, formatTime } from '../i18n/format'
 
 /** Gio bong lan theo gio may nguoi dung (HH:mm). */
 export function kickoffTime(utcDate, lang) {
-  return new Date(utcDate).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'vi-VN', { hour: '2-digit', minute: '2-digit' })
+  return formatTime(new Date(utcDate), lang, { hour: '2-digit', minute: '2-digit' })
 }
 
 /**
@@ -24,14 +25,14 @@ export function kickoffTime(utcDate, lang) {
  * @param lead       noi dung cot phu trai (vd sao doi theo doi); outcome: 'W' | 'D' | 'L' o cot phu phai
  */
 export default function MatchRow({ match: m, showScore = true, hide = [], ftTime = false, showDate = false, lead = null, outcome = null, onSelect }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const kind = statusKind(m.status)
   const hasScore = m.homeScore != null && m.awayScore != null
   const scoreShown = hasScore && (showScore || kind === 'live' || kind === 'break')
   const time = kickoffTime(m.utcDate, lang)
   const chip = <StatusChip status={m.status} hide={hide} />
   const outcomeLabel = outcome
-    ? t(`standings_form_${outcome === 'W' ? 'win' : outcome === 'D' ? 'draw' : 'loss'}`)
+    ? t(`football:standings.form_${outcome === 'W' ? 'win' : outcome === 'D' ? 'draw' : 'loss'}`)
     : null
 
   // Khong co hanh dong (vd lich su doi dau) -> hang tinh, khong phai nut "chet"
@@ -58,7 +59,7 @@ export default function MatchRow({ match: m, showScore = true, hide = [], ftTime
           </span>
         ) : (
           <span className="ft-mrow-score is-kickoff ft-num">
-            <span className="visually-hidden">{t('match_kickoff_at')} </span>
+            <span className="visually-hidden">{t('football:match.kickoff_at')} </span>
             {time}
           </span>
         )}
@@ -66,7 +67,7 @@ export default function MatchRow({ match: m, showScore = true, hide = [], ftTime
           <span className="ft-mrow-status">{chip}</span>
         ) : showDate ? (
           <span className="ft-mrow-status ft-mrow-time ft-num">
-            {new Date(m.utcDate).toLocaleDateString(lang === 'en' ? 'en-GB' : 'vi-VN', showDate === 'year'
+            {formatDate(new Date(m.utcDate), lang, showDate === 'year'
               ? { day: '2-digit', month: '2-digit', year: 'numeric' }
               : { weekday: 'short', day: '2-digit', month: '2-digit' })}
           </span>

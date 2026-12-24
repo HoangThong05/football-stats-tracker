@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { trendingGifs, searchGifs } from '../giphy'
 import { uploadFromUrl } from '../cloudinary'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useDialogA11y } from '../useDialogA11y'
 import { Icon } from './icons'
 
@@ -52,16 +52,16 @@ export default function GifPicker({ onPick, onClose }) {
   return (
     <div className="ft-gif-overlay" onClick={onClose}>
       <div ref={dialogRef} className="ft-gif-panel ft-dialog-in" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true"
-        aria-label={t('gif_search_placeholder')}>
+        aria-label={t('community:gif.search_placeholder')}>
         <div className="ft-gif-head">
           <input
             className="form-control form-control-sm"
-            placeholder={t('gif_search_placeholder')}
+            placeholder={t('community:gif.search_placeholder')}
             value={query}
             autoFocus
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="button" className="ft-gif-close" aria-label={t('modal_close')} onClick={onClose}>
+          <button type="button" className="ft-gif-close" aria-label={t('common:modal.close')} onClick={onClose}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -71,7 +71,7 @@ export default function GifPicker({ onPick, onClose }) {
             // Khung xuong nhap nhay trong luc tai - gon gang hon la mot dau "..."
             Array.from({ length: 9 }).map((_, i) => <div key={i} className="ft-gif-skel" />)
           ) : items.length === 0 ? (
-            <p className="ft-gif-msg">{error ? t('gif_error') : t('gif_empty')}</p>
+            <p className="ft-gif-msg">{error ? t('community:gif.error') : t('community:gif.empty')}</p>
           ) : (
             items.map((it) => (
               <button key={it.id} type="button" className="ft-gif-item"

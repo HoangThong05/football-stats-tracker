@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { relativeTime, shortTeamName } from '../utils'
 import { REACTION_EMOJI, BADGE_META } from '../constants'
 import Avatar from './Avatar'
 import { Icon } from './icons'
 import BadgeEmblem from './BadgeEmblem'
 import { handleMenuKeys } from '../ui/menuKeys'
+import { formatDate, formatDateTime } from '../i18n/format'
 
 /*
  * Con so tren chuong chi dem tran trong 48 gio toi.
@@ -35,10 +36,10 @@ const NOTIF_SEEN_KEY = 'ft_forum_notif_seen'
 
 /** Cau mo ta cho tung loai thong bao. */
 const NOTIF_TEXT = {
-  COMMENT: 'notif_comment', REPLY: 'notif_reply',
-  REACT_POST: 'notif_react_post', REACT_COMMENT: 'notif_react_comment',
-  MENTION: 'notif_mention',
-  LIKE: 'notif_react_post', // du lieu cu (neu con) coi nhu tha cam xuc bai viet
+  COMMENT: 'notifications:notif.comment', REPLY: 'notifications:notif.reply',
+  REACT_POST: 'notifications:notif.react_post', REACT_COMMENT: 'notifications:notif.react_comment',
+  MENTION: 'notifications:notif.mention',
+  LIKE: 'notifications:notif.react_post', // du lieu cu (neu con) coi nhu tha cam xuc bai viet
 }
 
 /* Bieu tuong theo LOAI thong bao dien dan (chip nho o goc anh dai dien) */
@@ -70,7 +71,7 @@ function loadSeen() {
  * nen khong ton han muc API - goi lai dinh ky thoai mai.
  */
 export default function MatchReminders({ token, myUserId, onSelectMatch, onSelectUser, onSelectPost }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   // Huy hieu dang mo banner "chuc mung" (bam vao dong huy hieu trong chuong)
   const [celebrate, setCelebrate] = useState(null)
   const [matches, setMatches] = useState([])
@@ -254,12 +255,12 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
   const formatKickoff = (utcDate) => {
     const d = new Date(utcDate)
     const hours = Math.round((d.getTime() - Date.now()) / 3600000)
-    const clock = d.toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', {
+    const clock = formatDateTime(d, lang, {
       weekday: 'short', day: '2-digit', month: '2-digit',
       hour: '2-digit', minute: '2-digit',
     })
     // Duoi 1 ngay thi "con X gio" de doc nhanh hon la ngay thang
-    return hours <= 24 ? `${clock} · ${t('rem_in_hours').replace('{h}', Math.max(0, hours))}` : clock
+    return hours <= 24 ? `${clock} · ${t('notifications:rem.in_hours', { h: Math.max(0, hours) })}` : clock
   }
 
   /*
@@ -284,7 +285,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         {shortTeamName(m.awayTeam)}
       </span>
       <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
-        {m.status === 'FINISHED' ? t('rem_finished') : formatKickoff(m.utcDate)}
+        {m.status === 'FINISHED' ? t('notifications:rem.finished') : formatKickoff(m.utcDate)}
       </span>
       {m.followedTeamName && (
         <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
@@ -301,19 +302,19 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
             const exact = m.myPoints === 3 || m.myPoints === 6
             const partial = m.myPoints === 1 || m.myPoints === 2
             const cls = exact ? 'text-success' : partial ? 'text-warning' : 'text-danger'
-            const label = exact ? t('rem_pred_exact') : partial ? t('rem_pred_partial') : t('rem_pred_wrong')
+            const label = exact ? t('notifications:rem.pred_exact') : partial ? t('notifications:rem.pred_partial') : t('notifications:rem.pred_wrong')
             return (
               <span className={`d-block fw-semibold ${cls}`} style={{ fontSize: 'var(--ft-fs-caption)' }}>
                 <Icon name={m.myPoints > 0 ? 'check' : 'close'} size={12} className="ft-icon-inline" /> {label}
                 {m.myPoints > 0 && <span className="ft-num ms-1">+{m.myPoints}</span>}
                 {(m.myPoints === 2 || m.myPoints === 6) && (
-                  <span className="ft-x2-tag" title={t('x2_earned')}>×2</span>
+                  <span className="ft-x2-tag" title={t('predictions:x2.earned')}>×2</span>
                 )}
               </span>
             )
           })()}
           <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
-            {t('rem_my_pick')} {m.myHomeScore}-{m.myAwayScore}
+            {t('notifications:rem.my_pick')} {m.myHomeScore}-{m.myAwayScore}
           </span>
         </>
       )}
@@ -356,14 +357,14 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
     const monday = new Date(c.weekStart)
     const sunday = new Date(monday)
     sunday.setDate(sunday.getDate() + 6)
-    const dm = (d) => d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit' })
+    const dm = (d) => formatDate(d, lang, { day: '2-digit', month: '2-digit' })
     return (
       <div key={key} className={`ft-user-menu-item ft-notif-item${isNew(c.awardedAt) ? ' is-unread' : ''}`} style={{ cursor: 'default' }}>
         <span className="ft-notif-tile is-gold" aria-hidden="true"><Icon name="trophy" size={18} /></span>
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || c.awardedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-            {t('champ_congrats').replace('{points}', c.points)}
+            {t('predictions:champ.congrats', { points: c.points })}
           </span>
           <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
             {dm(monday)} – {dm(sunday)}
@@ -384,7 +385,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || b.earnedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-            {t('badge_congrats')} {t(meta.titleKey)}
+            {t('predictions:badge.congrats')} {t(meta.titleKey)}
           </span>
           <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
             {relativeTime(b.earnedAt, t, lang)}
@@ -418,10 +419,10 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
       <span style={{ minWidth: 0 }}>
         <span className="d-block small fw-semibold text-danger">
           {(!notifSeenAtOpen || m.createdAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-          {m.targetType === 'POST' ? t('mod_post_removed') : t('mod_comment_removed')}
+          {m.targetType === 'POST' ? t('community:mod.post_removed') : t('community:mod.comment_removed')}
         </span>
         {m.reason && (
-          <span className="d-block small">{t('mod_reason_label')} {m.reason}</span>
+          <span className="d-block small">{t('community:mod.reason_label')} {m.reason}</span>
         )}
         {m.excerpt && (
           <span className="d-block text-secondary text-truncate" style={{ fontSize: 'var(--ft-fs-caption)' }}>
@@ -449,7 +450,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
       <span style={{ minWidth: 0 }}>
         <span className="d-block small">
           {(!notifSeenAtOpen || a.since > notifSeenAtOpen) && <span className="ft-rem-dot" />}
-          <strong>{a.name}</strong> {t('friend_accepted_you')}
+          <strong>{a.name}</strong> {t('social:friend.accepted_you')}
         </span>
         <span className="d-block text-secondary" style={{ fontSize: 'var(--ft-fs-caption)' }}>
           {relativeTime(a.since, t, lang)}
@@ -474,16 +475,16 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
         <button type="button" className="ft-name-link small d-block text-start"
           style={{ whiteSpace: 'normal' }}
           onClick={() => { setOpen(false); onSelectUser(r.userId) }}>
-          {t('friend_wants_to_add').replace('{name}', r.name)}
+          {t('social:friend.wants_to_add', { name: r.name })}
         </button>
         <div className="d-flex gap-2 mt-1">
           <button className="btn btn-sm btn-primary" disabled={busy}
             onClick={() => answer(r.userId, 'POST', '/accept')}>
-            {t('friend_accept')}
+            {t('social:friend.accept')}
           </button>
           <button className="btn btn-sm btn-outline-secondary" disabled={busy}
             onClick={() => answer(r.userId, 'DELETE', '')}>
-            {t('friend_decline')}
+            {t('social:friend.decline')}
           </button>
         </div>
       </div>
@@ -534,7 +535,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
       <button
         type="button"
         className="ft-hbtn ft-bell-btn"
-        aria-label={badgeCount > 0 ? `${t('rem_title')} (${badgeCount})` : t('rem_title')}
+        aria-label={badgeCount > 0 ? `${t('notifications:rem.title')} (${badgeCount})` : t('notifications:rem.title')}
         aria-expanded={open}
         onClick={() => {
           const next = !open
@@ -548,7 +549,7 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
             markNotifsSeen()
           }
         }}
-        title={t('rem_title')}
+        title={t('notifications:rem.title')}
       >
         <Icon name="bell" />
         {badgeCount > 0 && <span className="ft-rem-badge" aria-hidden="true">{badgeCount}</span>}
@@ -556,18 +557,18 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
 
       {open && (
         <div className="ft-user-menu-panel ft-fade" style={{ minWidth: 300, maxWidth: 360 }}>
-          <div className="ft-bell-head">{t('notif_heading')}</div>
+          <div className="ft-bell-head">{t('notifications:notif.heading')}</div>
           <div className="ft-bell-scroll">
             {activity.length === 0 && upcoming.length === 0 ? (
               <div className="ft-bell-empty">
                 <span className="ft-notif-tile" aria-hidden="true"><Icon name="bell" size={18} /></span>
-                <p className="text-secondary small mb-0">{t('rem_empty')}</p>
+                <p className="text-secondary small mb-0">{t('notifications:rem.empty')}</p>
               </div>
             ) : (
               <>
                 {activity.map((a) => <div key={a.id}>{a.node}</div>)}
                 {upcoming.length > 0 && activity.length > 0 && (
-                  <div className="ft-bell-sep">{t('notif_upcoming')}</div>
+                  <div className="ft-bell-sep">{t('notifications:notif.upcoming')}</div>
                 )}
                 {upcoming.map((m) => renderMatchRow(m))}
               </>
@@ -583,17 +584,17 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
           <div className="ft-badge-celebrate-backdrop" onClick={() => setCelebrate(null)}>
             <div className="ft-badge-celebrate ft-fade" onClick={(e) => e.stopPropagation()}>
               <div className="ft-badge-celebrate-icon"><BadgeEmblem code={celebrate.code} size={88} /></div>
-              <div className="ft-badge-celebrate-title">{t('badge_congrats')} {t(meta.titleKey)}</div>
+              <div className="ft-badge-celebrate-title">{t('predictions:badge.congrats')} {t(meta.titleKey)}</div>
               <div className="ft-badge-celebrate-desc">{t(meta.descKey)}</div>
-              <p className="text-secondary small mb-3">{t('badge_celebrate_hint')}</p>
+              <p className="text-secondary small mb-3">{t('predictions:badge.celebrate_hint')}</p>
               <div className="d-flex gap-2 justify-content-center">
                 <button type="button" className="btn btn-sm btn-primary"
                   onClick={() => { setCelebrate(null); if (myUserId) onSelectUser(myUserId) }}>
-                  <Icon name="pin" size={15} className="ft-icon-inline" /> {t('badge_celebrate_pin')}
+                  <Icon name="pin" size={15} className="ft-icon-inline" /> {t('predictions:badge.celebrate_pin')}
                 </button>
                 <button type="button" className="btn btn-sm btn-outline-secondary"
                   onClick={() => setCelebrate(null)}>
-                  {t('badge_celebrate_later')}
+                  {t('predictions:badge.celebrate_later')}
                 </button>
               </div>
             </div>

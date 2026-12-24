@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { imageUploadEnabled, uploadImage } from '../cloudinary'
 import { explainError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import { giphyEnabled } from '../giphy'
 import CoverMedia from './CoverMedia'
@@ -36,13 +36,13 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
   useEffect(() => setZoom(coverZoom ?? 100), [coverZoom])
 
   const errMap = {
-    image_type_invalid: t('forum_err_image_type'),
-    media_type_invalid: t('forum_err_media_type'),
-    image_too_large: t('forum_err_image_size'),
-    video_too_large: t('forum_err_video_size'),
-    image_upload_failed: t('forum_err_image_upload'),
-    image_url_invalid: t('forum_err_image_upload'),
-    rate_limited: t('auth_rate_limited'),
+    image_type_invalid: t('community:forum.err_image_type'),
+    media_type_invalid: t('community:forum.err_media_type'),
+    image_too_large: t('community:forum.err_image_size'),
+    video_too_large: t('community:forum.err_video_size'),
+    image_upload_failed: t('community:forum.err_image_upload'),
+    image_url_invalid: t('community:forum.err_image_upload'),
+    rate_limited: t('account:auth.rate_limited'),
   }
 
   /** Gui len backend. url rong = go anh. */
@@ -136,27 +136,27 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
           {moving ? (
             <>
               <button type="button" className="ft-cover-btn" disabled={busy} onClick={savePosition}>
-                {busy ? '…' : <><Icon name="check" size={15} /> {t('profile_cover_save_pos')}</>}
+                {busy ? '…' : <><Icon name="check" size={15} /> {t('social:profile.cover_save_pos')}</>}
               </button>
               <button type="button" className="ft-cover-btn" disabled={busy} onClick={cancelPosition}>
-                {t('pw_cancel')}
+                {t('account:pw.cancel')}
               </button>
             </>
           ) : (
             <>
               <button type="button" className="ft-cover-btn" disabled={busy}
                 onClick={() => (giphyEnabled() ? setShowAdd(true) : fileRef.current?.click())}>
-                {busy ? '…' : <><Icon name="camera" size={15} /> {coverUrl ? t('profile_cover_change') : t('profile_cover_add')}</>}
+                {busy ? '…' : <><Icon name="camera" size={15} /> {coverUrl ? t('social:profile.cover_change') : t('social:profile.cover_add')}</>}
               </button>
               {coverUrl && (
                 <button type="button" className="ft-cover-btn" disabled={busy}
                   onClick={() => setMoving(true)}>
-                  <Icon name="expand" size={15} /> {t('profile_cover_reposition')}
+                  <Icon name="expand" size={15} /> {t('social:profile.cover_reposition')}
                 </button>
               )}
               {coverUrl && (
                 <button type="button" className="ft-cover-btn" disabled={busy} onClick={remove}>
-                  {t('profile_cover_remove')}
+                  {t('social:profile.cover_remove')}
                 </button>
               )}
             </>
@@ -168,10 +168,10 @@ export default function CoverUpload({ token, coverUrl, coverPos, coverX, coverZo
 
       {moving && (
         <>
-          <div className="ft-cover-hint">{t('profile_cover_drag_hint')}</div>
+          <div className="ft-cover-hint">{t('social:profile.cover_drag_hint')}</div>
           <div className="ft-cover-zoombar">
             <Icon name="search" size={16} />
-            <input type="range" min="100" max="300" value={zoom} aria-label={t('profile_cover_zoom')}
+            <input type="range" min="100" max="300" value={zoom} aria-label={t('social:profile.cover_zoom')}
               onChange={(e) => setZoom(Number(e.target.value))} />
           </div>
         </>

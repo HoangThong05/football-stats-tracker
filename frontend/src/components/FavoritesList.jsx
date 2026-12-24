@@ -1,5 +1,5 @@
 import { shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
 
@@ -9,13 +9,13 @@ export default function FavoritesList({ favorites, onSelectTeam, onBack }) {
   return (
     <div className="ft-fade">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
-      <h3 className="ft-page-title"><Icon name="star" size={20} />{t('fav_title')}</h3>
+      <h3 className="ft-page-title"><Icon name="star" size={20} />{t('football:fav.title')}</h3>
 
       {favorites.length === 0 ? (
-        <EmptyState icon="star">{t('fav_empty')}</EmptyState>
+        <EmptyState icon="star">{t('football:fav.empty')}</EmptyState>
       ) : (
         <div className="ft-card">
           <ul className="list-group list-group-flush ft-stagger">

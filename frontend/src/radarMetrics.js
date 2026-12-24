@@ -37,21 +37,21 @@ export function buildRadarModel(rows, t) {
   const defs = [
     {
       key: 'attack',
-      label: t('radar_attack'),
+      label: t('football:radar.attack'),
       value: (r) => per(r.goalsFor, r.playedGames),
-      format: (v) => `${v.toFixed(2)} ${t('radar_per_match')}`,
+      format: (v) => `${v.toFixed(2)} ${t('football:radar.per_match')}`,
     },
     {
       key: 'defence',
-      label: t('radar_defence'),
+      label: t('football:radar.defence'),
       // Thung it ban = phong ngu tot -> phai DAO chieu truoc khi chuan hoa
       value: (r) => per(r.goalsAgainst, r.playedGames),
       invert: true,
-      format: (v) => `${v.toFixed(2)} ${t('radar_per_match')}`,
+      format: (v) => `${v.toFixed(2)} ${t('football:radar.per_match')}`,
     },
     {
       key: 'winRate',
-      label: t('radar_win_rate'),
+      label: t('football:radar.win_rate'),
       value: (r) => per(r.won, r.playedGames),
       format: (v) => `${Math.round(v * 100)}%`,
     },
@@ -59,7 +59,7 @@ export function buildRadarModel(rows, t) {
       ? [
           {
             key: 'form',
-            label: t('radar_form'),
+            label: t('football:radar.form'),
             value: (r) => formPoints(r.form),
             format: (v) => `${v}/15`,
           },
@@ -67,7 +67,7 @@ export function buildRadarModel(rows, t) {
       : []),
     {
       key: 'goals',
-      label: t('radar_goals'),
+      label: t('football:radar.goals'),
       value: (r) => r.goalsFor,
       format: (v) => `${v}`,
     },

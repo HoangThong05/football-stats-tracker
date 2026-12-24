@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { shortTeamName } from '../utils'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
+import { formatDate, formatTime } from '../i18n/format'
 
 /** Gioi han cua nut tang/giam - trung voi thuoc tinh min/max san co cua o nhap (0..20). */
 const STEP_MIN = 0
@@ -34,7 +35,7 @@ function scoreProblem(draft, names, card, t) {
   const first = bad.find((b) => b.kind !== 'missing') || bad[0]
   return {
     sides: bad.map((b) => b.side),
-    msg: both ? t('predict_err_missing_both') : t(`predict_err_${first.kind}`).replace('{team}', names[first.side]).replace('{max}', SERVER_MAX),
+    msg: both ? t('predictions:predict.err_missing_both') : t(`predictions:predict.err_${first.kind}`, { team: names[first.side], max: SERVER_MAX }),
   }
 }
 
@@ -65,7 +66,7 @@ function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t })
         className="ft-stepper-btn"
         onClick={() => step(-1)}
         disabled={disabled || (n != null && n <= STEP_MIN)}
-        aria-label={`${t('predict_dec')} — ${label}`}
+        aria-label={`${t('predictions:predict.dec')} — ${label}`}
       >
         <span aria-hidden="true">−</span>
       </button>
@@ -87,7 +88,7 @@ function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t })
         className="ft-stepper-btn"
         onClick={() => step(1)}
         disabled={disabled || (n != null && n >= STEP_MAX)}
-        aria-label={`${t('predict_inc')} — ${label}`}
+        aria-label={`${t('predictions:predict.inc')} — ${label}`}
       >
         <span aria-hidden="true">+</span>
       </button>
@@ -107,9 +108,8 @@ function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t })
  *   bam luu) / da khoa / x2.
  */
 export default function PredictionsView({ matches, token, onRefresh, onSelectMatch }) {
-  const { t, lang } = useTranslation()
-  const locale = lang === 'en' ? 'en-GB' : 'vi-VN'
-  // Luu ti so dang nhap cho tung tran: { [matchId]: { home: '2', away: '1' } }
+  const { t, i18n: { language: lang } } = useTranslation()
+    // Luu ti so dang nhap cho tung tran: { [matchId]: { home: '2', away: '1' } }
   const [drafts, setDrafts] = useState({})
   const [savingId, setSavingId] = useState(null)
   /*
@@ -187,9 +187,9 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         // 409 = tran da bat dau (may chu chan). Phan biet voi ti so sai (400) de
         // khong bao nham "ti so khong hop le" khi nguoi dung nhap ti so binh thuong.
         const known = {
-          409: t('predict_started'),
-          404: t('predict_match_unavailable'),
-          400: t('predict_invalid_score'),
+          409: t('predictions:predict.started'),
+          404: t('predictions:predict.match_unavailable'),
+          400: t('predictions:predict.invalid_score'),
         }
         setError({ id: matchId, msg: known[res.status] || explainError(new Error(`HTTP ${res.status}`), t) })
       })
@@ -202,11 +202,11 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
   // Ma loi tu backend -> cau tieng nguoi dung doc duoc
   const x2ErrMap = {
-    must_predict_first: t('predict_x2_need_predict'),
-    match_started: t('predict_x2_started'),
-    not_current_week: t('predict_x2_not_week'),
-    double_used_this_week: t('predict_x2_locked'),
-    rate_limited: t('auth_rate_limited'),
+    must_predict_first: t('predictions:predict.x2_need_predict'),
+    match_started: t('predictions:predict.x2_started'),
+    not_current_week: t('predictions:predict.x2_not_week'),
+    double_used_this_week: t('predictions:predict.x2_locked'),
+    rate_limited: t('account:auth.rate_limited'),
   }
 
   const toggleDouble = (m) => {
@@ -230,14 +230,14 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
   }
 
   if (matches.length === 0) {
-    return <EmptyState icon="today">{t('predict_empty')}</EmptyState>
+    return <EmptyState icon="today">{t('predictions:predict.empty')}</EmptyState>
   }
 
   const hasEligible = matches.some((m) => m.weekEligible)
   // Luot x2 da gan vao mot tran DA bat dau -> khong chuyen duoc nua (luat may chu). Chi doi cach hien, nut van gui
   // nhu cu va may chu van la noi quyet dinh.
   const x2Spent = matches.some((m) => m.myDoubled && m.utcDate && new Date(m.utcDate).getTime() <= Date.now())
-  const timeOf = (utcDate) => new Date(utcDate).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+  const timeOf = (utcDate) => formatTime(new Date(utcDate), lang, { hour: '2-digit', minute: '2-digit' })
 
   const groups = []
   const byKey = new Map()
@@ -258,13 +258,13 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
       <div className="ft-predict-head" data-bs-theme="dark">
         <div className="ft-predict-rules">
           <span className="ft-predict-rule is-exact">
-            <b>3</b> {t('predict_rule_exact')}
+            <b>3</b> {t('predictions:predict.rule_exact')}
           </span>
           <span className="ft-predict-rule is-outcome">
-            <b>1</b> {t('predict_rule_outcome')}
+            <b>1</b> {t('predictions:predict.rule_outcome')}
           </span>
           <span className="ft-predict-rule-note">
-            <Icon name="lock" size={13} /> {t('predict_rule_deadline')}
+            <Icon name="lock" size={13} /> {t('predictions:predict.rule_deadline')}
           </span>
         </div>
         {token && (currentDouble || hasEligible) && (
@@ -272,11 +272,8 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
             <span className="ft-x2-mark" aria-hidden="true">×2</span>
             <span>
               {currentDouble
-                ? t('predict_x2_used').replace(
-                    '{match}',
-                    `${shortTeamName(currentDouble.homeTeam)} - ${shortTeamName(currentDouble.awayTeam)}`,
-                  )
-                : t('predict_x2_short')}
+                ? t('predictions:predict.x2_used', { match: `${shortTeamName(currentDouble.homeTeam)} - ${shortTeamName(currentDouble.awayTeam)}` })
+                : t('predictions:predict.x2_short')}
             </span>
           </div>
         )}
@@ -285,7 +282,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
       {!token && (
         <div className="ft-predict-notice is-login" role="status">
           <Icon name="lock" size={18} />
-          <span>{t('predict_login_hint')}</span>
+          <span>{t('predictions:predict.login_hint')}</span>
         </div>
       )}
 
@@ -293,7 +290,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         {groups.map((g) => (
           <section key={g.key} className="ft-predict-group">
             <h3 className="ft-predict-group-head">
-              {g.date.toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit' })}
+              {formatDate(g.date, lang, { weekday: 'long', day: '2-digit', month: '2-digit' })}
             </h3>
             <ul className="ft-predict-list">
               {g.items.map((m) => {
@@ -331,12 +328,12 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                         type="button"
                         className="ft-pcard-when"
                         onClick={() => onSelectMatch(m.matchId)}
-                        aria-label={`${t('predict_open_match')}: ${matchName}`}
+                        aria-label={`${t('predictions:predict.open_match')}: ${matchName}`}
                       >
                         <span className="ft-pcard-time ft-num">{timeOf(m.utcDate)}</span>
                         {m.matchday != null && (
                           <span className="ft-pcard-md">
-                            {t('matchday_label')} {m.matchday}
+                            {t('football:matchday.label')} {m.matchday}
                           </span>
                         )}
                       </button>
@@ -344,24 +341,24 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                         {state === 'locked' && (
                           <span className="ft-pstatus is-locked">
                             <Icon name="lock" size={13} />
-                            {t('predict_status_locked')}
+                            {t('predictions:predict.status_locked')}
                           </span>
                         )}
                         {token && state === 'saved' && (
                           <span className="ft-pstatus is-saved">
                             <Icon name="check" size={13} />
-                            {justSavedId === m.matchId ? t('predict_saved_ok') : t('predict_status_saved')}
+                            {justSavedId === m.matchId ? t('predictions:predict.saved_ok') : t('predictions:predict.status_saved')}
                           </span>
                         )}
                         {token && state === 'dirty' && (
                           <span className="ft-pstatus is-dirty">
                             <Icon name="edit" size={13} />
-                            {t('predict_status_unsaved')}
+                            {t('predictions:predict.status_unsaved')}
                           </span>
                         )}
-                        {token && state === 'none' && <span className="ft-pstatus is-none">{t('predict_status_none')}</span>}
+                        {token && state === 'none' && <span className="ft-pstatus is-none">{t('predictions:predict.status_none')}</span>}
                         {m.myDoubled && (
-                          <span className="ft-x2-chip" title={t('predict_x2_on_hint')}>×2</span>
+                          <span className="ft-x2-chip" title={t('predictions:predict.x2_on_hint')}>×2</span>
                         )}
                       </div>
                     </div>
@@ -380,7 +377,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                             t={t}
                             value={draft.home}
                             disabled={started || saving}
-                            label={t('predict_goals_of').replace('{team}', homeName)}
+                            label={t('predictions:predict.goals_of', { team: homeName })}
                             invalid={err?.sides?.includes('home')}
                             errorId={errId}
                             onChange={(v) => setDraft(m.matchId, 'home', v)}
@@ -390,14 +387,14 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                             t={t}
                             value={draft.away}
                             disabled={started || saving}
-                            label={t('predict_goals_of').replace('{team}', awayName)}
+                            label={t('predictions:predict.goals_of', { team: awayName })}
                             invalid={err?.sides?.includes('away')}
                             errorId={errId}
                             onChange={(v) => setDraft(m.matchId, 'away', v)}
                           />
                         </div>
                       ) : (
-                        <span className="ft-pcard-score ft-pcard-vs">{t('matches_vs')}</span>
+                        <span className="ft-pcard-score ft-pcard-vs">{t('football:matches.vs')}</span>
                       )}
 
                       <div className="ft-pcard-team ft-pcard-away">
@@ -412,14 +409,14 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                       <div className="ft-pcard-foot">
                         <span className="ft-pcard-deadline">
                           <Icon name="lock" size={13} />
-                          {t('predict_locks_at').replace('{time}', timeOf(m.utcDate))}
+                          {t('predictions:predict.locks_at', { time: timeOf(m.utcDate) })}
                         </span>
                         {token && (
                         <div className="ft-pcard-actions">
                           {/* x2: chi bam duoc khi DA du doan va tran trong tuan nay (luat cu). Chua du doan -> o x2 mo
                               (giai thich bang title), giu cho de nut luu khong nhay. Ngoai tuan nay -> khong hien. */}
                           {m.weekEligible && x2State === 'needs-pick' && (
-                            <span className="ft-x2-btn is-needs-pick" title={t('predict_x2_need_predict')} aria-hidden="true">
+                            <span className="ft-x2-btn is-needs-pick" title={t('predictions:predict.x2_need_predict')} aria-hidden="true">
                               ×2
                             </span>
                           )}
@@ -431,8 +428,8 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                               disabled={doublingId === m.matchId}
                               aria-busy={doublingId === m.matchId ? 'true' : undefined}
                               aria-pressed={m.myDoubled}
-                              aria-label={`${t('predict_x2_btn')} — ${t('predict_x2_for').replace('{match}', matchName)}`}
-                              title={m.myDoubled ? t('predict_x2_off_hint') : x2State === 'spent' ? t('predict_x2_locked') : t('predict_x2_on_hint')}
+                              aria-label={`${t('predictions:predict.x2_btn')} — ${t('predictions:predict.x2_for', { match: matchName })}`}
+                              title={m.myDoubled ? t('predictions:predict.x2_off_hint') : x2State === 'spent' ? t('predictions:predict.x2_locked') : t('predictions:predict.x2_on_hint')}
                             >
                               {x2State === 'spent' && <Icon name="lock" size={12} />}
                               ×2
@@ -448,12 +445,12 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                             {saving ? (
                               <>
                                 <span className="spinner-border spinner-border-sm" aria-hidden="true" />
-                                <span className="visually-hidden">{t('predict_saving')}</span>
+                                <span className="visually-hidden">{t('predictions:predict.saving')}</span>
                               </>
                             ) : already ? (
-                              t('predict_update_btn')
+                              t('predictions:predict.update_btn')
                             ) : (
-                              t('predict_submit_btn')
+                              t('predictions:predict.submit_btn')
                             )}
                           </button>
                         </div>

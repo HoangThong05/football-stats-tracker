@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import { useDialogA11y } from '../useDialogA11y'
 
@@ -101,14 +101,14 @@ export default function ConfirmDialog() {
 
         <div className="ft-confirm-actions">
           <button type="button" className="btn btn-outline-secondary ft-confirm-cancel" onClick={() => close(null)}>
-            {opts.cancelText || t('confirm_cancel')}
+            {opts.cancelText || t('common:confirm.cancel')}
           </button>
           <button
             type="button"
             className={`btn ${opts.danger ? 'btn-danger' : 'btn-primary'}`}
             onClick={onConfirm}
           >
-            {opts.confirmText || t('confirm_ok')}
+            {opts.confirmText || t('common:confirm.ok')}
           </button>
         </div>
       </div>

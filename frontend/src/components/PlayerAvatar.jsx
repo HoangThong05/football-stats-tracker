@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import {
   getFailedCount,
   getLoadedPhotoMap,
@@ -106,7 +106,7 @@ export function PhotoCredits({ players }) {
   return (
     <details className="ft-photo-credits">
       <summary>
-        {t('photo_credits_title')} <span className="ft-num">({items.length})</span>
+        {t('football:photo.credits_title')} <span className="ft-num">({items.length})</span>
       </summary>
       <ul>
         {items.map((it) => (
@@ -115,12 +115,12 @@ export function PhotoCredits({ players }) {
             {' — '}
             {it.kind === 'provider' ? (
               <a href={it.pageUrl} target="_blank" rel="noreferrer">
-                {t('photo_credits_photo')}: {it.provider}
+                {t('football:photo.credits_photo')}: {it.provider}
               </a>
             ) : (
               <>
                 <a href={it.fileUrl} target="_blank" rel="noreferrer">
-                  {t('photo_credits_photo')}
+                  {t('football:photo.credits_photo')}
                 </a>
                 {`: ${it.author} · `}
                 {it.licenceUrl ? (

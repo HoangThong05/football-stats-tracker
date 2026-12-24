@@ -2,7 +2,7 @@ import { shortTeamName } from '../utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { BADGE_META } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import AvatarUpload from './AvatarUpload'
 import CoverUpload from './CoverUpload'
 import Badges from './Badges'
@@ -170,7 +170,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
   return (
     <div className="ft-fade">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
       <div className="ft-card ft-profile-hero mb-3">
@@ -190,7 +190,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
           <div className="ft-profile-id-text">
             <h3 className="ft-profile-name">
               <span>{displayName || (userEmail || '').split('@')[0]}</span>
-              {isAdmin && <span className="ft-admin-tag">{t('role_admin')}</span>}
+              {isAdmin && <span className="ft-admin-tag">{t('admin:role.admin')}</span>}
               {featuredMeta && (
                 <span className="ft-name-badge" title={t(featuredMeta.descKey)}>
                   <BadgeEmblem code={featured.code} size={18} className="ft-name-badge-icon" />
@@ -202,7 +202,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
             {weeklyWins > 0 && (
               <span className="ft-lb-crown mt-1">
                 <Icon name="trophy" size={13} />
-                {t('profile_weekly_wins')} ×{weeklyWins}
+                {t('social:profile.weekly_wins')} ×{weeklyWins}
               </span>
             )}
           </div>
@@ -210,10 +210,10 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
           <button type="button" className="btn btn-sm btn-outline-secondary ft-profile-settings-btn"
             aria-expanded={showSettings}
             onClick={() => setShowSettings((v) => !v)}>
-            {showSettings ? t('pw_cancel') : (
+            {showSettings ? t('account:pw.cancel') : (
               <>
                 <Icon name="gear" size={15} className="me-1" />
-                {t('profile_settings')}
+                {t('social:profile.settings')}
               </>
             )}
           </button>
@@ -251,7 +251,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
 
         <div className="col-12 col-md-6 col-lg-4">
           {listCard(
-            t('profile_favorites_title'),
+            t('social:profile.favorites_title'),
             favorites.length,
             favorites.map((f) => (
               <li
@@ -267,13 +267,13 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
                 <Icon name="chevron-right" size={16} className="ms-auto text-secondary" />
               </li>
             )),
-            t('fav_empty'),
+            t('football:fav.empty'),
           )}
         </div>
 
         <div className="col-12 col-md-6 col-lg-4">
           {listCard(
-            t('profile_mini_league_title'),
+            t('social:profile.mini_league_title'),
             leagues.length,
             leagues.map((l) => (
               <li
@@ -286,11 +286,11 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
               >
                 <span className="fw-medium ft-wrap">{l.name}</span>
                 <span className="ms-auto text-secondary small text-nowrap">
-                  {l.memberCount} {t('ml_members_count')}
+                  {l.memberCount} {t('miniLeague:ml.members_count')}
                 </span>
               </li>
             )),
-            t('ml_empty'),
+            t('miniLeague:ml.empty'),
           )}
         </div>
       </div>

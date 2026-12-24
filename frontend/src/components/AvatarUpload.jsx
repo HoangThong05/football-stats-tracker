@@ -3,7 +3,7 @@ import { API_BASE, authHeaders } from '../api'
 import { imageUploadEnabled, uploadImage } from '../cloudinary'
 import { giphyEnabled } from '../giphy'
 import { explainError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import Avatar from './Avatar'
 import GifPicker from './GifPicker'
@@ -26,11 +26,11 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
 
   // Ma loi tu cloudinary.js -> cau tieng nguoi dung doc duoc
   const errMap = {
-    image_type_invalid: t('forum_err_image_type'),
-    image_too_large: t('forum_err_image_size'),
-    image_upload_failed: t('forum_err_image_upload'),
-    image_url_invalid: t('forum_err_image_upload'),
-    rate_limited: t('auth_rate_limited'),
+    image_type_invalid: t('community:forum.err_image_type'),
+    image_too_large: t('community:forum.err_image_size'),
+    image_upload_failed: t('community:forum.err_image_upload'),
+    image_url_invalid: t('community:forum.err_image_upload'),
+    rate_limited: t('account:auth.rate_limited'),
   }
 
   /** Gui duong dan len backend. url rong = go anh. */
@@ -98,7 +98,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
       {/* Bam THANG vao anh de doi (kieu Facebook), hover hien lop may anh mo */}
       {imageUploadEnabled() ? (
         <button type="button" className="ft-avatar-upload-ring ft-avatar-upload-btn"
-          disabled={busy} title={t('profile_avatar_change')} aria-label={t('profile_avatar_change')}
+          disabled={busy} title={t('social:profile.avatar_change')} aria-label={t('social:profile.avatar_change')}
           onClick={change}>
           <Avatar name={name} src={avatarUrl} size={size} />
           <span className="ft-avatar-cam-overlay">{busy ? '…' : <Icon name="camera" size={24} />}</span>
@@ -121,7 +121,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
       {avatarUrl && imageUploadEnabled() && (
         <button type="button" className="ft-name-link text-secondary" style={{ fontSize: '0.72rem' }}
           disabled={busy} onClick={remove}>
-          {t('profile_avatar_remove')}
+          {t('social:profile.avatar_remove')}
         </button>
       )}
 
@@ -129,7 +129,7 @@ export default function AvatarUpload({ token, name, avatarUrl, onSaved, size = 1
 
       {showAdd && (
         <CoverAddDialog
-          title={t('avatar_pick_title')}
+          title={t('social:avatar.pick_title')}
           onClose={() => setShowAdd(false)}
           onUpload={() => { setShowAdd(false); fileRef.current?.click() }}
           onGif={() => { setShowAdd(false); setShowGif(true) }}

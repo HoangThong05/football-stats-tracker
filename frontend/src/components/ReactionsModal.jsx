@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { REACTION_EMOJI } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import Avatar from './Avatar'
 import Loading from './Loading'
 import { useDialogA11y } from '../useDialogA11y'
@@ -45,12 +45,12 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
   return (
     <div className="ft-reactors-overlay" onClick={onClose}>
       <div ref={dialogRef} className="ft-reactors ft-dialog-in" onClick={(e) => e.stopPropagation()}
-        role="dialog" aria-modal="true" aria-label={t('reactors_title')}>
+        role="dialog" aria-modal="true" aria-label={t('community:reactors.title')}>
         <div className="ft-reactors-head">
           <div className="ft-reactors-tabs">
             <button type="button" className={`ft-reactors-tab ${tab === 'ALL' ? 'active' : ''}`}
               onClick={() => setTab('ALL')}>
-              {t('reactors_all')} {reactors && <span className="ft-num">{reactors.length}</span>}
+              {t('community:reactors.all')} {reactors && <span className="ft-num">{reactors.length}</span>}
             </button>
             {types.map((type) => (
               <button key={type} type="button" className={`ft-reactors-tab ${tab === type ? 'active' : ''}`}
@@ -59,7 +59,7 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
               </button>
             ))}
           </div>
-          <button type="button" className="ft-reactors-close" onClick={onClose} aria-label={t('modal_close')}>
+          <button type="button" className="ft-reactors-close" onClick={onClose} aria-label={t('common:modal.close')}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -68,7 +68,7 @@ export default function ReactionsModal({ kind, id, token, onClose, onSelectUser 
           {reactors === null ? (
             <Loading rows={3} />
           ) : shown.length === 0 ? (
-            <p className="text-secondary small mb-0 p-3">{t('reactors_empty')}</p>
+            <p className="text-secondary small mb-0 p-3">{t('community:reactors.empty')}</p>
           ) : (
             shown.map((r) => (
               <button key={`${r.userId}-${r.type}`} type="button" className="ft-reactors-row"

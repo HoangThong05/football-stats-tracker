@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 
 /**
@@ -47,15 +47,15 @@ export default function OnlineStatusToggle({ token }) {
     <div className="ft-push-toggle">
       <div className="d-flex align-items-center gap-2 flex-wrap">
         <Icon name="user" size={18} className="ft-toggle-icon" />
-        <span className="fw-medium">{t('presence_title')}</span>
+        <span className="fw-medium">{t('social:presence.title')}</span>
         <div className="form-check form-switch ms-auto mb-0">
           <input className="form-check-input" type="checkbox" role="switch"
-            style={{ cursor: 'pointer' }} aria-label={t('presence_title')}
+            style={{ cursor: 'pointer' }} aria-label={t('social:presence.title')}
             checked={on} onChange={toggle} disabled={busy} />
         </div>
       </div>
       <p className="text-secondary small mb-0 mt-1">
-        {on ? t('presence_on_hint') : t('presence_off_hint')}
+        {on ? t('social:presence.on_hint') : t('social:presence.off_hint')}
       </p>
     </div>
   )

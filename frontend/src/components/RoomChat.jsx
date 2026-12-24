@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { uploadMedia } from '../cloudinary'
 import { describeError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
 import ErrorState from './ErrorState'
@@ -14,6 +14,7 @@ import { renderMentions } from '../mentions'
 import { toast } from '../ui/toast'
 import { usePresence, presenceTag } from '../usePresence'
 import { Icon } from './icons'
+import { formatDateTime } from '../i18n/format'
 
 const MAX_LENGTH = 500
 const REFRESH_MS = 15_000
@@ -71,15 +72,15 @@ export function useFeed(url, token, cache) {
 const BAD_FILE = ['media_type_invalid', 'image_too_large', 'video_too_large']
 
 const knownErrors = (t) => ({
-  not_friends: t('chat_err_not_friends'),
-  message_too_long: t('chat_err_too_long'),
-  not_a_member: t('ml_err_not_a_member'),
-  league_not_found: t('ml_err_league_not_found'),
-  rate_limited: t('ml_err_rate_limited'),
-  media_type_invalid: t('forum_err_media_type'),
-  image_too_large: t('forum_err_image_size'),
-  video_too_large: t('forum_err_video_size'),
-  image_upload_failed: t('forum_err_image_upload'),
+  not_friends: t('social:chat.err_not_friends'),
+  message_too_long: t('social:chat.err_too_long'),
+  not_a_member: t('miniLeague:ml.err_not_a_member'),
+  league_not_found: t('miniLeague:ml.err_league_not_found'),
+  rate_limited: t('miniLeague:ml.err_rate_limited'),
+  media_type_invalid: t('community:forum.err_media_type'),
+  image_too_large: t('community:forum.err_image_size'),
+  video_too_large: t('community:forum.err_video_size'),
+  image_upload_failed: t('community:forum.err_image_upload'),
 })
 
 /**
@@ -138,7 +139,7 @@ export function useMessageSend({ token, url, name, load }) {
         })
       } else if (localStorage.getItem('ft_token') === token) {
         // Da sang cuoc tro chuyen khac (van cung tai khoan): khong con khung chat de bao tai cho
-        toast.error(t('chat_send_left').replace('{name}', name))
+        toast.error(t('social:chat.send_left', { name: name }))
       }
       return false
     } finally {
@@ -165,7 +166,7 @@ export function FeedError({ feed }) {
   return (
     <div className="ft-ml-error">
       <ErrorState error={feed.error} known={knownErrors(t)} />
-      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={feed.retry}>{t('ml_retry')}</button>
+      <button type="button" className="btn btn-sm btn-outline-secondary" onClick={feed.retry}>{t('miniLeague:ml.retry')}</button>
     </div>
   )
 }
@@ -176,25 +177,25 @@ export function ChatNotice({ feed, sender, onCheck, onRetry }) {
   const { failed } = sender
   return (
     <>
-      {feed.data && feed.error && <p className="ft-chat-notice" role="status">{t('chat_stale')}</p>}
+      {feed.data && feed.error && <p className="ft-chat-notice" role="status">{t('social:chat.stale')}</p>}
       {failed && (
         <div className="ft-chat-notice is-err" role="alert">
           <Icon name="alert" size={16} />
           <span>
-            {failed.checked ? t('chat_send_checked')
-              : failed.unsure ? t('chat_send_unsure')
-                : `${t('chat_send_failed')} ${describeError(failed.err, t, knownErrors(t))}`}
+            {failed.checked ? t('social:chat.send_checked')
+              : failed.unsure ? t('social:chat.send_unsure')
+                : `${t('social:chat.send_failed')} ${describeError(failed.err, t, knownErrors(t))}`}
           </span>
           {failed.unsure && !failed.checked && (
             <button type="button" className="btn btn-sm btn-outline-secondary" disabled={sender.checking}
-              aria-busy={sender.checking || undefined} onClick={onCheck}>{t('chat_send_check')}</button>
+              aria-busy={sender.checking || undefined} onClick={onCheck}>{t('social:chat.send_check')}</button>
           )}
           {failed.media && (
             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => onRetry(failed.media)}>
-              {t('chat_send_again')}
+              {t('social:chat.send_again')}
             </button>
           )}
-          <button type="button" className="ft-icon-btn" onClick={sender.dismiss} aria-label={t('ann_dismiss')}>
+          <button type="button" className="ft-icon-btn" onClick={sender.dismiss} aria-label={t('notifications:ann.dismiss')}>
             <Icon name="close" size={14} />
           </button>
         </div>
@@ -211,7 +212,7 @@ export function ChatNotice({ feed, sender, onCheck, onRetry }) {
  * ngu khi khong ai dung - giu mot ket noi song lien tuc vua phuc tap vua khong on dinh.
  */
 export default function RoomChat({ token, leagueId, roomName, myUserId, onSelectUser }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const url = `${API_BASE}/leagues/${leagueId}/messages`
   const feed = useFeed(url, token)
   const { data: messages, load } = feed
@@ -265,7 +266,7 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
   }
 
   const when = (iso) =>
-    new Date(iso).toLocaleString(lang === 'vi' ? 'vi-VN' : 'en-GB', {
+    formatDateTime(new Date(iso), lang, {
       day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
     })
 
@@ -273,7 +274,7 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
     <div className="mt-4">
       <h4 className="ft-ml-section-title">
         <Icon name="comment" size={16} />
-        {t('chat_title')}
+        {t('social:chat.title')}
       </h4>
 
       <div className="ft-card p-3">
@@ -286,12 +287,12 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
           className="ft-chat-log"
           role="log"
           tabIndex={0}
-          aria-label={t('chat_title')}
+          aria-label={t('social:chat.title')}
         >
           {messages === null ? (
             feed.error ? <FeedError feed={feed} /> : <Loading rows={3} />
           ) : messages.length === 0 ? (
-            <p className="text-secondary small mb-0">{t('chat_empty')}</p>
+            <p className="text-secondary small mb-0">{t('social:chat.empty')}</p>
           ) : (
             messages.map((m, i) => {
               const mine = m.authorId === myUserId
@@ -347,7 +348,7 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
             as="input"
             token={token}
             className="form-control"
-            placeholder={t('chat_placeholder')}
+            placeholder={t('social:chat.placeholder')}
             value={text}
             maxLength={MAX_LENGTH}
             dropUp
@@ -355,12 +356,12 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
           />
           {giphyEnabled() && (
             <button type="button" className="ft-gif-open-btn flex-shrink-0" onClick={() => setShowGif(true)} disabled={sending}>
-              {t('gif_btn')}
+              {t('community:gif.btn')}
             </button>
           )}
           <button type="submit" className="btn btn-primary ft-dm-send"
             disabled={sending || !text.trim()} aria-busy={sending ? 'true' : undefined}>
-            {t('chat_send')}
+            {t('social:chat.send')}
           </button>
         </form>
       </div>

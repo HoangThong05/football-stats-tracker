@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import MatchRow from './MatchRow'
 
@@ -30,7 +30,7 @@ export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
   }, [teamAId, teamBId])
 
   if (!teamAId || !teamBId || teamAId === teamBId) return null
-  if (loading) return <div className="text-secondary small mt-3">{t('h2h_loading')}</div>
+  if (loading) return <div className="text-secondary small mt-3">{t('football:h2h.loading')}</div>
   if (error || !matches) return null
 
   const ref = perspectiveTeamId ?? teamAId
@@ -53,17 +53,17 @@ export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
     <div className="ft-card mt-3 ft-h2h">
       <div className="ft-section-title ft-h2h-head">
         <Icon name="history" size={16} />
-        {t('h2h_title')}
+        {t('football:h2h.title')}
       </div>
       {matches.length === 0 ? (
-        <div className="text-secondary small px-3 pb-3">{t('h2h_empty')}</div>
+        <div className="text-secondary small px-3 pb-3">{t('football:h2h.empty')}</div>
       ) : (
         <>
-          <div className="ft-h2h-summary" aria-label={t('h2h_summary_label')}>
+          <div className="ft-h2h-summary" aria-label={t('football:h2h.summary_label')}>
             <div className="ft-h2h-counts">
-              <span className="ft-h2h-count is-w"><b>{count('W')}</b> {t('standings_form_win')}</span>
-              <span className="ft-h2h-count is-d"><b>{count('D')}</b> {t('standings_form_draw')}</span>
-              <span className="ft-h2h-count is-l"><b>{count('L')}</b> {t('standings_form_loss')}</span>
+              <span className="ft-h2h-count is-w"><b>{count('W')}</b> {t('football:standings.form_win')}</span>
+              <span className="ft-h2h-count is-d"><b>{count('D')}</b> {t('football:standings.form_draw')}</span>
+              <span className="ft-h2h-count is-l"><b>{count('L')}</b> {t('football:standings.form_loss')}</span>
             </div>
             {/* Ty le W / D / L tren cac tran dang hien (cung so lieu voi so dem ben tren) */}
             <span className="ft-h2h-bar" aria-hidden="true">
@@ -73,7 +73,7 @@ export default function HeadToHead({ teamAId, teamBId, perspectiveTeamId }) {
                 ) : null,
               )}
             </span>
-            <span className="ft-h2h-note">{t('h2h_summary_note').replace('{n}', matches.length)}</span>
+            <span className="ft-h2h-note">{t('football:h2h.summary_note', { n: matches.length })}</span>
           </div>
           <ul className="ft-mgroup-list ft-h2h-list ft-stagger">
             {matches.map((m, i) => (

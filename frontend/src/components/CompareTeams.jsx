@@ -1,7 +1,7 @@
 import { shortTeamName } from '../utils'
 import { useEffect, useState } from 'react'
 import { COMPARE_METRICS } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import { buildRadarModel } from '../radarMetrics'
 import FormDots from './FormDots'
@@ -28,7 +28,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
   }, [rows])
 
   if (rows.length < 2) {
-    return <EmptyState icon="columns">{t('compare_not_enough_data')}</EmptyState>
+    return <EmptyState icon="columns">{t('football:compare.not_enough_data')}</EmptyState>
   }
 
   const teamA = rows.find((r) => r.teamId === idA)
@@ -60,7 +60,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
   const picker = (side, id, setId, team) => (
     <div className={`ft-vs-team ft-vs-${side}`}>
       <label className="ft-vs-select">
-        <span className="visually-hidden">{side === 'a' ? t('compare_pick_a') : t('compare_pick_b')}</span>
+        <span className="visually-hidden">{side === 'a' ? t('football:compare.pick_a') : t('football:compare.pick_b')}</span>
         <select className="form-select form-select-sm" value={id ?? ''} onChange={(e) => setId(Number(e.target.value))}>
           {rows.map((r) => (
             <option key={r.teamId} value={r.teamId}>
@@ -81,11 +81,11 @@ export default function CompareTeams({ rows, onSelectTeam }) {
       <div className="ft-vs-meta">
         <span className="ft-vs-stat">
           <b className="ft-num">#{team.position}</b>
-          <small>{t('compare_metric_position')}</small>
+          <small>{t('football:compare.metric_position')}</small>
         </span>
         <span className="ft-vs-stat">
           <b className="ft-num">{team.points}</b>
-          <small>{t('standings_col_points')}</small>
+          <small>{t('football:standings.col_points')}</small>
         </span>
       </div>
       <FormDots form={team.form} />
@@ -101,7 +101,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
       </div>
 
       {idA === idB && (
-        <div className="alert alert-warning py-2">{t('compare_same_team_warning')}</div>
+        <div className="alert alert-warning py-2">{t('football:compare.same_team_warning')}</div>
       )}
 
       <div className="ft-card ft-compare-card">
@@ -112,7 +112,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
           <thead className="visually-hidden">
             <tr>
               <th scope="col">{shortTeamName(teamA.teamName)}</th>
-              <th scope="col">{t('compare_metric_col')}</th>
+              <th scope="col">{t('football:compare.metric_col')}</th>
               <th scope="col">{shortTeamName(teamB.teamName)}</th>
             </tr>
           </thead>
@@ -142,20 +142,20 @@ export default function CompareTeams({ rows, onSelectTeam }) {
       </div>
 
       <p className="ft-legend text-secondary mt-2 ps-1">
-        {t('compare_legend_prefix')} <span className="fw-bold text-success">{t('compare_legend_highlight')}</span>
-        {t('compare_legend_suffix')}
+        {t('football:compare.legend_prefix')} <span className="fw-bold text-success">{t('football:compare.legend_highlight')}</span>
+        {t('football:compare.legend_suffix')}
       </p>
 
       {radar.hasData && (
         <div className="ft-card p-3 mb-3">
           <div className="ft-section-title">
             <Icon name="shield" size={16} />
-            {t('radar_title')}
+            {t('football:radar.title')}
           </div>
           <div className="ft-radar-wrap">
             <RadarChart
               axes={radar.axes}
-              ariaLabel={`${t('radar_title')}: ${shortTeamName(teamA.teamName)} / ${shortTeamName(teamB.teamName)}`}
+              ariaLabel={`${t('football:radar.title')}: ${shortTeamName(teamA.teamName)} / ${shortTeamName(teamB.teamName)}`}
               series={[
                 {
                   name: shortTeamName(teamA.teamName),
@@ -186,12 +186,12 @@ export default function CompareTeams({ rows, onSelectTeam }) {
             <title>), man hinh cam ung va ban phim khong toi duoc. So lieu y het tooltip (radar.build).
           */}
           <details className="ft-radar-values">
-            <summary>{t('radar_values')}</summary>
+            <summary>{t('football:radar.values')}</summary>
             <table className="table table-sm mb-0">
-              <caption className="visually-hidden">{t('radar_title')}</caption>
+              <caption className="visually-hidden">{t('football:radar.title')}</caption>
               <thead>
                 <tr>
-                  <th scope="col">{t('compare_metric_col')}</th>
+                  <th scope="col">{t('football:compare.metric_col')}</th>
                   <th scope="col" className="text-end">{shortTeamName(teamA.teamName)}</th>
                   <th scope="col" className="text-end">{shortTeamName(teamB.teamName)}</th>
                 </tr>
@@ -207,7 +207,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
               </tbody>
             </table>
             {/* Giai thich cach doc bieu do: dua vao muc "Xem so lieu" de khoi do chu duoi hinh */}
-            <p className="ft-legend text-secondary mb-0 mt-2">{t('radar_note')}</p>
+            <p className="ft-legend text-secondary mb-0 mt-2">{t('football:radar.note')}</p>
           </details>
         </div>
       )}

@@ -1,0 +1,115 @@
+{
+  "profile": {
+    "weekly_wins": "Week wins",
+    "badges_title": "Badges",
+    "title": "Your Profile",
+    "favorites_title": "Favorite Teams",
+    "mini_league_title": "Mini League Rooms",
+    "settings": "Settings",
+    "avatar_change": "Change profile photo",
+    "avatar_remove": "Remove photo",
+    "cover_add": "Add cover photo",
+    "cover_change": "Change cover",
+    "cover_remove": "Remove cover",
+    "cover_reposition": "Reposition",
+    "cover_save_pos": "Save position",
+    "cover_zoom": "Cover zoom",
+    "cover_drag_hint": "Drag the photo to move it, use the slider to zoom"
+  },
+  "avatar": {
+    "pick_title": "Choose a profile photo"
+  },
+  "name": {
+    "title": "Display name",
+    "subtitle": "Shown on the prediction leaderboard and in Mini League rooms. Your email stays private.",
+    "save": "Save name",
+    "done": "Display name saved.",
+    "err_length": "Name must be 2 to 30 characters.",
+    "err_invalid": "Name cannot contain the @ character.",
+    "not_set": "Not set — using the part before @ in your email"
+  },
+  "pub": {
+    "joined": "Joined",
+    "friends_count": "friends",
+    "badges": "Badges earned"
+  },
+  "rel": {
+    "friends": "Friends",
+    "pending_sent": "Request sent",
+    "pending_received": "Wants to be friends"
+  },
+  "friend": {
+    "add": "Add friend",
+    "cancel": "Cancel request",
+    "accept": "Accept",
+    "decline": "Decline",
+    "remove": "Remove friend",
+    "wants_to_add": "{{name}} wants to add you as a friend",
+    "accepted_you": "accepted your friend request"
+  },
+  "friends": {
+    "title": "Friends",
+    "requests": "Friend requests",
+    "empty": "No friends yet. Tap a player name on the leaderboard to add them."
+  },
+  "chat": {
+    "title": "Room chat",
+    "placeholder": "Say something to the room...",
+    "send": "Send",
+    "empty": "No messages yet. Break the ice!",
+    "stale": "Could not refresh. Showing the messages loaded earlier.",
+    "send_failed": "Not sent.",
+    "send_unsure": "The connection dropped, so it is unclear whether your message arrived. Reload to check before sending it again.",
+    "send_check": "Reload to check",
+    "send_checked": "Reloaded. Only send again if the message is not in the conversation above.",
+    "send_again": "Send again",
+    "send_left": "Your last message to {{name}} was not confirmed. Open the conversation again to check.",
+    "err_not_friends": "You are no longer friends, so you cannot message each other.",
+    "err_too_long": "That message is too long."
+  },
+  "dm": {
+    "title": "Messages",
+    "nav": "Messages",
+    "inbox_empty": "No conversations yet. Open a friend’s profile and tap “Message”.",
+    "empty": "No messages yet. Say hi!",
+    "list_stale": "Could not refresh the list. Showing what was loaded earlier.",
+    "pick": "Pick a conversation to read its messages.",
+    "with": "Conversation with {{name}}",
+    "placeholder": "Message…",
+    "seen": "✓✓ Seen",
+    "sent_status": "✓ Sent",
+    "conv_pin": "Pin conversation",
+    "conv_unpin": "Unpin conversation",
+    "conv_mute": "Mute notifications",
+    "conv_unmute": "Unmute notifications",
+    "conv_delete": "Delete conversation",
+    "conv_delete_confirm": "Delete this conversation from your inbox? History will be hidden; new messages still arrive.",
+    "you_prefix": "You:",
+    "sent_image": "Sent a photo",
+    "send_btn": "Message",
+    "new": "Message a friend",
+    "no_friends": "No friends yet. Add friends first to message them.",
+    "more": "More",
+    "pin": "Pin message",
+    "unpin": "Unpin",
+    "recall": "Unsend",
+    "recall_me": "Unsend for you",
+    "recall_all": "Unsend for everyone",
+    "recall_me_confirm": "Remove this message from your device? They will still see it.",
+    "recall_all_confirm": "Unsend this message for both of you? This cannot be undone.",
+    "recalled": "Message unsent",
+    "conv_pinned": "Pinned",
+    "conv_muted": "Muted",
+    "unread_count": "{{n}} unread messages",
+    "react": "React"
+  },
+  "presence": {
+    "title": "Active status",
+    "online": "Active now",
+    "last_active": "Active",
+    "on_btn": "Turn off",
+    "off_btn": "Turn on",
+    "on_hint": "Friends see a green dot when you are online. Tap to turn off.",
+    "off_hint": "Hidden — nobody sees you online. Tap to turn back on."
+  }
+}

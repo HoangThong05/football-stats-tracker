@@ -1,0 +1,69 @@
+{
+  "app": {
+    "subtitle": "6 giải hàng đầu châu Âu"
+  },
+  "theme": {
+    "toggle_title": "Chuyển giao diện sáng/tối",
+    "accent_title": "Màu giao diện",
+    "accent_default": "Mặc định",
+    "accent_custom": "Tự chọn màu bất kỳ",
+    "label": "Giao diện",
+    "light": "Sáng",
+    "dark": "Tối"
+  },
+  "lang": {
+    "toggle_title": "Chuyển ngôn ngữ",
+    "label": "Ngôn ngữ"
+  },
+  "nav": {
+    "today": "Hôm nay",
+    "leaderboard": "BXH dự đoán",
+    "profile": "Hồ sơ",
+    "favorites": "Yêu thích",
+    "history": "Lịch sử dự đoán",
+    "admin": "Quản trị",
+    "logout": "Đăng xuất",
+    "login": "Đăng nhập",
+    "forum": "Cộng đồng",
+    "main_label": "Điều hướng chính",
+    "mini_league": "Mini League"
+  },
+  "loading": {
+    "default": "Đang tải dữ liệu...",
+    "slow": "Đang tải… chờ xíu nhé",
+    "slow_hint": "Lần đầu máy chủ khởi động có thể hơi lâu một chút."
+  },
+  "show": {
+    "password": "Hiện mật khẩu"
+  },
+  "hide": {
+    "password": "Ẩn mật khẩu"
+  },
+  "back": {
+    "default": "← Quay lại",
+    "plain": "Quay lại",
+    "standings": "← Quay lại bảng xếp hạng"
+  },
+  "lightbox": {
+    "zoom": "Phóng to",
+    "label": "Xem ảnh/video phóng to"
+  },
+  "modal": {
+    "close": "Đóng"
+  },
+  "display": {
+    "menu": "Tuỳ chọn hiển thị"
+  },
+  "confirm": {
+    "ok": "Đồng ý",
+    "cancel": "Huỷ"
+  },
+  "scroll": {
+    "top": "Lên đầu trang"
+  },
+  "freshness": {
+    "updated_at": "Cập nhật lúc",
+    "just_now": "vừa xong",
+    "minutes_ago": "phút trước"
+  }
+}

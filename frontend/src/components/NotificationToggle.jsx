@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import { pushSupported, getPushConfig, currentSubscription, enablePush, disablePush } from '../push'
 
@@ -35,7 +35,7 @@ export default function NotificationToggle({ token }) {
   }, [token, supported])
 
   if (!token) return null
-  if (!supported) return <p className="text-secondary small mb-0">{t('push_unsupported')}</p>
+  if (!supported) return <p className="text-secondary small mb-0">{t('notifications:push.unsupported')}</p>
   if (!config || !config.enabled) return null // may chu chua cau hinh -> an han
 
   const denied = typeof Notification !== 'undefined' && Notification.permission === 'denied'
@@ -52,7 +52,7 @@ export default function NotificationToggle({ token }) {
         setOn(true)
       }
     } catch (e) {
-      setError(e.message === 'denied' ? t('push_denied') : t('push_error'))
+      setError(e.message === 'denied' ? t('notifications:push.denied') : t('notifications:push.error'))
     } finally {
       setBusy(false)
     }
@@ -62,18 +62,18 @@ export default function NotificationToggle({ token }) {
     <div className="ft-push-toggle">
       <div className="d-flex align-items-center gap-2 flex-wrap">
         <Icon name="bell" size={18} className="ft-toggle-icon" />
-        <span className="fw-medium">{t('push_title')}</span>
+        <span className="fw-medium">{t('notifications:push.title')}</span>
         <button
           type="button"
           className={`btn btn-sm ms-auto ${on ? 'btn-outline-secondary' : 'btn-primary'}`}
           onClick={toggle}
           disabled={busy || denied}
         >
-          {busy ? '...' : on ? t('push_off_btn') : t('push_on_btn')}
+          {busy ? '...' : on ? t('notifications:push.off_btn') : t('notifications:push.on_btn')}
         </button>
       </div>
       <p className="text-secondary small mb-0 mt-1">
-        {denied ? t('push_denied') : on ? t('push_on_hint') : t('push_hint')}
+        {denied ? t('notifications:push.denied') : on ? t('notifications:push.on_hint') : t('notifications:push.hint')}
       </p>
       {error && <p className="text-danger small mb-0 mt-1">{error}</p>}
     </div>

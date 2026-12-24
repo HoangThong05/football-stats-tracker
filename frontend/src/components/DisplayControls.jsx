@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import { handleMenuKeys } from '../ui/menuKeys'
 
@@ -32,8 +32,8 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
           className="ft-hbtn ft-hbtn-text"
           data-ft-action="lang"
           onClick={toggleLang}
-          title={t('lang_toggle_title')}
-          aria-label={`${t('lang_toggle_title')} (${langName})`}
+          title={t('common:lang.toggle_title')}
+          aria-label={`${t('common:lang.toggle_title')} (${langName})`}
         >
           <Icon name="globe" />
           <span>{lang === 'vi' ? 'VI' : 'EN'}</span>
@@ -43,8 +43,8 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
           className="ft-hbtn"
           data-ft-action="theme"
           onClick={toggleTheme}
-          title={t('theme_toggle_title')}
-          aria-label={t('theme_toggle_title')}
+          title={t('common:theme.toggle_title')}
+          aria-label={t('common:theme.toggle_title')}
         >
           <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
         </button>
@@ -64,8 +64,8 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
           ref={triggerRef}
           type="button"
           className="ft-hbtn"
-          aria-label={t('display_menu')}
-          title={t('display_menu')}
+          aria-label={t('common:display.menu')}
+          title={t('common:display.menu')}
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((v) => !v)}
@@ -74,10 +74,10 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
         </button>
         {open && (
           <div ref={panelRef} id={panelId} className="ft-user-menu-panel ft-display-panel ft-fade">
-            <div className="ft-display-row" role="group" aria-label={t('lang_label')}>
+            <div className="ft-display-row" role="group" aria-label={t('common:lang.label')}>
               <span className="ft-display-row-label">
                 <Icon name="globe" size={16} />
-                {t('lang_label')}
+                {t('common:lang.label')}
               </span>
               <span className="ft-seg">
                 {[['vi', 'VI'], ['en', 'EN']].map(([code, label]) => (
@@ -88,13 +88,13 @@ export default function DisplayControls({ lang, setLang, theme, setTheme }) {
                 ))}
               </span>
             </div>
-            <div className="ft-display-row" role="group" aria-label={t('theme_label')}>
+            <div className="ft-display-row" role="group" aria-label={t('common:theme.label')}>
               <span className="ft-display-row-label">
                 <Icon name={theme === 'dark' ? 'moon' : 'sun'} size={16} />
-                {t('theme_label')}
+                {t('common:theme.label')}
               </span>
               <span className="ft-seg">
-                {[['light', t('theme_light')], ['dark', t('theme_dark')]].map(([code, label]) => (
+                {[['light', t('common:theme.light')], ['dark', t('common:theme.dark')]].map(([code, label]) => (
                   <button key={code} type="button" className="ft-seg-btn" aria-pressed={theme === code}
                     onClick={() => setTheme(code)}>
                     {label}

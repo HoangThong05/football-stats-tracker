@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Dai so lieu tom tat, nam trong the dau trang Ho so.
@@ -31,13 +31,13 @@ export default function ProfileStats({ rows }) {
 
   return (
     <div className="ft-profile-stats">
-      {cell(t('stats_points'), points, null, true)}
-      {cell(t('stats_predicted'), rows.length)}
-      {cell(t('stats_exact'), exact)}
+      {cell(t('predictions:stats.points'), points, null, true)}
+      {cell(t('predictions:stats.predicted'), rows.length)}
+      {cell(t('predictions:stats.exact'), exact)}
       {/* Mau so = dung tap du doan da cham dung de tinh ti le; chua cham tran nao -> "—" thay vi 0% */}
       {scored.length
-        ? cell(t('stats_hit_rate'), `${hitRate}%`, t('stats_sample').replace('{hit}', hits).replace('{n}', scored.length))
-        : cell(t('stats_hit_rate'), '—', t('stats_sample_none'))}
+        ? cell(t('predictions:stats.hit_rate'), `${hitRate}%`, t('predictions:stats.sample', { hit: hits, n: scored.length }))
+        : cell(t('predictions:stats.hit_rate'), '—', t('predictions:stats.sample_none'))}
     </div>
   )
 }

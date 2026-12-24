@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import { confirmDialog } from './ConfirmDialog'
 import Avatar from './Avatar'
+import { formatTime } from '../i18n/format'
 
 /**
  * Bang dieu khien van hanh cho ADMIN: so lieu tong quan, han muc API con lai,
@@ -19,7 +20,7 @@ import Avatar from './Avatar'
 const LOW_QUOTA = 3
 
 export default function AdminPanel({ token, section = 'overview' }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [stats, setStats] = useState(null)
   const [busy, setBusy] = useState(null) // 'cache' | 'sync' | null
   const [message, setMessage] = useState(null)
@@ -90,7 +91,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
       })
       if (!res.ok) throw await responseError(res)
       const data = await res.json().catch(() => ({}))
-      setMessage({ type: 'ok', text: t('admin_bc_sent').replace('{n}', data.sent ?? 0) })
+      setMessage({ type: 'ok', text: t('admin:admin.bc_sent', { n: data.sent ?? 0 }) })
       setBc({ title: '', body: '' })
     } catch (e) {
       setMessage({ type: 'err', text: explainError(e, t) })
@@ -101,11 +102,11 @@ export default function AdminPanel({ token, section = 'overview' }) {
 
   const removeReported = async (postId) => {
     const reason = await confirmDialog({
-      title: t('admin_report_remove'),
-      message: t('forum_delete_reason_prompt'),
+      title: t('admin:admin.report_remove'),
+      message: t('community:forum.delete_reason_prompt'),
       input: true,
-      placeholder: t('forum_delete_reason_prompt'),
-      confirmText: t('forum_delete'),
+      placeholder: t('community:forum.delete_reason_prompt'),
+      confirmText: t('community:forum.delete'),
       danger: true,
     })
     if (reason === null) return
@@ -132,7 +133,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
       const d = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(`Loi ${res.status}`)
       setMessage({ type: (d.teams ?? 0) > 0 ? 'ok' : 'err',
-        text: t('admin_refresh_squads_done').replace('{n}', d.teams ?? 0) })
+        text: t('admin:admin.refresh_squads_done', { n: d.teams ?? 0 }) })
       loadStats()
     } catch (e) {
       setMessage({ type: 'err', text: explainError(e, t) })
@@ -158,7 +159,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
 
   const quotaLow = stats && stats.quotaRemaining != null && stats.quotaRemaining <= LOW_QUOTA
   const quotaSeen = stats && stats.quotaSeenAt
-    ? new Date(stats.quotaSeenAt).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'vi-VN', {
+    ? formatTime(new Date(stats.quotaSeenAt), lang, {
         hour: '2-digit',
         minute: '2-digit',
       })
@@ -168,18 +169,18 @@ export default function AdminPanel({ token, section = 'overview' }) {
     <>
     {section === 'overview' && stats && (
     <div className="ft-card p-3 mb-3">
-      <div className="ft-card-title"><Icon name="gear" size={17} /> {t('admin_ops_title')}</div>
+      <div className="ft-card-title"><Icon name="gear" size={17} /> {t('admin:admin.ops_title')}</div>
 
       <div className="ft-admin-stats">
-        <Stat label={t('admin_stat_users')} value={stats.users} />
-        <Stat label={t('admin_stat_admins')} value={stats.admins} />
-        <Stat label={t('admin_stat_predictions')} value={stats.predictions} />
-        <Stat label={t('admin_stat_leagues')} value={stats.miniLeagues} />
-        <Stat label={t('admin_stat_matches')} value={stats.syncedMatches} />
+        <Stat label={t('admin:admin.stat_users')} value={stats.users} />
+        <Stat label={t('admin:admin.stat_admins')} value={stats.admins} />
+        <Stat label={t('admin:admin.stat_predictions')} value={stats.predictions} />
+        <Stat label={t('admin:admin.stat_leagues')} value={stats.miniLeagues} />
+        <Stat label={t('admin:admin.stat_matches')} value={stats.syncedMatches} />
         <Stat
-          label={t('admin_stat_quota')}
+          label={t('admin:admin.stat_quota')}
           value={stats.quotaRemaining ?? '—'}
-          hint={quotaSeen ? `${t('admin_quota_at')} ${quotaSeen}` : t('admin_quota_never')}
+          hint={quotaSeen ? `${t('admin:admin.quota_at')} ${quotaSeen}` : t('admin:admin.quota_never')}
           danger={quotaLow}
         />
       </div>
@@ -187,18 +188,18 @@ export default function AdminPanel({ token, section = 'overview' }) {
       <div className="d-flex flex-wrap gap-2 mt-3">
         <button
           className="btn btn-sm btn-outline-secondary"
-          onClick={() => runAction('cache', '/admin/cache/clear', 'admin_cache_cleared')}
+          onClick={() => runAction('cache', '/admin/cache/clear', 'admin:admin.cache_cleared')}
           disabled={busy != null}
         >
-          {busy === 'cache' ? t('auth_submitting') : t('admin_clear_cache')}
+          {busy === 'cache' ? t('account:auth.submitting') : t('admin:admin.clear_cache')}
         </button>
 
         <button
           className="btn btn-sm btn-outline-secondary"
-          onClick={() => runAction('sync', '/admin/sync-matches', 'admin_synced')}
+          onClick={() => runAction('sync', '/admin/sync-matches', 'admin:admin.synced')}
           disabled={busy != null}
         >
-          {busy === 'sync' ? t('auth_submitting') : t('admin_sync_now')}
+          {busy === 'sync' ? t('account:auth.submitting') : t('admin:admin.sync_now')}
         </button>
 
         <button
@@ -206,7 +207,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
           onClick={refreshSquads}
           disabled={busy != null}
         >
-          {busy === 'squads' ? t('auth_submitting') : t('admin_refresh_squads')}
+          {busy === 'squads' ? t('account:auth.submitting') : t('admin:admin.refresh_squads')}
         </button>
       </div>
 
@@ -216,7 +217,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
         </div>
       )}
 
-      <p className="ft-legend text-secondary mb-0 mt-2">{t('admin_ops_note')}</p>
+      <p className="ft-legend text-secondary mb-0 mt-2">{t('admin:admin.ops_note')}</p>
     </div>
     )}
 
@@ -224,11 +225,11 @@ export default function AdminPanel({ token, section = 'overview' }) {
     {section === 'moderation' && (
     <div className="ft-card p-3 mb-3">
       <div className="ft-card-title">
-        <Icon name="flag" size={17} /> {t('admin_reports_title')}
+        <Icon name="flag" size={17} /> {t('admin:admin.reports_title')}
         {reports.length > 0 && <span className="badge text-bg-danger ms-2">{reports.length}</span>}
       </div>
       {reports.length === 0 ? (
-        <p className="text-secondary small mb-0">{t('admin_reports_empty')}</p>
+        <p className="text-secondary small mb-0">{t('admin:admin.reports_empty')}</p>
       ) : (
         <ul className="list-group list-group-flush">
           {reports.map((r) => (
@@ -237,21 +238,21 @@ export default function AdminPanel({ token, section = 'overview' }) {
                 <Avatar name={r.authorName} src={r.authorAvatar} size={28} />
                 <span className="fw-medium">{r.authorName}</span>
                 <span className="badge text-bg-danger ms-1">
-                  {r.reportCount} {t('admin_report_count')}
+                  {r.reportCount} {t('admin:admin.report_count')}
                 </span>
               </div>
               {r.excerpt && <div className="small mb-1" style={{ overflowWrap: 'anywhere' }}>{r.excerpt}</div>}
               {r.reasons.length > 0 && (
                 <div className="small text-secondary mb-2">
-                  {t('admin_report_reasons')}: {r.reasons.join(' · ')}
+                  {t('admin:admin.report_reasons')}: {r.reasons.join(' · ')}
                 </div>
               )}
               <div className="d-flex gap-2">
                 <button className="btn btn-sm btn-outline-danger" onClick={() => removeReported(r.postId)}>
-                  {t('admin_report_remove')}
+                  {t('admin:admin.report_remove')}
                 </button>
                 <button className="btn btn-sm btn-outline-secondary" onClick={() => dismissReported(r.postId)}>
-                  {t('admin_report_dismiss')}
+                  {t('admin:admin.report_dismiss')}
                 </button>
               </div>
             </li>
@@ -265,7 +266,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
     {section === 'comms' && (
     <>
     <div className="ft-card p-3 mb-3">
-      <div className="ft-card-title"><Icon name="megaphone" size={17} /> {t('admin_bc_title')}</div>
+      <div className="ft-card-title"><Icon name="megaphone" size={17} /> {t('admin:admin.bc_title')}</div>
       {message && (
         <div className={`alert py-2 mb-2 ${message.type === 'ok' ? 'alert-success' : 'alert-danger'}`}>
           {message.text}
@@ -274,7 +275,7 @@ export default function AdminPanel({ token, section = 'overview' }) {
       <input
         className="form-control mb-2"
         maxLength={120}
-        placeholder={t('admin_bc_title_ph')}
+        placeholder={t('admin:admin.bc_title_ph')}
         value={bc.title}
         onChange={(e) => setBc((v) => ({ ...v, title: e.target.value }))}
       />
@@ -282,47 +283,47 @@ export default function AdminPanel({ token, section = 'overview' }) {
         className="form-control mb-2"
         rows={3}
         maxLength={1000}
-        placeholder={t('admin_bc_body_ph')}
+        placeholder={t('admin:admin.bc_body_ph')}
         value={bc.body}
         onChange={(e) => setBc((v) => ({ ...v, body: e.target.value }))}
       />
       <button className="btn btn-sm btn-primary" aria-busy={bcBusy}
         disabled={bcBusy || !bc.title.trim() || !bc.body.trim()} onClick={sendBroadcast}>
-        {bcBusy ? t('auth_submitting') : t('admin_bc_send')}
+        {bcBusy ? t('account:auth.submitting') : t('admin:admin.bc_send')}
       </button>
-      <p className="ft-legend text-secondary mb-0 mt-2">{t('admin_bc_note')}</p>
+      <p className="ft-legend text-secondary mb-0 mt-2">{t('admin:admin.bc_note')}</p>
     </div>
 
     {/* Che do bao tri */}
     <div className="ft-card p-3 mb-3">
       <div className="d-flex align-items-center gap-2 mb-2">
-        <span className="ft-card-title mb-0"><Icon name="wrench" size={17} /> {t('maint_admin_title')}</span>
+        <span className="ft-card-title mb-0"><Icon name="wrench" size={17} /> {t('system:maint.admin_title')}</span>
         <div className="form-check form-switch ms-auto mb-0">
           <input className="form-check-input" type="checkbox" role="switch"
-            style={{ cursor: 'pointer' }} aria-label={t('maint_admin_title')}
+            style={{ cursor: 'pointer' }} aria-label={t('system:maint.admin_title')}
             checked={maint.enabled} disabled={maintBusy}
             onChange={() => saveMaint({ enabled: !maint.enabled, message: maint.message })} />
         </div>
       </div>
       <div className={`small mb-2 ${maint.enabled ? 'text-danger fw-semibold' : 'text-secondary'}`}>
-        {maint.enabled ? t('maint_admin_on') : t('maint_admin_off')}
+        {maint.enabled ? t('system:maint.admin_on') : t('system:maint.admin_off')}
       </div>
       <textarea
         className="form-control mb-2"
         rows={2}
         maxLength={500}
-        placeholder={t('maint_admin_placeholder')}
+        placeholder={t('system:maint.admin_placeholder')}
         value={maint.message}
         onChange={(e) => setMaint((m) => ({ ...m, message: e.target.value }))}
       />
       <div className="d-flex align-items-center gap-2">
         <button className="btn btn-sm btn-outline-secondary" disabled={maintBusy}
           onClick={() => saveMaint({ enabled: maint.enabled, message: maint.message })}>
-          {maintBusy ? t('auth_submitting') : t('maint_admin_save_msg')}
+          {maintBusy ? t('account:auth.submitting') : t('system:maint.admin_save_msg')}
         </button>
-        {maintSaved && <span className="text-success small fw-semibold"><Icon name="check" size={15} className="ft-icon-inline" /> {t('maint_admin_saved')}</span>}
+        {maintSaved && <span className="text-success small fw-semibold"><Icon name="check" size={15} className="ft-icon-inline" /> {t('system:maint.admin_saved')}</span>}
       </div>
-      <p className="ft-legend text-secondary mb-0 mt-2">{t('maint_admin_note')}</p>
+      <p className="ft-legend text-secondary mb-0 mt-2">{t('system:maint.admin_note')}</p>
     </div>
     </>
     )}

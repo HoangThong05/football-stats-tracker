@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import LeagueArt from './LeagueArt'
 
 /**
@@ -17,7 +17,7 @@ export default function Loading({ rows, variant = 'lines', league, art = false }
   if (variant === 'lines') {
     return (
       <div className="ft-card p-3" aria-busy="true">
-        <span className="visually-hidden">{t('loading')}</span>
+        <span className="visually-hidden">{t('common:loading.default')}</span>
         <div className="d-flex flex-column gap-2 ft-skel">
           {list.map((_, i) => <div key={i} className="ft-skeleton-row" />)}
         </div>
@@ -28,7 +28,7 @@ export default function Loading({ rows, variant = 'lines', league, art = false }
   if (variant === 'matches') {
     return (
       <div aria-busy="true">
-        <span className="visually-hidden">{t('loading')}</span>
+        <span className="visually-hidden">{t('common:loading.default')}</span>
         <div className="ft-skel" aria-hidden="true">
           <span className="ft-skel-bar ft-skel-label" />
           <div className="ft-card">
@@ -48,7 +48,7 @@ export default function Loading({ rows, variant = 'lines', league, art = false }
   // ft-skel-season: man hinh nay se co o chon mua -> .ft-view-bar giu san cho cho no (F-64, tabs.css)
   return (
     <div className="ft-skel-season" aria-busy="true">
-      <span className="visually-hidden">{t('loading')}</span>
+      <span className="visually-hidden">{t('common:loading.default')}</span>
       <div className="ft-skel" aria-hidden="true">
         {variant === 'standings' && (
           <>

@@ -1,0 +1,69 @@
+{
+  "app": {
+    "subtitle": "Europe's top 6 leagues"
+  },
+  "theme": {
+    "toggle_title": "Toggle light/dark theme",
+    "accent_title": "Accent color",
+    "accent_default": "Default",
+    "accent_custom": "Pick any color",
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "lang": {
+    "toggle_title": "Switch language",
+    "label": "Language"
+  },
+  "nav": {
+    "today": "Today",
+    "leaderboard": "Leaderboard",
+    "profile": "Profile",
+    "favorites": "Favorites",
+    "history": "Prediction history",
+    "admin": "Admin",
+    "logout": "Log out",
+    "login": "Log in",
+    "forum": "Community",
+    "main_label": "Main navigation",
+    "mini_league": "Mini League"
+  },
+  "loading": {
+    "default": "Loading data...",
+    "slow": "Loading… hang tight",
+    "slow_hint": "The first server start can take a little while."
+  },
+  "show": {
+    "password": "Show password"
+  },
+  "hide": {
+    "password": "Hide password"
+  },
+  "back": {
+    "default": "← Back",
+    "plain": "Back",
+    "standings": "← Back to standings"
+  },
+  "lightbox": {
+    "zoom": "Zoom in",
+    "label": "Enlarged image/video"
+  },
+  "modal": {
+    "close": "Close"
+  },
+  "display": {
+    "menu": "Display options"
+  },
+  "confirm": {
+    "ok": "OK",
+    "cancel": "Cancel"
+  },
+  "scroll": {
+    "top": "Back to top"
+  },
+  "freshness": {
+    "updated_at": "Updated at",
+    "just_now": "just now",
+    "minutes_ago": "min ago"
+  }
+}

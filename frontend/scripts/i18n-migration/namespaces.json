@@ -1,0 +1,97 @@
+{
+  "common": [
+    "nav",
+    "back",
+    "show",
+    "hide",
+    "loading",
+    "confirm",
+    "modal",
+    "lightbox",
+    "scroll",
+    "lang",
+    "theme",
+    "display",
+    "app",
+    "freshness"
+  ],
+  "errors": [
+    "err",
+    "error",
+    "session"
+  ],
+  "football": [
+    "standings",
+    "match",
+    "team",
+    "compare",
+    "today",
+    "ticker",
+    "radar",
+    "scorers",
+    "status",
+    "h2h",
+    "matches",
+    "matchday",
+    "league",
+    "season",
+    "break",
+    "fav",
+    "photo",
+    "view",
+    "statue"
+  ],
+  "predictions": [
+    "predict",
+    "myp",
+    "lb",
+    "badge",
+    "streak",
+    "stats",
+    "champ",
+    "x2"
+  ],
+  "miniLeague": [
+    "ml"
+  ],
+  "community": [
+    "forum",
+    "react",
+    "reactors",
+    "gif",
+    "cover",
+    "mod"
+  ],
+  "social": [
+    "dm",
+    "chat",
+    "friend",
+    "friends",
+    "presence",
+    "rel",
+    "pub",
+    "profile",
+    "avatar",
+    "name"
+  ],
+  "notifications": [
+    "rem",
+    "notif",
+    "push",
+    "ann"
+  ],
+  "account": [
+    "auth",
+    "pw",
+    "account"
+  ],
+  "admin": [
+    "admin",
+    "role"
+  ],
+  "system": [
+    "maint",
+    "about",
+    "credits"
+  ]
+}

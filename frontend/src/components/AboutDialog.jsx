@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { LEAGUES } from '../constants'
 import { IMAGE_CREDITS } from '../imageCredits'
 import Modal from './Modal'
@@ -11,46 +11,46 @@ import Modal from './Modal'
  */
 export default function AboutDialog({ onClose }) {
   const { t } = useTranslation()
-  const leagueName = (code) => (code === 'bg' ? t('credits_used_bg') : LEAGUES.find((l) => l.code === code)?.name || code)
+  const leagueName = (code) => (code === 'bg' ? t('system:credits.used_bg') : LEAGUES.find((l) => l.code === code)?.name || code)
 
   return (
-    <Modal onClose={onClose} label={t('about_title')} size="lg">
+    <Modal onClose={onClose} label={t('system:about.title')} size="lg">
       <div className="ft-about">
-        <h2 className="ft-about-title">{t('about_title')}</h2>
-        <p>{t('about_body')}</p>
+        <h2 className="ft-about-title">{t('system:about.title')}</h2>
+        <p>{t('system:about.body')}</p>
 
         <section className="ft-about-credits" aria-labelledby="ft-image-credits">
-          <h3 id="ft-image-credits" className="ft-about-subtitle">{t('credits_title')}</h3>
-          <p>{t('credits_intro')}</p>
+          <h3 id="ft-image-credits" className="ft-about-subtitle">{t('system:credits.title')}</h3>
+          <p>{t('system:credits.intro')}</p>
           <ul className="ft-credit-list">
             {IMAGE_CREDITS.map((c) => (
               <li key={c.page} className="ft-credit-item">
                 <strong className="ft-credit-subject">{c.subject}</strong>
                 <dl className="ft-credit-meta">
                   <div>
-                    <dt>{t('credits_author')}</dt>
+                    <dt>{t('system:credits.author')}</dt>
                     <dd>{c.author}</dd>
                   </div>
                   <div>
-                    <dt>{t('credits_license')}</dt>
+                    <dt>{t('system:credits.license')}</dt>
                     <dd>
                       <a href={c.licenseUrl} target="_blank" rel="noopener noreferrer">{c.license}</a>
                     </dd>
                   </div>
                   <div>
-                    <dt>{t('credits_used')}</dt>
+                    <dt>{t('system:credits.used')}</dt>
                     <dd>{c.usedIn.map(leagueName).join(', ')}</dd>
                   </div>
                 </dl>
                 <p className="ft-credit-edit">{t(c.edit)}</p>
                 <a className="ft-credit-source" href={c.page} target="_blank" rel="noopener noreferrer">
-                  {t('credits_source')}
+                  {t('system:credits.source')}
                 </a>
               </li>
             ))}
           </ul>
-          <p className="ft-about-note">{t('credits_disclaimer')}</p>
-          <p className="ft-about-note">{t('credits_players_note')}</p>
+          <p className="ft-about-note">{t('system:credits.disclaimer')}</p>
+          <p className="ft-about-note">{t('system:credits.players_note')}</p>
         </section>
       </div>
     </Modal>

@@ -1,6 +1,6 @@
 import { BADGE_META } from '../constants'
 import BadgeEmblem from './BadgeEmblem'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Icon huy hieu nguoi dung ghim, hien gon canh ten (ten day o tooltip).

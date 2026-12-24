@@ -1,3 +1,5 @@
+// Khoi tao ban dia hoa TRUOC App: tu dien nap san, dong bo -> lan ve dau da dung ngon ngu (khong nhap nhay)
+import './i18n/index.js'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'

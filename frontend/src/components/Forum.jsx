@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { imageUploadEnabled, uploadMedia } from '../cloudinary'
 import { giphyEnabled } from '../giphy'
 import { relativeTime, isVideoUrl } from '../utils'
@@ -43,7 +43,7 @@ const REFRESH_MS = 20_000
  */
 export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focusPostId, onClearFocus,
   onBack, onSelectUser }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [posts, setPosts] = useState(null)
   // Khong tai duoc bang tin va chua co bai nao de hien -> bao loi (khac "chua co bai viet nao")
   const [loadError, setLoadError] = useState(null)
@@ -84,21 +84,21 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
   const postFileRef = useRef(null)
 
   const errMap = {
-    post_empty: t('forum_err_empty'),
-    post_too_long: t('forum_err_too_long'),
-    image_url_invalid: t('forum_err_image'),
-    image_type_invalid: t('forum_err_image_type'),
-    media_type_invalid: t('forum_err_media_type'),
-    image_too_large: t('forum_err_image_size'),
-    video_too_large: t('forum_err_video_size'),
-    image_upload_failed: t('forum_err_image_upload'),
-    rate_limited: t('auth_rate_limited'),
-    comment_empty: t('forum_err_comment_empty'),
-    comment_too_long: t('forum_err_comment_too_long'),
-    edit_window_over: t('forum_err_edit_window'),
-    delete_window_over: t('forum_err_delete_window'),
-    not_your_post: t('forum_err_not_yours'),
-    not_your_comment: t('forum_err_not_yours'),
+    post_empty: t('community:forum.err_empty'),
+    post_too_long: t('community:forum.err_too_long'),
+    image_url_invalid: t('community:forum.err_image'),
+    image_type_invalid: t('community:forum.err_image_type'),
+    media_type_invalid: t('community:forum.err_media_type'),
+    image_too_large: t('community:forum.err_image_size'),
+    video_too_large: t('community:forum.err_video_size'),
+    image_upload_failed: t('community:forum.err_image_upload'),
+    rate_limited: t('account:auth.rate_limited'),
+    comment_empty: t('community:forum.err_comment_empty'),
+    comment_too_long: t('community:forum.err_comment_too_long'),
+    edit_window_over: t('community:forum.err_edit_window'),
+    delete_window_over: t('community:forum.err_delete_window'),
+    not_your_post: t('community:forum.err_not_yours'),
+    not_your_comment: t('community:forum.err_not_yours'),
   }
 
   /*
@@ -276,29 +276,29 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
     // Admin go bai/cmt cua NGUOI KHAC -> hoi ly do (se bao cho nguoi dang qua chuong)
     if (isAdmin && authorId !== myUserId) {
       const reason = await confirmDialog({
-        title: t('forum_delete'),
-        message: t('forum_delete_reason_prompt'),
+        title: t('community:forum.delete'),
+        message: t('community:forum.delete_reason_prompt'),
         input: true,
-        placeholder: t('forum_delete_reason_prompt'),
-        confirmText: t('forum_delete'),
+        placeholder: t('community:forum.delete_reason_prompt'),
+        confirmText: t('community:forum.delete'),
         danger: true,
       })
       if (reason === null) return // bam Huy o hop nhap ly do
       if (editing?.kind === kind && editing.id === id) setEditing(null)
       act(`/${path}/${id}?reason=${encodeURIComponent(reason)}`, 'DELETE',
-        kind === 'post' ? t('forum_toast_post_deleted') : t('forum_toast_comment_deleted'))
+        kind === 'post' ? t('community:forum.toast_post_deleted') : t('community:forum.toast_comment_deleted'))
       return
     }
     // Tu xoa cua chinh minh -> chi hoi xac nhan
     const ok = await confirmDialog({
-      message: kind === 'post' ? t('forum_confirm_delete_post') : t('forum_confirm_delete_comment'),
-      confirmText: t('forum_delete'),
+      message: kind === 'post' ? t('community:forum.confirm_delete_post') : t('community:forum.confirm_delete_comment'),
+      confirmText: t('community:forum.delete'),
       danger: true,
     })
     if (!ok) return
     if (editing?.kind === kind && editing.id === id) setEditing(null)
     act(`/${path}/${id}`, 'DELETE',
-      kind === 'post' ? t('forum_toast_post_deleted') : t('forum_toast_comment_deleted'))
+      kind === 'post' ? t('community:forum.toast_post_deleted') : t('community:forum.toast_comment_deleted'))
   }
 
   /** O sua dung chung cho bai va binh luan - khac nhau moi so dong va gioi han ky tu. */
@@ -317,11 +317,11 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       <div className="d-flex gap-2 mt-2">
         <button type="button" className="btn btn-sm btn-primary"
           disabled={savingEdit || !editing.text.trim()} aria-busy={savingEdit ? 'true' : undefined} onClick={saveEdit}>
-          {t('forum_edit_save')}
+          {t('community:forum.edit_save')}
         </button>
         <button type="button" className="btn btn-sm btn-outline-secondary"
           disabled={savingEdit} onClick={() => setEditing(null)}>
-          {t('forum_edit_cancel')}
+          {t('community:forum.edit_cancel')}
         </button>
       </div>
     </div>
@@ -387,19 +387,19 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 <button type="button" className="ft-name-link ft-comment-name"
                   onClick={() => onSelectUser(c.authorId)}>
                   {c.authorName}
-                  {c.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('role_admin')}</span>}
+                  {c.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('admin:role.admin')}</span>}
                   <BadgeFlair code={c.authorBadge} />
                 </button>
                 <span className="ft-comment-when">
                   {when(c.createdAt)}
-                  {c.editedAt && ` · ${t('forum_edited')}`}
+                  {c.editedAt && ` · ${t('community:forum.edited')}`}
                 </span>
               </div>
               {c.content && <div className="ft-comment-text">{renderMentions(c.content, onSelectUser)}</div>}
               {c.imageUrl && (isVideoUrl(c.imageUrl) ? (
                 <video src={c.imageUrl} controls preload="metadata" className="ft-comment-image" />
               ) : (
-                <img src={c.imageUrl} alt={t('lightbox_zoom')} loading="lazy" className="ft-comment-image"
+                <img src={c.imageUrl} alt={t('common:lightbox.zoom')} loading="lazy" className="ft-comment-image"
                   role="button" tabIndex={0} onClick={() => setLightbox(c.imageUrl)}
                   onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), setLightbox(c.imageUrl))} />
               ))}
@@ -418,19 +418,19 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               {token && (
                 <button type="button" className="ft-comment-tool"
                   onClick={() => startReply(post.id, c)}>
-                  {t('forum_reply')}
+                  {t('community:forum.reply')}
                 </button>
               )}
               {c.canEdit && (
                 <button type="button" className="ft-comment-tool"
                   onClick={() => startEdit('comment', c.id, c.content)}>
-                  {t('forum_edit')}
+                  {t('community:forum.edit')}
                 </button>
               )}
               {c.canDelete && (
                 <button type="button" className="ft-comment-tool"
                   onClick={() => confirmDelete('comment', c.id, c.authorId)}>
-                  {t('forum_delete')}
+                  {t('community:forum.delete')}
                 </button>
               )}
             </div>
@@ -442,28 +442,28 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
 
   return (
     <div className="ft-fade">
-      <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
+      <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('common:back.default')}</button>
 
       <h3 className="ft-page-title mb-1">
         <Icon name="community" size={20} />
-        {t('forum_title')}
+        {t('community:forum.title')}
       </h3>
       {focusPostId ? (
         <p className="text-secondary small mb-3">
-          {t('forum_one_post')}
+          {t('community:forum.one_post')}
           <button type="button" className="ft-name-link ms-2" onClick={onClearFocus}>
-            {t('forum_back_to_feed')}
+            {t('community:forum.back_to_feed')}
           </button>
         </p>
       ) : (
-        <p className="text-secondary small mb-3">{t('forum_subtitle')}</p>
+        <p className="text-secondary small mb-3">{t('community:forum.subtitle')}</p>
       )}
 
       {error && (
         <div className="ft-inline-alert is-error" role="alert">
           <Icon name="alert" size={18} />
           <span>{error}</span>
-          <button type="button" className="ft-inline-alert-x" onClick={() => setError(null)} aria-label={t('ann_dismiss')}>
+          <button type="button" className="ft-inline-alert-x" onClick={() => setError(null)} aria-label={t('notifications:ann.dismiss')}>
             <Icon name="close" size={16} />
           </button>
         </div>
@@ -479,7 +479,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
               className="form-control ft-composer"
               rows={2}
               maxLength={MAX_POST}
-              placeholder={t('forum_placeholder').replace('{name}', myName || '')}
+              placeholder={t('community:forum.placeholder', { name: myName || '' })}
               value={text}
               onChange={setText}
             />
@@ -489,7 +489,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
             <div className="ft-compose-media">
               {isVideoUrl(imageUrl) ? <video src={imageUrl} controls /> : <img src={imageUrl} alt="" />}
               <button type="button" className="ft-media-remove"
-                onClick={() => setImageUrl(null)} aria-label={t('forum_remove_media')} title={t('forum_remove_media')}>
+                onClick={() => setImageUrl(null)} aria-label={t('community:forum.remove_media')} title={t('community:forum.remove_media')}>
                 <Icon name="close" size={16} />
               </button>
             </div>
@@ -503,29 +503,29 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
             {imageUploadEnabled() && (
               <>
                 <button type="button" className="ft-attach-btn" disabled={uploading}
-                  aria-busy={uploading ? 'true' : undefined} title={t('forum_add_image')}
+                  aria-busy={uploading ? 'true' : undefined} title={t('community:forum.add_image')}
                   onClick={() => postFileRef.current?.click()}>
                   <Icon name="image" size={16} />
-                  <span className="ft-attach-label">{uploading ? t('forum_uploading') : t('forum_add_image')}</span>
+                  <span className="ft-attach-label">{uploading ? t('community:forum.uploading') : t('community:forum.add_image')}</span>
                 </button>
                 <input ref={postFileRef} type="file" accept="image/*,video/*" hidden onChange={pickMedia} />
               </>
             )}
             {giphyEnabled() && (
               <button type="button" className="ft-gif-open-btn" onClick={() => setGifTarget('post')}>
-                {t('gif_btn')}
+                {t('community:gif.btn')}
               </button>
             )}
             <button type="submit" className="btn btn-primary ft-compose-submit"
               disabled={posting || uploading || (!text.trim() && !imageUrl)} aria-busy={posting ? 'true' : undefined}>
-              {posting ? t('auth_submitting') : t('forum_post')}
+              {posting ? t('account:auth.submitting') : t('community:forum.post')}
             </button>
           </div>
         </form>
       ) : focusPostId ? null : (
         <div className="ft-inline-alert is-info" role="status">
           <Icon name="lock" size={18} />
-          <span>{t('forum_login_hint')}</span>
+          <span>{t('community:forum.login_hint')}</span>
         </div>
       )}
 
@@ -535,7 +535,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       ) : posts === null ? (
         <Loading rows={4} />
       ) : posts.length === 0 ? (
-        <EmptyState icon="community">{focusPostId ? t('forum_post_gone') : t('forum_empty')}</EmptyState>
+        <EmptyState icon="community">{focusPostId ? t('community:forum.post_gone') : t('community:forum.empty')}</EmptyState>
       ) : (
         posts.map((p) => (
           <article key={p.id} className="ft-card ft-post mb-3">
@@ -547,22 +547,22 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 <button type="button" className="ft-name-link ft-post-author"
                   onClick={() => onSelectUser(p.authorId)}>
                   {p.authorName}
-                  {p.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('role_admin')}</span>}
+                  {p.authorIsAdmin && <span className="ft-admin-tag ms-1">{t('admin:role.admin')}</span>}
                   <BadgeFlair code={p.authorBadge} />
                 </button>
                 <span className="ft-post-when">
                   {when(p.createdAt)}
-                  {p.editedAt && ` · ${t('forum_edited')}`}
+                  {p.editedAt && ` · ${t('community:forum.edited')}`}
                 </span>
               </div>
               {p.canEdit && (
-                <button type="button" className="ft-post-menu" title={t('forum_edit')} aria-label={t('forum_edit')}
+                <button type="button" className="ft-post-menu" title={t('community:forum.edit')} aria-label={t('community:forum.edit')}
                   onClick={() => startEdit('post', p.id, p.content)}>
                   <Icon name="edit" size={17} />
                 </button>
               )}
               {p.canDelete && (
-                <button type="button" className="ft-post-menu" title={t('forum_delete')} aria-label={t('forum_delete')}
+                <button type="button" className="ft-post-menu" title={t('community:forum.delete')} aria-label={t('community:forum.delete')}
                   onClick={() => confirmDelete('post', p.id, p.authorId)}>
                   <Icon name="trash" size={17} />
                 </button>
@@ -588,7 +588,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                   <img src={p.imageUrl} alt="" loading="lazy" className="ft-post-image"
                     onClick={() => setLightbox(p.imageUrl)} />
                 )}
-                <button type="button" className="ft-media-expand" aria-label={t('lightbox_zoom')}
+                <button type="button" className="ft-media-expand" aria-label={t('common:lightbox.zoom')}
                   onClick={() => setLightbox(p.imageUrl)}>
                   <Icon name="expand" size={18} />
                 </button>
@@ -609,8 +609,8 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 onReact={(type) => react('posts', p.id, type)}
                 onShowReactors={() => setReactorsFor({ kind: 'posts', id: p.id })}
               />
-              <button type="button" className="ft-post-action" disabled={!token} title={t('forum_comment')}
-                aria-label={t('forum_comment')} aria-expanded={!!openComment[p.id]}
+              <button type="button" className="ft-post-action" disabled={!token} title={t('community:forum.comment')}
+                aria-label={t('community:forum.comment')} aria-expanded={!!openComment[p.id]}
                 onClick={() => setOpenComment((m) => ({ ...m, [p.id]: !m[p.id] }))}>
                 <Icon name="comment" size={18} />
                 {p.commentCount > 0 && <span className="ft-num">{p.commentCount}</span>}
@@ -622,7 +622,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 {p.commentCount > p.comments.length && (
                   <button type="button" className="ft-comment-tool align-self-start"
                     onClick={() => loadAllComments(p.id)}>
-                    {t('forum_view_more_comments').replace('{n}', p.commentCount - p.comments.length)}
+                    {t('community:forum.view_more_comments', { n: p.commentCount - p.comments.length })}
                   </button>
                 )}
                 {p.comments.filter((c) => c.parentId == null).map((root) => (
@@ -641,9 +641,9 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                   <>
                   {replyTo[p.id] && (
                     <div className="ft-reply-to">
-                      <span>{t('forum_replying_to')} <strong>{replyTo[p.id].authorName}</strong></span>
+                      <span>{t('community:forum.replying_to')} <strong>{replyTo[p.id].authorName}</strong></span>
                       <button type="button" className="ft-icon-btn"
-                        onClick={() => setReplyTo((m) => ({ ...m, [p.id]: null }))} aria-label={t('forum_cancel_reply')}>
+                        onClick={() => setReplyTo((m) => ({ ...m, [p.id]: null }))} aria-label={t('community:forum.cancel_reply')}>
                         <Icon name="close" size={14} />
                       </button>
                     </div>
@@ -657,7 +657,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                         <img src={commentImage[p.id]} alt="" />
                       )}
                       <button type="button" className="ft-comment-attach-x"
-                        onClick={() => setCommentImage((m) => ({ ...m, [p.id]: null }))} aria-label={t('forum_remove_media')}>
+                        onClick={() => setCommentImage((m) => ({ ...m, [p.id]: null }))} aria-label={t('community:forum.remove_media')}>
                         <Icon name="close" size={14} />
                       </button>
                     </div>
@@ -669,7 +669,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                       token={token}
                       className="form-control ft-comment-input"
                       maxLength={MAX_COMMENT}
-                      placeholder={t('forum_comment_placeholder')}
+                      placeholder={t('community:forum.comment_placeholder')}
                       value={commentText[p.id] || ''}
                       autoFocus
                       dropUp
@@ -681,7 +681,7 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                         <button type="button" className="ft-gif-open-btn ft-comment-form-first"
                           disabled={commentUploading === p.id} aria-busy={commentUploading === p.id ? 'true' : undefined}
                           onClick={() => commentFileRefs.current[p.id]?.click()}
-                          title={t('forum_add_image')} aria-label={t('forum_add_image')}>
+                          title={t('community:forum.add_image')} aria-label={t('community:forum.add_image')}>
                           {commentUploading === p.id ? '…' : <Icon name="image" size={16} />}
                         </button>
                         <input type="file" hidden
@@ -693,14 +693,14 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                     {giphyEnabled() && (
                       <button type="button" className="ft-gif-open-btn"
                         onClick={() => setGifTarget(p.id)}>
-                        {t('gif_btn')}
+                        {t('community:gif.btn')}
                       </button>
                     )}
                     <button type="button" className="btn btn-sm btn-primary ft-comment-send"
                       aria-busy={sendingPost === p.id ? 'true' : undefined}
                       disabled={sendingPost === p.id || (!(commentText[p.id] || '').trim() && !commentImage[p.id])}
                       onClick={() => submitComment(p.id)}>
-                      {t('chat_send')}
+                      {t('social:chat.send')}
                     </button>
                   </div>
                   </>

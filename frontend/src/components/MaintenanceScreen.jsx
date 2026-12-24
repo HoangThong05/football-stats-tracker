@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import FootballMark from './FootballMark'
 import { Icon } from './icons'
 
@@ -45,8 +45,8 @@ export default function MaintenanceScreen({ message, onLogin }) {
         <div className="ft-maint-icon" onClick={onIconTap} aria-hidden="true">
           <Icon name="wrench" size={34} />
         </div>
-        <h1 className="ft-maint-title">{t('maint_title')}</h1>
-        <p className="ft-maint-msg">{message || t('maint_default_msg')}</p>
+        <h1 className="ft-maint-title">{t('system:maint.title')}</h1>
+        <p className="ft-maint-msg">{message || t('system:maint.default_msg')}</p>
       </div>
     </main>
   )

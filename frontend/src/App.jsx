@@ -9,7 +9,7 @@ import {
   setMaintenanceBlocked, releaseMaintenanceGate,
 } from "./api";
 import { LEAGUES, VIEWS } from "./constants";
-import { LanguageContext, translations } from "./i18n";
+import { useTranslation } from "react-i18next";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { usePendingPredictions } from "./usePendingPredictions";
 import { useForumUnread } from "./useForumUnread";
@@ -138,12 +138,12 @@ export default function App() {
   );
   const [scrolled, setScrolled] = useState(false);
   const navbarRef = useRef(null);
-  const [lang, setLang] = useState(
-    () => localStorage.getItem("ft_lang") || "vi",
-  );
-
-  // Tra tu dien theo ngon ngu hien tai; rot ve tieng Viet neu thieu key, roi rot ve chinh key
-  const t = (key) => translations[lang]?.[key] ?? translations.vi[key] ?? key;
+  // Ban dia hoa: i18next (src/i18n/index.js) - ngon ngu doc tu ft_lang luc khoi tao, doi ngon ngu khong tai lai trang.
+  // i18next tu ghi lai ft_lang va <html lang> khi doi (su kien languageChanged).
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language;
+  const setLang = (next) =>
+    i18n.changeLanguage(typeof next === "function" ? next(lang) : next);
 
   // Vien truot trong thanh chon che do xem. Do lai khi doi tab HOAC doi ngon ngu
   // (nhan tieng Anh dai ngan khac tieng Viet -> nut rong khac -> vien phai chinh theo).
@@ -159,11 +159,6 @@ export default function App() {
     applyAccent(savedAccent());
   }, [theme]);
 
-  useEffect(() => {
-    localStorage.setItem("ft_lang", lang);
-    // Trinh doc man hinh / tach tu / dau tieng Viet doc theo <html lang> (F-25)
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   // Navbar do bong sau hon khi cuon trang xuong, cho cam giac "noi" tren noi dung
   useEffect(() => {
@@ -680,7 +675,7 @@ export default function App() {
     {
       key: "today",
       icon: "today",
-      label: t("nav_today"),
+      label: t("common:nav.today"),
       onClick: () => {
         closeAllPages();
         setShowToday(true);
@@ -689,7 +684,7 @@ export default function App() {
     {
       key: "leaderboard",
       icon: "trophy",
-      label: t("nav_leaderboard"),
+      label: t("common:nav.leaderboard"),
       onClick: () => {
         closeAllPages();
         setShowLeaderboard(true);
@@ -698,7 +693,7 @@ export default function App() {
     {
       key: "mini",
       icon: "shield",
-      label: t("nav_mini_league"),
+      label: t("common:nav.mini_league"),
       onClick: () => {
         closeAllPages();
         setShowMiniLeague(true);
@@ -707,7 +702,7 @@ export default function App() {
     {
       key: "forum",
       icon: "community",
-      label: t("nav_forum"),
+      label: t("common:nav.forum"),
       badge: forumUnread.count,
       onClick: () => {
         closeAllPages();
@@ -774,7 +769,7 @@ export default function App() {
   );
 
   return (
-    <LanguageContext.Provider value={{ lang, t, setLang }}>
+    <>
       {blockedByMaintenance ? (
         /* BAO TRI: thay the TOAN BO app bang man hinh bao tri (khong phai lop phu de lo app
            ben duoi, nen khong the lach vao). Loi vao kin dao cho admin: bam bieu tuong bua ->
@@ -788,7 +783,7 @@ export default function App() {
             onLogin={() => setShowAuthForm(true)}
           />
           {showAuthForm && (
-            <Modal onClose={() => setShowAuthForm(false)} label={t("nav_login")} size="md">
+            <Modal onClose={() => setShowAuthForm(false)} label={t("common:nav.login")} size="md">
               <AuthPanel onSuccess={handleAuthSuccess} />
             </Modal>
           )}
@@ -805,7 +800,7 @@ export default function App() {
         {inMaintGrace && (
           <div className="ft-maint-grace" role="status">
             <Icon name="alert" size={17} />
-            <span>{t("maint_grace").replace("{s}", graceLeft)}</span>
+            <span>{t("system:maint.grace", { s: graceLeft })}</span>
           </div>
         )}
 
@@ -813,7 +808,7 @@ export default function App() {
         {maintenance.enabled && userRole === "ADMIN" && (
           <div className="ft-maint-adminbar">
             <Icon name="wrench" size={16} />
-            <span>{t("maint_admin_active")}</span>
+            <span>{t("system:maint.admin_active")}</span>
           </div>
         )}
 
@@ -828,7 +823,7 @@ export default function App() {
               </span>
             </div>
             <button type="button" className="ft-ann-banner-x" onClick={dismissAnn}
-              aria-label={t("ann_dismiss")} title={t("ann_dismiss")}>
+              aria-label={t("notifications:ann.dismiss")} title={t("notifications:ann.dismiss")}>
               <Icon name="close" size={16} />
             </button>
           </div>
@@ -842,7 +837,7 @@ export default function App() {
         <nav
           ref={navbarRef}
           className={scrolled ? "ft-navbar scrolled" : "ft-navbar"}
-          aria-label={t("nav_main_label")}
+          aria-label={t("common:nav.main_label")}
         >
           <div className="ft-container ft-navbar-row">
             <div className="ft-navbar-brand">
@@ -892,7 +887,7 @@ export default function App() {
                     className="ft-user-btn"
                     onClick={() => setShowUserMenu((v) => !v)}
                     title={userEmail}
-                    aria-label={`${t("account_menu")}: ${userEmail}`}
+                    aria-label={`${t("account:account.menu")}: ${userEmail}`}
                     aria-expanded={showUserMenu}
                     aria-controls="ft-account-menu"
                   >
@@ -927,7 +922,7 @@ export default function App() {
                         }}
                       >
                         <Icon name="mail" size={17} />
-                        <span>{t("dm_nav")}</span>
+                        <span>{t("social:dm.nav")}</span>
                         {dmUnread.count > 0 && (
                           <span className="ft-tab-badge ms-auto">{dmUnread.count}</span>
                         )}
@@ -941,7 +936,7 @@ export default function App() {
                         }}
                       >
                         <Icon name="user" size={17} />
-                        <span>{t("nav_profile")}</span>
+                        <span>{t("common:nav.profile")}</span>
                       </button>
                       <button
                         type="button"
@@ -952,7 +947,7 @@ export default function App() {
                         }}
                       >
                         <Icon name="star" size={17} />
-                        <span>{t("nav_favorites")}</span>
+                        <span>{t("common:nav.favorites")}</span>
                         <span className="ft-user-menu-count ms-auto">{favorites.length}</span>
                       </button>
                       <button
@@ -964,7 +959,7 @@ export default function App() {
                         }}
                       >
                         <Icon name="history" size={17} />
-                        <span>{t("nav_history")}</span>
+                        <span>{t("common:nav.history")}</span>
                       </button>
                       {userRole === "ADMIN" && (
                         <button
@@ -976,7 +971,7 @@ export default function App() {
                           }}
                         >
                           <Icon name="admin" size={17} />
-                          <span>{t("nav_admin")}</span>
+                          <span>{t("common:nav.admin")}</span>
                         </button>
                       )}
                       <div className="ft-user-menu-divider" />
@@ -989,7 +984,7 @@ export default function App() {
                         }}
                       >
                         <Icon name="logout" size={17} />
-                        <span>{t("nav_logout")}</span>
+                        <span>{t("common:nav.logout")}</span>
                       </button>
                     </div>
                   )}
@@ -1001,7 +996,7 @@ export default function App() {
                   onClick={() => setShowAuthForm((v) => !v)}
                 >
                   <Icon name="user" size={17} />
-                  <span>{t("nav_login")}</span>
+                  <span>{t("common:nav.login")}</span>
                 </button>
               )}
             </div>
@@ -1009,7 +1004,7 @@ export default function App() {
         </nav>
 
         {/* Hang dieu huong thu hai cho man hinh hep (KHONG dinh). Man hinh rong da co ban tren hang dinh. */}
-        <nav className="ft-subnav" aria-label={t("nav_main_label")}>
+        <nav className="ft-subnav" aria-label={t("common:nav.main_label")}>
           <div className="ft-container">{renderPrimaryNav("row")}</div>
         </nav>
 
@@ -1032,7 +1027,7 @@ export default function App() {
           {sessionExpired && !userEmail && (
             <div className="alert alert-warning d-flex align-items-center gap-2 ft-fade">
               <Icon name="lock" size={20} />
-              <span className="flex-grow-1">{t("session_expired")}</span>
+              <span className="flex-grow-1">{t("errors:session.expired")}</span>
               <button
                 className="btn btn-sm btn-primary"
                 onClick={() => {
@@ -1040,7 +1035,7 @@ export default function App() {
                   setShowAuthForm(true);
                 }}
               >
-                {t("auth_login_btn")}
+                {t("account:auth.login_btn")}
               </button>
             </div>
           )}
@@ -1136,7 +1131,7 @@ export default function App() {
                 className="ft-league-tabs ft-comp-tabs"
                 innerRef={leagueTabsRef}
                 activeKey={league}
-                label={t("league_tabs_label")}
+                label={t("football:league.tabs_label")}
                 data-league={league}
               >
                 {LEAGUES.map((l) => (
@@ -1159,7 +1154,7 @@ export default function App() {
                   className="ft-view-tabs"
                   innerRef={viewTabsRef}
                   activeKey={view}
-                  label={t("view_tabs_label")}
+                  label={t("football:view.tabs_label")}
                 >
                   {VIEWS.map((v) => (
                     <button
@@ -1175,7 +1170,7 @@ export default function App() {
                       {v.key === "predict" && pendingPredictions > 0 && (
                         <span
                           className="ft-tab-badge"
-                          title={t("predict_pending_hint")}
+                          title={t("predictions:predict.pending_hint")}
                         >
                           {pendingPredictions}
                         </span>
@@ -1187,17 +1182,17 @@ export default function App() {
                   (view === "standings" || view === "scorers" || view === "compare") && (
                   <label className="ft-season-select">
                     <Icon name="calendar" size={16} />
-                    <span className="visually-hidden">{t("season_label_prefix")}</span>
+                    <span className="visually-hidden">{t("football:season.label_prefix")}</span>
                     <select
                       className="ft-season-badge"
                       value={season ?? ""}
                       onChange={(e) =>
                         setSeason(e.target.value ? Number(e.target.value) : null)
                       }
-                      title={t("season_label_prefix")}
+                      title={t("football:season.label_prefix")}
                     >
                       <option value="">
-                        {formatSeasonRange(autoSeasonYear)} ({t("season_current_suffix")})
+                        {formatSeasonRange(autoSeasonYear)} ({t("football:season.current_suffix")})
                       </option>
                       <option value={autoSeasonYear - 1}>{formatSeasonRange(autoSeasonYear - 1)}</option>
                       <option value={autoSeasonYear - 2}>{formatSeasonRange(autoSeasonYear - 2)}</option>
@@ -1219,12 +1214,12 @@ export default function App() {
               {showLoading && loading && <Loading variant={LOADING_VARIANT[view]} league={currentLeague} art={maintReady !== "unknown"} />}
               {showLoading && loading && slowLoading && (
                 <div className="ft-loading-note ft-fade" role="status">
-                  <span className="ft-loading-note-title">{t("loading_slow")}</span>
-                  <span className="ft-loading-note-hint">{t("loading_slow_hint")}</span>
+                  <span className="ft-loading-note-title">{t("common:loading.slow")}</span>
+                  <span className="ft-loading-note-hint">{t("common:loading.slow_hint")}</span>
                 </div>
               )}
               {error && resultKey === viewKey && (
-                <ErrorState error={error} prefix={t("error_prefix")} />
+                <ErrorState error={error} prefix={t("errors:error.prefix")} />
               )}
 
               {/* Doi key -> React thay the ca cay con -> hieu ung xuat hien chay lai.
@@ -1287,12 +1282,12 @@ export default function App() {
             <button type="button" className="ft-footer-statue" aria-haspopup="dialog"
               onClick={() => window.dispatchEvent(new Event("ft-open-statue"))}>
               <Icon name="trophy" size={16} />
-              {t("statue_open")}
+              {t("football:statue.open")}
             </button>
             <div>© {new Date().getFullYear()} Football Stats Tracker</div>
             {/* Ghi cong anh (CC BY / CC BY-SA) gom vao hop thoai Gioi thieu - khong ghi chu len anh (owner 2026-12-23) */}
             <button type="button" className="ft-footer-about" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
-              {t("about_open")}
+              {t("system:about.open")}
             </button>
           </footer>
         </main>
@@ -1310,7 +1305,7 @@ export default function App() {
         {showAuthForm && !userEmail && (
           <Modal
             onClose={() => setShowAuthForm(false)}
-            label={t("nav_login")}
+            label={t("common:nav.login")}
             size="md"
           >
             <AuthPanel onSuccess={handleAuthSuccess} />
@@ -1330,6 +1325,6 @@ export default function App() {
         <PullToRefresh onRefresh={loadViewData} />
       </>
       )}
-    </LanguageContext.Provider>
+    </>
   );
 }

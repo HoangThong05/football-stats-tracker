@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import Avatar from './Avatar'
 import BadgeFlair from './BadgeFlair'
 import EmptyState from './EmptyState'
@@ -9,6 +9,7 @@ import Loading from './Loading'
 import CountUp from './CountUp'
 import Podium from './Podium'
 import { Icon } from './icons'
+import { formatDate } from '../i18n/format'
 
 /**
  * Moc dau (thu 2, 00:00) va cuoi (thu 2 tuan sau) cua tuan, theo MUI GIO nguoi xem.
@@ -31,7 +32,7 @@ function weekRange(offset) {
 }
 
 export default function LeaderboardView({ token, myName, onBack, onSelectUser }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -62,10 +63,10 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, period, weekOffset])
 
-  const dm = (d) => d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit' })
+  const dm = (d) => formatDate(d, lang, { day: '2-digit', month: '2-digit' })
   const weekLabel = `${dm(week.monday)} – ${dm(week.sunday)}`
 
-  const emptyMessage = period === 'week' ? t('lb_week_empty') : t('lb_empty')
+  const emptyMessage = period === 'week' ? t('predictions:lb.week_empty') : t('predictions:lb.empty')
   // Vi tri cua chinh minh - chi tim trong danh sach backend da tra ve (khong tinh lai)
   const me = myName ? rows.find((r) => r.name === myName) : null
   /*
@@ -76,38 +77,38 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
   const rest = rows.slice(3)
   const crownOf = (r) =>
     r.rank === 1 && period === 'all'
-      ? t('lb_season_leader')
+      ? t('predictions:lb.season_leader')
       : r.rank === 1 && period === 'week' && weekOffset < 0
-        ? t('lb_week_champion')
+        ? t('predictions:lb.week_champion')
         : null
 
   return (
     <div className="ft-fade ft-lb">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
       <h3 className="ft-page-title">
         <Icon name="trophy" size={20} />
-        {t('lb_title')}
+        {t('predictions:lb.title')}
       </h3>
       <div className="ft-predict-rules">
         <span className="ft-predict-rule is-exact">
-          <b>3</b> {t('predict_rule_exact')}
+          <b>3</b> {t('predictions:predict.rule_exact')}
         </span>
         <span className="ft-predict-rule is-outcome">
-          <b>1</b> {t('predict_rule_outcome')}
+          <b>1</b> {t('predictions:predict.rule_outcome')}
         </span>
       </div>
 
       <div className="ft-lb-controls">
         {/* Nut chuyen Tuan nay / Toan mua */}
-        <div className="ft-segmented" role="group" aria-label={t('lb_period_label')}>
+        <div className="ft-segmented" role="group" aria-label={t('predictions:lb.period_label')}>
           <button type="button" aria-pressed={period === 'week'} onClick={() => setPeriod('week')}>
-            {t('lb_period_week')}
+            {t('predictions:lb.period_week')}
           </button>
           <button type="button" aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>
-            {t('lb_period_all')}
+            {t('predictions:lb.period_all')}
           </button>
         </div>
 
@@ -117,8 +118,8 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
             <button
               type="button"
               className="btn btn-sm btn-outline-secondary"
-              title={t('lb_week_prev')}
-              aria-label={t('lb_week_prev')}
+              title={t('predictions:lb.week_prev')}
+              aria-label={t('predictions:lb.week_prev')}
               onClick={() => setWeekOffset((w) => w - 1)}
             >
               <Icon name="chevron-left" size={16} />
@@ -127,8 +128,8 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
             <button
               type="button"
               className="btn btn-sm btn-outline-secondary"
-              title={t('lb_week_next')}
-              aria-label={t('lb_week_next')}
+              title={t('predictions:lb.week_next')}
+              aria-label={t('predictions:lb.week_next')}
               disabled={weekOffset >= 0}
               onClick={() => setWeekOffset((w) => Math.min(0, w + 1))}
             >
@@ -147,26 +148,26 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
 
       {!loading && !error && me && (
         <div className="ft-lb-me" role="status">
-          <span className="ft-lb-me-label">{t('lb_your_rank')}</span>
+          <span className="ft-lb-me-label">{t('predictions:lb.your_rank')}</span>
           <span className="ft-lb-me-rank ft-num">#{me.rank}</span>
           <span className="ft-lb-me-pts">
-            <CountUp value={me.totalPoints} className="ft-num" /> <small>{t('lb_col_points')}</small>
+            <CountUp value={me.totalPoints} className="ft-num" /> <small>{t('predictions:lb.col_points')}</small>
           </span>
         </div>
       )}
 
       {!loading && !error && top.length > 0 && (
         <Podium
-          label={t('lb_podium')}
-          pointsLabel={t('lb_col_points')}
-          youLabel={t('lb_you')}
+          label={t('predictions:lb.podium')}
+          pointsLabel={t('predictions:lb.col_points')}
+          youLabel={t('predictions:lb.you')}
           items={top.map((r) => ({
             key: r.userId ?? r.name,
             rank: r.rank,
             name: r.name,
             avatarUrl: r.avatarUrl,
             points: r.totalPoints,
-            meta: `${r.totalPredictions} ${t('lb_col_predictions').toLowerCase()}`,
+            meta: `${r.totalPredictions} ${t('predictions:lb.col_predictions').toLowerCase()}`,
             flair: r.featuredBadge,
             crown: crownOf(r),
             isMe: r.name === myName,
@@ -179,14 +180,14 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
         <div className="ft-card table-responsive">
           <table className="table align-middle mb-0 ft-lb-table">
             <caption className="visually-hidden">
-              {t('lb_title')} — {period === 'week' ? `${t('lb_period_week')} ${weekLabel}` : t('lb_period_all')}
+              {t('predictions:lb.title')} — {period === 'week' ? `${t('predictions:lb.period_week')} ${weekLabel}` : t('predictions:lb.period_all')}
             </caption>
             <thead>
               <tr>
-                <th scope="col" className="ft-col-pos">{t('lb_col_rank')}</th>
-                <th scope="col">{t('lb_col_player')}</th>
-                <th scope="col" className="text-center ft-lb-col-preds">{t('lb_col_predictions')}</th>
-                <th scope="col" className="text-center ft-lb-col-pts">{t('lb_col_points')}</th>
+                <th scope="col" className="ft-col-pos">{t('predictions:lb.col_rank')}</th>
+                <th scope="col">{t('predictions:lb.col_player')}</th>
+                <th scope="col" className="text-center ft-lb-col-preds">{t('predictions:lb.col_predictions')}</th>
+                <th scope="col" className="text-center ft-lb-col-pts">{t('predictions:lb.col_points')}</th>
               </tr>
             </thead>
             <tbody className="ft-stagger">
@@ -210,22 +211,22 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
                         </button>
                         {/* Dan dau: #1 toan mua = dan dau mua; #1 tuan DA QUA = nha vo dich tuan */}
                         {r.rank === 1 && period === 'all' && (
-                          <span className="ft-lb-crown" title={t('lb_season_leader')}>
+                          <span className="ft-lb-crown" title={t('predictions:lb.season_leader')}>
                             <Icon name="trophy" size={13} />
-                            <span className="ft-lb-crown-label">{t('lb_season_leader')}</span>
+                            <span className="ft-lb-crown-label">{t('predictions:lb.season_leader')}</span>
                           </span>
                         )}
                         {r.rank === 1 && period === 'week' && weekOffset < 0 && (
-                          <span className="ft-lb-crown" title={t('lb_week_champion')}>
+                          <span className="ft-lb-crown" title={t('predictions:lb.week_champion')}>
                             <Icon name="trophy" size={13} />
-                            <span className="ft-lb-crown-label">{t('lb_week_champion')}</span>
+                            <span className="ft-lb-crown-label">{t('predictions:lb.week_champion')}</span>
                           </span>
                         )}
-                        {mine && <span className="ft-lb-you">{t('lb_you')}</span>}
+                        {mine && <span className="ft-lb-you">{t('predictions:lb.you')}</span>}
                       </span>
                       {/* Man hinh hep: cot Luot doan an di, so luot nam duoi ten (diem luon nhin thay) */}
                       <span className="ft-lb-preds-sm">
-                        {r.totalPredictions} {t('lb_col_predictions').toLowerCase()}
+                        {r.totalPredictions} {t('predictions:lb.col_predictions').toLowerCase()}
                       </span>
                     </td>
                     <td className="text-center ft-num ft-lb-col-preds">{r.totalPredictions}</td>

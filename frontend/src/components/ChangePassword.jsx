@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 
 /**
@@ -33,9 +33,9 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
   const hoiMatKhauCu = hasPassword && !viaGoogle
 
   const errMap = {
-    wrong_current_password: t('pw_wrong_current'),
-    password_too_short: t('pw_too_short'),
-    rate_limited: t('auth_rate_limited'),
+    wrong_current_password: t('account:pw.wrong_current'),
+    password_too_short: t('account:pw.too_short'),
+    rate_limited: t('account:auth.rate_limited'),
   }
 
   const reset = () => {
@@ -51,7 +51,7 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
     setError(null)
 
     if (newPassword !== confirmPassword) {
-      setError(t('auth_password_mismatch'))
+      setError(t('account:auth.password_mismatch'))
       return
     }
 
@@ -81,33 +81,33 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
         <div className="flex-grow-1" style={{ minWidth: 0 }}>
           <div className="small fw-medium">
             <Icon name="lock" size={15} className="me-1 ft-icon-inline" />
-            {hoiMatKhauCu ? t('pw_title') : t('pw_title_set')}
+            {hoiMatKhauCu ? t('account:pw.title') : t('account:pw.title_set')}
           </div>
           {/* Cau giai thich dai chi hien khi mo ra - gap lai thi no chiem cho vo ich */}
           {!open && (
             <div className="text-secondary small text-truncate">
-              {hoiMatKhauCu ? t('pw_row_hint') : t('pw_row_hint_google')}
+              {hoiMatKhauCu ? t('account:pw.row_hint') : t('account:pw.row_hint_google')}
             </div>
           )}
         </div>
         <button type="button" className="btn btn-sm btn-outline-secondary flex-shrink-0"
           onClick={() => { setOpen((v) => !v); setDone(false); reset() }}>
-          {open ? t('pw_cancel') : t('pw_open')}
+          {open ? t('account:pw.cancel') : t('account:pw.open')}
         </button>
       </div>
 
       {done && !open && (
-        <div className="text-success small mt-2">{t('pw_done')}</div>
+        <div className="text-success small mt-2">{t('account:pw.done')}</div>
       )}
 
       {open && (
         <form onSubmit={submit} className="d-flex flex-column gap-3 mt-3">
           <p className="text-secondary small mb-0">
-            {hoiMatKhauCu ? t('pw_subtitle') : t('pw_subtitle_set')}
+            {hoiMatKhauCu ? t('account:pw.subtitle') : t('account:pw.subtitle_set')}
           </p>
           {hoiMatKhauCu && (
             <div>
-              <label className="form-label small fw-medium">{t('pw_current')}</label>
+              <label className="form-label small fw-medium">{t('account:pw.current')}</label>
               <input type={show ? 'text' : 'password'} className="form-control"
                 value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
                 required autoFocus />
@@ -115,14 +115,14 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
           )}
 
           <div>
-            <label className="form-label small fw-medium">{t('pw_new')}</label>
+            <label className="form-label small fw-medium">{t('account:pw.new')}</label>
             <div className="input-group">
               <input type={show ? 'text' : 'password'} className="form-control"
-                placeholder={t('auth_password_placeholder_register')}
+                placeholder={t('account:auth.password_placeholder_register')}
                 value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                 required minLength={6} autoFocus={!hoiMatKhauCu} />
               <button type="button" className="btn btn-outline-secondary ft-auth-eye"
-                aria-label={show ? t('hide_password') : t('show_password')} aria-pressed={show}
+                aria-label={show ? t('common:hide.password') : t('common:show.password')} aria-pressed={show}
                 onClick={() => setShow((v) => !v)}>
                 <Icon name={show ? 'eye-off' : 'eye'} size={18} />
               </button>
@@ -130,19 +130,19 @@ export default function ChangePassword({ token, hasPassword, viaGoogle, onTokenR
           </div>
 
           <div>
-            <label className="form-label small fw-medium">{t('auth_confirm_password_label')}</label>
+            <label className="form-label small fw-medium">{t('account:auth.confirm_password_label')}</label>
             <input type={show ? 'text' : 'password'} className="form-control"
-              placeholder={t('auth_confirm_placeholder')}
+              placeholder={t('account:auth.confirm_placeholder')}
               value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
               required minLength={6} />
           </div>
 
           {error && <div className="alert alert-danger py-2 mb-0 small" role="alert">{error}</div>}
 
-          <p className="text-secondary small mb-0">{t('pw_logout_note')}</p>
+          <p className="text-secondary small mb-0">{t('account:pw.logout_note')}</p>
 
           <button type="submit" className="btn btn-primary" disabled={submitting} aria-busy={submitting}>
-            {submitting ? t('auth_submitting') : t('pw_submit')}
+            {submitting ? t('account:auth.submitting') : t('account:pw.submit')}
           </button>
         </form>
       )}

@@ -1,5 +1,5 @@
 import { shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import { Icon } from './icons'
@@ -21,7 +21,7 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
   const { t } = useTranslation()
 
   if (scorers.length === 0) {
-    return <EmptyState icon="trophy">{t('scorers_empty')}</EmptyState>
+    return <EmptyState icon="trophy">{t('football:scorers.empty')}</EmptyState>
   }
 
   const maxGoals = scorers.reduce((max, s) => Math.max(max, s.goals ?? 0), 0)
@@ -52,11 +52,11 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
 
   return (
     <>
-      <section className="ft-spot" aria-label={t('scorers_spotlight')} data-bs-theme="dark">
+      <section className="ft-spot" aria-label={t('football:scorers.spotlight')} data-bs-theme="dark">
         {top.map((s, i) => (
           <article key={s.playerId} className={`ft-spot-card is-place-${i + 1}`} style={{ '--ft-spot-i': i }}>
             <span className="ft-spot-rank ft-num">
-              <span className="visually-hidden">{t('scorers_col_rank')} </span>
+              <span className="visually-hidden">{t('football:scorers.col_rank')} </span>
               {i === 0 ? <Icon name="trophy" size={16} /> : null}
               {s.rank}
             </span>
@@ -66,10 +66,10 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
             <div className="ft-spot-stats">
               <span className="ft-spot-goals">
                 <b className="ft-num">{s.goals ?? '—'}</b>
-                <small>{t('scorers_col_goals')}</small>
+                <small>{t('football:scorers.col_goals')}</small>
               </span>
-              {stat(s.assists, t('scorers_col_assists'))}
-              {stat(s.playedMatches, t('scorers_col_played'))}
+              {stat(s.assists, t('football:scorers.col_assists'))}
+              {stat(s.playedMatches, t('football:scorers.col_played'))}
             </div>
             {s.nationality && <span className="ft-spot-nation">{s.nationality}</span>}
           </article>
@@ -79,16 +79,16 @@ export default function ScorersTable({ scorers, onSelectTeam }) {
       {rest.length > 0 && (
       <div className="ft-card table-responsive ft-sticky-head">
         <table className="table align-middle mb-0 ft-scorers">
-          <caption className="visually-hidden">{t('view_scorers')}</caption>
+          <caption className="visually-hidden">{t('football:view.scorers')}</caption>
           <thead>
             <tr>
-              <th scope="col" className="ft-col-pos">{t('scorers_col_rank')}</th>
-              <th scope="col">{t('scorers_col_player')}</th>
-              <th scope="col" className="ft-col-club">{t('scorers_col_team')}</th>
-              <th scope="col" className="text-center ft-col-num ft-col-played">{t('scorers_col_played')}</th>
-              <th scope="col" className="text-center ft-col-goals">{t('scorers_col_goals')}</th>
+              <th scope="col" className="ft-col-pos">{t('football:scorers.col_rank')}</th>
+              <th scope="col">{t('football:scorers.col_player')}</th>
+              <th scope="col" className="ft-col-club">{t('football:scorers.col_team')}</th>
+              <th scope="col" className="text-center ft-col-num ft-col-played">{t('football:scorers.col_played')}</th>
+              <th scope="col" className="text-center ft-col-goals">{t('football:scorers.col_goals')}</th>
               <th scope="col" className="text-center ft-col-num">
-                <abbr title={t('scorers_col_assists')}>{t('scorers_col_assists_short')}</abbr>
+                <abbr title={t('football:scorers.col_assists')}>{t('football:scorers.col_assists_short')}</abbr>
               </th>
             </tr>
           </thead>

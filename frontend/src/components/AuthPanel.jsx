@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { API_BASE } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { toast } from '../ui/toast'
 import GoogleLoginButton from './GoogleLoginButton'
 import { Icon } from './icons'
@@ -91,35 +91,35 @@ export default function AuthPanel({ onSuccess }) {
   }, [resendIn])
 
   const errMap = {
-    invalid_credentials: t('auth_invalid_credentials'),
-    email_exists: t('auth_email_exists'),
-    invalid_email: t('auth_invalid_email'),
-    password_too_short: t('pw_too_short'),
-    token_invalid: t('auth_token_invalid'),
-    token_expired: t('auth_token_expired'),
+    invalid_credentials: t('account:auth.invalid_credentials'),
+    email_exists: t('account:auth.email_exists'),
+    invalid_email: t('account:auth.invalid_email'),
+    password_too_short: t('account:pw.too_short'),
+    token_invalid: t('account:auth.token_invalid'),
+    token_expired: t('account:auth.token_expired'),
     // Dung ca hai duong dang nhap: mat khau va Google deu tra ma nay khi bi khoa
-    account_disabled: t('auth_account_disabled'),
-    rate_limited: t('auth_rate_limited'),
-    google_account_mismatch: t('auth_google_mismatch'),
-    google_email_mismatch: t('auth_recover_email_mismatch'),
-    google_recovery_unavailable: t('auth_recover_unavailable'),
+    account_disabled: t('account:auth.account_disabled'),
+    rate_limited: t('account:auth.rate_limited'),
+    google_account_mismatch: t('account:auth.google_mismatch'),
+    google_email_mismatch: t('account:auth.recover_email_mismatch'),
+    google_recovery_unavailable: t('account:auth.recover_unavailable'),
     ...(mode === 'recover' && {
-      invalid_google_token: t('auth_recover_google_expired'),
+      invalid_google_token: t('account:auth.recover_google_expired'),
       // May chu chua co duong nay (vd Vercel cap nhat truoc Render): khong co gi bi doi, link van con
-      'HTTP 404': t('auth_recover_not_ready'),
+      'HTTP 404': t('account:auth.recover_not_ready'),
     }),
-    code_invalid: t('auth_verify_code_invalid'),
-    code_expired: t('auth_verify_code_expired'),
-    code_attempts_exceeded: t('auth_verify_attempts'),
-    otp_cooldown: t('auth_verify_cooldown'),
-    otp_unavailable: t('auth_verify_unavailable'),
+    code_invalid: t('account:auth.verify_code_invalid'),
+    code_expired: t('account:auth.verify_code_expired'),
+    code_attempts_exceeded: t('account:auth.verify_attempts'),
+    otp_cooldown: t('account:auth.verify_cooldown'),
+    otp_unavailable: t('account:auth.verify_unavailable'),
     ...((mode === 'register' || mode === 'verify') && {
       // May chu chua co duong dang ky moi (Vercel cap nhat truoc Render): KHONG quay ve duong cu
-      'HTTP 404': t('auth_register_not_ready'),
+      'HTTP 404': t('account:auth.register_not_ready'),
     }),
     ...(mode === 'link' && {
-      invalid_credentials: t('auth_link_wrong_password'),
-      invalid_google_token: t('auth_link_expired'),
+      invalid_credentials: t('account:auth.link_wrong_password'),
+      invalid_google_token: t('account:auth.link_expired'),
     }),
   }
 
@@ -197,7 +197,7 @@ export default function AuthPanel({ onSuccess }) {
     setSubmitting(true)
     try {
       await startSignup(draft.email, draft.password)
-      setSuccess(t('auth_verify_resent'))
+      setSuccess(t('account:auth.verify_resent'))
     } catch (err) {
       setError(explainError(err, t, errMap))
     } finally {
@@ -227,15 +227,15 @@ export default function AuthPanel({ onSuccess }) {
       return
     }
     if (mode === 'verify' && !/^\d{6}$/.test(otp)) {
-      setError(t('auth_verify_code_short'))
+      setError(t('account:auth.verify_code_short'))
       return
     }
     if (mode === 'register' && password !== confirmPassword) {
-      setError(t('auth_password_mismatch'))
+      setError(t('account:auth.password_mismatch'))
       return
     }
     if (mode === 'reset' && password !== confirmPassword) {
-      setError(t('auth_password_mismatch'))
+      setError(t('account:auth.password_mismatch'))
       return
     }
 
@@ -256,7 +256,7 @@ export default function AuthPanel({ onSuccess }) {
         if (!draft) {
           // Qua han trong bo nho trang (10 phut): bat dau lai, khong doan
           switchMode('register')
-          setError(t('auth_verify_code_expired'))
+          setError(t('account:auth.verify_code_expired'))
           return
         }
         const res = await fetch(`${API_BASE}/auth/register/verify`, {
@@ -267,7 +267,7 @@ export default function AuthPanel({ onSuccess }) {
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
         signupDraft = null
-        toast.success(t('auth_register_done'))
+        toast.success(t('account:auth.register_done'))
         onSuccess(data)
 
       } else if (mode === 'login' || mode === 'link') {
@@ -279,7 +279,7 @@ export default function AuthPanel({ onSuccess }) {
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
         // Chi bao sau khi may chu xac nhan da lien ket (200), khong bao truoc
-        if (mode === 'link') toast.success(t('auth_link_done'))
+        if (mode === 'link') toast.success(t('account:auth.link_done'))
         // Chuyen nguyen ca AuthResponse: them truong moi o backend thi khong phai sua chuoi tham so o day
         onSuccess(data)
 
@@ -293,7 +293,7 @@ export default function AuthPanel({ onSuccess }) {
         const data = await res.json()
         // Chi bao sau khi may chu da khoi phuc xong (200)
         finishRecoveryLink()
-        toast.success(t('auth_recover_done'))
+        toast.success(t('account:auth.recover_done'))
         onSuccess(data)
 
       } else if (mode === 'reset') {
@@ -304,7 +304,7 @@ export default function AuthPanel({ onSuccess }) {
         })
         if (!res.ok) throw await responseError(res)
         finishRecoveryLink()
-        setSuccess(t('auth_reset_success'))
+        setSuccess(t('account:auth.reset_success'))
         setTimeout(() => switchMode('login'), 2000)
       }
     } catch (err) {
@@ -326,20 +326,20 @@ export default function AuthPanel({ onSuccess }) {
       <div className="ft-card ft-auth">
         <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
-          <h2 className="ft-auth-title">{t('auth_link_sent_title')}</h2>
-          <p className="ft-auth-lead">{t('auth_link_sent_lead').replace('{email}', sentTo)}</p>
-          <p className="ft-auth-sub">{t('auth_link_sent_next')}</p>
+          <h2 className="ft-auth-title">{t('account:auth.link_sent_title')}</h2>
+          <p className="ft-auth-lead">{t('account:auth.link_sent_lead', { email: sentTo })}</p>
+          <p className="ft-auth-sub">{t('account:auth.link_sent_next')}</p>
         </div>
 
         {error && <div className="alert alert-danger ft-auth-alert mb-3" role="alert">{error}</div>}
 
         <button type="button" className="btn btn-outline-secondary ft-auth-submit"
           disabled={resendIn > 0 || submitting} aria-busy={submitting} onClick={() => sendForgot(sentTo)}>
-          {resendIn > 0 ? t('auth_forgot_resend_wait').replace('{s}', resendIn) : t('auth_forgot_resend')}
+          {resendIn > 0 ? t('account:auth.forgot_resend_wait', { s: resendIn }) : t('account:auth.forgot_resend')}
         </button>
         <div className="ft-auth-foot">
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
-            {t('auth_link_cancel')}
+            {t('account:auth.link_cancel')}
           </button>
         </div>
       </div>
@@ -351,8 +351,8 @@ export default function AuthPanel({ onSuccess }) {
       <div className="ft-card ft-auth">
         <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="lock" size={24} /></div>
-          <h2 className="ft-auth-title">{t('auth_link_title')}</h2>
-          <p className="ft-auth-sub">{t('auth_link_subtitle')}</p>
+          <h2 className="ft-auth-title">{t('account:auth.link_title')}</h2>
+          <p className="ft-auth-sub">{t('account:auth.link_subtitle')}</p>
           {linkEmail && <p className="ft-auth-email"><Icon name="mail" size={16} /><span>{linkEmail}</span></p>}
         </div>
 
@@ -361,18 +361,18 @@ export default function AuthPanel({ onSuccess }) {
         <div className="d-flex flex-column gap-2">
           <button type="button" className="btn btn-primary ft-auth-submit" autoFocus
             disabled={submitting} aria-busy={submitting} onClick={confirmByEmail}>
-            {submitting ? t('auth_submitting') : t('auth_link_by_email')}
+            {submitting ? t('account:auth.submitting') : t('account:auth.link_by_email')}
           </button>
           <button type="button" className="btn btn-outline-secondary ft-auth-submit"
             disabled={submitting} onClick={() => { setError(null); setLinkStep('password') }}>
-            {t('auth_link_by_password')}
+            {t('account:auth.link_by_password')}
           </button>
         </div>
-        <p className="ft-auth-sub mt-3 mb-0 text-center">{t('auth_link_once')}</p>
+        <p className="ft-auth-sub mt-3 mb-0 text-center">{t('account:auth.link_once')}</p>
 
         <div className="ft-auth-foot">
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
-            {t('auth_link_cancel')}
+            {t('account:auth.link_cancel')}
           </button>
         </div>
       </div>
@@ -386,23 +386,23 @@ export default function AuthPanel({ onSuccess }) {
       <div className="ft-card ft-auth">
         <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
-          <h2 className="ft-auth-title">{t('auth_forgot_sent_title')}</h2>
-          <p className="ft-auth-lead">{t('auth_forgot_sent_short').replace('{email}', sentTo)}</p>
-          <p className="ft-auth-sub">{t('auth_forgot_sent_spam')}</p>
+          <h2 className="ft-auth-title">{t('account:auth.forgot_sent_title')}</h2>
+          <p className="ft-auth-lead">{t('account:auth.forgot_sent_short', { email: sentTo })}</p>
+          <p className="ft-auth-sub">{t('account:auth.forgot_sent_spam')}</p>
         </div>
 
         {error && <div className="alert alert-danger ft-auth-alert mb-3" role="alert">{error}</div>}
 
         <button type="button" className="btn btn-primary ft-auth-submit"
           onClick={() => switchMode('login')}>
-          {t('auth_login_now')}
+          {t('account:auth.login_now')}
         </button>
         <div className="ft-auth-foot">
           <button type="button" className="btn btn-link ft-auth-link"
             disabled={resendIn > 0 || submitting} onClick={() => sendForgot()}>
             {resendIn > 0
-              ? t('auth_forgot_resend_wait').replace('{s}', resendIn)
-              : t('auth_forgot_resend')}
+              ? t('account:auth.forgot_resend_wait', { s: resendIn })
+              : t('account:auth.forgot_resend')}
           </button>
         </div>
       </div>
@@ -411,22 +411,22 @@ export default function AuthPanel({ onSuccess }) {
 
   const icon = { login: 'user', register: 'user', verify: 'mail', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock' }[mode]
   const title = {
-    login: t('auth_login_title'),
-    register: t('auth_register_title'),
-    forgot: t('auth_forgot_title'),
-    reset: t('auth_reset_title'),
-    link: t('auth_link_title'),
-    recover: t('auth_recover_title'),
-    verify: t('auth_verify_title'),
+    login: t('account:auth.login_title'),
+    register: t('account:auth.register_title'),
+    forgot: t('account:auth.forgot_title'),
+    reset: t('account:auth.reset_title'),
+    link: t('account:auth.link_title'),
+    recover: t('account:auth.recover_title'),
+    verify: t('account:auth.verify_title'),
   }[mode]
   const subtitle = {
-    login: t('auth_login_subtitle'),
-    register: t('auth_register_subtitle'),
-    forgot: reopened ? t('auth_recover_link_reopen') : t('auth_forgot_subtitle'),
-    reset: t('auth_reset_subtitle'),
-    link: linkEmail ? t('auth_link_password_sub').replace('{email}', linkEmail) : t('auth_link_password_sub_plain'),
-    recover: t('auth_recover_subtitle'),
-    verify: t('auth_verify_lead'),
+    login: t('account:auth.login_subtitle'),
+    register: t('account:auth.register_subtitle'),
+    forgot: reopened ? t('account:auth.recover_link_reopen') : t('account:auth.forgot_subtitle'),
+    reset: t('account:auth.reset_subtitle'),
+    link: linkEmail ? t('account:auth.link_password_sub', { email: linkEmail }) : t('account:auth.link_password_sub_plain'),
+    recover: t('account:auth.recover_subtitle'),
+    verify: t('account:auth.verify_lead'),
   }[mode]
 
   return (
@@ -443,19 +443,19 @@ export default function AuthPanel({ onSuccess }) {
       <form onSubmit={submit} className="d-flex flex-column gap-3">
         {mode === 'verify' && (
           <div>
-            <label className="form-label ft-auth-label" htmlFor={`${uid}-otp`}>{t('auth_verify_code_label')}</label>
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-otp`}>{t('account:auth.verify_code_label')}</label>
             {/* Mot o duy nhat: dan ca ma, dien tu dong tren dien thoai, trinh doc man hinh doc mot lan */}
             <input id={`${uid}-otp`} className="form-control ft-auth-otp" type="text" inputMode="numeric"
               autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} placeholder="000000" autoFocus required
               aria-describedby={`${uid}-otp-hint`}
               value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))} />
-            <p className="ft-auth-sub mt-2 mb-0" id={`${uid}-otp-hint`}>{t('auth_verify_hint')}</p>
+            <p className="ft-auth-sub mt-2 mb-0" id={`${uid}-otp-hint`}>{t('account:auth.verify_hint')}</p>
           </div>
         )}
 
         {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && mode !== 'verify' && (
           <div>
-            <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('auth_email_label')}</label>
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('account:auth.email_label')}</label>
             <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder="ban@example.com"
               value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
           </div>
@@ -465,12 +465,12 @@ export default function AuthPanel({ onSuccess }) {
           <div>
             <div className="ft-auth-label-row">
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
-                {mode === 'reset' ? t('auth_new_password_label') : t('auth_password_label')}
+                {mode === 'reset' ? t('account:auth.new_password_label') : t('account:auth.password_label')}
               </label>
               {mode === 'login' && (
                 <button type="button" className="btn btn-link ft-auth-link"
                   onClick={() => switchMode('forgot')}>
-                  {t('auth_forgot')}
+                  {t('account:auth.forgot')}
                 </button>
               )}
             </div>
@@ -478,10 +478,10 @@ export default function AuthPanel({ onSuccess }) {
               <input key={mode === 'link' ? 'link' : 'password'} id={`${uid}-password`} type={showPassword ? 'text' : 'password'} className="form-control"
                 autoComplete={mode === 'login' || mode === 'link' ? 'current-password' : 'new-password'}
                 autoFocus={mode === 'link'}
-                placeholder={mode === 'register' ? t('auth_password_placeholder_register') : t('auth_password_placeholder_login')}
+                placeholder={mode === 'register' ? t('account:auth.password_placeholder_register') : t('account:auth.password_placeholder_login')}
                 value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
               <button type="button" className="btn btn-outline-secondary ft-auth-eye"
-                aria-label={showPassword ? t('hide_password') : t('show_password')} aria-pressed={showPassword}
+                aria-label={showPassword ? t('common:hide.password') : t('common:show.password')} aria-pressed={showPassword}
                 onClick={() => setShowPassword((v) => !v)}>
                 <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
               </button>
@@ -491,15 +491,15 @@ export default function AuthPanel({ onSuccess }) {
 
         {(mode === 'register' || mode === 'reset') && (
           <div>
-            <label className="form-label ft-auth-label" htmlFor={`${uid}-confirm`}>{t('auth_confirm_password_label')}</label>
+            <label className="form-label ft-auth-label" htmlFor={`${uid}-confirm`}>{t('account:auth.confirm_password_label')}</label>
             <div className="input-group">
               <input id={`${uid}-confirm`} type={showConfirmPassword ? 'text' : 'password'} className="form-control"
                 autoComplete="new-password"
-                placeholder={t('auth_confirm_placeholder')}
+                placeholder={t('account:auth.confirm_placeholder')}
                 value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                 required minLength={6} />
               <button type="button" className="btn btn-outline-secondary ft-auth-eye"
-                aria-label={showConfirmPassword ? t('hide_password') : t('show_password')} aria-pressed={showConfirmPassword}
+                aria-label={showConfirmPassword ? t('common:hide.password') : t('common:show.password')} aria-pressed={showConfirmPassword}
                 onClick={() => setShowConfirmPassword((v) => !v)}>
                 <Icon name={showConfirmPassword ? 'eye-off' : 'eye'} size={18} />
               </button>
@@ -509,9 +509,9 @@ export default function AuthPanel({ onSuccess }) {
 
         {mode === 'recover' && (
           <ul className="ft-auth-sub mb-0 ps-3 text-start">
-            <li>{t('auth_recover_effect_password')}</li>
-            <li>{t('auth_recover_effect_devices')}</li>
-            <li>{t('auth_recover_effect_next')}</li>
+            <li>{t('account:auth.recover_effect_password')}</li>
+            <li>{t('account:auth.recover_effect_devices')}</li>
+            <li>{t('account:auth.recover_effect_next')}</li>
           </ul>
         )}
 
@@ -523,14 +523,14 @@ export default function AuthPanel({ onSuccess }) {
         )}
 
         <button type="submit" className="btn btn-primary ft-auth-submit" disabled={submitting} aria-busy={submitting}>
-          {submitting ? t('auth_submitting') : {
-            login: t('auth_login_btn'),
-            register: t('auth_register_continue'),
-            verify: t('auth_verify_btn'),
-            forgot: t('auth_forgot_guide_btn'),
-            reset: t('auth_reset_btn'),
-            link: t('auth_link_btn'),
-            recover: t('auth_recover_btn'),
+          {submitting ? t('account:auth.submitting') : {
+            login: t('account:auth.login_btn'),
+            register: t('account:auth.register_continue'),
+            verify: t('account:auth.verify_btn'),
+            forgot: t('account:auth.forgot_guide_btn'),
+            reset: t('account:auth.reset_btn'),
+            link: t('account:auth.link_btn'),
+            recover: t('account:auth.recover_btn'),
           }[mode]}
         </button>
       </form>
@@ -541,7 +541,7 @@ export default function AuthPanel({ onSuccess }) {
       {mode === 'reset' && !success && (
         <>
           <GoogleLoginButton onCredential={(credential) => { switchMode('recover'); setRecoverCredential(credential) }} />
-          <p className="ft-auth-sub mt-2 mb-0">{t('auth_recover_hint')}</p>
+          <p className="ft-auth-sub mt-2 mb-0">{t('account:auth.recover_hint')}</p>
         </>
       )}
 
@@ -556,38 +556,38 @@ export default function AuthPanel({ onSuccess }) {
       <div className="ft-auth-foot">
         {mode === 'login' && (
           <>
-            <span>{t('auth_no_account')} </span>
+            <span>{t('account:auth.no_account')} </span>
             <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('register')}>
-              {t('auth_signup_now')}
+              {t('account:auth.signup_now')}
             </button>
           </>
         )}
         {mode === 'verify' && (
           <div className="d-flex justify-content-center flex-wrap gap-3">
             <button type="button" className="btn btn-link ft-auth-link" disabled={resendIn > 0 || submitting} onClick={resendCode}>
-              {resendIn > 0 ? t('auth_forgot_resend_wait').replace('{s}', resendIn) : t('auth_verify_resend')}
+              {resendIn > 0 ? t('account:auth.forgot_resend_wait', { s: resendIn }) : t('account:auth.verify_resend')}
             </button>
             <button type="button" className="btn btn-link ft-auth-link" disabled={submitting} onClick={changeSignupEmail}>
-              {t('auth_verify_change_email')}
+              {t('account:auth.verify_change_email')}
             </button>
           </div>
         )}
         {mode === 'recover' && (
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('reset')}>
-            {t('auth_recover_back')}
+            {t('account:auth.recover_back')}
           </button>
         )}
         {mode === 'link' && (
           <button type="button" className="btn btn-link ft-auth-link"
             onClick={() => { setError(null); setPassword(''); setLinkStep('choose') }}>
-            {t('auth_link_choose_other')}
+            {t('account:auth.link_choose_other')}
           </button>
         )}
         {(mode === 'register' || mode === 'forgot') && (
           <>
-            <span>{t('auth_has_account')} </span>
+            <span>{t('account:auth.has_account')} </span>
             <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
-              {t('auth_login_now')}
+              {t('account:auth.login_now')}
             </button>
           </>
         )}

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { normalizeText, shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useLiveTeamIds } from '../useLiveMatches'
 import CountUp from './CountUp'
 import DataFreshness from './DataFreshness'
@@ -143,8 +143,8 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
           <div className="ft-league-hero-main">
             <h2 className="ft-league-hero-name">{league?.name}</h2>
             <p className="ft-league-hero-meta m-0">
-              <span>{t('standings_ctx_teams').replace('{n}', rows.length)}</span>
-              {seasonStarted && <span>{t('standings_ctx_played').replace('{n}', maxPlayed)}</span>}
+              <span>{t('football:standings.ctx_teams', { n: rows.length })}</span>
+              {seasonStarted && <span>{t('football:standings.ctx_played', { n: maxPlayed })}</span>}
             </p>
           </div>
           {leader && (
@@ -160,18 +160,18 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
               <span className="ft-league-hero-body">
                 <span className="ft-league-hero-label">
                   <Icon name="trophy" size={13} />
-                  {t('standings_ctx_leader')}
+                  {t('football:standings.ctx_leader')}
                 </span>
                 <span className="ft-league-hero-team">{shortTeamName(leader.teamName)}</span>
                 <span className="ft-league-hero-record">
-                  <span><b>{leader.won}</b> <abbr title={t('compare_metric_won')}>{t('standings_col_won')}</abbr></span>
-                  <span><b>{leader.draw}</b> <abbr title={t('compare_metric_draw')}>{t('standings_col_draw')}</abbr></span>
-                  <span><b>{leader.lost}</b> <abbr title={t('compare_metric_lost')}>{t('standings_col_lost')}</abbr></span>
+                  <span><b>{leader.won}</b> <abbr title={t('football:compare.metric_won')}>{t('football:standings.col_won')}</abbr></span>
+                  <span><b>{leader.draw}</b> <abbr title={t('football:compare.metric_draw')}>{t('football:standings.col_draw')}</abbr></span>
+                  <span><b>{leader.lost}</b> <abbr title={t('football:compare.metric_lost')}>{t('football:standings.col_lost')}</abbr></span>
                 </span>
               </span>
               <span className="ft-league-hero-pts">
                 <CountUp value={leader.points} className="ft-league-hero-pts-num" />
-                <small>{t('standings_col_points')}</small>
+                <small>{t('football:standings.col_points')}</small>
               </span>
             </button>
           )}
@@ -184,8 +184,8 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
           <input
             type="search"
             className="form-control"
-            placeholder={t('standings_search_placeholder')}
-            aria-label={t('standings_search_label')}
+            placeholder={t('football:standings.search_placeholder')}
+            aria-label={t('football:standings.search_label')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -199,7 +199,7 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
             onClick={() => setAllCols((v) => !v)}
           >
             <Icon name="columns" size={16} />
-            <span>{allCols ? t('standings_cols_less') : t('standings_cols_all')}</span>
+            <span>{allCols ? t('football:standings.cols_less') : t('football:standings.cols_all')}</span>
           </button>
         )}
       </div>
@@ -212,36 +212,36 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
         - rows co nhung loc khong ra: go sai ten doi.
       */}
       {rows.length === 0 ? (
-        <EmptyState icon="trophy">{t('standings_empty_season')}</EmptyState>
+        <EmptyState icon="trophy">{t('football:standings.empty_season')}</EmptyState>
       ) : filtered.length === 0 ? (
         <EmptyState icon="search">
-          {t('standings_no_match_prefix')} “{query}”.
+          {t('football:standings.no_match_prefix')} “{query}”.
         </EmptyState>
       ) : (
         <>
           {!seasonStarted && (
-            <p className="text-secondary small mb-2">{t('standings_not_started')}</p>
+            <p className="text-secondary small mb-2">{t('football:standings.not_started')}</p>
           )}
           <div className="ft-card table-responsive ft-sticky-head">
             <table id={tableId} className="table table-hover align-middle ft-standings">
               <caption className="visually-hidden">
-                {t('view_standings')} {league?.name}
+                {t('football:view.standings')} {league?.name}
               </caption>
               <thead>
                 <tr>
-                  <th scope="col" className="ft-col-pos">{t('standings_col_pos')}</th>
-                  <th scope="col" className="ft-col-team">{t('standings_col_team')}</th>
-                  {th('standings_col_played', 'compare_metric_played')}
-                  {th('standings_col_won', 'compare_metric_won', EXT)}
-                  {th('standings_col_draw', 'compare_metric_draw', EXT)}
-                  {th('standings_col_lost', 'compare_metric_lost', EXT)}
-                  {th('standings_col_gf', 'compare_metric_gf', EXT)}
-                  {th('standings_col_ga', 'compare_metric_ga', EXT)}
-                  {th('standings_col_gd', 'compare_metric_gd')}
-                  <th scope="col" className="text-center ft-col-pts">{t('standings_col_points')}</th>
+                  <th scope="col" className="ft-col-pos">{t('football:standings.col_pos')}</th>
+                  <th scope="col" className="ft-col-team">{t('football:standings.col_team')}</th>
+                  {th('football:standings.col_played', 'football:compare.metric_played')}
+                  {th('football:standings.col_won', 'football:compare.metric_won', EXT)}
+                  {th('football:standings.col_draw', 'football:compare.metric_draw', EXT)}
+                  {th('football:standings.col_lost', 'football:compare.metric_lost', EXT)}
+                  {th('football:standings.col_gf', 'football:compare.metric_gf', EXT)}
+                  {th('football:standings.col_ga', 'football:compare.metric_ga', EXT)}
+                  {th('football:standings.col_gd', 'football:compare.metric_gd')}
+                  <th scope="col" className="text-center ft-col-pts">{t('football:standings.col_points')}</th>
                   {hasForm && (
                     <th scope="col" className={`text-center ft-col-form ${EXT}`}>
-                      {t('standings_col_form')}
+                      {t('football:standings.col_form')}
                     </th>
                   )}
                 </tr>
@@ -255,7 +255,7 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
                       key={r.teamId}
                       role="button"
                       tabIndex={0}
-                      aria-label={`${rankByTeam.get(r.teamId)}. ${r.teamName}, ${r.points} ${t('standings_col_points')}`}
+                      aria-label={`${rankByTeam.get(r.teamId)}. ${r.teamName}, ${r.points} ${t('football:standings.col_points')}`}
                       onClick={(e) => openTeam(e, r.teamId)}
                       onKeyDown={(e) => openTeam(e, r.teamId)}
                       className={rowClass(r.position, rows.length, activeZones, isFullTable)}
@@ -276,9 +276,9 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
                             {shortTeamName(r.teamName)}
                           </span>
                           {live && (
-                            <span className="ft-live-chip" title={t('standings_live_hint')}>
+                            <span className="ft-live-chip" title={t('football:standings.live_hint')}>
                               <span className="ft-live-dot" aria-hidden="true" />
-                              <span className="ft-live-chip-label">{t('ticker_live')}</span>
+                              <span className="ft-live-chip-label">{t('football:ticker.live')}</span>
                             </span>
                           )}
                         </div>
@@ -319,11 +319,11 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
                 <>
                   <span>
                     <span className="dot ft-legend-qualify" />
-                    {zones.top === 8 ? t('standings_legend_ucl_top') : t('standings_legend_euro_top')}
+                    {zones.top === 8 ? t('football:standings.legend_ucl_top') : t('football:standings.legend_euro_top')}
                   </span>
                   <span>
                     <span className="dot ft-legend-relegate" />
-                    {zones.top === 8 ? t('standings_legend_eliminated') : t('standings_legend_relegation')}
+                    {zones.top === 8 ? t('football:standings.legend_eliminated') : t('football:standings.legend_relegation')}
                   </span>
                 </>
               )}

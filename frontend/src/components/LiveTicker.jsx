@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { shortTeamName } from '../utils'
 import { LEAGUES } from '../constants'
 import { LIVE_STATUSES, useTodayMatches } from '../useLiveMatches'
 import { Icon } from './icons'
 import { StatusChip, statusKind } from './MatchStatus'
+import { formatTime } from '../i18n/format'
 
 /** Toc do chay, pixel moi giay. Doc thoai mai o muc nay, khong phai duoi mat theo. */
 const SPEED_PX_PER_S = 70
@@ -41,7 +42,7 @@ function currentOffset(track) {
  * rong chiem cho.
  */
 export default function LiveTicker({ onSelectMatch }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const matches = useTodayMatches()
 
   const viewportRef = useRef(null)
@@ -215,7 +216,7 @@ export default function LiveTicker({ onSelectMatch }) {
   }
 
   const timeOf = (utcDate) =>
-    new Date(utcDate).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'vi-VN', {
+    formatTime(new Date(utcDate), lang, {
       hour: '2-digit',
       minute: '2-digit',
     })
@@ -271,7 +272,7 @@ export default function LiveTicker({ onSelectMatch }) {
         {/* Dang da: o ty so do + cham da noi ro (nhan dau thanh cung ghi Truc tiep) -> khong lap chip chu, chi giu chu
             cho trinh doc man hinh. Nghi / KT / hoan: giu chip chu ngan. */}
         {live ? (
-          <span className="visually-hidden">{t('ticker_live')}</span>
+          <span className="visually-hidden">{t('football:ticker.live')}</span>
         ) : (
           <StatusChip status={m.status} className="ft-ticker-status" />
         )}
@@ -284,7 +285,7 @@ export default function LiveTicker({ onSelectMatch }) {
   return (
     <section
       className={`ft-ticker${manual ? ' is-manual' : ''}${hover ? ' is-hover' : ''}`}
-      aria-label={t('ticker_region')}
+      aria-label={t('football:ticker.region')}
       data-bs-theme="dark"
     >
       {/*
@@ -294,7 +295,7 @@ export default function LiveTicker({ onSelectMatch }) {
       */}
       <div className={hasLive ? 'ft-ticker-label live' : 'ft-ticker-label'}>
         {hasLive && <span className="ft-live-dot" aria-hidden="true" />}
-        {hasLive ? t('ticker_label_live') : t('ticker_label')}
+        {hasLive ? t('football:ticker.label_live') : t('football:ticker.label')}
       </div>
 
       <div
@@ -360,11 +361,11 @@ export default function LiveTicker({ onSelectMatch }) {
         {canStep && (
           <>
             <button type="button" className="ft-ticker-btn" onClick={() => scrollStep(-1)}
-              aria-label={t('ticker_prev')} title={t('ticker_prev')}>
+              aria-label={t('football:ticker.prev')} title={t('football:ticker.prev')}>
               <Icon name="chevron-left" />
             </button>
             <button type="button" className="ft-ticker-btn" onClick={() => scrollStep(1)}
-              aria-label={t('ticker_next')} title={t('ticker_next')}>
+              aria-label={t('football:ticker.next')} title={t('football:ticker.next')}>
               <Icon name="chevron-right" />
             </button>
           </>
@@ -376,8 +377,8 @@ export default function LiveTicker({ onSelectMatch }) {
             onClick={togglePause}
             // Nut bat/tat: ten co dinh "Tam dung", trang thai nam o aria-pressed (tranh doi ca ten lan trang thai)
             aria-pressed={paused}
-            aria-label={t('ticker_pause')}
-            title={paused ? t('ticker_play') : t('ticker_pause')}
+            aria-label={t('football:ticker.pause')}
+            title={paused ? t('football:ticker.play') : t('football:ticker.pause')}
           >
             <Icon name={paused ? 'play' : 'pause'} />
           </button>

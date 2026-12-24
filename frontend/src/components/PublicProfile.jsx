@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { shortTeamName, relativeTime } from '../utils'
 import { BADGE_META } from '../constants'
 import Avatar from './Avatar'
@@ -12,6 +12,7 @@ import PointsAreaChart from './PointsAreaChart'
 import StreakCard from './StreakCard'
 import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
+import { formatDate } from '../i18n/format'
 
 /**
  * Ho so cong khai cua mot nguoi choi.
@@ -22,12 +23,12 @@ import { Icon } from './icons'
 
 /* Nhan trang thai quan he hien canh nut hanh dong. NONE / SELF: khong nhan. */
 const REL_CHIP = {
-  FRIENDS: { key: 'rel_friends', icon: 'check' },
-  PENDING_SENT: { key: 'rel_pending_sent', icon: 'mail' },
-  PENDING_RECEIVED: { key: 'rel_pending_received', icon: 'user' },
+  FRIENDS: { key: 'social:rel.friends', icon: 'check' },
+  PENDING_SENT: { key: 'social:rel.pending_sent', icon: 'mail' },
+  PENDING_RECEIVED: { key: 'social:rel.pending_received', icon: 'user' },
 }
 export default function PublicProfile({ userId, token, onBack, onMessage }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [profile, setProfile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -62,7 +63,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
   if (!profile) {
     return (
       <div className="ft-fade">
-        <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
+        <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('common:back.default')}</button>
         <Loading rows={3} />
       </div>
     )
@@ -86,12 +87,12 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
             <button type="button" className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1" disabled={busy}
               onClick={() => onMessage({ userId: profile.id, name: profile.name, avatarUrl: profile.avatarUrl })}>
               <Icon name="mail" size={15} />
-              {t('dm_send_btn')}
+              {t('social:dm.send_btn')}
             </button>
           )}
           <button className="btn btn-sm btn-outline-secondary" disabled={busy}
             onClick={() => act('DELETE', '')}>
-            {t('friend_remove')}
+            {t('social:friend.remove')}
           </button>
         </span>
       )
@@ -100,7 +101,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       return (
         <button className="btn btn-sm btn-outline-secondary" disabled={busy}
           onClick={() => act('DELETE', '')}>
-          {t('friend_cancel')}
+          {t('social:friend.cancel')}
         </button>
       )
     }
@@ -109,27 +110,27 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
         <span className="d-flex gap-2">
           <button type="button" className="btn btn-sm btn-primary" disabled={busy}
             onClick={() => act('POST', '/accept')}>
-            {t('friend_accept')}
+            {t('social:friend.accept')}
           </button>
           <button className="btn btn-sm btn-outline-secondary" disabled={busy}
             onClick={() => act('DELETE', '')}>
-            {t('friend_decline')}
+            {t('social:friend.decline')}
           </button>
         </span>
       )
     }
     return (
       <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={() => act('POST', '')}>
-        {t('friend_add')}
+        {t('social:friend.add')}
       </button>
     )
   }
 
-  const joined = new Date(profile.joinedAt).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')
+  const joined = formatDate(new Date(profile.joinedAt), lang)
 
   return (
     <div className="ft-fade">
-      <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('back')}</button>
+      <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('common:back.default')}</button>
 
       <div className="ft-card ft-profile-hero mb-3">
         <div className={`ft-profile-cover${profile.coverUrl ? '' : ' is-default'}`}>
@@ -148,7 +149,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           <div className="ft-profile-id-text">
             <h3 className="ft-profile-name">
               <span>{profile.name}</span>
-              {profile.isAdmin && <span className="ft-admin-tag">{t('role_admin')}</span>}
+              {profile.isAdmin && <span className="ft-admin-tag">{t('admin:role.admin')}</span>}
               {(() => {
                 const f = profile.badges?.find((b) => b.featured)
                 const meta = f ? BADGE_META[f.code] : null
@@ -160,22 +161,22 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
                 ) : null
               })()}
             </h3>
-            <div className="text-secondary small">{t('pub_joined')} {joined}</div>
+            <div className="text-secondary small">{t('social:pub.joined')} {joined}</div>
             {profile.relation !== 'SELF' && (() => {
               const st = presence.get(userId)
               if (!st) return null
               return st.online ? (
-                <div className="ft-online-text">{t('presence_online')}</div>
+                <div className="ft-online-text">{t('social:presence.online')}</div>
               ) : (
                 <div className="ft-away-text">
-                  {t('presence_last_active')} {relativeTime(st.lastSeen, t, lang)}
+                  {t('social:presence.last_active')} {relativeTime(st.lastSeen, t, lang)}
                 </div>
               )
             })()}
             {profile.weeklyWins > 0 && (
               <span className="ft-lb-crown mt-1">
                 <Icon name="trophy" size={13} />
-                {t('profile_weekly_wins')} ×{profile.weeklyWins}
+                {t('social:profile.weekly_wins')} ×{profile.weeklyWins}
               </span>
             )}
           </div>
@@ -199,18 +200,16 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
 
         {!profile.isAdmin && (
           <div className="ft-profile-stats">
-            {stat(t('stats_points'), profile.totalPoints, null, true)}
-            {stat(t('stats_predicted'), profile.totalPredictions)}
-            {stat(t('stats_exact'), profile.exactScores)}
+            {stat(t('predictions:stats.points'), profile.totalPoints, null, true)}
+            {stat(t('predictions:stats.predicted'), profile.totalPredictions)}
+            {stat(t('predictions:stats.exact'), profile.exactScores)}
             {/* pointsTimeline = dung tap du doan da cham ma backend dung de tinh hitRate; thieu no thi khong ghi co mau */}
             {Array.isArray(profile.pointsTimeline) && profile.pointsTimeline.length === 0
-              ? stat(t('stats_hit_rate'), '—', t('stats_sample_none'))
+              ? stat(t('predictions:stats.hit_rate'), '—', t('predictions:stats.sample_none'))
               : stat(
-                t('stats_hit_rate'),
+                t('predictions:stats.hit_rate'),
                 `${profile.hitRate ?? 0}%`,
-                Array.isArray(profile.pointsTimeline) && t('stats_sample')
-                  .replace('{hit}', profile.pointsTimeline.filter((p) => p > 0).length)
-                  .replace('{n}', profile.pointsTimeline.length),
+                Array.isArray(profile.pointsTimeline) && t('predictions:stats.sample', { hit: profile.pointsTimeline.filter((p) => p > 0).length, n: profile.pointsTimeline.length }),
               )}
           </div>
         )}
@@ -220,7 +219,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
         <div className="ft-card p-3 mb-3">
           <h4 className="ft-section-title">
             <Icon name="medal" size={16} />
-            {t('pub_badges')}
+            {t('social:pub.badges')}
           </h4>
           <div className="ft-badge-chips">
             {profile.badges.filter((b) => b.earned).map((b) => {
@@ -241,12 +240,12 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
 
       {!profile.isAdmin && (profile.pointsTimeline?.length ?? 0) >= 3 && (
         <div className="ft-card p-3 mb-3">
-          <div className="fw-semibold mb-1">{t('myp_chart_points_title')}</div>
-          <PointsAreaChart points={profile.pointsTimeline} ariaLabel={t('myp_chart_points_title')} />
+          <div className="fw-semibold mb-1">{t('predictions:myp.chart_points_title')}</div>
+          <PointsAreaChart points={profile.pointsTimeline} ariaLabel={t('predictions:myp.chart_points_title')} />
           <div className="text-secondary small mt-2">
-            {t('myp_points_cumulative_total')}{' '}
+            {t('predictions:myp.points_cumulative_total')}{' '}
             <strong className="text-body ft-num">
-              {profile.pointsTimeline.reduce((s, p) => s + p, 0)} {t('myp_points_suffix')}
+              {profile.pointsTimeline.reduce((s, p) => s + p, 0)} {t('predictions:myp.points_suffix')}
             </strong>
           </div>
         </div>
@@ -258,7 +257,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           <div className="col-12 col-md-6">
             <div className="ft-card p-3 h-100">
               <div className="fw-semibold mb-2">
-                {t('profile_favorites_title')}{' '}
+                {t('social:profile.favorites_title')}{' '}
                 <span className="text-secondary ft-num">({profile.favorites.length})</span>
               </div>
               <ul className="list-group list-group-flush">
@@ -280,7 +279,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
               <Icon name="user" size={26} className="ft-pub-friends-icon" />
               <div>
                 <div className="ft-num fw-bold fs-4">{profile.friendsCount}</div>
-                <div className="text-secondary small">{t('pub_friends_count')}</div>
+                <div className="text-secondary small">{t('social:pub.friends_count')}</div>
               </div>
             </div>
           </div>

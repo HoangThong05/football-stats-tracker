@@ -1,0 +1,18 @@
+{
+  "error": {
+    "prefix": "Không tải được dữ liệu:",
+    "generic": "Không tải được:"
+  },
+  "err": {
+    "network": "Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.",
+    "session": "Phiên đăng nhập không còn hiệu lực. Hãy đăng nhập lại.",
+    "forbidden": "Bạn không có quyền xem mục này, hoặc phiên đăng nhập đã hết hạn.",
+    "not_found": "Không tìm thấy nội dung này.",
+    "too_many": "Có quá nhiều yêu cầu cùng lúc. Chờ khoảng một phút rồi thử lại.",
+    "server": "Máy chủ đang bận hoặc đang khởi động lại. Thử lại sau ít phút.",
+    "unknown": "Đã có lỗi ngoài dự kiến. Thử lại sau ít phút."
+  },
+  "session": {
+    "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục."
+  }
+}

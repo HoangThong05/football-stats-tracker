@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { formatKickoff, shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { LEAGUES } from '../constants'
 import ErrorState from './ErrorState'
 import Loading from './Loading'
@@ -25,7 +25,7 @@ function outcomeOf(points) {
 }
 
 export default function MyPredictionsHistory({ token, onBack }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [history, setHistory] = useState([])
   // true ngay tu dau: khong thi khung hinh dau tien ve nham "chua du doan tran nao"
   const [loading, setLoading] = useState(true)
@@ -96,35 +96,35 @@ export default function MyPredictionsHistory({ token, onBack }) {
   return (
     <div className="ft-fade ft-myp">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
       <h3 className="ft-page-title">
         <Icon name="history" size={20} />
-        {t('myp_title')}
+        {t('predictions:myp.title')}
       </h3>
 
       {scored.length > 0 && (
         <dl className="ft-myp-stats" data-bs-theme="dark">
           <div className="ft-myp-stat is-total">
-            <dt>{t('myp_stat_points')}</dt>
+            <dt>{t('predictions:myp.stat_points')}</dt>
             {/* Dem len khi tong diem (da cham tu may chu) thay doi - khong bao diem truoc */}
             <dd><CountUp value={totalPoints} /></dd>
           </div>
           <div className="ft-myp-stat">
-            <dt>{t('myp_stat_scored')}</dt>
+            <dt>{t('predictions:myp.stat_scored')}</dt>
             <dd>{scored.length}</dd>
           </div>
           <div className="ft-myp-stat is-exact">
-            <dt>{t('myp_stat_exact')}</dt>
+            <dt>{t('predictions:myp.stat_exact')}</dt>
             <dd>{countOf('exact')}</dd>
           </div>
           <div className="ft-myp-stat is-outcome">
-            <dt>{t('myp_stat_outcome')}</dt>
+            <dt>{t('predictions:myp.stat_outcome')}</dt>
             <dd>{countOf('outcome')}</dd>
           </div>
           <div className="ft-myp-stat is-miss">
-            <dt>{t('myp_stat_miss')}</dt>
+            <dt>{t('predictions:myp.stat_miss')}</dt>
             <dd>{countOf('miss')}</dd>
           </div>
         </dl>
@@ -135,24 +135,24 @@ export default function MyPredictionsHistory({ token, onBack }) {
         <ErrorState error={error} />
       )}
 
-      {!loading && !error && history.length === 0 && <EmptyState icon="history">{t('myp_empty')}</EmptyState>}
+      {!loading && !error && history.length === 0 && <EmptyState icon="history">{t('predictions:myp.empty')}</EmptyState>}
 
       {!loading && !error && <PredictionPointsChart history={history} />}
 
       {!loading && !error && accuracyByLeague.length >= 2 && (
         <div className="ft-card p-3 mb-3">
-          <div className="fw-semibold">{t('myp_chart_accuracy_title')}</div>
-          <p className="text-secondary small mb-3">{t('myp_chart_accuracy_hint')}</p>
+          <div className="fw-semibold">{t('predictions:myp.chart_accuracy_title')}</div>
+          <p className="text-secondary small mb-3">{t('predictions:myp.chart_accuracy_hint')}</p>
           <BarChart
             data={accuracyByLeague.map((l) => ({
               code: l.code,
               label: l.name,
               value: l.value,
-              note: `${l.correct}/${l.count} ${t('myp_chart_accuracy_matches')}`,
+              note: `${l.correct}/${l.count} ${t('predictions:myp.chart_accuracy_matches')}`,
             }))}
             max={100}
             valueFormatter={(v) => `${v}%`}
-            ariaLabel={t('myp_chart_accuracy_title')}
+            ariaLabel={t('predictions:myp.chart_accuracy_title')}
           />
         </div>
       )}
@@ -161,7 +161,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
         <>
           <div className="ft-myp-toolbar">
             <label className="ft-myp-filter">
-              <span className="visually-hidden">{t('myp_filter_label')}</span>
+              <span className="visually-hidden">{t('predictions:myp.filter_label')}</span>
               <select
                 className="form-select form-select-sm"
                 value={leagueFilter}
@@ -170,7 +170,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
                   setPage(0)
                 }}
               >
-                <option value="ALL">{t('myp_filter_all')}</option>
+                <option value="ALL">{t('predictions:myp.filter_all')}</option>
                 {leaguesInHistory.map((l) => (
                   <option key={l.code} value={l.code}>
                     {l.name}
@@ -179,7 +179,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
               </select>
             </label>
             <span className="text-secondary small ms-auto">
-              {filtered.length} {t('myp_results')}
+              {filtered.length} {t('predictions:myp.results')}
             </span>
           </div>
 
@@ -202,15 +202,15 @@ export default function MyPredictionsHistory({ token, onBack }) {
                   </div>
 
                   <div className="ft-myp-scores">
-                    <span className="ft-myp-score is-guess" title={t('myp_your_guess')}>
-                      <span className="ft-myp-score-label">{t('myp_your_guess')}</span>
+                    <span className="ft-myp-score is-guess" title={t('predictions:myp.your_guess')}>
+                      <span className="ft-myp-score-label">{t('predictions:myp.your_guess')}</span>
                       <span className="ft-myp-score-num">
                         {h.predictedHomeScore}–{h.predictedAwayScore}
                       </span>
                     </span>
                     {!pending && (
-                      <span className="ft-myp-score is-actual" title={t('myp_result_prefix')}>
-                        <span className="ft-myp-score-label">{t('myp_result_prefix')}</span>
+                      <span className="ft-myp-score is-actual" title={t('predictions:myp.result_prefix')}>
+                        <span className="ft-myp-score-label">{t('predictions:myp.result_prefix')}</span>
                         <span className="ft-myp-score-num">
                           {h.actualHomeScore}–{h.actualAwayScore}
                         </span>
@@ -229,17 +229,17 @@ export default function MyPredictionsHistory({ token, onBack }) {
                       // (vd dong bo tung chet luc het quota). Job sua tran cu se cham bu.
                       <span className="ft-pstatus is-none ft-myp-pending">
                         <Icon name="history" size={13} />
-                        {past ? t('myp_awaiting_result') : t('myp_not_played')}
+                        {past ? t('predictions:myp.awaiting_result') : t('predictions:myp.not_played')}
                       </span>
                     ) : (
                       <>
                         <span className={`ft-myp-points is-${o}`}>
                           <Icon name={o === 'exact' ? 'target' : o === 'outcome' ? 'check' : 'close'} size={14} />
-                          +{h.points} <small>{t('myp_points_suffix')}</small>
+                          +{h.points} <small>{t('predictions:myp.points_suffix')}</small>
                         </span>
-                        <span className="ft-myp-outcome">{t(`myp_stat_${o}`)}</span>
+                        <span className="ft-myp-outcome">{t(`predictions:myp.stat_${o}`)}</span>
                         {doubled && (
-                          <span className="ft-x2-chip" title={t('x2_earned')}>×2</span>
+                          <span className="ft-x2-chip" title={t('predictions:x2.earned')}>×2</span>
                         )}
                       </>
                     )}
@@ -256,19 +256,19 @@ export default function MyPredictionsHistory({ token, onBack }) {
                 className="btn btn-sm btn-outline-secondary"
                 disabled={pageSafe === 0}
                 onClick={() => setPage(pageSafe - 1)}
-                aria-label={t('myp_page_prev')}
+                aria-label={t('predictions:myp.page_prev')}
               >
                 <Icon name="chevron-left" size={16} />
               </button>
               <span className="small">
-                {t('myp_page')} {pageSafe + 1}/{totalPages}
+                {t('predictions:myp.page')} {pageSafe + 1}/{totalPages}
               </span>
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary"
                 disabled={pageSafe >= totalPages - 1}
                 onClick={() => setPage(pageSafe + 1)}
-                aria-label={t('myp_page_next')}
+                aria-label={t('predictions:myp.page_next')}
               >
                 <Icon name="chevron-right" size={16} />
               </button>
@@ -282,7 +282,7 @@ export default function MyPredictionsHistory({ token, onBack }) {
       {!loading && (
         <div className="ft-myp-badges">
           {badgesError ? (
-            <ErrorState error={badgesError} prefix={t('myp_badges_error')} />
+            <ErrorState error={badgesError} prefix={t('predictions:myp.badges_error')} />
           ) : badges ? (
             <Badges badges={badges} />
           ) : (

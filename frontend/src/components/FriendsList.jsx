@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import Avatar from './Avatar'
 import { usePresence, presenceTag } from '../usePresence'
 
@@ -56,23 +56,23 @@ export default function FriendsList({ token, onSelectUser }) {
   return (
     <div className="ft-card p-3 h-100">
       <div className="fw-semibold mb-2">
-        {t('friends_title')} <span className="text-secondary ft-num">({friends.length})</span>
+        {t('social:friends.title')} <span className="text-secondary ft-num">({friends.length})</span>
       </div>
 
       {requests.length > 0 && (
         <div className="mb-3">
-          <div className="text-secondary small mb-2">{t('friends_requests')} ({requests.length})</div>
+          <div className="text-secondary small mb-2">{t('social:friends.requests')} ({requests.length})</div>
           <div className="d-flex flex-column gap-2">
             {requests.map((f) => (
               <div key={f.userId} className="d-flex align-items-center gap-2">
                 <span className="flex-grow-1" style={{ minWidth: 0 }}>{person(f)}</span>
                 <button className="btn btn-sm btn-primary flex-shrink-0" disabled={busy}
                   onClick={() => act(f.userId, 'POST', '/accept')}>
-                  {t('friend_accept')}
+                  {t('social:friend.accept')}
                 </button>
                 <button className="btn btn-sm btn-outline-secondary flex-shrink-0" disabled={busy}
                   onClick={() => act(f.userId, 'DELETE', '')}>
-                  {t('friend_decline')}
+                  {t('social:friend.decline')}
                 </button>
               </div>
             ))}
@@ -81,7 +81,7 @@ export default function FriendsList({ token, onSelectUser }) {
       )}
 
       {friends.length === 0 ? (
-        <p className="text-secondary small mb-0">{t('friends_empty')}</p>
+        <p className="text-secondary small mb-0">{t('social:friends.empty')}</p>
       ) : (
         <ul className="list-group list-group-flush">
           {friends.map((f) => (

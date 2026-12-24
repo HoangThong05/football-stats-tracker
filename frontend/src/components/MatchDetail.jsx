@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { formatKickoff, shortTeamName } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import ErrorState from './ErrorState'
 import Loading from './Loading'
 import HeadToHead from './HeadToHead'
@@ -9,7 +9,7 @@ import Pitch3D from './Pitch3D'
 import FormDots, { parseForm } from './FormDots'
 
 export default function MatchDetail({ matchId, onBack, token }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [match, setMatch] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -104,23 +104,23 @@ export default function MatchDetail({ matchId, onBack, token }) {
   return (
     <div className="ft-fade">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
       {loading && <Loading />}
       {error && (
-        <ErrorState error={error} prefix={t('match_detail_error')} />
+        <ErrorState error={error} prefix={t('football:match.detail_error')} />
       )}
 
       {!loading && !error && match && (
         <div className="ft-card p-4">
           <div className="text-center text-secondary small mb-3">
             {match.competition}
-            {match.matchday != null && <> · {t('matches_matchday_prefix')} {match.matchday}</>}
+            {match.matchday != null && <> · {t('football:matches.matchday_prefix')} {match.matchday}</>}
             <div>{formatKickoff(match.utcDate, lang)}</div>
             <span className="badge text-bg-secondary mt-1">
-              {t(`match_status_${match.status}`) !== `match_status_${match.status}`
-                ? t(`match_status_${match.status}`)
+              {t(`football:match.status_${match.status}`) !== `football:match.status_${match.status}`
+                ? t(`football:match.status_${match.status}`)
                 : match.status}
             </span>
           </div>
@@ -137,7 +137,7 @@ export default function MatchDetail({ matchId, onBack, token }) {
 
               <div className="text-center" style={{ flex: '0 0 auto' }}>
                 <div className="ft-pitch-score">
-                  {hasFullScore ? `${match.homeScore} - ${match.awayScore}` : t('matches_vs')}
+                  {hasFullScore ? `${match.homeScore} - ${match.awayScore}` : t('football:matches.vs')}
                 </div>
               </div>
 
@@ -154,12 +154,12 @@ export default function MatchDetail({ matchId, onBack, token }) {
             <div className="d-flex flex-column gap-1 text-secondary small border-top pt-3">
               {match.venue && (
                 <div>
-                  {t('match_venue')}: {match.venue}
+                  {t('football:match.venue')}: {match.venue}
                 </div>
               )}
               {match.referees?.length > 0 && (
                 <div>
-                  {match.referees.length > 1 ? t('match_referees') : t('match_referee')}: {match.referees.join(', ')}
+                  {match.referees.length > 1 ? t('football:match.referees') : t('football:match.referee')}: {match.referees.join(', ')}
                 </div>
               )}
             </div>
@@ -167,7 +167,7 @@ export default function MatchDetail({ matchId, onBack, token }) {
 
           {hasForm && (
             <div className="border-top pt-3 mt-3">
-              <div className="text-secondary small mb-2">{t('match_form_title')}</div>
+              <div className="text-secondary small mb-2">{t('football:match.form_title')}</div>
               {/* Moi doi mot hang: chuoi form ben TRAI (thang cot voi nhau), ten ben phai.
                   Dung flex don gian nen khong bao gio vo bo cuc. */}
               <div className="d-flex flex-column gap-2">
@@ -181,21 +181,21 @@ export default function MatchDetail({ matchId, onBack, token }) {
                 ))}
               </div>
               <div className="text-secondary mt-2" style={{ fontSize: '0.72rem' }}>
-                {t('standings_form_legend')}
+                {t('football:standings.form_legend')}
               </div>
             </div>
           )}
 
           {myPrediction && (
             <div className="border-top pt-3 mt-3 d-flex align-items-center justify-content-between gap-3 flex-wrap">
-              <span className="small text-secondary">{t('match_my_prediction')}</span>
+              <span className="small text-secondary">{t('football:match.my_prediction')}</span>
               <span className="d-flex align-items-center gap-2">
                 <span className="ft-num fw-bold">
                   {myPrediction.predictedHomeScore} - {myPrediction.predictedAwayScore}
                 </span>
                 {myPrediction.points != null && (
                   <span className={myPrediction.points > 0 ? 'badge text-bg-success' : 'badge text-bg-secondary'}>
-                    +{myPrediction.points} {t('myp_points_suffix')}
+                    +{myPrediction.points} {t('predictions:myp.points_suffix')}
                   </span>
                 )}
               </span>

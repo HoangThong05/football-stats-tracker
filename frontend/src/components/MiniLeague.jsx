@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { shortTeamName } from '../utils'
 import RoomChat from './RoomChat'
 import BadgeFlair from './BadgeFlair'
@@ -12,14 +12,15 @@ import ErrorState from './ErrorState'
 import Loading from './Loading'
 import { Icon } from './icons'
 import Podium from './Podium'
+import { formatDate } from '../i18n/format'
 
 // Ma loi nghiep vu cua API phong -> cau rieng. Con lai (mat mang, 5xx...) errors.js phan theo ma HTTP
 const ERROR_CODES = ['already_joined', 'rate_limited', 'invite_code_invalid', 'league_not_found', 'owner_cannot_leave',
   'not_a_member', 'not_owner', 'room_name_blank', 'user_not_found']
-const knownErrors = (t) => Object.fromEntries(ERROR_CODES.map((c) => [c, t(`ml_err_${c}`)]))
+const knownErrors = (t) => Object.fromEntries(ERROR_CODES.map((c) => [c, t(`miniLeague:ml.err_${c}`)]))
 
 export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [leagues, setLeagues] = useState([])
   const [loaded, setLoaded] = useState(false) // chua tai xong thi khong noi "chua tham gia phong nao"
   const [listError, setListError] = useState(null)
@@ -83,9 +84,9 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
     const data = await loadRooms()
     if (data) {
       keepSelection(data)
-      setMsg({ type: 'ok', text: t('ml_rooms_reloaded') })
+      setMsg({ type: 'ok', text: t('miniLeague:ml.rooms_reloaded') })
     } else if (leagues.length > 0) {
-      setMsg({ type: 'err', text: t('ml_rooms_reload_failed'), reload: true })
+      setMsg({ type: 'err', text: t('miniLeague:ml.rooms_reload_failed'), reload: true })
     }
     busy.current = false
     setLoading(false)
@@ -130,7 +131,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
       await onDone(res)
     } catch (err) {
       const text = explainError(err, t, knownErrors(t))
-      setMsg(err.status ? { type: 'err', text } : { type: 'err', text: t('ml_unsure'), reload: true })
+      setMsg(err.status ? { type: 'err', text } : { type: 'err', text: t('miniLeague:ml.unsure'), reload: true })
     } finally {
       busy.current = false
       setLoading(false)
@@ -154,7 +155,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
     if (!newName.trim()) return
     await mutate('', postJson({ name: newName.trim() }), async (res) => {
       const league = await res.json()
-      setMsg({ type: 'ok', text: `${t('ml_create_success')} ${league.inviteCode}` })
+      setMsg({ type: 'ok', text: `${t('miniLeague:ml.create_success')} ${league.inviteCode}` })
       setNewName('')
       await showNewRoom(league)
     })
@@ -164,7 +165,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
     if (!joinCode.trim()) return
     await mutate('/join', postJson({ inviteCode: joinCode.trim().toUpperCase() }), async (res) => {
       const league = await res.json()
-      setMsg({ type: 'ok', text: `${t('ml_join_success')} "${league.name}"` })
+      setMsg({ type: 'ok', text: `${t('miniLeague:ml.join_success')} "${league.name}"` })
       setJoinCode('')
       await showNewRoom(league)
     })
@@ -184,13 +185,13 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   }
 
   async function leaveLeague(id) {
-    if (!(await confirmDialog({ message: t('ml_confirm_leave'), confirmText: t('ml_leave_btn'), danger: true }))) return
-    await dropRoom(id, `/${id}/leave`, t('ml_leave_success'))
+    if (!(await confirmDialog({ message: t('miniLeague:ml.confirm_leave'), confirmText: t('miniLeague:ml.leave_btn'), danger: true }))) return
+    await dropRoom(id, `/${id}/leave`, t('miniLeague:ml.leave_success'))
   }
 
   async function deleteLeague(id) {
-    if (!(await confirmDialog({ message: t('ml_confirm_delete'), confirmText: t('ml_delete_btn'), danger: true }))) return
-    await dropRoom(id, `/${id}`, t('ml_delete_success'))
+    if (!(await confirmDialog({ message: t('miniLeague:ml.confirm_delete'), confirmText: t('miniLeague:ml.delete_btn'), danger: true }))) return
+    await dropRoom(id, `/${id}`, t('miniLeague:ml.delete_success'))
   }
 
   // Bao bang toast: hien ngay ca khi dang cuon xa dau trang. Trinh duyet chan bo nho tam -> noi ro de chep tay
@@ -198,9 +199,9 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
     try {
       await navigator.clipboard.writeText(code)
       setCopiedCode(code)
-      toast.success(t('ml_copy_success'))
+      toast.success(t('miniLeague:ml.copy_success'))
     } catch {
-      toast.error(t('ml_copy_failed'))
+      toast.error(t('miniLeague:ml.copy_failed'))
     }
   }
 
@@ -208,9 +209,9 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
     return (
       <div>
         <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-          {t('back_standings')}
+          {t('common:back.standings')}
         </button>
-        <EmptyState icon="shield">{t('ml_login_hint')}</EmptyState>
+        <EmptyState icon="shield">{t('miniLeague:ml.login_hint')}</EmptyState>
       </div>
     )
   }
@@ -221,7 +222,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   const roleChip = (isOwner) => (
     <span className={`ft-ml-role ${isOwner ? 'is-owner' : 'is-member'}`}>
       <Icon name={isOwner ? 'key' : 'user'} size={12} />
-      {isOwner ? t('ml_role_owner') : t('ml_role_member')}
+      {isOwner ? t('miniLeague:ml.role_owner') : t('miniLeague:ml.role_member')}
     </span>
   )
 
@@ -231,12 +232,12 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
   return (
     <div className="ft-ml">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back_standings')}
+        {t('common:back.standings')}
       </button>
 
       <h3 className="ft-page-title">
         <Icon name="shield" size={20} />
-        {t('nav_mini_league')}
+        {t('common:nav.mini_league')}
       </h3>
 
       {msg && (
@@ -245,22 +246,22 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
           <span>{msg.text}</span>
           {msg.reload && (
             <button type="button" className="btn btn-sm btn-outline-secondary" aria-busy={loading || undefined} onClick={reloadRooms}>
-              {t('ml_reload_rooms')}
+              {t('miniLeague:ml.reload_rooms')}
             </button>
           )}
-          <button type="button" className="ft-ml-msg-x" onClick={() => setMsg(null)} aria-label={t('ann_dismiss')}>
+          <button type="button" className="ft-ml-msg-x" onClick={() => setMsg(null)} aria-label={t('notifications:ann.dismiss')}>
             <Icon name="close" size={16} />
           </button>
         </div>
       )}
 
       <details className="ft-ml-intro">
-        <summary>{t('ml_intro_title')}</summary>
-        <p className="mb-2">{t('ml_intro_what')}</p>
+        <summary>{t('miniLeague:ml.intro_title')}</summary>
+        <p className="mb-2">{t('miniLeague:ml.intro_what')}</p>
         <ol className="ft-ml-steps">
-          <li>{t('ml_intro_step1')}</li>
-          <li>{t('ml_intro_step2')}</li>
-          <li>{t('ml_intro_step3')}</li>
+          <li>{t('miniLeague:ml.intro_step1')}</li>
+          <li>{t('miniLeague:ml.intro_step2')}</li>
+          <li>{t('miniLeague:ml.intro_step3')}</li>
         </ol>
       </details>
 
@@ -268,40 +269,40 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
         <section className="ft-ml-action">
           <h4 className="ft-ml-action-title">
             <Icon name="plus" size={16} />
-            {t('ml_create_title')}
+            {t('miniLeague:ml.create_title')}
           </h4>
           <input className="form-control" value={newName}
             onChange={(e) => setNewName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && createLeague()}
-            aria-label={t('ml_create_title')}
-            placeholder={t('ml_create_placeholder')} />
+            aria-label={t('miniLeague:ml.create_title')}
+            placeholder={t('miniLeague:ml.create_placeholder')} />
           <button type="button" className="btn btn-primary fw-semibold"
             onClick={createLeague} disabled={loading || !newName.trim()}>
-            {t('ml_create_btn')}
+            {t('miniLeague:ml.create_btn')}
           </button>
         </section>
 
         <section className="ft-ml-action">
           <h4 className="ft-ml-action-title">
             <Icon name="key" size={16} />
-            {t('ml_join_title')}
+            {t('miniLeague:ml.join_title')}
           </h4>
           <input className="form-control ft-ml-code-input" value={joinCode}
             onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
             onKeyDown={(e) => e.key === 'Enter' && joinLeague()}
-            aria-label={t('ml_join_title')}
-            placeholder={t('ml_join_placeholder')} maxLength={6} />
+            aria-label={t('miniLeague:ml.join_title')}
+            placeholder={t('miniLeague:ml.join_placeholder')} maxLength={6} />
           <button type="button" className="btn btn-primary fw-semibold"
             onClick={joinLeague} disabled={loading || joinCode.length !== 6}>
-            {t('ml_join_btn')}
+            {t('miniLeague:ml.join_btn')}
           </button>
         </section>
       </div>
 
       {leagues.length > 0 && (
         <div className="mb-3">
-          <h4 className="ft-ml-section-title">{t('ml_my_rooms')}</h4>
-          <div className="ft-ml-rooms" role="group" aria-label={t('ml_my_rooms')}>
+          <h4 className="ft-ml-section-title">{t('miniLeague:ml.my_rooms')}</h4>
+          <div className="ft-ml-rooms" role="group" aria-label={t('miniLeague:ml.my_rooms')}>
             {leagues.map((l) => (
               <button key={l.id} type="button"
                 className={l.id === selected?.id ? 'ft-ml-room active' : 'ft-ml-room'}
@@ -313,7 +314,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                   <span className="ft-ml-room-name">{l.name}</span>
                   <span className="ft-ml-room-meta">
                     <span className="ft-ml-room-count">
-                      <Icon name="community" size={13} /> {l.memberCount} {t('ml_members_count')}
+                      <Icon name="community" size={13} /> {l.memberCount} {t('miniLeague:ml.members_count')}
                     </span>
                     {roleChip(l.isOwner)}
                   </span>
@@ -332,7 +333,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
               <h4 className="ft-ml-detail-name">{selected.name}</h4>
               <span className="ft-ml-detail-meta">
                 <span className="ft-ml-room-count">
-                  <Icon name="community" size={14} /> {selected.memberCount} {t('ml_members_count')}
+                  <Icon name="community" size={14} /> {selected.memberCount} {t('miniLeague:ml.members_count')}
                 </span>
                 {roleChip(selected.isOwner)}
               </span>
@@ -340,21 +341,21 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
             <div className="ft-ml-detail-act">
               {selected.isOwner ? (
                 <button type="button" className="btn btn-sm btn-outline-danger" disabled={loading} onClick={() => deleteLeague(selected.id)}>
-                  {t('ml_delete_btn')}
+                  {t('miniLeague:ml.delete_btn')}
                 </button>
               ) : (
                 <button type="button" className="btn btn-sm btn-outline-secondary" disabled={loading} onClick={() => leaveLeague(selected.id)}>
-                  {t('ml_leave_btn')}
+                  {t('miniLeague:ml.leave_btn')}
                 </button>
               )}
             </div>
             <div className="ft-ml-invite">
-              <span className="ft-ml-invite-label">{t('ml_invite_code')}</span>
+              <span className="ft-ml-invite-label">{t('miniLeague:ml.invite_code')}</span>
               <code className="ft-ml-invite-code">{selected.inviteCode}</code>
               <button type="button" className="btn btn-sm btn-outline-secondary ft-ml-copy"
                 onClick={() => copyInvite(selected.inviteCode)}>
                 <Icon name={copiedCode === selected.inviteCode ? 'check' : 'copy'} size={15} />
-                {copiedCode === selected.inviteCode ? t('ml_copied') : t('ml_copy_btn')}
+                {copiedCode === selected.inviteCode ? t('miniLeague:ml.copied') : t('miniLeague:ml.copy_btn')}
               </button>
             </div>
           </header>
@@ -363,26 +364,26 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
             <div className="ft-ml-error">
               <ErrorState error={boardError} known={knownErrors(t)} />
               <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => fetchLeaderboard(selected.id)}>
-                {t('ml_retry')}
+                {t('miniLeague:ml.retry')}
               </button>
             </div>
           ) : !leaderboard ? (
             <Loading rows={Math.min(Math.max(selected.memberCount || 3, 2), 8)} />
           ) : leaderboard.entries.length === 0 ? (
-            <EmptyState icon="trophy">{t('ml_no_predictions')}</EmptyState>
+            <EmptyState icon="trophy">{t('miniLeague:ml.no_predictions')}</EmptyState>
           ) : (
             <>
             <Podium
-              label={t('ml_podium')}
-              pointsLabel={t('ml_col_points')}
-              youLabel={t('lb_you')}
+              label={t('miniLeague:ml.podium')}
+              pointsLabel={t('miniLeague:ml.col_points')}
+              youLabel={t('predictions:lb.you')}
               items={leaderboard.entries.slice(0, 3).map((e) => ({
                 key: e.userId ?? e.name,
                 rank: e.rank,
                 name: e.name,
                 avatarUrl: null,
                 points: e.totalPoints,
-                meta: `${e.exactScores} ${t('ml_col_exact').toLowerCase()} · ${e.scoredPredictions} ${t('ml_col_played').toLowerCase()}`,
+                meta: `${e.exactScores} ${t('miniLeague:ml.col_exact').toLowerCase()} · ${e.scoredPredictions} ${t('miniLeague:ml.col_played').toLowerCase()}`,
                 flair: e.featuredBadge,
                 isMe: myUserId != null && Number(e.userId) === Number(myUserId),
                 onSelect: () => onSelectUser(e.userId),
@@ -392,15 +393,15 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
             <div className="table-responsive ft-ml-table-wrap">
               <table className="table align-middle mb-0 ft-ml-table">
                 <caption className="visually-hidden">
-                  {t('ml_board_caption').replace('{name}', selected.name)}
+                  {t('miniLeague:ml.board_caption', { name: selected.name })}
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="ft-col-pos">{t('ml_col_rank')}</th>
-                    <th scope="col">{t('ml_col_member')}</th>
-                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('ml_col_played')}</th>
-                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('ml_col_exact')}</th>
-                    <th scope="col" className="text-center ft-ml-col-pts">{t('ml_col_points')}</th>
+                    <th scope="col" className="ft-col-pos">{t('miniLeague:ml.col_rank')}</th>
+                    <th scope="col">{t('miniLeague:ml.col_member')}</th>
+                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('miniLeague:ml.col_played')}</th>
+                    <th scope="col" className="text-center d-none d-sm-table-cell">{t('miniLeague:ml.col_exact')}</th>
+                    <th scope="col" className="text-center ft-ml-col-pts">{t('miniLeague:ml.col_points')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -421,11 +422,11 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                               {e.name}
                             </button>
                             <BadgeFlair code={e.featuredBadge} />
-                            {mine && <span className="ft-lb-you">{t('lb_you')}</span>}
+                            {mine && <span className="ft-lb-you">{t('predictions:lb.you')}</span>}
                           </span>
                           {/* Man hinh hep: so tran / dung ti so nam duoi ten (cot rieng bi an) */}
                           <span className="ft-ml-member-sub d-sm-none">
-                            {e.scoredPredictions} {t('ml_col_played').toLowerCase()} · {e.exactScores} {t('ml_col_exact').toLowerCase()}
+                            {e.scoredPredictions} {t('miniLeague:ml.col_played').toLowerCase()} · {e.exactScores} {t('miniLeague:ml.col_exact').toLowerCase()}
                           </span>
                         </td>
                         <td className="text-center ft-num d-none d-sm-table-cell">{e.scoredPredictions}</td>
@@ -450,9 +451,9 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
             <div className="mt-4">
               <h4 className="ft-ml-section-title">
                 <Icon name="eye" size={16} />
-                {t('ml_picks_title')}
+                {t('miniLeague:ml.picks_title')}
               </h4>
-              <p className="text-secondary small mb-3">{t('ml_picks_note')}</p>
+              <p className="text-secondary small mb-3">{t('miniLeague:ml.picks_note')}</p>
 
               <ul className="ft-ml-picks">
                 {picks.map((m) => (
@@ -466,7 +467,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                         <span className="ft-ml-pick-team" title={m.awayTeam}>{shortTeamName(m.awayTeam)}</span>
                       </span>
                       <span className="ft-ml-pick-meta" data-league={m.competition}>
-                        {m.competition} · {new Date(m.utcDate).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')}
+                        {m.competition} · {formatDate(new Date(m.utcDate), lang)}
                       </span>
                     </div>
 
@@ -484,7 +485,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
                               {p.points == null ? '…' : `+${p.points}`}
                             </span>
                             {(p.points === 2 || p.points === 6) && (
-                              <span className="ft-x2-chip" title={t('x2_earned')}>×2</span>
+                              <span className="ft-x2-chip" title={t('predictions:x2.earned')}>×2</span>
                             )}
                           </li>
                         )
@@ -504,10 +505,10 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
           {/* Thao go trong luc thu lai -> loi lan sau duoc trinh doc man hinh doc lai */}
           {!loading && <ErrorState error={listError} known={knownErrors(t)} />}
           <button type="button" className="btn btn-sm btn-outline-secondary" aria-busy={loading || undefined} onClick={reloadRooms}>
-            {t('ml_retry')}
+            {t('miniLeague:ml.retry')}
           </button>
         </div>
-      ) : <EmptyState icon="shield">{t('ml_empty')}</EmptyState>)}
+      ) : <EmptyState icon="shield">{t('miniLeague:ml.empty')}</EmptyState>)}
     </div>
   )
 }

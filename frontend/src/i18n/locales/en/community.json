@@ -1,0 +1,82 @@
+{
+  "cover": {
+    "pick_title": "Choose a cover",
+    "pick_upload": "Upload image",
+    "pick_gif": "Choose GIF",
+    "pick_note": "PNG, JPG or GIF image, under 10MB."
+  },
+  "forum": {
+    "title": "Community",
+    "subtitle": "Where everyone talks football, shares takes and pictures.",
+    "placeholder": "{{name}}, what do you make of the match?",
+    "post": "Post",
+    "add_image": "Add image/video",
+    "uploading": "Uploading...",
+    "delete": "Delete",
+    "edit": "Edit",
+    "one_post": "Viewing a single post",
+    "back_to_feed": "← See all posts",
+    "post_gone": "This post is no longer here.",
+    "edit_save": "Save",
+    "edit_cancel": "Cancel",
+    "edited": "edited",
+    "delete_reason_prompt": "Reason for removal (the author will be notified):",
+    "confirm_delete_post": "Delete this post? Its image, comments and likes go with it, and this cannot be undone.",
+    "confirm_delete_comment": "Delete this comment? All of its replies are deleted too.",
+    "err_edit_window": "More than 1 hour has passed since posting, so this can no longer be edited.",
+    "err_delete_window": "More than 24 hours have passed since posting, so this can no longer be deleted.",
+    "err_not_yours": "This is not yours to change.",
+    "err_comment_empty": "A comment cannot be empty.",
+    "err_comment_too_long": "That comment is too long.",
+    "report": "Report",
+    "comment_placeholder": "Write a comment...",
+    "view_more_comments": "View {{n}} more comments",
+    "empty": "No posts yet. Be the first!",
+    "login_hint": "Sign in to post, comment and like.",
+    "err_empty": "A post cannot be empty.",
+    "err_too_long": "That post is too long.",
+    "err_image": "That image link is not valid.",
+    "err_image_type": "Only JPG, PNG, WEBP or GIF images.",
+    "err_image_size": "Image is too large, 10MB maximum.",
+    "err_image_upload": "Could not upload. Please try again.",
+    "err_media_type": "Only images (JPG, PNG, WEBP, GIF) or videos (MP4, WEBM, MOV).",
+    "err_video_size": "Video is too large, 50MB maximum.",
+    "toast_post_deleted": "Post deleted.",
+    "toast_comment_deleted": "Comment deleted.",
+    "comment": "Comment",
+    "just_now": "Just now",
+    "minutes_ago": "{{n}} min ago",
+    "hours_ago": "{{n}}h ago",
+    "reply": "Reply",
+    "replying_to": "Replying to",
+    "remove_media": "Remove attachment",
+    "cancel_reply": "Cancel reply"
+  },
+  "mod": {
+    "post_removed": "Your post was removed by an admin",
+    "comment_removed": "Your comment was removed by an admin",
+    "reason_label": "Reason:"
+  },
+  "gif": {
+    "btn": "GIF",
+    "search_placeholder": "Search GIFs…",
+    "empty": "No GIFs found.",
+    "error": "Could not load GIFs. Please try again."
+  },
+  "react": {
+    "pick": "Choose a reaction",
+    "mine": "{{r}} (your reaction)",
+    "like": "Like",
+    "love": "Love",
+    "haha": "Haha",
+    "wow": "Wow",
+    "sad": "Sad",
+    "angry": "Angry"
+  },
+  "reactors": {
+    "all": "All",
+    "see": "See who reacted",
+    "empty": "No reactions yet.",
+    "title": "People who reacted"
+  }
+}

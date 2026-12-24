@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { describeError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 
 /**
@@ -18,7 +18,7 @@ export default function ErrorState({ error, prefix, known }) {
     <div className="alert alert-danger ft-error-state" role="alert">
       <Icon name="alert" size={20} className="ft-error-state-icon" />
       <span>
-        <strong className="ft-error-state-title">{prefix || t('error_generic')}</strong> {describeError(error, t, known)}
+        <strong className="ft-error-state-title">{prefix || t('errors:error.generic')}</strong> {describeError(error, t, known)}
       </span>
     </div>
   )

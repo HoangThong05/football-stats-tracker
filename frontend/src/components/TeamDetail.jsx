@@ -1,7 +1,7 @@
 import { shortTeamName } from '../utils'
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import ErrorState from './ErrorState'
 import { Icon } from './icons'
@@ -133,12 +133,12 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
   return (
     <div className="ft-fade ft-team-page">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back_standings')}
+        {t('common:back.standings')}
       </button>
 
       {(loading || (team && !matchesSettled)) && !error && <Loading />}
       {error && (
-        <ErrorState error={error} known={{ team_no_detail: t('team_no_detail') }} />
+        <ErrorState error={error} known={{ team_no_detail: t('football:team.no_detail') }} />
       )}
 
       {!error && (
@@ -159,17 +159,17 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                 {team.venue && (
                   <li>
                     <Icon name="stadium" size={15} />
-                    <span className="visually-hidden">{t('team_venue_prefix')}</span> {team.venue}
+                    <span className="visually-hidden">{t('football:team.venue_prefix')}</span> {team.venue}
                   </li>
                 )}
                 {team.founded != null && (
                   <li>
-                    <Icon name="calendar" size={15} /> {t('team_founded_prefix')} <span className="ft-num">{team.founded}</span>
+                    <Icon name="calendar" size={15} /> {t('football:team.founded_prefix')} <span className="ft-num">{team.founded}</span>
                   </li>
                 )}
                 {team.coachName && (
                   <li>
-                    <Icon name="user" size={15} /> {t('team_coach_prefix')} {team.coachName}
+                    <Icon name="user" size={15} /> {t('football:team.coach_prefix')} {team.coachName}
                   </li>
                 )}
                 {team.clubColors && (
@@ -187,7 +187,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
               </ul>
               {team.website && (
                 <a className="ft-club-site" href={team.website} target="_blank" rel="noreferrer">
-                  {t('team_website')} <Icon name="external" size={14} className="ft-icon-inline" />
+                  {t('football:team.website')} <Icon name="external" size={14} className="ft-icon-inline" />
                 </a>
               )}
             </div>
@@ -207,7 +207,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                     onClick={toggleFollow}
                     disabled={followBusy}
                   >
-                    <Icon name={isFollowing ? 'check' : 'star'} size={16} className="ft-icon-inline" /> {isFollowing ? t('team_following') : t('team_follow')}
+                    <Icon name={isFollowing ? 'check' : 'star'} size={16} className="ft-icon-inline" /> {isFollowing ? t('football:team.following') : t('football:team.follow')}
                   </button>
                   {followBurst && (
                     <span
@@ -218,7 +218,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                   )}
                 </span>
               ) : (
-                <span className="ft-club-login">{t('team_login_to_follow')}</span>
+                <span className="ft-club-login">{t('football:team.login_to_follow')}</span>
               )}
             </div>
           </section>
@@ -238,18 +238,18 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
           */}
           {!team ? null : !Array.isArray(team.squad) || team.squad.length === 0 ? (
             <>
-              <h3 className="ft-club-section">{t('team_squad')}</h3>
-              <EmptyState icon="community">{t('team_squad_unavailable')}</EmptyState>
+              <h3 className="ft-club-section">{t('football:team.squad')}</h3>
+              <EmptyState icon="community">{t('football:team.squad_unavailable')}</EmptyState>
             </>
           ) : (
             <>
               <h3 className="ft-club-section">
-                {t('team_squad')} <span className="ft-club-section-count ft-num">{team.squad.length}</span>
+                {t('football:team.squad')} <span className="ft-club-section-count ft-num">{team.squad.length}</span>
               </h3>
               {groupSquadByPosition(team.squad).map((group) => (
-                <section key={group.key} className="ft-squad-group" aria-label={t(`team_pos_${group.key}`)}>
+                <section key={group.key} className="ft-squad-group" aria-label={t(`football:team.pos_${group.key}`)}>
                   <h4 className="ft-squad-title">
-                    {t(`team_pos_${group.key}`)} <span className="ft-num">{group.players.length}</span>
+                    {t(`football:team.pos_${group.key}`)} <span className="ft-num">{group.players.length}</span>
                   </h4>
                   <ul className="ft-squad-grid ft-stagger">
                     {group.players.map((p) => (
@@ -269,7 +269,7 @@ export default function TeamDetail({ teamId, onBack, token, favorites, onFavorit
                               {p.nationality && <span>{p.nationality}</span>}
                               {p.age != null && (
                                 <span>
-                                  <span className="ft-num">{p.age}</span> {t('team_player_age_suffix')}
+                                  <span className="ft-num">{p.age}</span> {t('football:team.player_age_suffix')}
                                 </span>
                               )}
                               {group.key === 'other' && p.position && <span>{p.position}</span>}

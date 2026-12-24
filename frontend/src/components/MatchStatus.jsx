@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /*
  * Trang thai tran: MOT nguon duy nhat cho moi man hinh (thanh ty so, lich thi dau, ket qua).
@@ -38,11 +38,11 @@ export function statusKind(status) {
 /** Nhan ngan (in hoa, kieu bang dien) cho mot trang thai; null = khong can chip. */
 export function statusShortKey(status) {
   const kind = statusKind(status)
-  if (kind === 'live') return 'ticker_live'
-  if (kind === 'break') return 'ticker_break'
-  if (status === 'AWARDED') return 'status_short_AWARDED'
-  if (kind === 'ft') return 'ticker_finished'
-  if (kind === 'off') return `status_short_${status}`
+  if (kind === 'live') return 'football:ticker.live'
+  if (kind === 'break') return 'football:ticker.break'
+  if (status === 'AWARDED') return 'football:status.short_AWARDED'
+  if (kind === 'ft') return 'football:ticker.finished'
+  if (kind === 'off') return `football:status.short_${status}`
   return null
 }
 
@@ -60,7 +60,7 @@ export function StatusChip({ status, className = 'ft-status', hide = [] }) {
   // AWARDED cung thuoc nhom "ft" nhung la truong hop dac biet -> luon hien
   if (!key || (hide.includes(kind) && status !== 'AWARDED')) return null
   return (
-    <span className={`${className} is-${kind}`} title={t(`match_status_${status}`)}>
+    <span className={`${className} is-${kind}`} title={t(`football:match.status_${status}`)}>
       {kind === 'live' && <span className="ft-live-dot" aria-hidden="true" />}
       {t(key)}
     </span>

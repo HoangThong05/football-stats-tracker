@@ -1,5 +1,5 @@
 import { BADGE_META } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 
@@ -22,10 +22,10 @@ export default function Badges({ badges, onSetFeatured }) {
     <div className="ft-card p-3 mb-3">
       <div className={`ft-section-title ${onSetFeatured ? 'mb-1' : 'mb-3'}`}>
         <Icon name="medal" size={16} />
-        {t('profile_badges_title')}{' '}
+        {t('social:profile.badges_title')}{' '}
         <span className="text-secondary ft-num">({earnedCount}/{badges.length})</span>
       </div>
-      {onSetFeatured && <p className="text-secondary small mb-3">{t('badge_pick_hint')}</p>}
+      {onSetFeatured && <p className="text-secondary small mb-3">{t('predictions:badge.pick_hint')}</p>}
       <div className="ft-badge-grid">
         {ordered.map((b) => {
           const meta = BADGE_META[b.code]
@@ -51,8 +51,8 @@ function BadgeCard({ badge, meta, t, onSetFeatured }) {
         <div className="ft-badge-title">
           {t(meta.titleKey)}
           {badge.earned && (
-            <span className="ft-badge-check" title={t('badge_earned')}>
-              <Icon name="check" size={12} title={t('badge_earned')} />
+            <span className="ft-badge-check" title={t('predictions:badge.earned')}>
+              <Icon name="check" size={12} title={t('predictions:badge.earned')} />
             </span>
           )}
         </div>
@@ -77,7 +77,7 @@ function BadgeCard({ badge, meta, t, onSetFeatured }) {
               onClick={() => onSetFeatured(badge.featured ? null : badge.code)}
             >
               <Icon name="pin" size={13} />
-              {badge.featured ? t('badge_pinned') : t('badge_pin')}
+              {badge.featured ? t('predictions:badge.pinned') : t('predictions:badge.pin')}
             </button>
           )
         )}

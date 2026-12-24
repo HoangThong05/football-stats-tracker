@@ -1,0 +1,207 @@
+{
+  "view": {
+    "standings": "Bảng xếp hạng",
+    "upcoming": "Lịch thi đấu",
+    "results": "Kết quả",
+    "scorers": "Vua phá lưới",
+    "compare": "So sánh đội",
+    "predict": "Dự đoán",
+    "tabs_label": "Chọn mục dữ liệu"
+  },
+  "fav": {
+    "title": "Đội yêu thích",
+    "empty": "Bạn chưa theo dõi đội nào. Vào bảng xếp hạng, bấm vào 1 đội để theo dõi."
+  },
+  "standings": {
+    "search_placeholder": "Tìm đội bóng...",
+    "no_match_prefix": "Không tìm thấy đội nào khớp",
+    "empty_season": "Chưa có bảng xếp hạng cho mùa này. Bạn thử chọn mùa khác nhé.",
+    "not_started": "Mùa giải chưa khởi tranh — thứ hạng sẽ có sau vòng đấu đầu tiên.",
+    "live_hint": "Đội này đang đá. Nguồn dữ liệu cộng điểm ngay trong lúc trận diễn ra, nên hàng này có thể đổi khi trận kết thúc.",
+    "col_pos": "#",
+    "col_team": "Đội",
+    "col_played": "Trận",
+    "col_won": "T",
+    "col_draw": "H",
+    "col_lost": "B",
+    "col_gf": "BT",
+    "col_ga": "BB",
+    "col_gd": "HS",
+    "col_points": "Điểm",
+    "col_form": "Phong độ",
+    "form_win": "Thắng",
+    "form_draw": "Hòa",
+    "form_loss": "Bại",
+    "form_legend": "Phong độ: tối đa 5 trận gần nhất (cũ → mới)",
+    "legend_ucl_top": "Vào thẳng vòng 1/8",
+    "legend_euro_top": "Dự cúp châu Âu",
+    "legend_eliminated": "Bị loại",
+    "legend_relegation": "Khu vực xuống hạng",
+    "search_label": "Tìm đội trong bảng xếp hạng",
+    "cols_all": "Xem đủ chỉ số",
+    "cols_less": "Thu gọn",
+    "ctx_teams": "{{n}} đội",
+    "ctx_played": "Sau {{n}} trận",
+    "ctx_leader": "Dẫn đầu"
+  },
+  "today": {
+    "my_teams": "Đội bạn theo dõi",
+    "title": "Trận đấu trong ngày",
+    "label": "Hôm nay",
+    "prev_day": "Ngày trước",
+    "next_day": "Ngày sau",
+    "empty": "Không có trận nào của 6 giải trong ngày này.",
+    "sync_note": "Tỉ số cập nhật mỗi 30 phút, có thể chậm hơn diễn biến thực tế.",
+    "filter_label": "Lọc trận theo trạng thái",
+    "filter_all": "Tất cả",
+    "filter_live": "Đang đá",
+    "filter_upcoming": "Sắp đá",
+    "filter_finished": "Đã xong",
+    "filter_empty": "Không có trận nào ở mục này."
+  },
+  "match": {
+    "form_title": "Phong độ gần đây",
+    "my_prediction": "Dự đoán của bạn",
+    "kickoff_at": "Giờ bóng lăn",
+    "status_LIVE": "Đang diễn ra",
+    "status_EXTRA_TIME": "Hiệp phụ",
+    "status_PENALTY_SHOOTOUT": "Loạt luân lưu",
+    "detail_error": "Không tải được chi tiết trận đấu:",
+    "venue": "Sân vận động",
+    "referee": "Trọng tài",
+    "referees": "Trọng tài",
+    "status_SCHEDULED": "Chưa diễn ra",
+    "status_TIMED": "Chưa diễn ra",
+    "status_IN_PLAY": "Đang diễn ra",
+    "status_PAUSED": "Nghỉ",
+    "status_FINISHED": "Đã kết thúc",
+    "status_POSTPONED": "Hoãn",
+    "status_SUSPENDED": "Tạm dừng",
+    "status_CANCELLED": "Hủy",
+    "status_AWARDED": "Xử thắng"
+  },
+  "team": {
+    "upcoming_title": "Trận sắp tới",
+    "recent_title": "Kết quả gần đây",
+    "venue_prefix": "Sân:",
+    "founded_prefix": "Thành lập",
+    "coach_prefix": "HLV:",
+    "website": "Trang chủ chính thức",
+    "no_detail": "Đội bóng này chưa có dữ liệu chi tiết.",
+    "following": "Đang theo dõi",
+    "follow": "Theo dõi",
+    "login_to_follow": "Đăng nhập để theo dõi đội này",
+    "pos_gk": "Thủ môn",
+    "pos_def": "Hậu vệ",
+    "pos_mid": "Tiền vệ",
+    "pos_att": "Tiền đạo",
+    "pos_other": "Khác",
+    "squad": "Đội hình",
+    "squad_unavailable": "Dữ liệu cầu thủ tạm thời không khả dụng. Nguồn cung cấp dữ liệu cầu thủ đang gián đoạn — các phần khác của trang vẫn hoạt động bình thường.",
+    "player_age_suffix": "tuổi"
+  },
+  "compare": {
+    "same_team_warning": "Bạn đang chọn cùng một đội ở cả hai bên.",
+    "metric_col": "Chỉ số",
+    "metric_position": "Vị trí",
+    "metric_played": "Số trận",
+    "metric_won": "Thắng",
+    "metric_draw": "Hòa",
+    "metric_lost": "Thua",
+    "metric_gf": "Bàn thắng",
+    "metric_ga": "Bàn thua",
+    "metric_gd": "Hiệu số",
+    "metric_points": "Điểm",
+    "not_enough_data": "Giải này chưa đủ dữ liệu để so sánh.",
+    "legend_prefix": "Chỉ số tốt hơn được",
+    "legend_highlight": "tô xanh",
+    "legend_suffix": ". Bấm vào tên đội để xem chi tiết.",
+    "pick_a": "Đội thứ nhất",
+    "pick_b": "Đội thứ hai"
+  },
+  "radar": {
+    "title": "Biểu đồ so sánh",
+    "attack": "Tấn công",
+    "defence": "Phòng ngự",
+    "win_rate": "Hiệu suất thắng",
+    "form": "Phong độ",
+    "goals": "Số bàn thắng",
+    "per_match": "bàn/trận",
+    "note": "Mỗi trục lấy đội mạnh nhất giải làm mốc, nên hình cho thấy đội đứng ở đâu trong cả giải. Trục Phòng ngự đã đảo chiều: càng rộng là thủng lưới càng ít. Bấm “Xem số liệu từng trục” để xem con số thật; dùng chuột thì có thể rê vào từng đỉnh.",
+    "values": "Xem số liệu từng trục"
+  },
+  "h2h": {
+    "title": "Lịch sử đối đầu",
+    "empty": "Chưa có dữ liệu đối đầu giữa 2 đội này.",
+    "loading": "Đang tải lịch sử đối đầu...",
+    "summary_label": "Tổng hợp đối đầu",
+    "summary_note": "trong {{n}} trận gần nhất, tính theo đội bên trái"
+  },
+  "scorers": {
+    "empty": "Chưa có dữ liệu vua phá lưới cho giải này.",
+    "spotlight": "Top 3 vua phá lưới",
+    "col_rank": "#",
+    "col_player": "Cầu thủ",
+    "col_team": "Đội",
+    "col_played": "Trận",
+    "col_goals": "Bàn thắng",
+    "col_assists": "Kiến tạo",
+    "col_assists_short": "Kiến tạo"
+  },
+  "photo": {
+    "credits_title": "Ảnh cầu thủ: nguồn, tác giả và giấy phép",
+    "credits_photo": "Ảnh"
+  },
+  "statue": {
+    "loading": "Đang tải mô hình 3D...",
+    "celebrate": "ĂN MỪNG SIUUU",
+    "pause": "Dừng",
+    "play": "Chạy",
+    "drag_hint": "Kéo để xoay · Cuộn để phóng to",
+    "open": "Xem tượng CR7 3D",
+    "sound_on": "Bật tiếng cổ vũ",
+    "sound_off": "Tắt tiếng cổ vũ",
+    "missing_file": "Chưa có file ronaldo.glb trong thư mục public/"
+  },
+  "ticker": {
+    "label": "Trận đấu",
+    "label_live": "Trực tiếp",
+    "live": "TRỰC TIẾP",
+    "finished": "KT",
+    "break": "NGHỈ",
+    "region": "Tỉ số trận đấu hôm nay",
+    "pause": "Tạm dừng chạy tỉ số",
+    "play": "Cho tỉ số chạy tiếp",
+    "prev": "Xem các trận trước",
+    "next": "Xem các trận tiếp theo"
+  },
+  "league": {
+    "tabs_label": "Chọn giải đấu"
+  },
+  "break": {
+    "title": "Mùa giải mới khởi tranh",
+    "days": "ngày nữa",
+    "recap_title": "Nhìn lại mùa",
+    "champion": "Vô địch",
+    "top_scorer": "Vua phá lưới",
+    "goals": "bàn"
+  },
+  "season": {
+    "label_prefix": "Mùa",
+    "current_suffix": "hiện tại"
+  },
+  "matches": {
+    "empty": "Không có trận nào trong 14 ngày. Các giải châu Âu thường nghỉ hè từ tháng 6 đến giữa tháng 8.",
+    "matchday_prefix": "· Vòng",
+    "vs": "VS"
+  },
+  "matchday": {
+    "label": "Vòng"
+  },
+  "status": {
+    "short_POSTPONED": "HOÃN",
+    "short_SUSPENDED": "TẠM DỪNG",
+    "short_CANCELLED": "HỦY",
+    "short_AWARDED": "XỬ THẮNG"
+  }
+}

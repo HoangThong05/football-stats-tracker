@@ -1,5 +1,5 @@
 import { isVideoUrl } from '../utils'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useDialogA11y } from '../useDialogA11y'
 import { Icon } from './icons'
 
@@ -15,8 +15,8 @@ export default function Lightbox({ url, onClose }) {
   if (!url) return null
 
   return (
-    <div ref={ref} className="ft-lightbox" onClick={onClose} role="dialog" aria-modal="true" aria-label={t('lightbox_label')}>
-      <button type="button" className="ft-lightbox-close" aria-label={t('modal_close')} onClick={onClose}>
+    <div ref={ref} className="ft-lightbox" onClick={onClose} role="dialog" aria-modal="true" aria-label={t('common:lightbox.label')}>
+      <button type="button" className="ft-lightbox-close" aria-label={t('common:modal.close')} onClick={onClose}>
         <Icon name="close" size={22} />
       </button>
       {isVideoUrl(url) ? (

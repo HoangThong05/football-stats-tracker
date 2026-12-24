@@ -1,0 +1,115 @@
+{
+  "profile": {
+    "weekly_wins": "Nhất tuần",
+    "badges_title": "Huy hiệu",
+    "title": "Hồ sơ của bạn",
+    "favorites_title": "Đội yêu thích",
+    "mini_league_title": "Phòng Mini League",
+    "settings": "Cài đặt",
+    "avatar_change": "Đổi ảnh đại diện",
+    "avatar_remove": "Gỡ ảnh đại diện",
+    "cover_add": "Thêm ảnh bìa",
+    "cover_change": "Đổi ảnh bìa",
+    "cover_remove": "Gỡ ảnh bìa",
+    "cover_reposition": "Chỉnh vị trí",
+    "cover_save_pos": "Lưu vị trí",
+    "cover_zoom": "Mức phóng to ảnh bìa",
+    "cover_drag_hint": "Kéo ảnh để di chuyển, dùng thanh trượt để phóng to"
+  },
+  "avatar": {
+    "pick_title": "Chọn ảnh đại diện"
+  },
+  "name": {
+    "title": "Tên hiển thị",
+    "subtitle": "Tên này hiện ở bảng xếp hạng dự đoán và trong phòng Mini League. Email của bạn không hiện cho người khác.",
+    "save": "Lưu tên",
+    "done": "Đã lưu tên hiển thị.",
+    "err_length": "Tên phải từ 2 đến 30 ký tự.",
+    "err_invalid": "Tên không được chứa ký tự @.",
+    "not_set": "Chưa đặt — đang dùng phần trước dấu @ của email"
+  },
+  "pub": {
+    "joined": "Tham gia từ",
+    "friends_count": "bạn bè",
+    "badges": "Huy hiệu đã đạt"
+  },
+  "rel": {
+    "friends": "Bạn bè",
+    "pending_sent": "Đã gửi lời mời",
+    "pending_received": "Muốn kết bạn với bạn"
+  },
+  "friend": {
+    "add": "Kết bạn",
+    "cancel": "Huỷ lời mời",
+    "accept": "Đồng ý",
+    "decline": "Từ chối",
+    "remove": "Huỷ kết bạn",
+    "wants_to_add": "{{name}} muốn kết bạn với bạn",
+    "accepted_you": "đã chấp nhận lời mời kết bạn của bạn"
+  },
+  "friends": {
+    "title": "Bạn bè",
+    "requests": "Lời mời kết bạn",
+    "empty": "Chưa có bạn nào. Bấm vào tên người chơi ở bảng xếp hạng để kết bạn."
+  },
+  "chat": {
+    "title": "Trò chuyện trong phòng",
+    "placeholder": "Nhắn gì đó cho cả phòng...",
+    "send": "Gửi",
+    "empty": "Chưa có tin nhắn nào. Mở lời trước đi!",
+    "stale": "Chưa cập nhật được. Đang hiện các tin đã tải trước đó.",
+    "send_failed": "Chưa gửi được.",
+    "send_unsure": "Mất kết nối giữa chừng nên chưa rõ tin đã tới hay chưa. Hãy tải lại để kiểm tra trước khi gửi lại.",
+    "send_check": "Tải lại để kiểm tra",
+    "send_checked": "Đã tải lại. Chỉ gửi lại nếu tin chưa có trong cuộc trò chuyện ở trên.",
+    "send_again": "Gửi lại",
+    "send_left": "Tin vừa gửi tới {{name}} chưa được xác nhận. Mở lại cuộc trò chuyện để kiểm tra.",
+    "err_not_friends": "Hai bạn không còn là bạn bè nên không nhắn tin được.",
+    "err_too_long": "Tin nhắn quá dài."
+  },
+  "dm": {
+    "title": "Tin nhắn",
+    "nav": "Tin nhắn",
+    "inbox_empty": "Chưa có cuộc trò chuyện nào. Vào hồ sơ một người bạn và bấm “Nhắn tin”.",
+    "empty": "Chưa có tin nhắn. Gửi lời chào nào!",
+    "list_stale": "Chưa cập nhật được danh sách. Đang hiện dữ liệu đã tải trước đó.",
+    "pick": "Chọn một cuộc trò chuyện để xem tin nhắn.",
+    "with": "Trò chuyện với {{name}}",
+    "placeholder": "Nhắn tin…",
+    "seen": "✓✓ Đã xem",
+    "sent_status": "✓ Đã gửi",
+    "conv_pin": "Ghim cuộc trò chuyện",
+    "conv_unpin": "Bỏ ghim cuộc trò chuyện",
+    "conv_mute": "Tắt thông báo",
+    "conv_unmute": "Bật thông báo",
+    "conv_delete": "Xoá cuộc trò chuyện",
+    "conv_delete_confirm": "Xoá cuộc trò chuyện này khỏi hộp thư của bạn? Lịch sử sẽ bị ẩn, tin mới vẫn nhận bình thường.",
+    "you_prefix": "Bạn:",
+    "sent_image": "Đã gửi một ảnh",
+    "send_btn": "Nhắn tin",
+    "new": "Nhắn cho bạn bè",
+    "no_friends": "Chưa có bạn bè nào. Kết bạn trước để nhắn tin nhé.",
+    "more": "Thêm",
+    "pin": "Ghim tin nhắn",
+    "unpin": "Bỏ ghim",
+    "recall": "Thu hồi",
+    "recall_me": "Thu hồi với bạn",
+    "recall_all": "Thu hồi với mọi người",
+    "recall_me_confirm": "Gỡ tin này khỏi máy bạn? Đối phương vẫn thấy.",
+    "recall_all_confirm": "Thu hồi tin này với cả hai? Không khôi phục được.",
+    "recalled": "Tin nhắn đã được thu hồi",
+    "conv_pinned": "Đã ghim",
+    "conv_muted": "Đã tắt thông báo",
+    "unread_count": "{{n}} tin chưa đọc",
+    "react": "Thả cảm xúc"
+  },
+  "presence": {
+    "title": "Trạng thái hoạt động",
+    "online": "Đang hoạt động",
+    "last_active": "Hoạt động",
+    "on_btn": "Tắt",
+    "off_btn": "Bật",
+    "on_hint": "Bạn bè thấy chấm xanh khi bạn đang online. Bấm để tắt.",
+    "off_hint": "Đang ẩn — không ai thấy bạn online. Bấm để bật lại."
+  }
+}

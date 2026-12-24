@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { API_BASE } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Nut "Dang nhap bang Google", dung Google Identity Services.
@@ -173,7 +173,7 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
   return (
     <div className="ft-google-login">
       <div className="ft-google-divider">
-        <span>{t('auth_or')}</span>
+        <span>{t('account:auth.or')}</span>
       </div>
       <div ref={boxRef} className="ft-google-button" />
     </div>

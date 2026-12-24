@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import PlayerAvatar, { PhotoCredits } from './PlayerAvatar'
 import { Icon } from './icons'
 import { shortTeamName } from '../utils'
+import { formatDate } from '../i18n/format'
 
 /**
  * The "nghi giua hai mua": dem nguoc toi ngay khai mac + tong ket mua vua roi.
@@ -43,7 +44,7 @@ function daysUntil(dateStr) {
 }
 
 export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [champion, setChampion] = useState(null)
   const [topScorer, setTopScorer] = useState(null)
 
@@ -109,28 +110,25 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
 
   if (HIDE_WHEN_STARTED && !isBreak) return null
 
-  const openingDate = new Date(`${seasonStart}T00:00:00`).toLocaleDateString(
-    lang === 'en' ? 'en-GB' : 'vi-VN',
-    { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' },
-  )
+  const openingDate = formatDate(new Date(`${seasonStart}T00:00:00`), lang, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
 
   return (
     <div className="ft-card ft-season-break p-3 mb-3 ft-fade">
       <div className="ft-season-break-head">
         <div>
-          <div className="ft-season-break-label">{t('break_title')}</div>
+          <div className="ft-season-break-label">{t('football:break.title')}</div>
           <div className="ft-season-break-date">{openingDate}</div>
         </div>
         <div className="ft-season-break-count">
           <span className="ft-season-break-days ft-num">{days}</span>
-          <span className="ft-season-break-unit">{t('break_days')}</span>
+          <span className="ft-season-break-unit">{t('football:break.days')}</span>
         </div>
       </div>
 
       {(champion || topScorer) && (
         <div className="ft-season-break-recap">
           <div className="ft-season-break-recap-title">
-            {t('break_recap_title')} {lastSeason}/{String(lastSeason + 1).slice(2)}
+            {t('football:break.recap_title')} {lastSeason}/{String(lastSeason + 1).slice(2)}
           </div>
 
           <div className="ft-season-break-items">
@@ -144,11 +142,11 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
               >
                 <Icon name="trophy" size={24} className="ft-season-break-icon" />
                 <div>
-                  <div className="ft-season-break-item-label">{t('break_champion')}</div>
+                  <div className="ft-season-break-item-label">{t('football:break.champion')}</div>
                   <div className="ft-season-break-item-value">
                     {champion.crest && <img src={champion.crest} alt="" width="18" height="18" />}
                     <span title={champion.teamName}>{shortTeamName(champion.teamName)}</span>
-                    <span className="text-secondary ft-num">{champion.points} {t('myp_points_suffix')}</span>
+                    <span className="text-secondary ft-num">{champion.points} {t('predictions:myp.points_suffix')}</span>
                   </div>
                 </div>
               </div>
@@ -158,11 +156,11 @@ export default function SeasonBreak({ league, seasonStart, onSelectTeam }) {
               <div className="ft-season-break-item">
                 <PlayerAvatar name={topScorer.playerName} playerId={topScorer.playerId} />
                 <div>
-                  <div className="ft-season-break-item-label">{t('break_top_scorer')}</div>
+                  <div className="ft-season-break-item-label">{t('football:break.top_scorer')}</div>
                   <div className="ft-season-break-item-value">
                     <span>{topScorer.playerName}</span>
                     <span className="text-secondary ft-num">
-                      {topScorer.goals} {t('break_goals')}
+                      {topScorer.goals} {t('football:break.goals')}
                     </span>
                   </div>
                 </div>

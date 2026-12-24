@@ -1,0 +1,35 @@
+{
+  "maint": {
+    "title": "Đang bảo trì hệ thống",
+    "default_msg": "Ứng dụng đang được bảo trì, vui lòng quay lại sau ít phút. Cảm ơn bạn đã kiên nhẫn!",
+    "admin_login": "Đăng nhập quản trị",
+    "admin_active": "Đang bật chế độ bảo trì — người dùng thường đang bị chặn.",
+    "admin_title": "Chế độ bảo trì",
+    "admin_on": "Đang bật — người dùng thường bị chặn (admin vẫn vào được).",
+    "admin_off": "Đang tắt — mọi người dùng bình thường.",
+    "admin_placeholder": "Lời nhắn hiện cho người dùng (vd: Nâng cấp máy chủ, quay lại sau 30 phút)…",
+    "admin_save_msg": "Lưu lời nhắn",
+    "admin_saved": "Đã lưu",
+    "admin_note": "Bật/tắt áp dụng ngay; người dùng đang mở app thấy trong ~15 giây.",
+    "grace": "Hệ thống sẽ bảo trì sau {{s}} giây — vui lòng hoàn tất và lưu lại thao tác của bạn."
+  },
+  "about": {
+    "open": "Giới thiệu & ghi công ảnh",
+    "title": "Giới thiệu",
+    "body": "Football Stats Tracker là dự án cá nhân, phi thương mại. Dữ liệu bóng đá lấy từ football-data.org."
+  },
+  "credits": {
+    "title": "Ghi công hình ảnh",
+    "intro": "Ảnh minh hoạ các giải đấu và ảnh nền sân được dựng lại từ các ảnh trên Wikimedia Commons dưới đây. Ảnh dựng lại được chia sẻ theo giấy phép CC BY-SA 4.0.",
+    "disclaimer": "Cầu thủ, câu lạc bộ và giải đấu không bảo trợ hay liên quan đến ứng dụng này. Logo, áo đấu và nhãn hiệu xuất hiện trong ảnh thuộc về chủ sở hữu.",
+    "author": "Tác giả",
+    "license": "Giấy phép",
+    "source": "Ảnh gốc trên Wikimedia Commons",
+    "used": "Dùng cho",
+    "used_bg": "Nền trang",
+    "edit_stadium": "Đã cắt, đổi cỡ, tăng tương phản, làm mờ và tối dải bảng LED quảng cáo; trong ảnh minh hoạ giải: làm mờ, giảm màu và nhuộm theo màu giải.",
+    "edit_player": "Đã cắt, tách nền tự động, chỉnh màu, thêm viền sáng và bóng, ghép vào ảnh minh hoạ giải.",
+    "edit_trophy": "Đã cắt, tách nền tự động, tăng sáng, ghép vào ảnh minh hoạ Champions League.",
+    "players_note": "Ảnh chân dung cầu thủ ở trang đội và trang vua phá lưới được ghi nguồn ngay trên từng trang đó."
+  }
+}

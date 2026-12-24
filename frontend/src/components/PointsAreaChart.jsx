@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /** Buoc chia truc dep (1, 2, 5, 10, 20...) de co khoang 2-4 vach, luon la so nguyen. */
 function niceStep(max) {
@@ -35,7 +35,7 @@ export default function PointsAreaChart({ points, ariaLabel, startLabel, endLabe
   const y = (v) => 100 - (v / top) * 100
   const line = `M ${cumulative.map((v, i) => `${x(i)} ${y(v)}`).join(' L ')}`
   const area = `${line} L ${x(n - 1)} 100 L ${x(0)} 100 Z`
-  const summary = t('myp_chart_points_summary').replace('{n}', n).replace('{total}', total)
+  const summary = t('predictions:myp.chart_points_summary', { n: n, total: total })
 
   return (
     <div className="ft-area-chart" role="img" aria-label={`${ariaLabel}: ${summary}`}>
@@ -52,8 +52,8 @@ export default function PointsAreaChart({ points, ariaLabel, startLabel, endLabe
         <span className="ft-area-end" style={{ left: `${x(n - 1)}%`, top: `${y(total)}%` }} />
       </div>
       <div className="ft-area-xaxis">
-        <span>{startLabel || t('myp_chart_first')}</span>
-        <span>{endLabel || t('myp_chart_last').replace('{n}', n)}</span>
+        <span>{startLabel || t('predictions:myp.chart_first')}</span>
+        <span>{endLabel || t('predictions:myp.chart_last', { n: n })}</span>
       </div>
     </div>
   )

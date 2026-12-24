@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
 import { LEAGUES } from '../constants'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import ErrorState from './ErrorState'
 import { Icon } from './icons'
 import Loading from './Loading'
 import MatchRow from './MatchRow'
 import { statusKind } from './MatchStatus'
+import { formatDate } from '../i18n/format'
 
 // Cua so ma MatchSyncService dong bo san trong DB (2 ngay truoc -> 14 ngay toi).
 // Ra ngoai khoang nay se khong co du lieu, nen chan luon o UI.
@@ -38,7 +39,7 @@ const FILTERS = ['all', 'live', 'upcoming', 'finished']
  * bo loc trang thai chay tren du lieu da tai (khong goi them API).
  */
 export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [offset, setOffset] = useState(0)
   const [matches, setMatches] = useState([])
   const [loading, setLoading] = useState(false)
@@ -63,8 +64,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset])
 
-  const locale = lang === 'en' ? 'en-GB' : 'vi-VN'
-  const bucketOf = (m) => BUCKET[statusKind(m.status)]
+    const bucketOf = (m) => BUCKET[statusKind(m.status)]
   const counts = { all: matches.length, live: 0, upcoming: 0, finished: 0 }
   for (const m of matches) counts[bucketOf(m)] += 1
   const visible = filter === 'all' ? matches : matches.filter((m) => bucketOf(m) === filter)
@@ -92,10 +92,10 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
 
   const dayLabel =
     offset === 0
-      ? t('today_label')
-      : date.toLocaleDateString(locale, { weekday: 'short', day: '2-digit', month: '2-digit' })
-  const fullDate = date.toLocaleDateString(locale, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
-  const star = <Icon name="star" size={13} title={t('today_my_teams')} className="ft-icon-inline" />
+      ? t('football:today.label')
+      : formatDate(date, lang, { weekday: 'short', day: '2-digit', month: '2-digit' })
+  const fullDate = formatDate(date, lang, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+  const star = <Icon name="star" size={13} title={t('football:today.my_teams')} className="ft-icon-inline" />
 
   const rows = (list, withStar) => (
     <ul className="ft-mgroup-list ft-stagger">
@@ -115,13 +115,13 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
   return (
     <div className="ft-fade ft-today">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
       <section className="ft-mc-head" data-bs-theme="dark" aria-labelledby="ft-mc-title">
         <div className="ft-mc-top">
           <div className="ft-mc-heading">
-            <h2 id="ft-mc-title" className="ft-mc-title">{t('today_title')}</h2>
+            <h2 id="ft-mc-title" className="ft-mc-title">{t('football:today.title')}</h2>
             <span className="ft-mc-date">{fullDate}</span>
           </div>
           <div className="ft-day-nav">
@@ -129,7 +129,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
               className="btn btn-sm"
               onClick={() => setOffset((o) => o - 1)}
               disabled={offset <= MIN_OFFSET}
-              aria-label={t('today_prev_day')}
+              aria-label={t('football:today.prev_day')}
             >
               <Icon name="chevron-left" size={16} />
             </button>
@@ -138,7 +138,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
               className="btn btn-sm"
               onClick={() => setOffset((o) => o + 1)}
               disabled={offset >= MAX_OFFSET}
-              aria-label={t('today_next_day')}
+              aria-label={t('football:today.next_day')}
             >
               <Icon name="chevron-right" size={16} />
             </button>
@@ -146,7 +146,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
         </div>
 
         {/* Bo loc trang thai: so tran tung nhom tu du lieu da tai; dang tai -> "–" (giu cho, khong nhay bo cuc) */}
-        <div className="ft-mc-filters" role="group" aria-label={t('today_filter_label')}>
+        <div className="ft-mc-filters" role="group" aria-label={t('football:today.filter_label')}>
           {FILTERS.map((f) => (
             <button
               key={f}
@@ -156,7 +156,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
               onClick={() => setFilter(f)}
             >
               {f === 'live' && counts.live > 0 && <span className="ft-live-dot" aria-hidden="true" />}
-              {t(`today_filter_${f}`)}
+              {t(`football:today.filter_${f}`)}
               <span className="ft-mc-count ft-num">{loading || error ? '–' : counts[f]}</span>
             </button>
           ))}
@@ -167,10 +167,10 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
       {error && <ErrorState error={error} />}
 
       {!loading && !error && matches.length === 0 && (
-        <EmptyState icon="calendar">{t('today_empty')}</EmptyState>
+        <EmptyState icon="calendar">{t('football:today.empty')}</EmptyState>
       )}
       {!loading && !error && matches.length > 0 && visible.length === 0 && (
-        <EmptyState icon="calendar">{t('today_filter_empty')}</EmptyState>
+        <EmptyState icon="calendar">{t('football:today.filter_empty')}</EmptyState>
       )}
 
       {!loading && !error && (
@@ -179,7 +179,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
             <section className="ft-mgroup has-side ft-mc-group is-mine">
               <h3 className="ft-mgroup-head">
                 <span className="ft-mc-badge is-mine" aria-hidden="true">{star}</span>
-                <span className="ft-mc-group-name">{t('today_my_teams')}</span>
+                <span className="ft-mc-group-name">{t('football:today.my_teams')}</span>
                 <span className="ft-mgroup-aside ft-num">{myMatches.length}</span>
               </h3>
               {rows(myMatches, false)}
@@ -201,7 +201,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
                     <span className="ft-status is-live ft-mc-live">
                       <span className="ft-live-dot" aria-hidden="true" />
                       <span className="ft-num">{live}</span>
-                      <span className="visually-hidden">{t('today_filter_live')}</span>
+                      <span className="visually-hidden">{t('football:today.filter_live')}</span>
                     </span>
                   )}
                   <span className="ft-mgroup-aside ft-num">{g.matches.length}</span>
@@ -214,7 +214,7 @@ export default function TodayMatches({ onBack, onSelectMatch, favorites = [] }) 
       )}
 
       {!loading && !error && matches.length > 0 && (
-        <p className="ft-legend text-secondary ps-1 mt-3">{t('today_sync_note')}</p>
+        <p className="ft-legend text-secondary ps-1 mt-3">{t('football:today.sync_note')}</p>
       )}
     </div>
   )

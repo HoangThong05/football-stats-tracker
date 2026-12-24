@@ -1,0 +1,18 @@
+{
+  "error": {
+    "prefix": "Failed to load data:",
+    "generic": "Failed to load:"
+  },
+  "err": {
+    "network": "Cannot reach the server. Check your connection and try again.",
+    "session": "Your session is no longer valid. Please log in again.",
+    "forbidden": "You do not have access to this, or your session has expired.",
+    "not_found": "This content was not found.",
+    "too_many": "Too many requests at once. Wait about a minute, then try again.",
+    "server": "The server is busy or restarting. Try again in a few minutes.",
+    "unknown": "Something unexpected went wrong. Try again in a few minutes."
+  },
+  "session": {
+    "expired": "Your session has expired. Please log in again to continue."
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "maint": {
+    "title": "Under maintenance",
+    "default_msg": "The app is under maintenance. Please check back in a few minutes. Thanks for your patience!",
+    "admin_login": "Admin sign in",
+    "admin_active": "Maintenance mode is ON — regular users are blocked.",
+    "admin_title": "Maintenance mode",
+    "admin_on": "On — regular users are blocked (admins still have access).",
+    "admin_off": "Off — everyone uses the app normally.",
+    "admin_placeholder": "Message shown to users (e.g. Upgrading servers, back in 30 minutes)…",
+    "admin_save_msg": "Save message",
+    "admin_saved": "Saved",
+    "admin_note": "Turning on/off applies immediately; active users see it within ~15 seconds.",
+    "grace": "Maintenance starts in {{s}}s — please finish and save your work."
+  },
+  "about": {
+    "open": "About & image credits",
+    "title": "About",
+    "body": "Football Stats Tracker is a personal, non-commercial project. Football data comes from football-data.org."
+  },
+  "credits": {
+    "title": "Image credits",
+    "intro": "The league artwork and the stadium background are adapted from the Wikimedia Commons images below. The adapted images are shared under CC BY-SA 4.0.",
+    "disclaimer": "The players, clubs and competitions do not endorse and are not affiliated with this app. Logos, kits and trademarks shown belong to their owners.",
+    "author": "Author",
+    "license": "Licence",
+    "source": "Original on Wikimedia Commons",
+    "used": "Used in",
+    "used_bg": "Page background",
+    "edit_stadium": "Cropped, resized, contrast increased, LED advertising band blurred and darkened; in the league artwork also blurred, desaturated and tinted in the league colour.",
+    "edit_player": "Cropped, background removed automatically, colour graded, rim light and shadow added, composited into the league artwork.",
+    "edit_trophy": "Cropped, background removed automatically, brightened, composited into the Champions League artwork.",
+    "players_note": "Player portraits on team and top scorer pages are credited on those pages."
+  }
+}

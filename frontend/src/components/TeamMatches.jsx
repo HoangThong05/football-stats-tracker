@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { API_BASE } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import MatchRow from './MatchRow'
 
 /**
@@ -51,7 +51,7 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch, onSettled
     return null
   }
 
-  const formLetter = (o) => t(`standings_form_${o === 'W' ? 'win' : o === 'D' ? 'draw' : 'loss'}`)
+  const formLetter = (o) => t(`football:standings.form_${o === 'W' ? 'win' : o === 'D' ? 'draw' : 'loss'}`)
   // Phong do doc tu cu -> moi (giong cot Phong do cua bang xep hang), khong phu thuoc thu tu backend tra ve
   const recentOutcomes = [...data.recent]
     .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
@@ -64,7 +64,7 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch, onSettled
         <h3 className="ft-mgroup-head">
           <span className="ft-team-block-title">{title}</span>
           {recent && recentOutcomes.length > 0 && (
-            <span className="ft-mgroup-aside ft-team-form" aria-label={t('standings_col_form')}>
+            <span className="ft-mgroup-aside ft-team-form" aria-label={t('football:standings.col_form')}>
               {recentOutcomes.map((o, i) => (
                 <span key={i} className={`ft-form-dot ft-form-${o.toLowerCase()}`} title={formLetter(o)}>
                   {formLetter(o).charAt(0)}
@@ -91,8 +91,8 @@ export default function TeamMatches({ teamId, teamName, onSelectMatch, onSettled
 
   return (
     <div className="ft-team-matches" aria-label={teamName}>
-      {block(t('team_upcoming_title'), data.upcoming, false)}
-      {block(t('team_recent_title'), data.recent, true)}
+      {block(t('football:team.upcoming_title'), data.upcoming, false)}
+      {block(t('football:team.recent_title'), data.recent, true)}
     </div>
   )
 }

@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import PointsAreaChart from './PointsAreaChart'
 
@@ -22,7 +22,7 @@ export default function PredictionPointsChart({ history }) {
   if (points.length < 3) {
     return (
       <div className="mb-3">
-        <EmptyState icon="history">{t('myp_chart_need_more').replace('{n}', points.length)}</EmptyState>
+        <EmptyState icon="history">{t('predictions:myp.chart_need_more', { n: points.length })}</EmptyState>
       </div>
     )
   }
@@ -36,16 +36,16 @@ export default function PredictionPointsChart({ history }) {
 
   return (
     <div className="ft-card p-3 mb-3">
-      <div className="fw-semibold mb-1">{t('myp_chart_points_title')}</div>
+      <div className="fw-semibold mb-1">{t('predictions:myp.chart_points_title')}</div>
       <PointsAreaChart
         points={points}
-        ariaLabel={t('myp_chart_points_title')}
+        ariaLabel={t('predictions:myp.chart_points_title')}
         startLabel={dayOf(scored[0])}
         endLabel={dayOf(scored[scored.length - 1])}
       />
       <div className="text-secondary small mt-2">
-        {t('myp_points_cumulative_total')}{' '}
-        <strong className="text-body ft-num">{total} {t('myp_points_suffix')}</strong>
+        {t('predictions:myp.points_cumulative_total')}{' '}
+        <strong className="text-body ft-num">{total} {t('predictions:myp.points_suffix')}</strong>
       </div>
     </div>
   )

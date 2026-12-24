@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import ErrorState from './ErrorState'
 import Loading from './Loading'
 import AdminPanel from './AdminPanel'
+import { formatDateTime } from '../i18n/format'
 
 export default function AdminUsers({ token, onBack, currentEmail }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -35,9 +36,9 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
    * Kiem tra o day chi de an nut cho do nham - khong duoc coi day la lop bao ve.
    */
   const serverErrors = {
-    cannot_demote_self: t('admin_err_self'),
-    cannot_disable_self: t('admin_err_disable_self'),
-    last_admin: t('admin_err_last_admin'),
+    cannot_demote_self: t('admin:admin.err_self'),
+    cannot_disable_self: t('admin:admin.err_disable_self'),
+    last_admin: t('admin:admin.err_last_admin'),
   }
 
   /** Dung chung cho ca doi vai tro lan khoa/mo - hai loi goi chi khac duong dan va body. */
@@ -74,19 +75,19 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
   })
 
   const TABS = [
-    { key: 'overview', label: t('admin_tab_overview') },
-    { key: 'users', label: t('admin_tab_users') },
-    { key: 'moderation', label: t('admin_tab_moderation') },
-    { key: 'comms', label: t('admin_tab_comms') },
+    { key: 'overview', label: t('admin:admin.tab_overview') },
+    { key: 'users', label: t('admin:admin.tab_users') },
+    { key: 'moderation', label: t('admin:admin.tab_moderation') },
+    { key: 'comms', label: t('admin:admin.tab_comms') },
   ]
 
   return (
     <div className="ft-fade ft-admin-page">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
-        {t('back')}
+        {t('common:back.default')}
       </button>
 
-      <h3 className="ft-page-title"><Icon name="admin" size={20} />{t('admin_title')}</h3>
+      <h3 className="ft-page-title"><Icon name="admin" size={20} />{t('admin:admin.title')}</h3>
 
       <div className="ft-admin-tabs mb-3">
         {TABS.map((tb) => (
@@ -114,16 +115,16 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
             type="search"
             className="form-control"
             style={{ maxWidth: 280 }}
-            placeholder={t('admin_search_placeholder')} aria-label={t('admin_search_placeholder')}
+            placeholder={t('admin:admin.search_placeholder')} aria-label={t('admin:admin.search_placeholder')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <select className="form-select" style={{ maxWidth: 200 }}
             value={filter} onChange={(e) => setFilter(e.target.value)}>
-            <option value="ALL">{t('admin_filter_all')}</option>
-            <option value="USER">{t('admin_filter_user')}</option>
-            <option value="ADMIN">{t('admin_filter_admin')}</option>
-            <option value="LOCKED">{t('admin_filter_locked')}</option>
+            <option value="ALL">{t('admin:admin.filter_all')}</option>
+            <option value="USER">{t('admin:admin.filter_user')}</option>
+            <option value="ADMIN">{t('admin:admin.filter_admin')}</option>
+            <option value="LOCKED">{t('admin:admin.filter_locked')}</option>
           </select>
           <span className="text-secondary small ms-auto">
             {filtered.length}/{users.length}
@@ -131,14 +132,14 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
         </div>
         <div className="ft-card table-responsive">
           <table className="table table-hover align-middle">
-            <caption className="visually-hidden">{t('admin_title')}</caption>
+            <caption className="visually-hidden">{t('admin:admin.title')}</caption>
             <thead>
               <tr>
-                <th scope="col">{t('admin_col_id')}</th>
-                <th scope="col">{t('admin_col_email')}</th>
-                <th scope="col">{t('admin_col_role')}</th>
-                <th scope="col">{t('admin_col_created')}</th>
-                <th scope="col" className="text-end">{t('admin_col_action')}</th>
+                <th scope="col">{t('admin:admin.col_id')}</th>
+                <th scope="col">{t('admin:admin.col_email')}</th>
+                <th scope="col">{t('admin:admin.col_role')}</th>
+                <th scope="col">{t('admin:admin.col_created')}</th>
+                <th scope="col" className="text-end">{t('admin:admin.col_action')}</th>
               </tr>
             </thead>
             <tbody className="ft-stagger">
@@ -149,18 +150,18 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
                     <td>{u.id}</td>
                     <td className="fw-medium">
                       {u.email}
-                      {isSelf && <span className="text-secondary small ms-2">({t('lb_you')})</span>}
+                      {isSelf && <span className="text-secondary small ms-2">({t('predictions:lb.you')})</span>}
                     </td>
                     <td>
                       <span className={u.role === 'ADMIN' ? 'badge text-bg-danger' : 'badge text-bg-secondary'}>
                         {u.role}
                       </span>
                       {!u.enabled && (
-                        <span className="badge text-bg-warning ms-1">{t('admin_locked')}</span>
+                        <span className="badge text-bg-warning ms-1">{t('admin:admin.locked')}</span>
                       )}
                     </td>
                     <td className="text-secondary small">
-                      {new Date(u.createdAt).toLocaleString(lang === 'en' ? 'en-GB' : 'vi-VN')}
+                      {formatDateTime(new Date(u.createdAt), lang)}
                     </td>
                     <td className="text-end">
                       {/* Chinh minh thi khong hien nut nao - ha quyen hay khoa minh deu la tu chan minh */}
@@ -171,14 +172,14 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
                             onClick={() => changeRole(u)}
                             disabled={changingId != null}
                           >
-                            {u.role === 'ADMIN' ? t('admin_demote') : t('admin_promote')}
+                            {u.role === 'ADMIN' ? t('admin:admin.demote') : t('admin:admin.promote')}
                           </button>
                           <button
                             className={`btn btn-sm ${u.enabled ? 'btn-outline-danger' : 'btn-outline-success'}`}
                             onClick={() => toggleEnabled(u)}
                             disabled={changingId != null}
                           >
-                            {u.enabled ? t('admin_lock') : t('admin_unlock')}
+                            {u.enabled ? t('admin:admin.lock') : t('admin:admin.unlock')}
                           </button>
                         </div>
                       )}

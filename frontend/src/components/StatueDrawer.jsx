@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import Modal from './Modal'
 import Loading from './Loading'
 import { Icon } from './icons'
@@ -42,15 +42,15 @@ export default function StatueDrawer() {
         type="button"
         className="ft-statue-fab"
         onClick={() => setOpen(true)}
-        title={t('statue_open')}
-        aria-label={t('statue_open')}
+        title={t('football:statue.open')}
+        aria-label={t('football:statue.open')}
         aria-haspopup="dialog"
       >
         <Icon name="trophy" size={22} />
       </button>
 
       {open && (
-        <Modal onClose={() => setOpen(false)} label={t('statue_open')} size="lg">
+        <Modal onClose={() => setOpen(false)} label={t('football:statue.open')} size="lg">
           {/* Chi den day Statue3D moi ton tai -> den day three.js va .glb moi duoc tai */}
           <Suspense fallback={<Loading rows={3} />}>
             <Statue3D height={340} />

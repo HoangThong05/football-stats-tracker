@@ -1,0 +1,35 @@
+{
+  "rem": {
+    "title": "Thông báo và trận sắp tới của đội bạn theo dõi",
+    "empty": "Chưa có trận nào gần đây. Bấm “Theo dõi” ở trang đội bóng để thêm đội.",
+    "in_hours": "còn {{h}} giờ",
+    "finished": "Đã kết thúc",
+    "my_pick": "Bạn đoán",
+    "pred_exact": "Đoán đúng tỉ số!",
+    "pred_partial": "Đoán đúng kết quả",
+    "pred_wrong": "Đoán sai"
+  },
+  "notif": {
+    "heading": "Thông báo",
+    "upcoming": "Trận sắp tới",
+    "empty": "Chưa có ai bình luận hay thích bài của bạn.",
+    "comment": "đã bình luận về bài viết của bạn",
+    "reply": "đã trả lời bình luận của bạn",
+    "mention": "đã nhắc đến bạn",
+    "react_post": "đã bày tỏ cảm xúc về bài viết của bạn",
+    "react_comment": "đã bày tỏ cảm xúc về bình luận của bạn"
+  },
+  "push": {
+    "title": "Thông báo trên thiết bị này",
+    "on_btn": "Bật",
+    "off_btn": "Tắt",
+    "hint": "Nhận nhắc trận đội yêu thích, hoạt động cộng đồng và kết quả dự đoán ngay trên máy này.",
+    "on_hint": "Đang bật trên thiết bị này. Bấm Tắt để ngừng nhận.",
+    "denied": "Bạn đã chặn thông báo cho trang này. Vào cài đặt trình duyệt để cho phép lại.",
+    "error": "Không bật được thông báo. Thử lại nhé.",
+    "unsupported": "Trình duyệt này không hỗ trợ thông báo đẩy."
+  },
+  "ann": {
+    "dismiss": "Ẩn thông báo"
+  }
+}

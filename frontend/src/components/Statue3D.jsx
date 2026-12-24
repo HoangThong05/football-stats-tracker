@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useThreeScene } from '../useThreeScene'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { Icon } from './icons'
 import FutCard from './FutCard'
 import { useStadiumSound } from '../useStadiumSound'
@@ -47,7 +47,7 @@ const SPIN_DECAY_S = 1.8 // hang so thoi gian giam tu PEAK ve REST
  * chỗ này không bao giờ trống trơn.
  */
 export default function Statue3D({ height = 320, className = '' }) {
-  const { t, lang } = useTranslation()
+  const { t, i18n: { language: lang } } = useTranslation()
   const boxRef = useRef(null)
   const [width, setWidth] = useState(0)
   const [status, setStatus] = useState('loading') // loading | ready | fallback
@@ -449,34 +449,34 @@ export default function Statue3D({ height = 320, className = '' }) {
         {status === 'loading' && (
           <div className="ft-statue-loading">
             <span className="ft-statue-spinner" aria-hidden="true" />
-            <span>{t('statue_loading')}</span>
+            <span>{t('football:statue.loading')}</span>
           </div>
         )}
       </div>
 
       <div className="ft-statue-bar">
         <button className="btn btn-sm btn-primary fw-semibold" onClick={celebrate}>
-          <Icon name="trophy" size={15} className="ft-icon-inline" /> {t('statue_celebrate')}
+          <Icon name="trophy" size={15} className="ft-icon-inline" /> {t('football:statue.celebrate')}
         </button>
 
         {hasAnimation && (
           <button className="btn btn-sm btn-outline-secondary" onClick={() => setPlaying((v) => !v)}>
-            <Icon name={playing ? 'pause' : 'play'} size={15} className="ft-icon-inline" /> {playing ? t('statue_pause') : t('statue_play')}
+            <Icon name={playing ? 'pause' : 'play'} size={15} className="ft-icon-inline" /> {playing ? t('football:statue.pause') : t('football:statue.play')}
           </button>
         )}
 
         <button
           className="btn btn-sm btn-outline-secondary"
           onClick={toggleMuted}
-          title={muted ? t('statue_sound_on') : t('statue_sound_off')}
-          aria-label={muted ? t('statue_sound_on') : t('statue_sound_off')}
+          title={muted ? t('football:statue.sound_on') : t('football:statue.sound_off')}
+          aria-label={muted ? t('football:statue.sound_on') : t('football:statue.sound_off')}
           aria-pressed={!muted}
         >
           <Icon name={muted ? 'volume-off' : 'volume'} size={16} />
         </button>
 
         <span className="ft-statue-hint">
-          {status === 'fallback' ? t('statue_missing_file') : t('statue_drag_hint')}
+          {status === 'fallback' ? t('football:statue.missing_file') : t('football:statue.drag_hint')}
         </span>
       </div>
     </div>

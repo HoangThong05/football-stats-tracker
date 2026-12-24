@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { useDialogA11y } from '../useDialogA11y'
 import { Icon } from './icons'
 
@@ -30,8 +30,8 @@ export default function Modal({ onClose, label, size = 'md', children }) {
           type="button"
           className="ft-modal-close"
           onClick={onClose}
-          aria-label={t('modal_close')}
-          title={t('modal_close')}
+          aria-label={t('common:modal.close')}
+          title={t('common:modal.close')}
         >
           <Icon name="close" size={18} />
         </button>

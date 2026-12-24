@@ -1,6 +1,7 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import EmptyState from './EmptyState'
 import MatchRow from './MatchRow'
+import { formatDate } from '../i18n/format'
 
 /** Khoa ngay theo GIO MAY nguoi dung (khong phai UTC) de nhom dung "ngay da" ho thay. */
 function dayKey(utcDate) {
@@ -20,11 +21,10 @@ function dayKey(utcDate) {
  * Khong bia phut thi dau / su kien - nguon du lieu goi mien phi khong co.
  */
 export default function MatchList({ matches, showScore, onSelectMatch }) {
-  const { t, lang } = useTranslation()
-  const locale = lang === 'en' ? 'en-GB' : 'vi-VN'
+  const { t, i18n: { language: lang } } = useTranslation()
 
   if (matches.length === 0) {
-    return <EmptyState icon="calendar">{t('matches_empty')}</EmptyState>
+    return <EmptyState icon="calendar">{t('football:matches.empty')}</EmptyState>
   }
 
   const groups = []
@@ -44,7 +44,7 @@ export default function MatchList({ matches, showScore, onSelectMatch }) {
     const days = [...new Set(items.map((m) => m.matchday).filter((d) => d != null))].sort((a, b) => a - b)
     if (days.length === 0) return null
     const range = days.length === 1 ? days[0] : `${days[0]}–${days[days.length - 1]}`
-    return `${t('matchday_label')} ${range}`
+    return `${t('football:matchday.label')} ${range}`
   }
 
   return (
@@ -56,9 +56,9 @@ export default function MatchList({ matches, showScore, onSelectMatch }) {
             <h3 className="ft-mgroup-head ft-fx-group-head">
               <span className="ft-fx-day ft-num" aria-hidden="true">{g.date.getDate()}</span>
               <span className="ft-fx-date">
-                <span className="ft-fx-weekday">{g.date.toLocaleDateString(locale, { weekday: 'long' })}</span>
+                <span className="ft-fx-weekday">{formatDate(g.date, lang, { weekday: 'long' })}</span>
                 <span className="ft-fx-full ft-num">
-                  {g.date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                  {formatDate(g.date, lang, { day: '2-digit', month: '2-digit', year: 'numeric' })}
                 </span>
               </span>
               {md && <span className="ft-mgroup-aside">{md}</span>}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /**
  * Doi ten hien thi.
@@ -18,9 +18,9 @@ export default function DisplayName({ token, displayName, onSaved }) {
   const [saving, setSaving] = useState(false)
 
   const errMap = {
-    display_name_length: t('name_err_length'),
-    display_name_invalid: t('name_err_invalid'),
-    rate_limited: t('auth_rate_limited'),
+    display_name_length: t('social:name.err_length'),
+    display_name_invalid: t('social:name.err_invalid'),
+    rate_limited: t('account:auth.rate_limited'),
   }
 
   const save = async (e) => {
@@ -50,24 +50,24 @@ export default function DisplayName({ token, displayName, onSaved }) {
     <div className="ft-account-row">
       <div className="d-flex align-items-center gap-3">
         <div className="flex-grow-1" style={{ minWidth: 0 }}>
-          <div className="small fw-medium">{t('name_title')}</div>
+          <div className="small fw-medium">{t('social:name.title')}</div>
           <div className="text-secondary small text-truncate">
-            {displayName || t('name_not_set')}
+            {displayName || t('social:name.not_set')}
           </div>
         </div>
         <button type="button" className="btn btn-sm btn-outline-secondary flex-shrink-0"
           onClick={() => { setOpen((v) => !v); setDone(false) }}>
-          {open ? t('pw_cancel') : t('pw_open')}
+          {open ? t('account:pw.cancel') : t('account:pw.open')}
         </button>
       </div>
 
       {!open && done && (
-        <div className="text-success small mt-2">{t('name_done')}</div>
+        <div className="text-success small mt-2">{t('social:name.done')}</div>
       )}
 
       {open && (
       <>
-      <p className="text-secondary small mb-2 mt-2">{t('name_subtitle')}</p>
+      <p className="text-secondary small mb-2 mt-2">{t('social:name.subtitle')}</p>
 
       <form onSubmit={save} className="d-flex gap-2 flex-wrap align-items-start">
         <input
@@ -80,12 +80,12 @@ export default function DisplayName({ token, displayName, onSaved }) {
           required
         />
         <button className="btn btn-primary" aria-busy={saving} disabled={saving || value.trim() === (displayName || '')}>
-          {saving ? t('auth_submitting') : t('name_save')}
+          {saving ? t('account:auth.submitting') : t('social:name.save')}
         </button>
       </form>
 
       {error && <div className="alert alert-danger py-2 small mb-0 mt-2" role="alert">{error}</div>}
-      {done && <div className="alert alert-success py-2 small mb-0 mt-2">{t('name_done')}</div>}
+      {done && <div className="alert alert-success py-2 small mb-0 mt-2">{t('social:name.done')}</div>}
       </>
       )}
     </div>

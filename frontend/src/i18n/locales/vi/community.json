@@ -1,0 +1,82 @@
+{
+  "cover": {
+    "pick_title": "Chọn ảnh bìa",
+    "pick_upload": "Tải lên ảnh",
+    "pick_gif": "Chọn GIF",
+    "pick_note": "Ảnh PNG, JPG hoặc GIF, dưới 10MB."
+  },
+  "forum": {
+    "title": "Cộng đồng",
+    "subtitle": "Nơi mọi người bàn luận về bóng đá, chia sẻ nhận định và hình ảnh.",
+    "placeholder": "{{name}} ơi, bạn đang nghĩ gì về trận đấu?",
+    "post": "Đăng",
+    "add_image": "Thêm ảnh/video",
+    "uploading": "Đang tải lên...",
+    "delete": "Xoá",
+    "edit": "Sửa",
+    "one_post": "Đang xem một bài viết",
+    "back_to_feed": "← Xem tất cả bài viết",
+    "post_gone": "Bài viết này không còn nữa.",
+    "edit_save": "Lưu",
+    "edit_cancel": "Huỷ",
+    "edited": "đã chỉnh sửa",
+    "delete_reason_prompt": "Lý do gỡ (sẽ báo cho người đăng):",
+    "confirm_delete_post": "Xoá bài viết này? Ảnh, bình luận và lượt thích của bài cũng mất theo, không khôi phục lại được.",
+    "confirm_delete_comment": "Xoá bình luận này? Mọi trả lời của nó cũng bị xoá theo.",
+    "err_edit_window": "Đã quá 1 giờ kể từ lúc đăng nên không sửa được nữa.",
+    "err_delete_window": "Đã quá 24 giờ kể từ lúc đăng nên không xoá được nữa.",
+    "err_not_yours": "Đây không phải bài của bạn.",
+    "err_comment_empty": "Bình luận không được để trống.",
+    "err_comment_too_long": "Bình luận quá dài.",
+    "report": "Báo cáo",
+    "comment_placeholder": "Viết bình luận...",
+    "view_more_comments": "Xem thêm {{n}} bình luận",
+    "empty": "Chưa có bài viết nào. Hãy là người đầu tiên!",
+    "login_hint": "Đăng nhập để đăng bài, bình luận và thích.",
+    "err_empty": "Bài viết không được để trống.",
+    "err_too_long": "Bài viết quá dài.",
+    "err_image": "Đường dẫn ảnh không hợp lệ.",
+    "err_image_type": "Chỉ nhận ảnh JPG, PNG, WEBP hoặc GIF.",
+    "err_image_size": "Ảnh quá nặng, tối đa 10MB.",
+    "err_image_upload": "Không tải lên được. Thử lại nhé.",
+    "err_media_type": "Chỉ nhận ảnh (JPG, PNG, WEBP, GIF) hoặc video (MP4, WEBM, MOV).",
+    "err_video_size": "Video quá nặng, tối đa 50MB.",
+    "toast_post_deleted": "Đã xóa bài viết.",
+    "toast_comment_deleted": "Đã xóa bình luận.",
+    "comment": "Bình luận",
+    "just_now": "Vừa xong",
+    "minutes_ago": "{{n}} phút trước",
+    "hours_ago": "{{n}} giờ trước",
+    "reply": "Trả lời",
+    "replying_to": "Đang trả lời",
+    "remove_media": "Bỏ ảnh/video đính kèm",
+    "cancel_reply": "Hủy trả lời"
+  },
+  "mod": {
+    "post_removed": "Bài viết của bạn đã bị admin gỡ",
+    "comment_removed": "Bình luận của bạn đã bị admin gỡ",
+    "reason_label": "Lý do:"
+  },
+  "gif": {
+    "btn": "GIF",
+    "search_placeholder": "Tìm GIF…",
+    "empty": "Không tìm thấy GIF nào.",
+    "error": "Không tải được GIF. Thử lại nhé."
+  },
+  "react": {
+    "pick": "Chọn cảm xúc",
+    "mine": "{{r}} (cảm xúc của bạn)",
+    "like": "Thích",
+    "love": "Yêu",
+    "haha": "Haha",
+    "wow": "Wow",
+    "sad": "Buồn",
+    "angry": "Phẫn nộ"
+  },
+  "reactors": {
+    "all": "Tất cả",
+    "see": "Xem ai đã bày tỏ cảm xúc",
+    "empty": "Chưa có ai bày tỏ cảm xúc.",
+    "title": "Những người đã bày tỏ cảm xúc"
+  }
+}

@@ -1,4 +1,4 @@
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 
 /** "W,D,L,W,W" -> mang ky tu, bo qua gia tri la. Tra ve [] neu chua co du lieu. */
 export function parseForm(form) {
@@ -16,7 +16,7 @@ export default function FormDots({ form }) {
   const results = parseForm(form)
   if (results.length === 0) return <span className="text-secondary">–</span>
 
-  const label = { W: t('standings_form_win'), D: t('standings_form_draw'), L: t('standings_form_loss') }
+  const label = { W: t('football:standings.form_win'), D: t('football:standings.form_draw'), L: t('football:standings.form_loss') }
 
   return (
     <span className="ft-form" role="img" aria-label={results.map((r) => label[r]).join(', ')}>

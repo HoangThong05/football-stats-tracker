@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useTranslation } from '../i18n'
+import { useTranslation } from 'react-i18next'
 import { subscribe, dismiss } from '../ui/toast'
 import { Icon } from './icons'
 
@@ -22,7 +22,7 @@ export default function Toaster() {
           key={item.id}
           type="button"
           className={`ft-toast ft-toast-${item.type}`}
-          title={t('modal_close')}
+          title={t('common:modal.close')}
           onClick={() => dismiss(item.id)}
         >
           <span className="ft-toast-icon"><Icon name={ICONS[item.type] || 'info'} size={15} /></span>
