@@ -177,9 +177,22 @@
     padding: 0 12px;
   }
 
+  /* Cung kich thuoc the dan dau mobile (features/standings.css): ~50% khoi, cao ~73px (that: 69-77px) */
   .ft-skel-leader {
-    width: min(68%, 420px);
-    height: 52px;
+    width: calc(50% + 12px);
+    height: 73px;
+  }
+}
+
+@media (max-width: 374.98px) {
+  .ft-skel-leader {
+    width: calc(52% + 12.5px);
+  }
+}
+
+@media (min-width: 414px) and (max-width: 767.98px) {
+  .ft-skel-leader {
+    width: calc(48% + 11.5px);
   }
 }
 

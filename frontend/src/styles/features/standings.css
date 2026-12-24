@@ -749,52 +749,92 @@
     font-size: var(--ft-fs-caption);
   }
 
-  /* Chua cot phai cho cau thu (mat + nguc), the dan dau khong de len anh */
+  /* Production QA (2026-12-24): the dan dau ~ nua khoi (52% o 360, 50%, 48% tu 414) -> nua phai de cho cau thu.
+     Hai hang: [huy hieu + ten (xuong 2 dong)] / [diem | T H B]. .ft-league-hero-body = display: contents -> khong doi JSX.
+     Ti le tinh tren CA khoi: o luoi = khoi - 2 x 12px dem -> calc(x% + 2 x 12px x x). */
   .ft-league-hero-leader {
     justify-self: start;
-    width: min(68%, 420px);
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    grid-template-areas:
+      'crest team team'
+      'pts pts record';
+    align-items: center;
+    gap: 5px 6px;
+    width: calc(50% + 12px);
     max-width: none;
-    gap: 10px;
-    padding: 7px 12px 7px 10px;
+    padding: 8px;
+  }
+
+  .ft-league-hero-body {
+    display: contents;
   }
 
   .ft-league-hero-crest {
-    width: 30px;
-    height: 30px;
+    grid-area: crest;
+    width: 26px;
+    height: 26px;
   }
 
   .ft-league-hero-label {
     display: none;
   }
 
-  .ft-league-hero-body {
-    flex: 1 1 auto;
-  }
-
-  /* D-7: the hep chi con ~10 ky tu mot dong -> chu nho hon mot nac cho 2 dong gon trong the */
+  /* Ten xuong toi da 2 dong tu nhien (ngat theo tu), ca the hep van doc tron ten thuong gap */
   .ft-league-hero-team {
+    grid-area: team;
+    overflow-wrap: break-word;
     font-size: 0.875rem;
     line-height: 1.2;
   }
 
-  /* The hep (chua cho cau thu): diem xep doc nhu desktop, thanh tich mot dong */
+  /* Hang 2: diem (so + nhan cung dong) | thanh tich T / H / B */
   .ft-league-hero-pts {
+    grid-area: pts;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px;
     min-width: 0;
-    padding-left: 10px;
-  }
-
-  .ft-league-hero-record {
-    gap: 6px;
-    white-space: nowrap;
+    padding-left: 0;
+    border-left: 0;
   }
 
   .ft-league-hero-pts-num {
-    font-size: 1.375rem;
+    font-size: 1.25rem;
   }
 
   .ft-league-hero-pts small {
     margin-top: 0;
     line-height: 1.1;
+  }
+
+  .ft-league-hero-record {
+    grid-area: record;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    padding-left: 8px;
+    border-left: 1px solid var(--ft-border);
+    white-space: nowrap;
+  }
+}
+
+/* The dan dau mobile: 52% khoi o man hep nhat, 48% tu 414px (xem khoi max-width 767.98px) */
+@media (max-width: 374.98px) {
+  .ft-league-hero-leader {
+    width: calc(52% + 12.5px);
+  }
+}
+
+/* Duoi 390px: ten 13.5px -> mot tu dai nhu "Mönchengladbach" (128px o 14px) van tron mot dong, khong cat giua tu */
+@media (max-width: 389.98px) {
+  .ft-league-hero-team {
+    font-size: 0.84375rem;
+  }
+}
+
+@media (min-width: 414px) and (max-width: 767.98px) {
+  .ft-league-hero-leader {
+    width: calc(48% + 11.5px);
   }
 }
 
