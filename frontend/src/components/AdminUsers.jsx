@@ -81,7 +81,7 @@ export default function AdminUsers({ token, onBack, currentEmail }) {
   ]
 
   return (
-    <div className="ft-fade">
+    <div className="ft-fade ft-admin-page">
       <button className="btn btn-link ps-0 mb-3" onClick={onBack}>
         {t('back')}
       </button>

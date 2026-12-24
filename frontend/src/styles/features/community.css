@@ -1104,3 +1104,78 @@ button.ft-mention:hover { opacity: 0.8; }
 .ft-chat-notice + .ft-chat-form {
   margin-top: var(--ft-space-2);
 }
+
+/* ============================================================
+   Phase 8 Package 4 (Stadium Elite) — bang tin cong dong
+   Chi trinh bay: anh/GIF giu NGUYEN ti le (khong cat), the bai viet bo goc lon, o soan bai co vach teal,
+   phan hoi khi bam (scale ngan, chi :active -> khong chay lai khi tai lai / poll).
+   ============================================================ */
+.ft-compose,
+.ft-post {
+  border-radius: var(--ft-r-xl);
+}
+.ft-compose {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--ft-border);
+}
+.ft-compose::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ft-brand), transparent 70%);
+}
+.ft-composer:focus {
+  border-color: var(--ft-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ft-brand) 22%, transparent);
+}
+.ft-post {
+  transition: border-color var(--ft-dur-hover) var(--ft-ease);
+}
+.ft-post:hover {
+  border-color: var(--ft-border-strong);
+}
+.ft-post-author {
+  font-weight: var(--ft-fw-bold);
+}
+
+/* Khung media: nen toi, anh can giua. Anh ngang trai het be ngang; anh doc / vuong / GIF hien tron,
+   hai ben la nen toi thay vi bi cat (truoc day object-fit: cover cat mat dau anh doc). */
+.ft-post-media {
+  display: flex;
+  justify-content: center;
+  background: #0a0f17;
+}
+img.ft-post-image {
+  width: auto;
+  max-width: 100%;
+  max-height: min(600px, 75vh);
+  object-fit: contain;
+  cursor: zoom-in;
+}
+video.ft-post-image {
+  max-height: min(600px, 75vh);
+}
+
+.ft-post-action:active:not(:disabled),
+.ft-react-btn:active:not(:disabled),
+.ft-react-opt:active,
+.ft-comment-tool:active {
+  transform: scale(0.94);
+}
+.ft-post-action,
+.ft-react-btn,
+.ft-react-opt,
+.ft-comment-tool {
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease),
+    transform 120ms var(--ft-ease);
+}
+.ft-comment-bubble {
+  border: 1px solid color-mix(in srgb, var(--ft-border) 70%, transparent);
+  border-radius: 4px var(--ft-r-xl) var(--ft-r-xl) var(--ft-r-xl);
+}
+.ft-compose-media img,
+.ft-compose-media video {
+  border-radius: var(--ft-r-xl);
+}

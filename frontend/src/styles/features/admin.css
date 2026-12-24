@@ -84,3 +84,80 @@
   vertical-align: middle;
   white-space: nowrap;
 }
+
+/* ============================================================
+   Phase 8 Package 4 (Stadium Elite) — trang Quan tri
+   Chi trinh bay: o so lieu kieu bang ti so (vach teal, so dam), tab dang thanh phan doan,
+   bang nguoi dung co tieu de cot nho in hoa, chip vai tro / trang thai bo tron. Khong them chuc nang.
+   ============================================================ */
+.ft-admin-stat {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 14px 10px;
+  border-radius: var(--ft-r-lg);
+  border-color: var(--ft-border);
+  background: var(--ft-surface-2);
+}
+.ft-admin-stat::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: var(--ft-brand);
+  opacity: 0.7;
+}
+.ft-admin-stat-danger::before {
+  background: #dc2626;
+  opacity: 1;
+}
+.ft-admin-stat-value {
+  font-size: 1.625rem;
+  font-weight: var(--ft-fw-heavy);
+}
+.ft-admin-stat-label {
+  margin-top: 2px;
+  color: var(--ft-ink-2);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.05em;
+}
+[data-bs-theme='dark'] .ft-admin-stat-danger .ft-admin-stat-value {
+  color: #f87171;
+}
+
+.ft-admin-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  max-width: 100%;
+  padding: 3px;
+  border: 1px solid var(--ft-border);
+  border-radius: var(--ft-r-lg);
+  background: var(--ft-surface-2);
+}
+.ft-admin-tabs .btn {
+  min-height: 36px;
+  border-color: transparent;
+  background: none;
+  color: var(--ft-ink-2);
+  font-weight: var(--ft-fw-semibold);
+}
+.ft-admin-tabs .btn:hover:not(.active) {
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+}
+.ft-admin-tabs .btn.active {
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-admin-page .table > thead th {
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ft-ink-2);
+}
+.ft-admin-page .table .badge {
+  border-radius: var(--ft-r-pill);
+  padding: 4px 8px;
+  letter-spacing: 0.03em;
+}

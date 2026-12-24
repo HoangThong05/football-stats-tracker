@@ -65,6 +65,14 @@
   .btn.ft-x2-btn {
     transform: none !important;
   }
+
+  /* Phase 8 Package 4: nut cam xuc / binh luan khong nhun khi bam */
+  .ft-post-action,
+  .ft-react-btn,
+  .ft-react-opt,
+  .ft-comment-tool {
+    transform: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

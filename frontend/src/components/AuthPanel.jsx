@@ -324,7 +324,7 @@ export default function AuthPanel({ onSuccess }) {
   if (mode === 'link' && sentTo) {
     return (
       <div className="ft-card ft-auth">
-        <div className="ft-auth-head">
+        <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
           <h2 className="ft-auth-title">{t('auth_link_sent_title')}</h2>
           <p className="ft-auth-lead">{t('auth_link_sent_lead').replace('{email}', sentTo)}</p>
@@ -349,7 +349,7 @@ export default function AuthPanel({ onSuccess }) {
   if (mode === 'link' && linkStep === 'choose') {
     return (
       <div className="ft-card ft-auth">
-        <div className="ft-auth-head">
+        <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="lock" size={24} /></div>
           <h2 className="ft-auth-title">{t('auth_link_title')}</h2>
           <p className="ft-auth-sub">{t('auth_link_subtitle')}</p>
@@ -384,7 +384,7 @@ export default function AuthPanel({ onSuccess }) {
   if (forgotSent) {
     return (
       <div className="ft-card ft-auth">
-        <div className="ft-auth-head">
+        <div className="ft-auth-head" data-bs-theme="dark">
           <div className="ft-auth-icon"><Icon name="mail" size={24} /></div>
           <h2 className="ft-auth-title">{t('auth_forgot_sent_title')}</h2>
           <p className="ft-auth-lead">{t('auth_forgot_sent_short').replace('{email}', sentTo)}</p>
@@ -431,7 +431,7 @@ export default function AuthPanel({ onSuccess }) {
 
   return (
     <div className="ft-card ft-auth">
-      <div className="ft-auth-head">
+      <div className="ft-auth-head" data-bs-theme="dark">
         <div className="ft-auth-icon" key={mode}><Icon name={icon} size={24} /></div>
         <h2 className="ft-auth-title">{title}</h2>
         <p className="ft-auth-sub">{subtitle}</p>

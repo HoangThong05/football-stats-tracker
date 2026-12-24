@@ -35,19 +35,46 @@
 
 /* ---------- Khung dang nhap / dang ky / quen mat khau (day khung hop thoai) ---------- */
 .ft-auth {
-  padding: var(--ft-space-5);
+  --ft-auth-pad: var(--ft-space-5);
+  padding: var(--ft-auth-pad);
+  border-radius: var(--ft-r-2xl);
 }
 
+/* Phase 8 Package 4: dau khung = dai toi "den san" (data-bs-theme="dark"), sat mep the. Chi CSS (vong san + anh sang
+   teal), khong tai anh -> khong them request, ke ca o man bao tri (dang nhap quan tri). */
 .ft-auth-head {
-  margin-bottom: var(--ft-space-5);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: calc(-1 * var(--ft-auth-pad)) calc(-1 * var(--ft-auth-pad)) var(--ft-space-5);
+  padding: 28px var(--ft-auth-pad) 22px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  background:
+    radial-gradient(60% 120% at 50% -10%, color-mix(in srgb, var(--ft-brand) 34%, transparent), transparent 70%),
+    radial-gradient(circle at 50% 118%, transparent 0 58px, rgba(255, 255, 255, 0.07) 59px 60px, transparent 61px),
+    linear-gradient(180deg, #0f1724 0%, #0b111b 100%);
+  color: var(--ft-ink);
   text-align: center;
 }
 
+/* Vach giua san mo o day dai toi */
+.ft-auth-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ft-brand) 60%, transparent), transparent);
+}
+
 .ft-auth-title {
-  margin: 0 0 var(--ft-space-1);
-  font-size: var(--ft-fs-page);
-  font-weight: var(--ft-fw-bold);
-  line-height: 1.3;
+  margin: 0 0 6px;
+  font-size: 1.375rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
 .ft-auth-lead {
@@ -81,12 +108,16 @@
 
 /* O ma xac minh 6 so (dang ky): chu so bang nhau, gian deu, can giua */
 .ft-auth .ft-auth-otp {
+  min-height: 56px;
   font-family: var(--ft-num-font);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
+  font-weight: var(--ft-fw-heavy);
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.4em;
+  letter-spacing: 0.5em;
   text-align: center;
-  padding-left: calc(var(--ft-space-3) + 0.4em);
+  padding-left: calc(var(--ft-space-3) + 0.5em);
+  border-width: 1.5px;
+  border-radius: var(--ft-r-lg);
 }
 
 .ft-auth .ft-auth-otp::placeholder {
@@ -109,7 +140,32 @@
 
 .ft-auth .form-control,
 .ft-auth-submit {
-  min-height: 44px;
+  min-height: 46px;
+}
+
+/* O nhap ro rang hon: vien >= 3:1, focus teal + vong; loi (aria-invalid / :user-invalid) vien do */
+.ft-auth .form-control {
+  border-color: var(--ft-border-strong);
+  border-radius: var(--ft-r-md);
+  background: var(--ft-surface);
+}
+
+.ft-auth .form-control:focus {
+  border-color: var(--ft-accent);
+  box-shadow: var(--ft-focus-ring);
+}
+
+.ft-auth .form-control:user-invalid {
+  border-color: var(--ft-danger);
+}
+
+.ft-auth .input-group .form-control {
+  border-right: 0;
+}
+
+.ft-auth .input-group .ft-auth-eye {
+  border-color: var(--ft-border-strong);
+  background: var(--ft-surface);
 }
 
 .ft-auth-eye {
@@ -126,7 +182,12 @@
 
 .ft-auth-submit {
   width: 100%;
-  font-weight: var(--ft-fw-semibold);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-auth-submit[aria-busy='true'] {
+  cursor: progress;
+  opacity: 0.85;
 }
 
 .ft-auth-alert {
@@ -144,7 +205,7 @@
 }
 
 @media (max-width: 575.98px) {
-  .ft-auth { padding: var(--ft-space-5) var(--ft-space-4); }
+  .ft-auth { --ft-auth-pad: var(--ft-space-4); }
 }
 
 /* ---------- Icon dau form ---------- */
@@ -162,11 +223,12 @@
 .ft-auth-icon {
   display: inline-grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 52px;
+  height: 52px;
   margin-bottom: var(--ft-space-3);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-accent-soft);
-  color: var(--ft-accent-text);
+  border-radius: 16px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--ft-brand) 85%, #ffffff), color-mix(in srgb, var(--ft-brand) 70%, #0b111b));
+  color: #061014;
+  box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ft-brand) 90%, transparent);
   animation: ft-icon-pop var(--ft-dur-state) var(--ft-ease);
 }

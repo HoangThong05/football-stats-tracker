@@ -427,3 +427,82 @@
   outline: var(--ft-focus-width) solid var(--ft-focus-color);
   outline-offset: -3px;
 }
+
+/* ============================================================
+   Phase 8 Package 4 (Stadium Elite) — ho so ca nhan / cong khai
+   Bia giu NGUYEN chieu cao (vi tri x/y + zoom da luu cat theo 320px); chi them lop toi o day bia
+   de anh dai dien + ten noi len, vong anh teal, dai so lieu kieu bang ti so, nhan quan he.
+   ============================================================ */
+.ft-profile-hero {
+  border-radius: var(--ft-r-xl);
+}
+.ft-profile-cover::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(180deg, transparent, rgba(8, 13, 22, 0.55));
+  pointer-events: none;
+}
+.ft-avatar-upload-ring {
+  border-color: var(--ft-surface);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ft-brand) 70%, transparent), 0 14px 28px -14px rgba(0, 0, 0, 0.6);
+}
+.ft-profile-name {
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.01em;
+}
+.ft-profile-stats {
+  background: var(--ft-surface-2);
+}
+.ft-profile-stat {
+  padding: var(--ft-space-3) var(--ft-space-2) var(--ft-space-4);
+}
+.ft-profile-stat .ft-num {
+  font-weight: var(--ft-fw-heavy);
+}
+.ft-profile-stat-label {
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Hanh dong quan he: nhan trang thai + nut, xuong dong gon tren dien thoai */
+.ft-rel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ft-space-2);
+}
+.ft-rel-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: var(--ft-r-pill);
+  background: var(--ft-surface-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-weight: var(--ft-fw-bold);
+  white-space: nowrap;
+}
+.ft-rel-chip.is-friends {
+  background: color-mix(in srgb, var(--ft-success) 14%, transparent);
+  color: var(--ft-success);
+}
+.ft-rel-chip.is-pending-received {
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent-text);
+}
+.ft-rel-actions .btn {
+  min-height: 36px;
+  font-weight: var(--ft-fw-bold);
+}
+@media (max-width: 575.98px) {
+  .ft-rel-actions {
+    justify-content: flex-start;
+  }
+}

@@ -41,6 +41,13 @@ const NOTIF_TEXT = {
   LIKE: 'notif_react_post', // du lieu cu (neu con) coi nhu tha cam xuc bai viet
 }
 
+/* Bieu tuong theo LOAI thong bao dien dan (chip nho o goc anh dai dien) */
+const NOTIF_ICON = {
+  COMMENT: 'comment', REPLY: 'reply',
+  REACT_POST: 'smile', REACT_COMMENT: 'smile', LIKE: 'smile',
+  MENTION: 'user',
+}
+
 /*
  * Cac tran da xem duoc ghi o localStorage chu khong luu tren may chu.
  *
@@ -259,10 +266,13 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
    * Mot dong tran dau, dung chung cho phan KET QUA (da xong) o tren va NHAC TRAN
    * (sap toi) o duoi. Da xong thi hien ti so + du doan dung/sai; sap toi thi dem gio.
    */
+  // Cung dieu kien voi cham "chua xem" o tung dong: chi them lop is-unread de to nen, khong doi moc da xem
+  const isNew = (time) => !notifSeenAtOpen || time > notifSeenAtOpen
+
   const renderMatchRow = (m) => (
     <button
       key={`m-${m.matchId}`}
-      className="ft-user-menu-item ft-notif-match"
+      className={`ft-user-menu-item ft-notif-match${newAtOpen.has(m.matchId) ? ' is-unread' : ''}`}
       onClick={() => { setOpen(false); onSelectMatch(m.matchId) }}
     >
       <span className="d-block small fw-semibold">
@@ -314,10 +324,16 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
   const renderForumNotif = (n) => (
     <button
       key={`n-${n.postId}-${n.actorId}-${n.createdAt}`}
-      className="ft-user-menu-item ft-notif-item"
+      className={`ft-user-menu-item ft-notif-item${isNew(n.createdAt) ? ' is-unread' : ''}`}
       onClick={() => { setOpen(false); onSelectPost(n.postId) }}
     >
-      <Avatar name={n.actorName} src={n.actorAvatar} size={32} />
+      {/* Anh nguoi lam + chip nho bao LOAI thong bao (binh luan / tra loi / cam xuc / nhac ten) */}
+      <span className="ft-notif-av">
+        <Avatar name={n.actorName} src={n.actorAvatar} size={34} />
+        <span className="ft-notif-kind" aria-hidden="true">
+          <Icon name={NOTIF_ICON[n.kind] || 'comment'} size={11} />
+        </span>
+      </span>
       <span style={{ minWidth: 0 }}>
         <span className="d-block small">
           {(!notifSeenAtOpen || n.createdAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -342,8 +358,8 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
     sunday.setDate(sunday.getDate() + 6)
     const dm = (d) => d.toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit' })
     return (
-      <div key={key} className="ft-user-menu-item ft-notif-item" style={{ cursor: 'default' }}>
-        <Icon name="trophy" size={20} className="ft-notif-icon" />
+      <div key={key} className={`ft-user-menu-item ft-notif-item${isNew(c.awardedAt) ? ' is-unread' : ''}`} style={{ cursor: 'default' }}>
+        <span className="ft-notif-tile is-gold" aria-hidden="true"><Icon name="trophy" size={18} /></span>
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || c.awardedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -362,9 +378,9 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
     const meta = BADGE_META[b.code]
     if (!meta) return null
     return (
-      <button key={key} type="button" className="ft-user-menu-item ft-notif-item"
+      <button key={key} type="button" className={`ft-user-menu-item ft-notif-item${isNew(b.earnedAt) ? ' is-unread' : ''}`}
         onClick={() => { setOpen(false); setCelebrate(b) }}>
-        <BadgeEmblem code={b.code} size={26} />
+        <span className="ft-notif-tile is-badge" aria-hidden="true"><BadgeEmblem code={b.code} size={30} /></span>
         <span style={{ minWidth: 0 }}>
           <span className="d-block small fw-semibold text-warning">
             {(!notifSeenAtOpen || b.earnedAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -380,8 +396,8 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
 
   /* Mot dong: thong bao toan he thong do admin gui. Khong bam. */
   const renderAnnouncement = (a) => (
-    <div key={`ann-${a.id}`} className="ft-user-menu-item ft-notif-item" style={{ cursor: 'default' }}>
-      <Icon name="megaphone" size={20} className="ft-notif-icon" />
+    <div key={`ann-${a.id}`} className={`ft-user-menu-item ft-notif-item${isNew(a.createdAt) ? ' is-unread' : ''}`} style={{ cursor: 'default' }}>
+      <span className="ft-notif-tile" aria-hidden="true"><Icon name="megaphone" size={18} /></span>
       <span style={{ minWidth: 0 }}>
         <span className="d-block small fw-semibold">
           {(!notifSeenAtOpen || a.createdAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -397,8 +413,8 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
 
   /* Mot dong: admin da go bai/cmt cua minh, kem ly do. Khong bam duoc (noi dung da mat). */
   const renderModNotice = (m, key) => (
-    <div key={key} className="ft-user-menu-item ft-notif-item" style={{ cursor: 'default' }}>
-      <Icon name="trash" size={20} className="ft-notif-icon" />
+    <div key={key} className={`ft-user-menu-item ft-notif-item${isNew(m.createdAt) ? ' is-unread' : ''}`} style={{ cursor: 'default' }}>
+      <span className="ft-notif-tile is-danger" aria-hidden="true"><Icon name="trash" size={18} /></span>
       <span style={{ minWidth: 0 }}>
         <span className="d-block small fw-semibold text-danger">
           {(!notifSeenAtOpen || m.createdAt > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -423,10 +439,13 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
   const renderFriendAccepted = (a) => (
     <button
       key={`a-${a.userId}`}
-      className="ft-user-menu-item ft-notif-item"
+      className={`ft-user-menu-item ft-notif-item${isNew(a.since) ? ' is-unread' : ''}`}
       onClick={() => { setOpen(false); onSelectUser(a.userId) }}
     >
-      <Avatar name={a.name} src={a.avatarUrl} size={32} />
+      <span className="ft-notif-av">
+        <Avatar name={a.name} src={a.avatarUrl} size={34} />
+        <span className="ft-notif-kind" aria-hidden="true"><Icon name="user" size={11} /></span>
+      </span>
       <span style={{ minWidth: 0 }}>
         <span className="d-block small">
           {(!notifSeenAtOpen || a.since > notifSeenAtOpen) && <span className="ft-rem-dot" />}
@@ -446,10 +465,10 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
    * cat cut con "X muon ket..." vi khong du cho. Cho nut xuong hang rieng thi chu thong.
    */
   const renderFriendRequest = (r) => (
-    <div key={`r-${r.userId}`} className="ft-notif-item px-2 py-2">
+    <div key={`r-${r.userId}`} className="ft-notif-item ft-notif-request px-2 py-2">
       <button type="button" className="ft-avatar-btn"
         onClick={() => { setOpen(false); onSelectUser(r.userId) }}>
-        <Avatar name={r.name} src={r.avatarUrl} size={32} />
+        <Avatar name={r.name} src={r.avatarUrl} size={34} />
       </button>
       <div style={{ minWidth: 0, flex: 1 }}>
         <button type="button" className="ft-name-link small d-block text-start"
@@ -537,12 +556,19 @@ export default function MatchReminders({ token, myUserId, onSelectMatch, onSelec
 
       {open && (
         <div className="ft-user-menu-panel ft-fade" style={{ minWidth: 300, maxWidth: 360 }}>
+          <div className="ft-bell-head">{t('notif_heading')}</div>
           <div className="ft-bell-scroll">
             {activity.length === 0 && upcoming.length === 0 ? (
-              <p className="text-secondary small mb-0 px-2 py-1">{t('rem_empty')}</p>
+              <div className="ft-bell-empty">
+                <span className="ft-notif-tile" aria-hidden="true"><Icon name="bell" size={18} /></span>
+                <p className="text-secondary small mb-0">{t('rem_empty')}</p>
+              </div>
             ) : (
               <>
                 {activity.map((a) => <div key={a.id}>{a.node}</div>)}
+                {upcoming.length > 0 && activity.length > 0 && (
+                  <div className="ft-bell-sep">{t('notif_upcoming')}</div>
+                )}
                 {upcoming.map((m) => renderMatchRow(m))}
               </>
             )}

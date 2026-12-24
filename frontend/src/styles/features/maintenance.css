@@ -12,50 +12,68 @@
   place-items: center;
   padding: var(--ft-space-5) var(--ft-space-4);
   overflow: auto;
-  /* San co toi cua app: vach giua san + soc co mo, khong anh, khong hieu ung */
+  /* Phase 8 Package 4 (Stadium Elite V3): dem san van dong navy + anh sang teal / cham, vach giua san mo.
+     Chi CSS: khong anh, khong du lieu bong da, khong chuyen dong. */
   background:
-    linear-gradient(var(--ft-pitch-line), var(--ft-pitch-line)) 50% 0 / 2px 100% no-repeat,
-    repeating-linear-gradient(90deg, var(--ft-mow-stripe) 0 96px, transparent 96px 192px),
-    var(--ft-bg);
+    radial-gradient(70% 60% at 50% 0%, color-mix(in srgb, var(--ft-brand) 22%, transparent), transparent 70%),
+    radial-gradient(50% 50% at 100% 100%, rgba(99, 102, 241, 0.14), transparent 70%),
+    radial-gradient(circle at 50% 50%, transparent 0 130px, rgba(255, 255, 255, 0.05) 131px 132px, transparent 133px),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.05)) 50% 0 / 1px 100% no-repeat,
+    linear-gradient(180deg, #0b111b 0%, #070b12 100%);
   color: var(--ft-ink);
 }
 .ft-maint-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
-  max-width: 480px;
-  padding: var(--ft-space-6) var(--ft-space-5);
-  border: 1px solid var(--ft-border);
-  border-top: 3px solid var(--ft-warning);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-surface);
+  max-width: 460px;
+  padding: 30px 26px 28px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: var(--ft-r-2xl);
+  background:
+    radial-gradient(80% 60% at 50% 0%, rgba(245, 158, 11, 0.14), transparent 70%),
+    linear-gradient(180deg, #111a28 0%, #0d1520 100%);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9);
   text-align: center;
+}
+/* Vach vang canh bao o mep tren */
+.ft-maint-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 18%;
+  right: 18%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg, transparent, #f59e0b, transparent);
 }
 .ft-maint-brand {
   display: inline-flex;
   align-items: center;
   gap: var(--ft-space-2);
-  margin-bottom: var(--ft-space-5);
+  margin-bottom: 22px;
   color: var(--ft-ink-2);
-  font-family: var(--ft-num-font);
   font-size: var(--ft-fs-sm);
-  font-weight: var(--ft-fw-semibold);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.02em;
 }
 .ft-maint-icon {
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin: 0 auto var(--ft-space-4);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-surface-2);
-  color: var(--ft-warning-text);
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 18px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #fbbf24, #d97706);
+  color: #1a1200;
+  box-shadow: 0 16px 30px -14px rgba(245, 158, 11, 0.7);
 }
 .ft-maint-title {
   margin: 0 0 var(--ft-space-2);
-  font-size: var(--ft-fs-page);
-  font-weight: var(--ft-fw-bold);
-  line-height: 1.3;
+  font-size: 1.5rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 .ft-maint-msg {
   margin: 0;
@@ -64,6 +82,15 @@
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+@media (max-width: 575.98px) {
+  .ft-maint-card {
+    padding: 26px 18px 22px;
+  }
+
+  .ft-maint-title {
+    font-size: 1.25rem;
+  }
 }
 /* Banner thong bao he thong (cho moi nguoi) - noi bat, chay ngang dau trang */
 /* Nen ho phach co dinh (khong theo accent): accent tim/xanh dam truoc day lam chu toi kho doc */

@@ -719,3 +719,26 @@
 .ft-user-menu-panel.ft-fade {
   animation: ft-menu-in var(--ft-dur-state) var(--ft-ease);
 }
+
+/* ---------- Phase 8 Package 4 (Stadium Elite): menu tai khoan + bang thong bao ----------
+   Bo goc lon hon, dong cao 42px (vung cham), icon trong o vuong nho. Chi trinh bay. */
+.ft-user-menu-panel {
+  border-radius: var(--ft-r-xl);
+  padding: 8px;
+  box-shadow: 0 18px 40px -18px rgba(8, 15, 28, 0.45), 0 0 0 1px color-mix(in srgb, var(--ft-border) 60%, transparent);
+}
+.ft-user-menu-item {
+  min-height: 42px;
+}
+#ft-account-menu .ft-user-menu-item > .ft-icon {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: var(--ft-r-md);
+  background: var(--ft-surface-2);
+}
+#ft-account-menu .ft-user-menu-item:hover > .ft-icon {
+  background: color-mix(in srgb, var(--ft-brand) 16%, transparent);
+}
+#ft-account-menu .ft-user-menu-item-danger:hover > .ft-icon {
+  background: color-mix(in srgb, var(--ft-zone-relegate-text) 14%, transparent);
+}

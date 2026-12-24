@@ -19,6 +19,13 @@ import { Icon } from './icons'
  * Khach chua dang nhap van xem duoc (bang xep hang von la trang cong khai) - chi khac
  * la khong co nut ket ban, vi khong biet ho la ai.
  */
+
+/* Nhan trang thai quan he hien canh nut hanh dong. NONE / SELF: khong nhan. */
+const REL_CHIP = {
+  FRIENDS: { key: 'rel_friends', icon: 'check' },
+  PENDING_SENT: { key: 'rel_pending_sent', icon: 'mail' },
+  PENDING_RECEIVED: { key: 'rel_pending_received', icon: 'user' },
+}
 export default function PublicProfile({ userId, token, onBack, onMessage }) {
   const { t, lang } = useTranslation()
   const [profile, setProfile] = useState(null)
@@ -174,7 +181,18 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
           </div>
 
           {/* Admin khong phai nguoi choi xa hoi -> khong co nut ket ban */}
-          {!profile.isAdmin && <span className="ft-profile-settings-btn">{friendButton()}</span>}
+          {!profile.isAdmin && (
+            <span className="ft-profile-settings-btn ft-rel-actions">
+              {/* Nhan trang thai quan he (chi hien thi, lay tu profile.relation) */}
+              {token && REL_CHIP[profile.relation] && (
+                <span className={`ft-rel-chip is-${profile.relation.toLowerCase().replace('_', '-')}`}>
+                  <Icon name={REL_CHIP[profile.relation].icon} size={13} />
+                  {t(REL_CHIP[profile.relation].key)}
+                </span>
+              )}
+              {friendButton()}
+            </span>
+          )}
         </div>
 
         {error && <div className="alert alert-danger py-2 small mx-3" role="alert">{error}</div>}

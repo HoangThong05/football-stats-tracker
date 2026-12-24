@@ -70,3 +70,115 @@
   margin: -6px;
   padding: 6px;
 }
+
+/* ---------- Phase 8 Package 4 (Stadium Elite): dropdown thong bao ----------
+   Tieu de panel, nen + vach trai cho dong CHUA DOC, o bieu tuong theo loai, chip loai tren anh dai dien.
+   Moc "da xem" va so dem khong doi: is-unread dung dung dieu kien cua cham .ft-rem-dot. */
+.ft-bell-head {
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--ft-border);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: 0.01em;
+}
+.ft-bell-sep {
+  margin: 6px 4px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ft-border);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ft-bell-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+}
+.ft-notif-item,
+.ft-user-menu-item.ft-notif-match {
+  position: relative;
+}
+.ft-notif-item.is-unread,
+.ft-user-menu-item.ft-notif-match.is-unread,
+.ft-notif-request {
+  background: color-mix(in srgb, var(--ft-brand) 8%, transparent);
+}
+.ft-notif-item.is-unread::before,
+.ft-user-menu-item.ft-notif-match.is-unread::before,
+.ft-notif-request::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ft-brand);
+}
+.ft-notif-request {
+  border-radius: var(--ft-r-md);
+}
+.ft-notif-av {
+  position: relative;
+  flex-shrink: 0;
+  line-height: 0;
+}
+.ft-notif-kind {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ft-brand);
+  color: #fff;
+  box-shadow: 0 0 0 2px var(--ft-elevated);
+}
+.ft-notif-tile {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--ft-r-md);
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent-text);
+}
+.ft-notif-tile.is-gold {
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+}
+[data-bs-theme='dark'] .ft-notif-tile.is-gold {
+  color: #fbbf24;
+}
+.ft-notif-tile.is-danger {
+  background: var(--ft-zone-relegate-soft);
+  color: var(--ft-zone-relegate-text);
+}
+.ft-notif-tile.is-badge {
+  background: none;
+}
+.ft-notif-item.is-unread:hover,
+.ft-user-menu-item.ft-notif-match.is-unread:hover {
+  background: var(--ft-accent-soft);
+}
+
+/* Dien thoai: bang thong bao bam theo be ngang man hinh thay vi neo vao chuong (truoc day minWidth 300
+   inline lam mep trai lo ra ngoai man hinh 360px). Header sticky top 0 -> top co dinh duoi header. */
+@media (max-width: 575.98px) {
+  .ft-bell-btn ~ .ft-user-menu-panel {
+    position: fixed;
+    top: 54px;
+    left: 8px;
+    right: 8px;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+}

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from '../i18n'
+import { Icon } from './icons'
 import { useDialogA11y } from '../useDialogA11y'
 
 /*
@@ -75,8 +76,16 @@ export default function ConfirmDialog() {
         aria-labelledby={opts.title ? titleId : undefined}
         aria-label={opts.title ? undefined : opts.message}
       >
-        {opts.title && <h3 id={titleId} className="ft-confirm-title">{opts.title}</h3>}
-        {opts.message && <p className="ft-confirm-msg">{opts.message}</p>}
+        {/* Phase 8 Package 4: icon dau hop (nguy hiem = canh bao do) - chi trang tri, noi dung giu nguyen */}
+        <div className="ft-confirm-head">
+          <span className={`ft-confirm-icon${opts.danger ? ' is-danger' : ''}`} aria-hidden="true">
+            <Icon name={opts.danger ? 'alert' : opts.input ? 'edit' : 'info'} size={20} />
+          </span>
+          <div className="ft-confirm-text">
+            {opts.title && <h3 id={titleId} className="ft-confirm-title">{opts.title}</h3>}
+            {opts.message && <p className="ft-confirm-msg">{opts.message}</p>}
+          </div>
+        </div>
 
         {opts.input && (
           <textarea

@@ -677,3 +677,84 @@
     height: 32px;
   }
 }
+
+/* ============================================================
+   Phase 8 Package 4 (Stadium Elite) — tin nhan rieng
+   Chi trinh bay: khung bo goc lon, dau cuoc chat nen phu, bong co "duoi" (goc nho phia nguoi gui),
+   o nhap dang vien thuoc. Mau tin cua minh van theo accent nguoi dung chon (theme.js) - khong doi.
+   ============================================================ */
+.ft-dm-chat,
+.ft-dm-list-card {
+  border-radius: var(--ft-r-xl);
+}
+.ft-dm-chat-head {
+  min-height: 60px;
+  background: var(--ft-surface-2);
+}
+.ft-dm-peer-name {
+  font-weight: var(--ft-fw-bold);
+}
+.ft-dm-conv {
+  position: relative;
+  min-height: 64px;
+}
+.ft-dm-conv.is-unread {
+  box-shadow: none;
+}
+.ft-dm-conv.is-unread::before,
+.ft-dm-conv.is-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--ft-accent);
+}
+.ft-dm-conv.is-active {
+  box-shadow: none;
+}
+.ft-dm-bubble {
+  border-radius: var(--ft-r-xl) var(--ft-r-xl) var(--ft-r-xl) 6px;
+  line-height: 1.45;
+}
+.ft-dm-row.mine .ft-dm-bubble {
+  border-radius: var(--ft-r-xl) var(--ft-r-xl) 6px var(--ft-r-xl);
+}
+.ft-dm-input {
+  padding: var(--ft-space-3);
+}
+.ft-dm-input .form-control,
+.ft-chat-form .form-control {
+  min-height: 42px;
+  border-radius: var(--ft-r-pill);
+  padding-left: var(--ft-space-4);
+  padding-right: var(--ft-space-4);
+}
+.ft-dm-send {
+  min-height: 42px;
+  padding-left: var(--ft-space-4);
+  padding-right: var(--ft-space-4);
+  border-radius: var(--ft-r-pill);
+  font-weight: var(--ft-fw-bold);
+}
+
+/* Chat phong Mini League dong bo voi DM: cung dang bong + mau tin cua minh */
+.ft-chat-bubble {
+  border-radius: var(--ft-r-xl) var(--ft-r-xl) var(--ft-r-xl) 6px;
+}
+.ft-chat-row.mine .ft-chat-bubble {
+  border-color: transparent;
+  border-radius: var(--ft-r-xl) var(--ft-r-xl) 6px var(--ft-r-xl);
+  background: var(--ft-accent);
+  color: var(--ft-on-accent);
+}
+[data-bs-theme='dark'] .ft-chat-row.mine .ft-chat-bubble {
+  background: color-mix(in srgb, var(--ft-accent) 30%, var(--ft-surface));
+  color: var(--ft-ink);
+}
+.ft-chat-row.mine .ft-chat-time {
+  color: inherit;
+  opacity: 0.8;
+}
