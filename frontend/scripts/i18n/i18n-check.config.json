@@ -13,7 +13,8 @@
   },
   "allow": {
     "englishWithVietnameseLetters": [
-      { "key": "common:lang.name_vi", "reason": "Language endonym 'Tiếng Việt' is shown the same in every language" }
+      { "key": "common:lang.name_vi", "reason": "Language endonym 'Tiếng Việt' is shown the same in every language" },
+      { "key": "common:footer.name", "reason": "Proper name of the author, written the same in every language" }
     ],
     "hardcodedAttributes": [],
     "vietnameseInSource": []

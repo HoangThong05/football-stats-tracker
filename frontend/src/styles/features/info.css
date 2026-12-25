@@ -1,0 +1,475 @@
+/* features/info.css — Trang thong tin + phap ly + tac gia (LP-04). Dau trang toi o ca hai theme; than bai theo token. */
+
+.ft-info {
+  background: var(--ft-bg);
+  color: var(--ft-ink);
+}
+
+.ft-info main { min-height: 100vh; }
+
+.ft-info h1:focus { outline: none; } /* tieu diem dua toi bang ma, khong phai diem dung cua phim Tab */
+
+.ft-info-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--ft-header-edge) left bottom / 100% 1px no-repeat, var(--ft-header-grad);
+  color: var(--ft-header-ink);
+}
+
+.ft-info-bar > .ft-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+}
+
+.ft-info-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.ft-info-home:focus-visible {
+  outline: 2px solid var(--ft-header-ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* ---------- Dau trang ---------- */
+.ft-info-hero,
+.ft-author-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #070b14;
+  color: var(--ft-ink);
+}
+
+.ft-info-hero > img,
+.ft-author-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+
+.ft-info-hero::before,
+.ft-author-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(7, 11, 20, 0.94) 10%, rgba(7, 11, 20, 0.62) 70%, rgba(7, 11, 20, 0.4)), linear-gradient(0deg, #070b14, transparent 50%);
+}
+
+.ft-info-hero > .ft-container {
+  padding-top: 88px;
+  padding-bottom: 56px;
+}
+
+.ft-info-hero h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.ft-info-hero p {
+  max-width: 62ch;
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* ---------- Than bai ---------- */
+.ft-info-body {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 760px);
+  gap: 72px;
+  padding-top: 56px;
+  padding-bottom: 104px;
+}
+
+.ft-info-toc {
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+
+.ft-info-toc h2 {
+  margin: 0 0 8px;
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-info-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-info-toc a {
+  display: block;
+  padding: 7px 0;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.ft-info-toc a:hover { color: var(--ft-accent-text); }
+
+.ft-info article section {
+  margin-bottom: 48px;
+  scroll-margin-top: 88px;
+}
+
+.ft-info article h2 {
+  margin: 0 0 14px;
+  font-size: 1.5rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.ft-info article section > p,
+.ft-info article section > ul:not([class]) {
+  max-width: 68ch;
+  margin-bottom: 14px;
+  line-height: 1.7;
+}
+
+.ft-info article section > ul:not([class]) { padding-left: 1.2em; }
+.ft-info article section > ul:not([class]) li { margin-bottom: 6px; }
+.ft-info article section > ul:not([class]) li::marker { color: var(--ft-accent-text); }
+
+.ft-info-draft,
+.ft-info-note {
+  display: flex;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--ft-r-xl);
+  line-height: 1.6;
+}
+
+.ft-info-draft svg,
+.ft-info-note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.ft-info-draft {
+  margin-bottom: 40px;
+  border: 1px solid currentColor;
+  background: var(--ft-reward-soft);
+  color: var(--ft-reward-text);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-info-note {
+  border: 1px solid var(--ft-border);
+  background: var(--ft-surface);
+}
+
+.ft-info-updated {
+  margin-bottom: 32px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-info-dl {
+  margin: 0 0 18px;
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-info-dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 4px 28px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-info-dl dt { font-weight: var(--ft-fw-bold); overflow-wrap: anywhere; }
+
+.ft-info-dl dd {
+  margin: 0;
+  color: var(--ft-ink-2);
+  line-height: 1.65;
+}
+
+.ft-info article .ft-social { margin-bottom: 14px; }
+
+.ft-info-to,
+.ft-info-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--ft-accent-text);
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.ft-info-leagues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-info-leagues li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: var(--ft-r-xl);
+  background: var(--ft-surface);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-info-leagues span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ft-league);
+  color: var(--ft-on-league);
+  font-size: var(--ft-fs-micro);
+  font-weight: var(--ft-fw-heavy);
+}
+
+.ft-info-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-info-next a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-semibold);
+  text-decoration: none;
+}
+
+.ft-info-next a:hover { color: var(--ft-accent-text); }
+
+/* ---------- Tac gia ---------- */
+.ft-author-hero > .ft-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 72px;
+  padding-top: 72px;
+  padding-bottom: 0;
+}
+
+.ft-author-id { padding-bottom: 72px; }
+
+.ft-author-role {
+  margin: 0 0 10px;
+  color: var(--ft-header-accent);
+  font-size: 1.125rem;
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-author-hero h1 {
+  margin: 0 0 22px;
+  font-size: clamp(2.75rem, 6.6vw, 5.75rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.ft-author-lead {
+  max-width: 34ch;
+  color: #cbd5e1;
+  font-size: 1.25rem;
+  line-height: 1.55;
+}
+
+.ft-author-facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 28px 0;
+  padding: 0;
+  list-style: none;
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-author-facts li + li {
+  margin-left: 18px;
+  padding-left: 18px;
+  border-left: 1px solid var(--ft-border-strong);
+}
+
+/* Dau chu cai dung tren mep duoi cua san khau, vet sang teal phia sau */
+.ft-author-photo {
+  position: relative;
+  align-self: end;
+  max-width: 460px;
+  justify-self: end;
+}
+
+.ft-author-photo::before {
+  content: '';
+  position: absolute;
+  inset: -12% -22% 0;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(34, 211, 197, 0.34), transparent);
+}
+
+.ft-author-mark.is-hero {
+  width: 100%;
+  height: auto;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -20px 70px -20px rgba(2, 6, 14, 0.9), inset 0 1px 0 rgba(94, 234, 212, 0.35);
+  font-size: 330px;
+}
+
+.ft-author-mark-pitch {
+  fill: none;
+  stroke: rgba(94, 234, 212, 0.26);
+  stroke-width: 3;
+}
+
+.ft-author-body {
+  padding-top: 96px;
+  padding-bottom: 112px;
+}
+
+.ft-author-body h2 {
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.ft-author-story,
+.ft-author-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 24px 72px;
+}
+
+.ft-author-story p {
+  max-width: 60ch;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+
+/* Bon dong tu cua du an noi nhau tren mot duong bien */
+.ft-author-verbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 64px 0 96px;
+  padding: 0;
+  border-top: 2px solid var(--ft-accent-text);
+  list-style: none;
+}
+
+.ft-author-verbs li { padding: 24px 28px 0 0; }
+.ft-author-verbs svg { color: var(--ft-accent-text); }
+
+.ft-author-verbs strong {
+  display: block;
+  margin: 12px 0 4px;
+  font-size: 1.375rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.02em;
+}
+
+.ft-author-verbs span { color: var(--ft-ink-2); line-height: 1.55; }
+.ft-author-stack p { color: var(--ft-ink-2); }
+.ft-author-stack dl { margin: 0; }
+
+.ft-author-stack dl > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-author-stack dt { color: var(--ft-ink-2); font-weight: var(--ft-fw-medium); }
+.ft-author-stack dd { margin: 0; font-size: 1.125rem; font-weight: var(--ft-fw-bold); }
+.ft-author-contact { margin-top: 96px; }
+.ft-author-contact > p { max-width: 60ch; color: var(--ft-ink-2); line-height: 1.65; }
+
+.ft-author-mails {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 24px 0 10px;
+}
+
+.ft-author-mails a {
+  padding: 18px 20px;
+  border: 1px solid var(--ft-border);
+  border-radius: 12px;
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: 1.0625rem;
+  font-weight: var(--ft-fw-bold);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.ft-author-mails a:hover { border-color: var(--ft-border-strong); }
+.ft-author-mails small { display: block; color: var(--ft-ink-2); font-weight: var(--ft-fw-medium); }
+
+@media (max-width: 991.98px) {
+  .ft-info-body { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 32px; padding-bottom: 72px; }
+  .ft-info-toc { position: static; max-height: none; }
+  .ft-info-toc ol { columns: 2; column-gap: 24px; }
+  .ft-info-toc li { break-inside: avoid; }
+  .ft-author-hero > .ft-container { gap: 32px; }
+  .ft-author-verbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767.98px) {
+  .ft-info-hero > .ft-container { padding-top: 56px; padding-bottom: 36px; }
+  .ft-info-hero p { font-size: 1rem; }
+  .ft-info-toc a { padding: 10px 0; }
+  .ft-info-dl > div { grid-template-columns: minmax(0, 1fr); }
+  .ft-info-leagues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ft-author-hero > .ft-container { grid-template-columns: minmax(0, 1fr); padding-top: 44px; }
+  .ft-author-id { padding-bottom: 0; }
+  .ft-author-lead { font-size: 1.125rem; }
+  .ft-author-facts { flex-direction: column; gap: 6px; margin: 22px 0; }
+  .ft-author-facts li + li { margin-left: 0; padding-left: 0; border-left: 0; }
+  .ft-author-photo { justify-self: center; max-width: 340px; }
+  .ft-author-body { padding-top: 64px; padding-bottom: 72px; }
+  .ft-author-story,
+  .ft-author-stack,
+  .ft-author-mails { grid-template-columns: minmax(0, 1fr); }
+  .ft-author-verbs { margin: 44px 0 64px; }
+  .ft-author-contact { margin-top: 64px; }
+}

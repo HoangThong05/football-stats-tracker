@@ -130,4 +130,17 @@ class AdminServiceTest {
                 .isInstanceOf(ResponseStatusException.class)
                 .hasMessageContaining("invalid_role");
     }
+
+    /** Log cua nha cung cap khong duoc thanh noi luu email day du. */
+    @Test
+    @org.junit.jupiter.api.extension.ExtendWith(org.springframework.boot.test.system.OutputCaptureExtension.class)
+    void log_khoa_va_doi_vai_tro_khong_ghi_email_day_du(org.springframework.boot.test.system.CapturedOutput output) {
+        when(userRepository.findById(5L)).thenReturn(Optional.of(user(5, NGUOI_KHAC, Role.USER)));
+
+        service.changeRole(5, "ADMIN", TOI);
+        service.setEnabled(5, false, TOI);
+
+        assertThat(output.getAll()).contains("tai khoan 5 (u***@app.com)").contains("ADMIN a***@app.com")
+                .doesNotContain(TOI).doesNotContain(NGUOI_KHAC);
+    }
 }

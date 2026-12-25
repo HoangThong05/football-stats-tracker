@@ -189,7 +189,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
 
           <div className="ft-profile-id-text">
             <h3 className="ft-profile-name">
-              <span>{displayName || (userEmail || '').split('@')[0]}</span>
+              <span>{displayName || userEmail}</span>
               {isAdmin && <span className="ft-admin-tag">{t('admin:role.admin')}</span>}
               {featuredMeta && (
                 <span className="ft-name-badge" title={t(featuredMeta.descKey)}>

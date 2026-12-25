@@ -13,9 +13,10 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
 import java.util.Date;
 import java.util.HexFormat;
+import java.util.Objects;
 
 /**
- * Sinh va xac thuc JWT. Token chua email cua user o claim "sub".
+ * Sinh va xac thuc JWT. Token chua email cua user o claim "sub" va ma tai khoan o claim "uid".
  * Secret phai dai toi thieu 32 byte (HS256 can khoa >= 256 bit). Khong dat du thi app KHONG khoi dong duoc:
  * thieu khoa ma van chay (bang khoa du phong hay khoa tu sinh) deu te hon la dung han.
  */
@@ -69,14 +70,19 @@ public class JwtService {
     /** Phien nay dang nhap bang nut Google hay bang mat khau. */
     private static final String CLAIM_VIA_GOOGLE = "g";
 
-    public String generateToken(String email, String role, int tokenVersion) {
-        return generateToken(email, role, tokenVersion, false);
+    /** Ma tai khoan, khong bao gio doi. Doc bang {@link #userIdOf(Claims)}. */
+    private static final String CLAIM_USER_ID = "uid";
+
+    public String generateToken(Long userId, String email, String role, int tokenVersion) {
+        return generateToken(userId, email, role, tokenVersion, false);
     }
 
-    public String generateToken(String email, String role, int tokenVersion, boolean viaGoogle) {
+    public String generateToken(Long userId, String email, String role, int tokenVersion, boolean viaGoogle) {
+        Objects.requireNonNull(userId, "userId");
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(email)
+                .claim(CLAIM_USER_ID, userId)
                 .claim("role", role)
                 .claim(CLAIM_TOKEN_VERSION, tokenVersion)
                 .claim(CLAIM_VIA_GOOGLE, viaGoogle)
@@ -93,12 +99,16 @@ public class JwtService {
     /**
      * Doi token ghi trong claim.
      *
-     * Token phat truoc khi co tinh nang nay khong co claim "tv" -> tra 0, khop voi
-     * tokenVersion mac dinh cua user, nen khong ai bi da ra ngoai luc trien khai.
+     * Khong co claim "tv" -> tra 0, khop voi tokenVersion mac dinh cua user.
      */
     public static int tokenVersionOf(Claims claims) {
         Integer version = claims.get(CLAIM_TOKEN_VERSION, Integer.class);
         return version == null ? 0 : version;
+    }
+
+    /** null = token phat truoc khi co claim "uid": khong biet thuoc tai khoan nao nen JwtAuthFilter tu choi. */
+    public static Long userIdOf(Claims claims) {
+        return claims.get(CLAIM_USER_ID, Long.class);
     }
 
     /** null (token doi cu) = khong phai phien Google. */

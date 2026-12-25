@@ -1,6 +1,7 @@
 package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.dto.AuthResponse;
+import com.hoangthong.footballtracker.entity.LegalConfirmation;
 import com.hoangthong.footballtracker.entity.PendingRegistration;
 import com.hoangthong.footballtracker.entity.RegistrationOtpSend;
 import com.hoangthong.footballtracker.entity.User;
@@ -57,12 +58,13 @@ public class RegistrationService {
     private final PasswordEncoder passwordEncoder;
     private final AuthService authService;
     private final EmailService emailService;
+    private final LegalService legalService;
     private final SecretKeySpec hmacKey;
     private final SecureRandom random = new SecureRandom();
 
     public RegistrationService(UserRepository users, PendingRegistrationRepository pending,
                                RegistrationOtpSendRepository sends, PasswordEncoder passwordEncoder,
-                               AuthService authService, EmailService emailService,
+                               AuthService authService, EmailService emailService, LegalService legalService,
                                @Value("${app.jwt.secret}") String jwtSecret) {
         this.users = users;
         this.pending = pending;
@@ -70,6 +72,7 @@ public class RegistrationService {
         this.passwordEncoder = passwordEncoder;
         this.authService = authService;
         this.emailService = emailService;
+        this.legalService = legalService;
         // Khoa rieng cho OTP, tach mien khoi khoa ky JWT: HMAC(JWT_SECRET, nhan) - khong dung thang khoa ky
         this.hmacKey = new SecretKeySpec(hmac(jwtSecret.getBytes(StandardCharsets.UTF_8), KEY_LABEL), "HmacSHA256");
     }
@@ -146,7 +149,7 @@ public class RegistrationService {
      * Loi trung email (DataIntegrityViolation) thi rollback toan bo: ma chua bi dung, khong co tai khoan nua voi.
      */
     @Transactional(noRollbackFor = ResponseStatusException.class)
-    public AuthResponse verify(String rawEmail, String code, String password) {
+    public AuthResponse verify(String rawEmail, String code, String password, LegalService.Submission legal) {
         String email = EmailAddresses.normalize(rawEmail);
         if (!EmailAddresses.isValid(email)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_email");
@@ -157,6 +160,8 @@ public class RegistrationService {
         if (password == null || password.length() < AuthService.MIN_PASSWORD_LENGTH) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "password_too_short");
         }
+        // Truoc khi dung toi ma: thieu xac nhan thi khong ton luot nhap, ma van dung tiep duoc
+        legalService.requireComplete(legal);
         Instant now = Instant.now();
         PendingRegistration row = pending.lockByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "code_invalid"));
@@ -178,6 +183,7 @@ public class RegistrationService {
         }
         User user = User.fromVerifiedRegistration(email, passwordEncoder.encode(password), now);
         users.saveAndFlush(user);
+        legalService.recordNew(user, LegalConfirmation.Source.REGISTER_EMAIL);
         return authService.toAuthResponse(user);
     }
 

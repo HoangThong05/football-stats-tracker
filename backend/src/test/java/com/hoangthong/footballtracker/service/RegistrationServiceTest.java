@@ -34,6 +34,8 @@ import static org.mockito.Mockito.when;
 /** B1.1C: dang ky bang ma 6 so. Logic don vi; khoa, dong thoi va giao dich duoc kiem tren PostgreSQL that rieng. */
 class RegistrationServiceTest {
 
+    private static final LegalService LEGAL_TAT = new LegalService(null, null, "", "");
+
     private UserRepository users;
     private PendingRegistrationRepository pending;
     private RegistrationOtpSendRepository sends;
@@ -48,9 +50,9 @@ class RegistrationServiceTest {
         sends = mock(RegistrationOtpSendRepository.class);
         email = mock(EmailService.class);
         JwtService jwt = mock(JwtService.class);
-        when(jwt.generateToken(anyString(), anyString(), anyInt())).thenReturn("jwt");
+        when(jwt.generateToken(any(), anyString(), anyString(), anyInt())).thenReturn("jwt");
         AuthService auth = new AuthService(users, new BCryptPasswordEncoder(4), jwt, email, mock(PushSubscriptionRepository.class));
-        service = new RegistrationService(users, pending, sends, new BCryptPasswordEncoder(4), auth, email,
+        service = new RegistrationService(users, pending, sends, new BCryptPasswordEncoder(4), auth, email, LEGAL_TAT,
                 "test-secret-key-phai-dai-toi-thieu-32-ky-tu!!");
         when(pending.lockByEmail(anyString())).thenAnswer(i -> Optional.ofNullable(rows.get((String) i.getArgument(0))));
         when(pending.save(any())).thenAnswer(i -> { PendingRegistration p = i.getArgument(0); rows.put(p.getEmailNorm(), p); return p; });
@@ -144,10 +146,10 @@ class RegistrationServiceTest {
         String code = sentCode();
         String sai = code.equals("000000") ? "000001" : "000000";
         for (int i = 1; i <= 5; i++) {
-            assertThatThrownBy(() -> service.verify("moi@example.com", sai, "MatKhau123")).hasMessageContaining("code_invalid");
+            assertThatThrownBy(() -> service.verify("moi@example.com", sai, "MatKhau123", null)).hasMessageContaining("code_invalid");
             assertThat(rows.get("moi@example.com").getAttempts()).isEqualTo(i);
         }
-        assertThatThrownBy(() -> service.verify("moi@example.com", code, "MatKhau123"))
+        assertThatThrownBy(() -> service.verify("moi@example.com", code, "MatKhau123", null))
                 .hasMessageContaining("code_attempts_exceeded");
         verify(users, never()).saveAndFlush(any());
     }
@@ -155,7 +157,7 @@ class RegistrationServiceTest {
     @Test
     void ma_dung_tao_tai_khoan_USER_da_xac_minh_co_mat_khau() {
         start("Moi@Example.com");
-        AuthResponse r = service.verify(" MOI@example.com", sentCode(), "MatKhau123");
+        AuthResponse r = service.verify(" MOI@example.com", sentCode(), "MatKhau123", null);
         ArgumentCaptor<User> u = ArgumentCaptor.forClass(User.class);
         verify(users).saveAndFlush(u.capture());
         assertThat(u.getValue().getEmail()).isEqualTo("moi@example.com");
@@ -172,21 +174,21 @@ class RegistrationServiceTest {
         start("moi@example.com");
         String code = sentCode();
         when(users.existsByEmail("moi@example.com")).thenReturn(true);
-        assertThatThrownBy(() -> service.verify("moi@example.com", code, "MatKhau123")).hasMessageContaining("email_exists");
+        assertThatThrownBy(() -> service.verify("moi@example.com", code, "MatKhau123", null)).hasMessageContaining("email_exists");
         verify(users, never()).saveAndFlush(any());
     }
 
     @Test
     void ma_het_han_hoac_khong_co_hoac_sai_dinh_dang_hoac_mat_khau_ngan_bi_tu_choi() {
-        assertThatThrownBy(() -> service.verify("x@example.com", "123456", "MatKhau123")).hasMessageContaining("code_invalid");
+        assertThatThrownBy(() -> service.verify("x@example.com", "123456", "MatKhau123", null)).hasMessageContaining("code_invalid");
         for (String c : new String[]{null, "12345", "1234567", "12a456", " 123456"}) {
-            assertThatThrownBy(() -> service.verify("x@example.com", c, "MatKhau123")).hasMessageContaining("code_invalid");
+            assertThatThrownBy(() -> service.verify("x@example.com", c, "MatKhau123", null)).hasMessageContaining("code_invalid");
         }
-        assertThatThrownBy(() -> service.verify("x@example.com", "123456", "12345")).hasMessageContaining("password_too_short");
+        assertThatThrownBy(() -> service.verify("x@example.com", "123456", "12345", null)).hasMessageContaining("password_too_short");
         start("het@example.com");
         String code = sentCode();
         org.springframework.test.util.ReflectionTestUtils.setField(rows.get("het@example.com"), "expiresAt", Instant.now().minusSeconds(1));
-        assertThatThrownBy(() -> service.verify("het@example.com", code, "MatKhau123")).hasMessageContaining("code_expired");
+        assertThatThrownBy(() -> service.verify("het@example.com", code, "MatKhau123", null)).hasMessageContaining("code_expired");
     }
 
     @Test
@@ -199,9 +201,9 @@ class RegistrationServiceTest {
         start("moi@example.com");
         assertThat(rows.get("moi@example.com").getCodeHash()).isNotEqualTo(hashCu);
         assertThat(sentCode()).isNotEqualTo(cu);
-        assertThatThrownBy(() -> service.verify("moi@example.com", cu, "MatKhau123")).hasMessageContaining("code_invalid");
+        assertThatThrownBy(() -> service.verify("moi@example.com", cu, "MatKhau123", null)).hasMessageContaining("code_invalid");
         // Cung email + ma nhung khoa khac -> HMAC khac (khoa OTP khong phai khoa ky JWT tho)
-        RegistrationService khac = new RegistrationService(users, pending, sends, new BCryptPasswordEncoder(4), null, email,
+        RegistrationService khac = new RegistrationService(users, pending, sends, new BCryptPasswordEncoder(4), null, email, LEGAL_TAT,
                 "mot-khoa-khac-hoan-toan-dai-tren-32-ky-tu!!");
         assertThat(khac.codeHash("a@b.co", "000123")).isNotEqualTo(service.codeHash("a@b.co", "000123"));
         assertThat(EmailAddresses.mask("ten@gmail.com")).isEqualTo("t***@gmail.com");

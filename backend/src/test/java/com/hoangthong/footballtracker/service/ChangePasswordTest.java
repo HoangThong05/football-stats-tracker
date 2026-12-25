@@ -13,6 +13,7 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -28,7 +29,7 @@ class ChangePasswordTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         JwtService jwtService = mock(JwtService.class);
-        when(jwtService.generateToken(anyString(), anyString(), anyInt())).thenReturn("token-moi");
+        when(jwtService.generateToken(any(), anyString(), anyString(), anyInt())).thenReturn("token-moi");
         authService = new AuthService(userRepository, encoder, jwtService, null,
                 mock(com.hoangthong.footballtracker.repository.PushSubscriptionRepository.class));
     }

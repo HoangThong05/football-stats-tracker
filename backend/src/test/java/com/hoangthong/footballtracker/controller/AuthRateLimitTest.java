@@ -40,6 +40,10 @@ class AuthRateLimitTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // LegalGateFilter can bean nay
+    @MockBean
+    private com.hoangthong.footballtracker.service.LegalService legalService;
+
     @MockBean
     private AuthService authService;
 

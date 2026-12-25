@@ -57,8 +57,10 @@ function loadGoogleScript() {
  *        khoan bang Google). Token chi di qua bo nho.
  * @param onLinkRequired (credential) => void - email nay da co tai khoan mat khau (409 google_link_required): man cha hoi
  *        mat khau roi gui lai CHINH token nay. Token chi di qua bo nho, khong luu lai o dau.
+ * @param onConfirmRequired (credential) => void - tai khoan MOI, chua tao (409 google_signup_confirmation_required): man cha
+ *        hoi xac nhan Dieu khoan / 18+ roi gui lai chinh token nay. Token chi di qua bo nho.
  */
-export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, onCredential }) {
+export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, onConfirmRequired, onCredential }) {
   const { t, i18n: { language } } = useTranslation()
   const boxRef = useRef(null)
   const [clientId, setClientId] = useState(null)
@@ -75,11 +77,13 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
   const onSuccessRef = useRef(onSuccess)
   const onErrorRef = useRef(onError)
   const onLinkRequiredRef = useRef(onLinkRequired)
+  const onConfirmRequiredRef = useRef(onConfirmRequired)
   const onCredentialRef = useRef(onCredential)
   useEffect(() => {
     onSuccessRef.current = onSuccess
     onErrorRef.current = onError
     onLinkRequiredRef.current = onLinkRequired
+    onConfirmRequiredRef.current = onConfirmRequired
     onCredentialRef.current = onCredential
   })
 
@@ -130,6 +134,10 @@ export default function GoogleLoginButton({ onSuccess, onError, onLinkRequired, 
               const data = await res.json().catch(() => ({}))
               if (data.message === 'google_link_required') {
                 onLinkRequiredRef.current(response.credential)
+                return null
+              }
+              if (data.message === 'google_signup_confirmation_required') {
+                onConfirmRequiredRef.current(response.credential)
                 return null
               }
               if (!res.ok) throw new Error(data.message || 'google_login_failed')

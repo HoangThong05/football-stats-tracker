@@ -27,6 +27,7 @@ function dayRange() {
  * - chi phan hoi THANH CONG moi duoc tinh la "moi": loi / bi chan luc bao tri thi lan mount
  *   sau goi lai ngay (giu dung cach phuc hoi sau bao tri - F-33).
  */
+const NONE = []
 const store = { data: [], fetchedAt: 0, inflight: null, subs: new Set(), timer: null }
 
 function loadShared() {
@@ -59,11 +60,14 @@ function loadShared() {
  * Khong co endpoint "live" rieng - dung /api/matches/range giong trang Hom nay. Du lieu
  * doc tu DB (MatchSyncService dong bo ve) nen goi lai o day KHONG ton request cua
  * football-data.org: backend tra tu DB chu khong goi thang len API.
+ *
+ * enabled = false (anh chup so lieu o trang gioi thieu): khong goi backend, khong dat dong ho.
  */
-export function useTodayMatches() {
-  const [matches, setMatches] = useState(store.data)
+export function useTodayMatches(enabled = true) {
+  const [matches, setMatches] = useState(enabled ? store.data : NONE)
 
   useEffect(() => {
+    if (!enabled) return undefined
     store.subs.add(setMatches)
     setMatches(store.data)
     if (Date.now() - store.fetchedAt >= REFRESH_MS) loadShared()
@@ -78,7 +82,7 @@ export function useTodayMatches() {
         store.timer = null
       }
     }
-  }, [])
+  }, [enabled])
 
   return matches
 }
@@ -90,8 +94,8 @@ export function useTodayMatches() {
  * con lan, nen mot doi co the da nhay len 3 diem trong luc tran chua ket thuc. Khong
  * noi ro thi nguoi xem tuong bang bi sai.
  */
-export function useLiveTeamIds() {
-  const matches = useTodayMatches()
+export function useLiveTeamIds(enabled = true) {
+  const matches = useTodayMatches(enabled)
 
   const ids = new Set()
   for (const m of matches) {

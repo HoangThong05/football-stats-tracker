@@ -20,15 +20,18 @@ import { initReactI18next } from 'react-i18next'
 export const SUPPORTED_LANGS = ['vi', 'en']
 export const DEFAULT_LANG = 'vi'
 export const NAMESPACES = ['common', 'errors', 'football', 'predictions', 'miniLeague', 'community', 'social',
-  'notifications', 'account', 'admin', 'system']
+  'notifications', 'account', 'admin', 'system', 'landing', 'info']
 const STORAGE_KEY = 'ft_lang'
 
-const modules = import.meta.glob('./locales/*/*.json', { eager: true, import: 'default' })
+const modules = import.meta.glob(['./locales/*/*.json', '!./locales/*/info.json'], { eager: true, import: 'default' })
 const resources = {}
 for (const [file, data] of Object.entries(modules)) {
   const [, lng, ns] = file.match(/\.\/locales\/([^/]+)\/([^/]+)\.json$/)
   ;(resources[lng] ||= {})[ns] = data
 }
+
+/* Rieng "info" (chu dai cua cac trang thong tin / phap ly) nam trong chunk InfoPage: components/info/loadInfoTexts.js
+   nap CA HAI ngon ngu truoc khi trang ve lan dau -> van khong nhap nhay, khong them request khi doi ngon ngu. */
 
 /** Ngon ngu da luu; localStorage hong / bi chan / gia tri la -> mac dinh. */
 export function storedLanguage() {

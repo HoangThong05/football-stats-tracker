@@ -301,6 +301,27 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
       kind === 'post' ? t('community:forum.toast_post_deleted') : t('community:forum.toast_comment_deleted'))
   }
 
+  /**
+   * Bao cao bai cua nguoi khac cho quan tri vien, ly do tuy chon. May chu tu bo qua lan bao
+   * thu hai. Loi hien bang toast: dong loi chung nam dau trang, bai o duoi thi khong thay.
+   */
+  const reportPost = async (postId) => {
+    const reason = await confirmDialog({
+      title: t('community:forum.report_title'),
+      message: t('community:forum.report_message'),
+      input: true,
+      placeholder: t('community:forum.report_placeholder'),
+      confirmText: t('community:forum.report_send'),
+    })
+    if (reason === null) return
+    try {
+      await call(`/posts/${postId}/report`, { method: 'POST', body: JSON.stringify({ reason }) })
+      toast.success(t('community:forum.toast_reported'))
+    } catch (err) {
+      toast.error(explainError(err, t, errMap))
+    }
+  }
+
   /** O sua dung chung cho bai va binh luan - khac nhau moi so dong va gioi han ky tu. */
   const editBox = (rows, maxLength) => (
     <div className="ft-edit-box">
@@ -565,6 +586,12 @@ export default function Forum({ token, myName, myAvatar, myUserId, isAdmin, focu
                 <button type="button" className="ft-post-menu" title={t('community:forum.delete')} aria-label={t('community:forum.delete')}
                   onClick={() => confirmDelete('post', p.id, p.authorId)}>
                   <Icon name="trash" size={17} />
+                </button>
+              )}
+              {token && Number(p.authorId) !== Number(myUserId) && (
+                <button type="button" className="ft-post-menu" title={t('community:forum.report_title')}
+                  aria-label={t('community:forum.report_title')} onClick={() => reportPost(p.id)}>
+                  <Icon name="flag" size={17} />
                 </button>
               )}
             </header>

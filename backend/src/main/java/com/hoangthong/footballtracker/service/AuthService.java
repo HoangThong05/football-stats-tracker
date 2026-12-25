@@ -186,7 +186,7 @@ public class AuthService {
         userRepository.markEmailVerified(user.getId(), now);
 
         // Token chi roi khoi may chu khi giao dich da commit (proxy tra ve sau commit; loi commit -> khong co token)
-        String jwt = jwtService.generateToken(user.getEmail(), user.getRole().name(), user.getTokenVersion(), true);
+        String jwt = jwtService.generateToken(user.getId(), user.getEmail(), user.getRole().name(), user.getTokenVersion(), true);
         return new AuthResponse(user.getId(), jwt, user.getEmail(), user.getRole().name(), false, true,
                 user.displayNameOrFallback(), user.getAvatarUrl());
     }
@@ -318,7 +318,7 @@ public class AuthService {
 
     AuthResponse toAuthResponse(User user) {
         String role = user.getRole().name();
-        String token = jwtService.generateToken(user.getEmail(), role, user.getTokenVersion());
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), role, user.getTokenVersion());
         // id null khi doi tuong chua duoc luu (chi xay ra trong test) -> tra 0 thay vi vo loi
         return new AuthResponse(user.getId() == null ? 0 : user.getId(), token, user.getEmail(), role, user.hasPassword(), false,
                 user.displayNameOrFallback(), user.getAvatarUrl());

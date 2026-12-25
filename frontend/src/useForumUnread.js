@@ -11,7 +11,7 @@ const REFRESH_MS = 180_000
  * ghi moc doc cua tung nguoi la khong dang, va moc sai lech mot chut cung khong hai gi.
  * Doi lai moi may nho rieng - dung tren hai may thi moi may dem tu lan mo cuoi cua no.
  */
-export function useForumUnread(token) {
+export function useForumUnread(token, paused = false) {
   const [count, setCount] = useState(0)
 
   const load = useCallback(() => {
@@ -31,6 +31,8 @@ export function useForumUnread(token) {
   }, [token])
 
   useEffect(() => {
+    // Trang gioi thieu: khong hien huy hieu -> khong hoi may chu
+    if (paused) return undefined
     load()
     const tick = () => {
       if (!document.hidden) load()
@@ -41,7 +43,7 @@ export function useForumUnread(token) {
       clearInterval(timer)
       document.removeEventListener('visibilitychange', tick)
     }
-  }, [load])
+  }, [load, paused])
 
   /** Goi khi nguoi dung mo dien dan: danh dau da xem den bay gio. */
   const markSeen = useCallback(() => {

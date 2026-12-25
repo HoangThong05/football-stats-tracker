@@ -1,38 +1,5 @@
-/* layout/page.css — Khung trang: footer, hieu ung xuat hien/so le, skeleton, dong cap nhat, nut len dau trang, trang thai tai/loi, khung noi dung chinh, nut noi tren man hinh hep.
+/* layout/page.css — Khung trang (chan trang chung: layout/footer.css): hieu ung xuat hien/so le, skeleton, dong cap nhat, nut len dau trang, trang thai tai/loi, khung noi dung chinh, nut noi tren man hinh hep.
    Tach tu index.css (Phase 3.5): noi dung va thu tu giu nguyen. */
-
-/* ---------- Footer ---------- */
-/* Nut mo Gioi thieu + ghi cong hinh anh (Phase 8): chu nho nhu lien ket, vung bam du lon */
-.ft-footer-about {
-  display: inline-block;
-  min-height: 32px;
-  margin-top: 2px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: var(--ft-r-sm);
-  background: none;
-  color: var(--ft-ink-2);
-  font-size: var(--ft-fs-micro);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.ft-footer-about:hover {
-  color: var(--ft-ink);
-}
-
-.ft-footer-about:focus-visible {
-  outline: var(--ft-focus-width) solid var(--ft-focus-color);
-  outline-offset: 2px;
-}
-
-.ft-footer {
-  padding-bottom: 10px;
-  color: var(--bs-secondary-color);
-  font-size: var(--ft-fs-meta);
-  text-align: center;
-}
 
 /* ---------- He chuyen dong (Phase 8) ----------
    - Noi dung xuat hien: khoi chinh sang dan 0.35 -> 1 (280ms); hang truot len 6px + hien dan (--ft-dur-enter), KHONG lam tre viec doc.
@@ -329,6 +296,9 @@
 /* ---------- Khung noi dung chinh ---------- */
 .ft-main {
   outline: none;
+  /* Chan trang (LP-04) luon bat dau duoi mep man hinh: doi trang con khong lam no tho len roi bi day xuong */
+  min-height: 100vh;
+  min-height: 100dvh;
   /* Phase 8: nen ban duc cho cot noi dung - anh san/cau thu phia sau chi con la ket cau mo, moi dong chu nam
      ngoai the (tab muc, chu thich, cap nhat luc, chan trang) van dat tuong phan AA. Hai mep (le ngoai) mo dan. */
   background: linear-gradient(90deg, transparent 0, var(--ft-main-backing) var(--ft-gutter),
@@ -339,8 +309,8 @@
    chi cao vai tram px -> chan trang nam giua man hinh roi bi bang du lieu day xuong (CLS ~0.68). Giu cho mot man hinh
    cho phan du lieu: chan trang bat dau duoi mep man hinh cho toi khi co noi dung hoac thong bao loi, roi tro ve vi tri
    thuong (trang ngan khong con khoang trong). Chi trang co .ft-view-bar (trang chu); trang con khong doi.
-   Ghi de !important vi mt-5 cua Bootstrap la tien ich !important. Trinh duyet khong ho tro :has() giu nhu cu. */
-.ft-main:has(> .ft-view-bar):not(:has(> .ft-error-state, > .ft-fade:not(.ft-loading-note, .ft-season-break))) > .ft-footer {
+   !important: thang khoang cach mac dinh trong layout/footer.css. Trinh duyet khong ho tro :has() giu nhu cu. */
+.ft-main:has(> .ft-view-bar):not(:has(> .ft-error-state, > .ft-fade:not(.ft-loading-note, .ft-season-break))) + .ft-footer {
   margin-top: 100vh !important;
   margin-top: 100dvh !important;
 }
@@ -350,12 +320,8 @@
    (.ft-skel - moi bien the cua Loading) thi AN chan trang tai cho: khong ai thay no giua man hinh, va phan tu an khong
    tinh la dich chuyen bo cuc. Khong doi vi tri -> trang ngan (tin nhan) khong bi chan trang nhay tu duoi len khi tai xong.
    (Day chan trang xuong 100dvh nhu trang chu da thu: trang ngan lai bi CLS 0.15 khi tai xong.) */
-.ft-main:has(.ft-skel) > .ft-footer {
+.ft-main:has(.ft-skel) + .ft-footer {
   visibility: hidden;
-}
-
-.ft-footer {
-  color: var(--ft-ink-2);
 }
 
 /* ---------- Nut noi: khong de len so lieu (F-38, Phase 6) ----------
@@ -363,33 +329,6 @@
    - Nut tuong CR7 chi noi khi trang con le trong hai ben (>= 1400px: noi dung toi da 1280/1360px).
      Hep hon thi mo tu nut o chan trang (.ft-footer-statue) - khong bao gio che bang / o nhap.
    - Nut len dau trang chi hien khi dang cuon LEN (ScrollTopButton) - luc doc (cuon xuong) khong che gi. */
-.ft-footer-statue {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  padding: 6px 12px;
-  border: 1px solid var(--ft-border);
-  border-radius: var(--ft-r-md);
-  background: var(--ft-surface);
-  color: var(--ft-ink);
-  font-size: var(--ft-fs-sm);
-  font-weight: var(--ft-fw-semibold, 600);
-}
-
-.ft-footer-statue .ft-icon {
-  color: var(--ft-reward-text);
-}
-
-.ft-footer-statue:hover {
-  border-color: var(--ft-border-strong);
-}
-
-.ft-footer-statue:focus-visible {
-  outline: var(--ft-focus-width) solid var(--ft-focus-color);
-  outline-offset: 2px;
-}
-
 @media (max-width: 1399.98px) {
   .ft-statue-fab {
     display: none;
@@ -410,10 +349,5 @@
     bottom: 14px;
     width: 40px;
     height: 40px;
-  }
-
-  /* Du cho de hang cuoi cuon len tren nut noi (them o chan trang, khong ghi de pb-4) */
-  .ft-main > .ft-footer {
-    margin-bottom: 56px;
   }
 }

@@ -17,7 +17,11 @@ import ErrorState from "./components/ErrorState";
 import Loading from "./components/Loading";
 import AuthPanel from "./components/AuthPanel";
 import MaintenanceScreen from "./components/MaintenanceScreen";
-import { applyAccent, savedAccent } from "./theme";
+import useTheme from "./useTheme";
+import { infoPageFromPath, isLegalPage } from "./infoPages";
+import SiteFooter from "./components/SiteFooter";
+import { entryFromHistory, pushEntry, rememberAppVisit, tagHistory } from "./entry";
+import BootScreen from "./components/BootScreen";
 import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
 import MatchReminders from "./components/MatchReminders";
@@ -34,6 +38,7 @@ import StatueDrawer from "./components/StatueDrawer";
 import Modal from "./components/Modal";
 import PitchBackdrop from "./components/PitchBackdrop";
 import LiveTicker from "./components/LiveTicker";
+import LegalGate from "./components/LegalGate";
 import Toaster from "./components/Toaster";
 import ConfirmDialog from "./components/ConfirmDialog";
 import ScrollTopButton from "./components/ScrollTopButton";
@@ -59,6 +64,18 @@ const MiniLeague = lazy(() => import("./components/MiniLeague"));
 // Gioi thieu + ghi cong hinh anh (Phase 8): chi tai khi mo tu chan trang
 const AboutDialog = lazy(() => import("./components/AboutDialog"));
 const Profile = lazy(() => import("./components/Profile"));
+// Trang gioi thieu (Landing): chi tai cho khach moi / khi mo lai tu chan trang, SAU khi biet trang thai bao tri
+// Tai hong (mat mang, ban deploy moi doi ten file) -> vao thang app thay vi trang trang
+const Landing = lazy(() => import("./components/landing/Landing").catch(() => ({ default: LandingUnavailable })));
+function LandingUnavailable({ onEnter }) {
+  useEffect(() => {
+    onEnter();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return null;
+}
+// Trang thong tin / phap ly (LP-04): /about, /author, /privacy... Tai hong -> vao app nhu trang gioi thieu
+const InfoPage = lazy(() => import("./components/info/InfoPage").catch(() => ({ default: LandingUnavailable })));
 const TodayMatches = lazy(() => import("./components/TodayMatches"));
 
 // Khung xuong theo hinh dang noi dung cua tung tab (view khac: dang dong mac dinh)
@@ -68,7 +85,13 @@ const LOADING_VARIANT = { standings: "standings", scorers: "table", upcoming: "m
 /** Dau hieu "phan hoi nay da cu" trong chuoi promise cua loadViewData (F1). */
 const STALE = Symbol("stale-view-response");
 
-export default function App() {
+/** start = { entry, page }: man mo dau, do Root.jsx quyet dinh. page: muc bam tu chan trang cua trang phap ly. */
+export default function App({ start }) {
+  // 'landing' = trang gioi thieu, 'info' = trang thong tin, 'app' = ung dung (quy tac: entry.js). Cong bao tri luon dung truoc.
+  const [entry, setEntry] = useState(start.entry);
+  const onLanding = entry === "landing";
+  const outsideApp = entry !== "app";
+  const [infoPage, setInfoPage] = useState(infoPageFromPath);
   const [league, setLeague] = useState("PL");
   const [view, setView] = useState("standings");
   const [data, setData] = useState([]);
@@ -103,7 +126,7 @@ export default function App() {
   const [initialSession] = useState(loadSavedSession);
   const [token, setToken] = useState(initialSession.token);
   // PHAI dat sau `token`: dat truoc thi doc bien chua khai bao -> ca app trang man hinh
-  const forumUnread = useForumUnread(token);
+  const forumUnread = useForumUnread(token, outsideApp);
   const dmUnread = useDmUnread(token);
   const [userEmail, setUserEmail] = useState(initialSession.email);
   const [userRole, setUserRole] = useState(initialSession.role);
@@ -130,12 +153,12 @@ export default function App() {
       return p.has("token") || p.has("admin") || window.location.pathname === "/reset-password";
     },
   );
+  // Man dau cua hop thoai dang nhap: "register" chi khi mo tu nut "Tao tai khoan" cua trang gioi thieu
+  const [authMode, setAuthMode] = useState("login");
   const [showAdmin, setShowAdmin] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
   const [favorites, setFavorites] = useState([]);
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("ft_theme") || "light",
-  );
+  const [theme, setTheme] = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const navbarRef = useRef(null);
   // Ban dia hoa: i18next (src/i18n/index.js) - ngon ngu doc tu ft_lang luc khoi tao, doi ngon ngu khong tai lai trang.
@@ -147,18 +170,9 @@ export default function App() {
 
   // Vien truot trong thanh chon che do xem. Do lai khi doi tab HOAC doi ngon ngu
   // (nhan tieng Anh dai ngan khac tieng Viet -> nut rong khac -> vien phai chinh theo).
-  const viewTabsRef = useSlidingIndicator(`${view}-${lang}`);
+  const viewTabsRef = useSlidingIndicator(`${view}-${lang}-${entry}`);
   // Phase 8: khoi "dang chon" truot giua cac giai (chi do vi tri nut, khong goi mang)
-  const leagueTabsRef = useSlidingIndicator(`${league}-${lang}`);
-
-  // Bootstrap 5.3 doi giao dien toi khi <html data-bs-theme="dark">
-  useEffect(() => {
-    document.documentElement.setAttribute("data-bs-theme", theme);
-    localStorage.setItem("ft_theme", theme);
-    // Ap lai mau accent tuy chon MOI khi doi theme (doi theme ghi de lai cac bien accent goc)
-    applyAccent(savedAccent());
-  }, [theme]);
-
+  const leagueTabsRef = useSlidingIndicator(`${league}-${lang}-${entry}`);
 
   // Navbar do bong sau hon khi cuon trang xuong, cho cam giac "noi" tren noi dung
   useEffect(() => {
@@ -187,7 +201,8 @@ export default function App() {
     const observer = new ResizeObserver(apply);
     observer.observe(nav);
     return () => observer.disconnect();
-  }, []);
+    // entry: vao tu trang gioi thieu thi navbar moi duoc gan -> do lai
+  }, [entry]);
 
   // Phase 8 (owner 2026-12-23): bo vet sang di theo con tro tren navbar - khong con hieu ung bam theo chuot.
 
@@ -385,7 +400,7 @@ export default function App() {
   // So tran sap da ma chua du doan -> huy hieu tren tab "Du doan". Dat SAU khi co blockedByMaintenance
   // (Phase 6): dang bi chan thi khong goi, het bi chan thi tu dem lai (khong doi logic bao tri).
   const { count: pendingPredictions, refresh: refreshPendingPredictions } =
-    usePendingPredictions(league, token, blockedByMaintenance);
+    usePendingPredictions(league, token, blockedByMaintenance || outsideApp);
 
   /*
    * Tai du lieu view (BXH / lich / ket qua / vua pha luoi / du doan).
@@ -398,9 +413,11 @@ export default function App() {
   useEffect(() => {
     // Bi chan: lan tai dang cho (neu co) khong con duoc ghi vao man hinh
     if (blockedByMaintenance) { dropPendingViewData(); return; }
+    // Trang gioi thieu / thong tin khong dung du lieu bong da: chi tai khi vao ung dung
+    if (outsideApp) return;
     loadViewData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [league, view, token, season, blockedByMaintenance]);
+  }, [league, view, token, season, blockedByMaintenance, outsideApp]);
 
   // Banner thong bao he thong moi nhat, chay ngang dau trang (khong chan app, tat duoc).
   const [latestAnn, setLatestAnn] = useState(null);
@@ -472,6 +489,8 @@ export default function App() {
     setUserId(id);
     setSessionExpired(false);
     setShowAuthForm(false);
+    // Dang nhap / dang ky tu trang gioi thieu -> vao thang ung dung
+    if (onLanding) enterApp();
   };
 
   /*
@@ -580,6 +599,78 @@ export default function App() {
     setShowMessages(true);
     dmUnread.refresh();
   };
+
+  /** Trang gioi thieu -> ung dung (URL "/"; nut lui cua trinh duyet quay lai trang gioi thieu). */
+  const enterApp = () => {
+    setShowAuthForm(false);
+    // Lien ket chan trang bam ngay trong app: khong them muc lich su, chi ve dau trang
+    if (!outsideApp) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    setEntry("app");
+    pushEntry("app");
+  };
+
+  /** Loi tat tu trang gioi thieu: goi dung cac handler co san cua app, khong them duong di moi. */
+  const enterAppAt = (page) => {
+    closeAllPages();
+    if (page === "today") setShowToday(true);
+    else if (page === "predict") setView("predict");
+    else if (page === "standings") setView("standings");
+    else if (page === "leaderboard") setShowLeaderboard(true);
+    else if (page === "forum") {
+      setShowForum(true);
+      forumUnread.markSeen();
+    } else if (page === "miniLeague") setShowMiniLeague(true);
+    enterApp();
+  };
+
+  const openLanding = () => {
+    setEntry("landing");
+    pushEntry("landing");
+  };
+
+  /** Trang thong tin (chan trang, trang gioi thieu, hoac tu trang thong tin khac). */
+  const openInfo = (page) => {
+    if (entry === "info" && page === infoPage) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    setShowAuthForm(false);
+    setInfoPage(page);
+    setEntry("info");
+    pushEntry("info", page);
+  };
+
+  const openLandingAuth = (mode) => {
+    setAuthMode(mode);
+    setShowAuthForm(true);
+  };
+
+  // Nut lui / tien cua trinh duyet giua trang gioi thieu va ung dung. Chi nghe, khong goi backend.
+  useEffect(() => {
+    tagHistory(start.entry);
+    if (start.page) enterAppAt(start.page);
+    const onPop = (e) => {
+      setShowAuthForm(false);
+      setInfoPage(infoPageFromPath());
+      setEntry(entryFromHistory(e.state));
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Da vao app -> lan sau mo "/" vao thang app. Doi man thi bat dau tu dau trang.
+  const screenKey = entry === "info" ? infoPage : entry;
+  const lastScreen = useRef(screenKey);
+  useLayoutEffect(() => {
+    if (entry === "app") rememberAppVisit();
+    if (lastScreen.current === screenKey) return;
+    lastScreen.current = screenKey;
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [entry, screenKey]);
 
   /*
    * Mo tu thong bao day: URL ?post=<id> -> mo dien dan o dung bai do, roi don query
@@ -768,15 +859,63 @@ export default function App() {
     /></Suspense>
   );
 
+  // Dai bao tri (dem nguoc / canh bao admin): dung chung cho ung dung va trang gioi thieu
+  const maintBanners = (
+    <>
+      {/* Dem nguoc bao truoc khi phu kin - cho nguoi dang thao tac kip hoan tat */}
+      {inMaintGrace && (
+        <div className="ft-maint-grace" role="status">
+          <Icon name="alert" size={17} />
+          <span>{t("system:maint.grace", { s: graceLeft })}</span>
+        </div>
+      )}
+
+      {/* Dai canh bao cho ADMIN khi dang bat bao tri (admin van dung app binh thuong) */}
+      {maintenance.enabled && userRole === "ADMIN" && (
+        <div className="ft-maint-adminbar">
+          <Icon name="wrench" size={16} />
+          <span>{t("system:maint.admin_active")}</span>
+        </div>
+      )}
+    </>
+  );
+
+  const infoScreen = (
+    <>
+      {maintBanners}
+      <Suspense fallback={<BootScreen />}>
+        <InfoPage
+          page={infoPage}
+          display={{ lang, setLang, theme, setTheme }}
+          onEnter={enterAppAt}
+          onOpenInfo={openInfo}
+          onOpenLanding={openLanding}
+          onAbout={() => setShowAbout(true)}
+        />
+      </Suspense>
+      {showAbout && (
+        <Suspense fallback={null}>
+          <AboutDialog onClose={() => setShowAbout(false)} />
+        </Suspense>
+      )}
+      <Toaster />
+      <ConfirmDialog />
+    </>
+  );
+
   return (
     <>
-      {blockedByMaintenance ? (
+      {entry === "info" && isLegalPage(infoPage) ? (
+        /* TRANG PHAP LY mo tu trong app: noi dung tinh, doc duoc ca khi bao tri. Roi trang -> lai qua cong bao tri ben duoi. */
+        infoScreen
+      ) : blockedByMaintenance ? (
         /* BAO TRI: thay the TOAN BO app bang man hinh bao tri (khong phai lop phu de lo app
            ben duoi, nen khong the lach vao). Loi vao kin dao cho admin: bam bieu tuong bua ->
            form dang nhap NOI LEN tren man bao tri; dang nhap xong neu la ADMIN thi vao binh thuong. */
         <>
           <MaintenanceScreen
             message={maintenance.message}
+            onOpenInfo={openInfo}
             /* LUON cho mo form: ai thay man bao tri deu la non-admin (admin da tu bo qua).
                Ke ca dang dang nhap bang tai khoan thuong van phai mo duoc de dang nhap LAI
                bang tai khoan admin - khong thi se ket, khong doi duoc tai khoan. */
@@ -790,27 +929,61 @@ export default function App() {
           <Toaster />
           <ConfirmDialog />
         </>
+      ) : onLanding ? (
+        /* TRANG GIOI THIEU: nam SAU cong bao tri. Chua biet trang thai bao tri -> chi co man cho, khong lo noi dung. */
+        maintReady === "unknown" ? (
+          <BootScreen />
+        ) : (
+          <>
+            {maintBanners}
+            <Suspense fallback={<BootScreen />}>
+              <Landing
+                scrolled={scrolled}
+                signedIn={!!userEmail}
+                display={{ lang, setLang, theme, setTheme }}
+                onEnter={enterAppAt}
+                onLogin={() => openLandingAuth("login")}
+                onRegister={() => openLandingAuth("register")}
+                onSelectLeague={(code) => {
+                  if (code !== league) changeLeague(code);
+                  setView("standings");
+                  enterAppAt();
+                }}
+                onSelectTeam={(teamId) => {
+                  goToTeam(teamId);
+                  enterApp();
+                }}
+                onAbout={() => setShowAbout(true)}
+                onOpenInfo={openInfo}
+              />
+            </Suspense>
+            {showAuthForm && !userEmail && (
+              <Modal onClose={() => setShowAuthForm(false)} label={t("common:nav.login")} size="md">
+                <AuthPanel onSuccess={handleAuthSuccess} initialMode={authMode} />
+              </Modal>
+            )}
+            {showAbout && (
+              <Suspense fallback={null}>
+                <AboutDialog onClose={() => setShowAbout(false)} />
+              </Suspense>
+            )}
+            <Toaster />
+            <ConfirmDialog />
+          </>
+        )
+      ) : entry === "info" ? (
+        /* TRANG THONG TIN: cung cong bao tri nhu trang gioi thieu, khong goi du lieu bong da */
+        maintReady === "unknown" ? <BootScreen /> : infoScreen
       ) : (
       <>
         {/* Anh nen giai chi tai SAU khi biet trang thai bao tri (cung cong khoi dong voi request du lieu):
             dang bao tri thi app bi thay bang man bao tri -> khong tai anh nao */}
         <PitchBackdrop league={maintReady !== "unknown" ? league : null} />
 
-        {/* Dem nguoc bao truoc khi phu kin - cho nguoi dang thao tac kip hoan tat */}
-        {inMaintGrace && (
-          <div className="ft-maint-grace" role="status">
-            <Icon name="alert" size={17} />
-            <span>{t("system:maint.grace", { s: graceLeft })}</span>
-          </div>
-        )}
+        {maintBanners}
 
-        {/* Dai canh bao cho ADMIN khi dang bat bao tri (admin van dung app binh thuong) */}
-        {maintenance.enabled && userRole === "ADMIN" && (
-          <div className="ft-maint-adminbar">
-            <Icon name="wrench" size={16} />
-            <span>{t("system:maint.admin_active")}</span>
-          </div>
-        )}
+        {/* Tai khoan chua xac nhan Dieu khoan / 18+; chi hoi khi da biet trang thai bao tri */}
+        {token && maintReady !== "unknown" && <LegalGate key={token} token={token} onLogout={handleLogout} />}
 
         {/* Banner thong bao he thong moi nhat - noi bat, chay ngang dau trang, tat duoc */}
         {showAnnBanner && (
@@ -1087,7 +1260,7 @@ export default function App() {
           ) : showLeaderboard ? (
             <Suspense fallback={<Loading />}><LeaderboardView
               token={token}
-              myName={displayName}
+              myUserId={userId}
               onSelectUser={goToUser}
               onBack={() => setShowLeaderboard(false)}
             /></Suspense>
@@ -1280,21 +1453,16 @@ export default function App() {
               )}
             </>
           )}
-
-          <footer className="ft-footer mt-5 pt-4 border-top">
-            {/* F-38: man hinh < 1400px mo tuong 3D tu day (nut noi chi hien khi co le trong) */}
-            <button type="button" className="ft-footer-statue" aria-haspopup="dialog"
-              onClick={() => window.dispatchEvent(new Event("ft-open-statue"))}>
-              <Icon name="trophy" size={16} />
-              {t("football:statue.open")}
-            </button>
-            <div>© {new Date().getFullYear()} {t("common:app.name")}</div>
-            {/* Ghi cong anh (CC BY / CC BY-SA) gom vao hop thoai Gioi thieu - khong ghi chu len anh (owner 2026-12-23) */}
-            <button type="button" className="ft-footer-about" aria-haspopup="dialog" onClick={() => setShowAbout(true)}>
-              {t("system:about.open")}
-            </button>
-          </footer>
         </main>
+
+        {/* Chan trang chung (LP-04): giu nut tuong 3D (F-38), hop thoai ghi cong anh va loi ve trang gioi thieu */}
+        <SiteFooter
+          onEnter={enterAppAt}
+          onOpenInfo={openInfo}
+          onOpenLanding={openLanding}
+          onAbout={() => setShowAbout(true)}
+          onStatue={() => window.dispatchEvent(new Event("ft-open-statue"))}
+        />
 
         {/*
           Tuong CR7 nam trong ngan keo, mac dinh DONG.

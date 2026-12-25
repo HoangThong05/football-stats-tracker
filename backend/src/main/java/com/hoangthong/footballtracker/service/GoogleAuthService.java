@@ -1,6 +1,7 @@
 package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.dto.AuthResponse;
+import com.hoangthong.footballtracker.entity.LegalConfirmation;
 import com.hoangthong.footballtracker.entity.Role;
 import com.hoangthong.footballtracker.entity.User;
 import com.hoangthong.footballtracker.repository.UserRepository;
@@ -49,6 +50,7 @@ public class GoogleAuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LegalService legalService;
     private final String clientId;
 
     /**
@@ -62,17 +64,19 @@ public class GoogleAuthService {
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
+            LegalService legalService,
             @Value("${app.google.client-id:}") String clientId) {
-        this(userRepository, passwordEncoder, jwtService, clientId,
+        this(userRepository, passwordEncoder, jwtService, legalService, clientId,
                 NimbusJwtDecoder.withJwkSetUri(GOOGLE_JWKS).build());
     }
 
     /** Test dua bo giai ma voi khoa rieng vao day, de van kiem chu ky va han that. */
     GoogleAuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
-                      String clientId, JwtDecoder decoder) {
+                      LegalService legalService, String clientId, JwtDecoder decoder) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.legalService = legalService;
         this.clientId = clientId;
         this.decoder = decoder;
     }
@@ -154,9 +158,10 @@ public class GoogleAuthService {
      * phat token va khong doi gi.
      *
      * @param password mat khau cua tai khoan da co, hoac null neu nguoi dung chua duoc hoi
+     * @param legal    xac nhan Dieu khoan / 18+, chi dung khi phai TAO tai khoan moi; null = nguoi dung chua duoc hoi
      */
-    public AuthResponse login(Identity identity, String password) {
-        User user = findOrLink(identity, password);
+    public AuthResponse login(Identity identity, String password, LegalService.Submission legal) {
+        User user = findOrLink(identity, password, legal);
 
         // Khoa tai khoan phai chan CA duong Google, khong thi khoa xong van vao duoc bang nut kia
         requireEnabled(user);
@@ -164,12 +169,12 @@ public class GoogleAuthService {
         String role = user.getRole().name();
         // viaGoogle = true: phien nay chung minh danh tinh bang Google, khong phai bang
         // mat khau -> man doi mat khau se khong hoi "mat khau hien tai".
-        String token = jwtService.generateToken(user.getEmail(), role, user.getTokenVersion(), true);
+        String token = jwtService.generateToken(user.getId(), user.getEmail(), role, user.getTokenVersion(), true);
         return new AuthResponse(user.getId() == null ? 0 : user.getId(), token, user.getEmail(), role, user.hasPassword(), true,
                 user.displayNameOrFallback(), user.getAvatarUrl());
     }
 
-    private User findOrLink(Identity identity, String password) {
+    private User findOrLink(Identity identity, String password, LegalService.Submission legal) {
         // Lan hai chi de xu ly dua nhau: request khac vua tao / lien ket xong thi doc lai va ap dung dung luat cu
         for (int attempt = 0; attempt < 2; attempt++) {
             User linked = userRepository.findByGoogleSub(identity.sub()).orElse(null);
@@ -179,7 +184,7 @@ public class GoogleAuthService {
             User existing = userRepository.findByEmail(identity.email()).orElse(null);
             try {
                 if (existing == null) {
-                    return createGoogleUser(identity);
+                    return createGoogleUser(identity, legal);
                 }
                 requireOwnership(existing, password);
                 if (userRepository.linkGoogle(existing.getId(), identity.sub(),
@@ -259,9 +264,17 @@ public class GoogleAuthService {
      * Chuoi nay khong ai doan duoc nen dang nhap bang mat khau se khong bao gio khop.
      * Muon dat mat khau that thi dung chuc nang "Quen mat khau" nhu binh thuong.
      */
-    private User createGoogleUser(Identity identity) {
-        User user = userRepository.save(User.fromGoogle(identity.email(),
-                passwordEncoder.encode(UUID.randomUUID().toString()), identity.sub()));
+    private User createGoogleUser(Identity identity, LegalService.Submission legal) {
+        if (legalService.isRequired() && legal == null) {
+            // Chua tao gi: giao dien hoi xac nhan roi gui lai chinh token Google nay
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "google_signup_confirmation_required");
+        }
+        legalService.requireComplete(legal);
+        User moi = User.fromGoogle(identity.email(),
+                passwordEncoder.encode(UUID.randomUUID().toString()), identity.sub());
+        User user = legalService.isRequired()
+                ? legalService.createWithConfirmations(moi, legal, LegalConfirmation.Source.REGISTER_GOOGLE)
+                : userRepository.save(moi);
         log.info("Tao tai khoan moi tu dang nhap Google: id={}", user.getId());
         return user;
     }

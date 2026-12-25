@@ -69,5 +69,31 @@
     "updated_at": "Updated at",
     "just_now": "just now",
     "minutes_ago": "min ago"
+  },
+  "footer": {
+    "label": "Footer",
+    "slogan_l1": "Football.",
+    "slogan_l2": "Beyond the Score.",
+    "tagline": "Data, predictions and community for six European football competitions. Free and independent.",
+    "group_product": "Explore",
+    "group_info": "Information",
+    "group_legal": "Legal",
+    "standings": "Tables",
+    "about": "About",
+    "author": "Author",
+    "data_sources": "Data sources",
+    "credits": "Credits",
+    "contact": "Contact",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "guidelines": "Community Guidelines",
+    "disclaimer": "Disclaimer",
+    "predict": "Predictions",
+    "role": "Founder & Developer",
+    "author_intro": "Software Engineering student, K19, FPT University. Into football and technology.",
+    "author_more": "Meet the author",
+    "social": "{{name}} on {{site}} (opens in a new tab)",
+    "independent": "A personal, non-commercial project. Not officially affiliated with any player, club or competition.",
+    "name": "Phan Hoàng Thông"
   }
 }

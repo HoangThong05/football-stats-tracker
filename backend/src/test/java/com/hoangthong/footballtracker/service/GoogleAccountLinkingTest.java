@@ -66,7 +66,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  */
 @WebMvcTest(controllers = AuthController.class)
 @Import({SecurityConfig.class, WebCorsConfig.class, JwtAuthFilter.class, JwtService.class, AuthService.class,
-        RateLimiterService.class, RegistrationService.class, GoogleAccountLinkingTest.Config.class})
+        RateLimiterService.class, RegistrationService.class, LegalService.class, GoogleAccountLinkingTest.Config.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=test-secret-key-phai-dai-toi-thieu-32-ky-tu!!",
         "app.jwt.expiration-ms=3600000",
@@ -81,8 +81,8 @@ class GoogleAccountLinkingTest {
     @TestConfiguration
     static class Config {
         @Bean
-        GoogleAuthService googleAuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt) {
-            return new GoogleAuthService(users, encoder, jwt, CLIENT_ID,
+        GoogleAuthService googleAuthService(UserRepository users, PasswordEncoder encoder, JwtService jwt, LegalService legal) {
+            return new GoogleAuthService(users, encoder, jwt, legal, CLIENT_ID,
                     NimbusJwtDecoder.withPublicKey((RSAPublicKey) GOOGLE.getPublic()).build());
         }
     }
@@ -108,6 +108,9 @@ class GoogleAccountLinkingTest {
     private com.hoangthong.footballtracker.repository.PendingRegistrationRepository pendingRegistrations;
     @MockBean
     private com.hoangthong.footballtracker.repository.RegistrationOtpSendRepository otpSends;
+
+    @MockBean
+    private com.hoangthong.footballtracker.repository.LegalConfirmationRepository legalConfirmations;
 
     private final List<User> table = new ArrayList<>();
     private String mail;

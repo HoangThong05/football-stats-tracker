@@ -239,7 +239,8 @@ public class AdminService {
 
         target.setRole(role);
         userRepository.save(target);
-        log.info("ADMIN {} doi vai tro cua {} thanh {}", actingEmail, target.getEmail(), role);
+        log.info("ADMIN {} doi vai tro cua tai khoan {} ({}) thanh {}", EmailAddresses.mask(actingEmail),
+                target.getId(), EmailAddresses.mask(target.getEmail()), role);
 
         return toDto(target);
     }
@@ -261,7 +262,8 @@ public class AdminService {
 
         target.setEnabled(enabled);
         userRepository.save(target);
-        log.info("ADMIN {} {} tai khoan {}", actingEmail, enabled ? "mo" : "khoa", target.getEmail());
+        log.info("ADMIN {} {} tai khoan {} ({})", EmailAddresses.mask(actingEmail), enabled ? "mo" : "khoa",
+                target.getId(), EmailAddresses.mask(target.getEmail()));
 
         return toDto(target);
     }

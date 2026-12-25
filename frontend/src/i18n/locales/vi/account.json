@@ -108,5 +108,27 @@
   },
   "account": {
     "menu": "Tài khoản"
+  },
+  "legal": {
+    "group": "Xác nhận trước khi tiếp tục",
+    "age": "Tôi xác nhận mình đã đủ 18 tuổi.",
+    "terms": "Tôi đồng ý với Điều khoản sử dụng.",
+    "read_terms": "Đọc Điều khoản sử dụng",
+    "privacy_note": "Chính sách quyền riêng tư cho biết ứng dụng dùng dữ liệu của bạn thế nào. Khi bấm tiếp tục, bạn xác nhận đã được thông báo về chính sách này. Đây không phải là đồng ý cho mọi mục đích xử lý dữ liệu.",
+    "read_privacy": "Đọc Chính sách quyền riêng tư",
+    "new_tab": "(mở trong tab mới)",
+    "google_lead": "Chưa có tài khoản cho email Google này. Xác nhận bên dưới để tạo.",
+    "create": "Tạo tài khoản",
+    "gate_title": "Xác nhận để tiếp tục",
+    "gate_lead": "Bạn cần xác nhận một lần để dự đoán, đăng bài và nhắn tin. Bạn vẫn xem được mọi nội dung.",
+    "gate_privacy": "Chính sách quyền riêng tư đã được cập nhật. Hãy xem lại trước khi tiếp tục dự đoán, đăng bài và nhắn tin.",
+    "confirm": "Xác nhận",
+    "understood": "Tôi đã được thông báo",
+    "later": "Để sau",
+    "logout": "Đăng xuất",
+    "under_18": "Nếu bạn chưa đủ 18 tuổi, đừng xác nhận. Bạn có thể viết tới email hỗ trợ để yêu cầu xoá tài khoản.",
+    "bar": "Tài khoản của bạn chưa hoàn tất xác nhận nên đang ở chế độ chỉ xem.",
+    "review": "Xem và xác nhận",
+    "saved": "Đã lưu xác nhận của bạn."
   }
 }

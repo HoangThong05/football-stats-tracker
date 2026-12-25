@@ -1,6 +1,7 @@
 package com.hoangthong.footballtracker.config;
 
 import com.hoangthong.footballtracker.security.JwtAuthFilter;
+import com.hoangthong.footballtracker.security.LegalGateFilter;
 import com.hoangthong.footballtracker.security.MaintenanceGateFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,12 +22,15 @@ public class SecurityConfig {
 
     private final JwtAuthFilter jwtAuthFilter;
     private final MaintenanceGateFilter maintenanceGateFilter;
+    private final LegalGateFilter legalGateFilter;
     private final CorsConfigurationSource corsConfigurationSource;
 
     public SecurityConfig(JwtAuthFilter jwtAuthFilter, MaintenanceGateFilter maintenanceGateFilter,
+                          LegalGateFilter legalGateFilter,
                           CorsConfigurationSource corsConfigurationSource) {
         this.jwtAuthFilter = jwtAuthFilter;
         this.maintenanceGateFilter = maintenanceGateFilter;
+        this.legalGateFilter = legalGateFilter;
         this.corsConfigurationSource = corsConfigurationSource;
     }
 
@@ -50,7 +54,7 @@ public class SecurityConfig {
                         // PHAI dung TRUOC dong /api/auth/** duoi day: Spring lay luat khop
                         // dau tien, dat sau thi permitAll nuot mat va principal se la null.
                         .requestMatchers("/api/auth/change-password", "/api/auth/display-name",
-                                "/api/auth/avatar", "/api/auth/cover").authenticated()
+                                "/api/auth/avatar", "/api/auth/cover", "/api/auth/legal/accept").authenticated()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/standings/**", "/api/matches/**", "/api/teams/**", "/api/scorers/**",
                                 "/api/users/*/profile", "/api/maintenance").permitAll()
@@ -67,7 +71,9 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 // SAU jwtAuthFilter: luc nay da biet nguoi goi co phai ADMIN khong, de khi
                 // bao tri chi chan nguoi thuong (503) va cho admin qua.
-                .addFilterAfter(maintenanceGateFilter, JwtAuthFilter.class);
+                .addFilterAfter(maintenanceGateFilter, JwtAuthFilter.class)
+                // SAU bao tri: dang bao tri van tra 503 nhu cu
+                .addFilterAfter(legalGateFilter, MaintenanceGateFilter.class);
 
         return http.build();
     }

@@ -16,7 +16,8 @@ import { Icon } from './icons'
  */
 const BAR_KEYS = new Set(['playedGames', 'won', 'draw', 'lost', 'goalsFor', 'goalsAgainst', 'points'])
 
-export default function CompareTeams({ rows, onSelectTeam }) {
+/** @param headToHead false = khong hien (va khong tai) lich su doi dau - trang gioi thieu dung so lieu tinh */
+export default function CompareTeams({ rows, onSelectTeam, headToHead = true }) {
   const { t } = useTranslation()
   const [idA, setIdA] = useState(null)
   const [idB, setIdB] = useState(null)
@@ -212,7 +213,7 @@ export default function CompareTeams({ rows, onSelectTeam }) {
         </div>
       )}
 
-      <HeadToHead teamAId={idA} teamBId={idB} perspectiveTeamId={idA} />
+      {headToHead && <HeadToHead teamAId={idA} teamBId={idB} perspectiveTeamId={idA} />}
     </div>
   )
 }

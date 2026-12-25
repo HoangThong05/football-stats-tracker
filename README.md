@@ -181,6 +181,8 @@ VITE_API_BASE_URL=https://your-backend.onrender.com/api
 | `DATABASE_USERNAME` | Neon username |
 | `DATABASE_PASSWORD` | Neon password |
 | `FRONTEND_URL` | Vercel URL, used for CORS |
+| `LEGAL_VERSION` | Terms version users must accept. Leave unset to keep the feature off |
+| `LEGAL_PRIVACY_VERSION` | Privacy Policy version. Unset = same as `LEGAL_VERSION` |
 
 ---
 

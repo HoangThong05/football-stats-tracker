@@ -47,7 +47,7 @@ class AuthServiceTest {
 
         when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(admin));
         when(passwordEncoder.matches("123456", "hashed")).thenReturn(true);
-        when(jwtService.generateToken("admin@example.com", "ADMIN", 0)).thenReturn("token-admin");
+        when(jwtService.generateToken(null, "admin@example.com", "ADMIN", 0)).thenReturn("token-admin");
 
         AuthResponse response = authService.login(new AuthRequest("admin@example.com", "123456"));
 

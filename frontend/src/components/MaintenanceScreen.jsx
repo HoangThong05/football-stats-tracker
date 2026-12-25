@@ -2,6 +2,8 @@ import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import FootballMark from './FootballMark'
 import { Icon } from './icons'
+import InfoLink from './InfoLink'
+import { INFO_PAGES, isLegalPage } from '../infoPages'
 
 // Loi vao kin dao cho admin: phai GO lien tiep du so lan vao bieu tuong trong cua so thoi gian
 // ngan thi form dang nhap moi hien. Nguoi thuong bam 1-2 lan khong thay gi -> man hinh nhin
@@ -14,7 +16,7 @@ const TAP_WINDOW_MS = 1500
  * Admin da dang nhap thi khong thay man nay (App tu bo qua khi vai tro ADMIN). Admin bi
  * dang xuat co the vao lai bang cach go bi mat vao bieu tuong (xem tren).
  */
-export default function MaintenanceScreen({ message, onLogin }) {
+export default function MaintenanceScreen({ message, onLogin, onOpenInfo }) {
   const { t } = useTranslation()
   const taps = useRef(0)
   const timer = useRef(null)
@@ -47,6 +49,12 @@ export default function MaintenanceScreen({ message, onLogin }) {
         </div>
         <h1 className="ft-maint-title">{t('system:maint.title')}</h1>
         <p className="ft-maint-msg">{message || t('system:maint.default_msg')}</p>
+        {/* Bon trang phap ly doc duoc ca khi bao tri (infoPages.js) */}
+        <nav className="ft-maint-legal" aria-label={t('common:footer.group_legal')}>
+          {INFO_PAGES.filter((p) => isLegalPage(p.key)).map((p) => (
+            <InfoLink key={p.key} page={p.key} onOpen={onOpenInfo}>{t(p.labelKey)}</InfoLink>
+          ))}
+        </nav>
       </div>
     </main>
   )

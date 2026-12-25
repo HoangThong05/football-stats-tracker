@@ -49,7 +49,7 @@ function dayKey(utcDate) {
  * O nhap ti so mot doi: [-] [so] [+].
  * Van la input type=number go tay duoc nhu cu; hai nut chi cong/tru 1 trong 0..20.
  */
-function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t }) {
+export function ScoreStepper({ value, onChange, disabled, label, invalid, errorId, t }) {
   const n = value === '' || value == null ? null : Number(value)
   const step = (d) => {
     // O trong: [+] -> 1, [-] -> 0 (dat nhanh ti so 0)

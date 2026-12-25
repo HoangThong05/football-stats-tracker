@@ -7,6 +7,7 @@ import com.hoangthong.footballtracker.service.EmailAddresses;
 import com.hoangthong.footballtracker.service.GoogleAuthService;
 import com.hoangthong.footballtracker.service.RegistrationService;
 import com.hoangthong.footballtracker.security.JwtAuthFilter;
+import com.hoangthong.footballtracker.service.LegalService;
 import com.hoangthong.footballtracker.service.RateLimiterService;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,16 +47,19 @@ public class AuthController {
     private final GoogleAuthService googleAuthService;
     private final RateLimiterService rateLimiter;
     private final RegistrationService registrationService;
+    private final LegalService legalService;
 
     @Value("${app.cors.allowed-origin:http://localhost:5173}")
     private String frontendUrl;
 
     public AuthController(AuthService authService, GoogleAuthService googleAuthService,
-                          RateLimiterService rateLimiter, RegistrationService registrationService) {
+                          RateLimiterService rateLimiter, RegistrationService registrationService,
+                          LegalService legalService) {
         this.authService = authService;
         this.googleAuthService = googleAuthService;
         this.rateLimiter = rateLimiter;
         this.registrationService = registrationService;
+        this.legalService = legalService;
     }
 
     private void limit(String key, int max, Duration window) {
@@ -109,12 +113,18 @@ public class AuthController {
         return java.util.Map.of("expiresInSeconds", 600, "resendInSeconds", 60);
     }
 
-    /** Buoc 2: email + ma + mat khau. JWT chi tra ve sau khi tai khoan da duoc tao va commit. */
+    /** Gia tri chuoi trong body; khong phai chuoi (hay thieu) thi null. */
+    private static String text(java.util.Map<String, Object> body, String key) {
+        return body.get(key) instanceof String s ? s : null;
+    }
+
+    /** Buoc 2: email + ma + mat khau + { "legal": {...} } (xem LegalService.Submission). JWT chi tra ve sau khi tai khoan da duoc tao va commit. */
     @PostMapping("/register/verify")
-    public AuthResponse registerVerify(@RequestBody java.util.Map<String, String> body, HttpServletRequest http) {
+    public AuthResponse registerVerify(@RequestBody java.util.Map<String, Object> body, HttpServletRequest http) {
         limit("register-verify:ip:" + clientIp(http), REGISTER_VERIFY_PER_IP, QUARTER_HOUR);
         try {
-            return registrationService.verify(body.get("email"), body.get("code"), body.get("password"));
+            return registrationService.verify(text(body, "email"), text(body, "code"), text(body, "password"),
+                    LegalService.Submission.from(body.get("legal")));
         } catch (org.springframework.dao.DataIntegrityViolationException race) {
             // Tai khoan cung email (vd Google) vua duoc tao giua chung: giao dich da rollback, khong gi bi doi
             throw new ResponseStatusException(HttpStatus.CONFLICT, "email_exists");
@@ -134,16 +144,18 @@ public class AuthController {
      *
      * password chi can khi email da co tai khoan mat khau chua lien ket (409 google_link_required). Day la mot cho thu
      * mat khau nua, nen dung CHUNG bo dem voi /login - khong mo them luot doan.
+     *
+     * legal chi can khi email CHUA co tai khoan (409 google_signup_confirmation_required, chua tao gi).
      */
     @PostMapping("/google")
-    public AuthResponse loginWithGoogle(@RequestBody java.util.Map<String, String> body, HttpServletRequest http) {
-        GoogleAuthService.Identity identity = googleAuthService.verify(body.get("credential"));
-        String password = body.get("password");
+    public AuthResponse loginWithGoogle(@RequestBody java.util.Map<String, Object> body, HttpServletRequest http) {
+        GoogleAuthService.Identity identity = googleAuthService.verify(text(body, "credential"));
+        String password = text(body, "password");
         if (password != null) {
             limit("login:ip:" + clientIp(http), LOGIN_PER_IP, QUARTER_HOUR);
             limit("login:email:" + normalize(identity.email()), LOGIN_PER_EMAIL, QUARTER_HOUR);
         }
-        return googleAuthService.login(identity, password);
+        return googleAuthService.login(identity, password, LegalService.Submission.from(body.get("legal")));
     }
 
     /**
@@ -156,6 +168,20 @@ public class AuthController {
         return java.util.Map.of(
                 "enabled", enabled,
                 "clientId", enabled ? googleAuthService.getClientId() : "");
+    }
+
+    /** Can xac nhan gi, phien ban nao, va nguoi dang dang nhap con thieu gi. Tinh nang tat -> required = false. */
+    @GetMapping("/legal")
+    public LegalService.Status legalStatus(java.security.Principal principal) {
+        return legalService.status(principal == null ? null : principal.getName());
+    }
+
+    /** Tai khoan da co xac nhan phan con thieu. Goi lai bao nhieu lan cung duoc. */
+    @PostMapping("/legal/accept")
+    public LegalService.Status acceptLegal(@RequestBody java.util.Map<String, Object> body,
+                                           java.security.Principal principal) {
+        limit("legal:email:" + normalize(principal.getName()), CHANGE_PER_EMAIL, QUARTER_HOUR);
+        return legalService.accept(principal.getName(), LegalService.Submission.from(body));
     }
 
     @PostMapping("/forgot-password")
@@ -206,6 +232,7 @@ public class AuthController {
                                   java.security.Principal principal,
                                   HttpServletRequest http) {
         limit("avatar:email:" + normalize(principal.getName()), CHANGE_PER_EMAIL, QUARTER_HOUR);
+        if (body.get("avatarUrl") != null && !body.get("avatarUrl").isBlank()) legalService.requireSatisfied(principal.getName());
         return authService.setAvatar(principal.getName(), body.get("avatarUrl"));
     }
 
@@ -224,6 +251,7 @@ public class AuthController {
                                                   java.security.Principal principal) {
         limit("cover:email:" + normalize(principal.getName()), CHANGE_PER_EMAIL, QUARTER_HOUR);
         String url = body.get("coverUrl") == null ? null : String.valueOf(body.get("coverUrl"));
+        if (url != null && !url.isBlank()) legalService.requireSatisfied(principal.getName());
         Integer y = body.get("coverPos") instanceof Number n ? n.intValue() : null;
         Integer x = body.get("coverX") instanceof Number n ? n.intValue() : null;
         Integer zoom = body.get("coverZoom") instanceof Number n ? n.intValue() : null;

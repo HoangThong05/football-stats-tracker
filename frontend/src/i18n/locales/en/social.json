@@ -25,7 +25,7 @@
     "done": "Display name saved.",
     "err_length": "Name must be 2 to 30 characters.",
     "err_invalid": "Name cannot contain the @ character.",
-    "not_set": "Not set — using the part before @ in your email"
+    "not_set": "Not set, using the default name"
   },
   "pub": {
     "joined": "Joined",

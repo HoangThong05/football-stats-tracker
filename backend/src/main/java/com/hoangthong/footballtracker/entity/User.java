@@ -56,7 +56,7 @@ public class User {
      *
      * Truoc day cac bang do hien EMAIL DAY DU cua moi nguoi, ma bang xep hang du doan la
      * trang cong khai - ai vao cung doc duoc dia chi email cua nguoi choi. null = chua
-     * dat, khi do dung phan truoc dau @ lam ten (xem displayNameOrFallback()).
+     * dat, khi do dung ten trung tinh kieu Fan2841 (xem defaultName()), KHONG lay tu email.
      */
     @Column(length = 30)
     private String displayName;
@@ -289,21 +289,21 @@ public class User {
         this.coverZoom = coverZoom == null ? null : Math.max(100, Math.min(300, coverZoom));
     }
 
-    /** Ten de hien ra ngoai. Chua dat thi lay phan truoc dau @ - khong bao gio lo ca dia chi. */
+    /** Ten de hien ra ngoai. Chua dat thi dung ten trung tinh, khong lien quan gi toi email. */
     public String displayNameOrFallback() {
         if (displayName != null && !displayName.isBlank()) {
             return displayName;
         }
-        return fallbackName(email);
+        return defaultName(id);
     }
 
-    /** Dung chung cho cac truy van chi lay duoc email (BXH gom nhom theo email). */
-    public static String fallbackName(String email) {
-        if (email == null || email.isBlank()) {
-            return "";
-        }
-        int at = email.indexOf('@');
-        return at > 0 ? email.substring(0, at) : email;
+    /**
+     * Ten mac dinh, vd Fan2841: tinh tu ma tai khoan nen co dinh va khong trung giua cac tai khoan. Khong luu vao
+     * database, nen tai khoan cu cung dung duoc ngay ma khong phai sua du lieu. Truoc day lay phan truoc dau @ cua
+     * email, lo ten that cua nguoi dung.
+     */
+    public static String defaultName(Long id) {
+        return id == null ? "Fan" : "Fan" + (1000 + id);
     }
 
     /** null = token doi cu, coi la 0. */

@@ -25,7 +25,7 @@
     "done": "Đã lưu tên hiển thị.",
     "err_length": "Tên phải từ 2 đến 30 ký tự.",
     "err_invalid": "Tên không được chứa ký tự @.",
-    "not_set": "Chưa đặt — đang dùng phần trước dấu @ của email"
+    "not_set": "Chưa đặt, đang dùng tên mặc định"
   },
   "pub": {
     "joined": "Tham gia từ",

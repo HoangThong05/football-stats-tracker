@@ -43,7 +43,8 @@ function signed(n) {
  */
 const EXT = 'ft-col-ext'
 
-export default function StandingsTable({ rows, zones, league, onSelectTeam, fetchedAt }) {
+/** @param live false = so lieu tinh (trang gioi thieu): khong hoi tran dang da */
+export default function StandingsTable({ rows, zones, league, onSelectTeam, fetchedAt, live: trackLive = true }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [allCols, setAllCols] = useState(false)
@@ -53,7 +54,7 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
    * Mot doi vi the co the da nhay len 3 diem trong luc tran chua ket thuc - khong noi
    * ro thi nguoi xem tuong bang bi sai. Danh dau thang vao hang cua doi do.
    */
-  const liveTeamIds = useLiveTeamIds()
+  const liveTeamIds = useLiveTeamIds(trackLive)
 
   const q = normalizeText(query.trim())
   const filtered = q ? rows.filter((r) => normalizeText(r.teamName).includes(q)) : rows

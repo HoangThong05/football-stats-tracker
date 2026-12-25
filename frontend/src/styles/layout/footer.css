@@ -1,0 +1,256 @@
+/* layout/footer.css — Chan trang chung (LP-04): trang gioi thieu, ung dung, trang thong tin. Luon toi o ca hai theme.
+   Quy tac giu cho luc dang tai (F-70, D-5) nam trong layout/page.css. */
+
+.ft-footer {
+  position: relative;
+  padding: 72px 0 28px;
+  background: var(--ft-header-edge) top / 100% 1px no-repeat, radial-gradient(60% 90% at 12% 0%, rgba(34, 211, 197, 0.1), transparent 70%), #070b14;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-main + .ft-footer {
+  margin-top: 48px;
+}
+
+.ft-footer p { margin: 0; }
+
+.ft-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-footer a,
+.ft-footer button {
+  color: inherit;
+  text-decoration: none;
+  transition: color var(--ft-dur-hover) var(--ft-ease), background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-footer button {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.ft-footer a:hover,
+.ft-footer button:hover,
+.ft-footer [aria-current='page'] { color: var(--ft-header-accent); }
+
+.ft-footer a:focus-visible,
+.ft-footer button:focus-visible {
+  outline: 2px solid var(--ft-header-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.ft-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 48px 56px;
+}
+
+.ft-footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-footer-logo b { color: var(--ft-header-accent); }
+
+.ft-footer .ft-footer-slogan {
+  margin: 22px 0 14px;
+  color: var(--ft-ink);
+  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.03em;
+  line-height: 1.16;
+}
+
+.ft-footer-slogan span { display: block; }
+
+.ft-footer-tagline {
+  max-width: 34ch;
+  line-height: 1.6;
+}
+
+.ft-footer .ft-footer-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--ft-ink);
+  font-weight: var(--ft-fw-semibold);
+  overflow-wrap: anywhere;
+}
+
+.ft-footer-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px 28px;
+}
+
+.ft-footer-links h2 {
+  margin: 6px 0 12px;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-footer-links a,
+.ft-footer-links button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  line-height: 1.35;
+}
+
+.ft-footer-author {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px 16px;
+  align-content: start;
+  align-items: center;
+}
+
+/* Dau chu cai cua tac gia (AuthorMark.jsx), dung chung voi trang /author */
+.ft-author-mark {
+  display: block;
+  background: radial-gradient(120% 90% at 78% 8%, rgba(34, 211, 197, 0.42), transparent 62%), linear-gradient(160deg, #12384a, #0a1626 72%);
+  font-size: 38px;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.05em;
+}
+
+.ft-author-mark text { fill: #f4f7fb; }
+.ft-author-mark tspan { fill: var(--ft-header-accent); }
+
+.ft-author-mark.is-small {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgba(94, 234, 212, 0.28);
+}
+
+.ft-footer-author strong,
+.ft-footer-author span { display: block; }
+
+.ft-footer-author strong {
+  color: var(--ft-ink);
+  font-size: 1.0625rem;
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-footer-author > p,
+.ft-footer-author > a,
+.ft-footer-author > ul { grid-column: 1 / -1; }
+
+.ft-footer-author > p { line-height: 1.6; }
+
+.ft-footer .ft-footer-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  color: var(--ft-header-accent);
+  font-weight: var(--ft-fw-semibold);
+}
+
+/* Kenh mang xa hoi (chan trang, trang tac gia, lien he) */
+.ft-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--ft-border);
+  border-radius: 12px;
+  color: var(--ft-ink);
+  text-decoration: none;
+}
+
+.ft-social a:hover {
+  border-color: var(--ft-border-strong);
+  background: var(--ft-surface-2);
+}
+
+.ft-social.is-detailed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.ft-social.is-detailed a {
+  justify-content: flex-start;
+  min-height: 64px;
+  padding: 0 18px;
+  background: var(--ft-surface);
+}
+
+.ft-social strong,
+.ft-social small { display: block; }
+
+.ft-social small { color: var(--ft-ink-2); }
+
+/* Hang cuoi */
+.ft-footer-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-top: 56px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ft-border);
+  font-size: var(--ft-fs-meta);
+  line-height: 1.6;
+}
+
+.ft-footer-legal { max-width: 78ch; }
+
+.ft-footer-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.ft-footer-tools button {
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ft-footer .ft-footer-note {
+  flex-basis: 100%;
+  max-width: 92ch;
+}
+
+@media (max-width: 1199.98px) {
+  .ft-footer-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ft-footer-links { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (max-width: 767.98px) {
+  .ft-footer { padding: 52px 0 72px; } /* du cho cho nut noi goc duoi */
+  .ft-footer-top { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ft-footer-links { grid-row: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
+  .ft-footer-links a,
+  .ft-footer-links button { min-height: 44px; }
+  .ft-footer-end { margin-top: 36px; }
+}

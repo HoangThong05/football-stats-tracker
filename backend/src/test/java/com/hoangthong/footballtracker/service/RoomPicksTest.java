@@ -123,7 +123,7 @@ class RoomPicksTest {
 
         var picks = service.roomPicks("huy@example.com", 1L).get(0).picks();
 
-        assertThat(picks.get(0).name()).isEqualTo("huy");
+        assertThat(picks.get(0).name()).isEqualTo("Fan1001");
         assertThat(picks.get(0).points()).isEqualTo(3);
     }
 

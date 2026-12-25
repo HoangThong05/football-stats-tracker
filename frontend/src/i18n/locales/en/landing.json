@@ -1,0 +1,98 @@
+{
+  "nav": {
+    "leagues": "Competitions",
+    "analytics": "Analytics",
+    "predict": "Predictions",
+    "mini_league": "Mini League",
+    "community": "Community",
+    "menu": "Open menu",
+    "open_app": "Open the app",
+    "reopen": "Welcome page"
+  },
+  "hero": {
+    "title_l1": "Read the game.",
+    "title_l2": "Own the game.",
+    "lead": "Follow Europe's top six competitions, predict the scores and take on your friends.",
+    "enter": "Open the app",
+    "register": "Create account",
+    "note": "Free. No sign-up needed to view the data."
+  },
+  "leagues": {
+    "title": "6 of Europe's top competitions",
+    "lead": "Pick a competition to see its table, fixtures, results and top scorers.",
+    "region_england": "England",
+    "region_spain": "Spain",
+    "region_germany": "Germany",
+    "region_italy": "Italy",
+    "region_france": "France",
+    "region_europe": "Europe"
+  },
+  "analytics": {
+    "title": "Read the game in numbers.",
+    "lead": "Tables, fixtures and results for every competition, clear at a glance.",
+    "table_label": "Premier League table",
+    "snapshot": "Premier League data as of {{date}}, source football-data.org. Open the app for the latest numbers.",
+    "open": "Open the table",
+    "scorers_title": "The goalscoring race",
+    "scorers_text": "Goals, assists and appearances for every scorer.",
+    "compare_title": "Put two teams side by side",
+    "compare_text": "Pick any two teams to try it. The chart is scaled to the whole league, so each team's strengths stand out."
+  },
+  "arena": {
+    "title": "You call it.\nThe match decides.",
+    "lead": "Try it on a finished match: pick a score, play your x2 and see how many points you get.",
+    "rules_label": "Scoring rules",
+    "rule_exact": "points for the exact score",
+    "rule_outcome": "point for the right winner or a draw",
+    "rule_x2": "doubles one match, once a week",
+    "trial_note": "Just a trial, nothing is saved",
+    "x2": "Play x2 on this match",
+    "reveal": "Show the result",
+    "again": "Try again",
+    "final": "Final score",
+    "verdict_exact": "Exact score!",
+    "verdict_outcome": "Right outcome.",
+    "verdict_miss": "Not this time.",
+    "points_one": "+{{count}} point",
+    "points_other": "+{{count}} points",
+    "history_title": "Every call goes on record",
+    "history_text": "Look back at each match, the points it earned and how your total grew.",
+    "open": "Go to predictions"
+  },
+  "mini": {
+    "title": "One private room. One champion.",
+    "lead": "Create a room, send friends the six-character invite code and let prediction points rank the group.",
+    "open": "Open Mini League",
+    "room": "Night Kick-off Club",
+    "badges_title": "Eight badges, won by calling it right",
+    "badges_text": "Pick a badge to see how to earn it."
+  },
+  "community": {
+    "title": "Full time is when the talk starts.",
+    "lead": "Post in the forum, add friends and message fellow fans in private.",
+    "open": "Go to the community",
+    "post": "Arsenal 3–2 Man United. Who called this exact score?",
+    "comment": "I said 2–1, so 1 point for me.",
+    "reply": "Had x2 on 3–2. That's all 6 points.",
+    "dm_1": "Tottenham v Bournemouth, what's your score?",
+    "dm_2": "2–1. I'm saving my x2 for this one.",
+    "dm_3": "You're on. Join us in Night Kick-off Club!"
+  },
+  "demo": {
+    "accounts": "Demo accounts and content",
+    "history": "Demo account, real matches and scores",
+    "player_1": "Alex Reed",
+    "player_2": "Sam Carter",
+    "player_3": "Mia Novak",
+    "player_4": "Leo Grant",
+    "player_5": "Nora Ellis",
+    "player_6": "Theo Marsh"
+  },
+  "final": {
+    "text": "No account needed to browse the data. To predict scores with friends, create one for free.",
+    "text_signed": "Your data, predictions and friends are right inside the app."
+  },
+  "end": {
+    "ai_note": "The Cristiano Ronaldo picture at the top of this page is an AI-generated illustration. The players, clubs, competitions and brands shown do not endorse and are not affiliated with Football Stats Tracker."
+  }
+}

@@ -73,6 +73,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 }
 
                 /*
+                 * Token phai thuoc DUNG tai khoan nay, khong chi trung email: email cua tai khoan da xoa co the duoc
+                 * dang ky lai, luc do token cu con han se vao duoc tai khoan moi neu chi nhan nguoi theo email.
+                 * Token khong co ma tai khoan (phat truoc ban nay) cung bi tu choi -> dang nhap lai mot lan.
+                 */
+                Long userId = JwtService.userIdOf(claims);
+                if (userId == null || !userId.equals(user.getId())) {
+                    SecurityContextHolder.clearContext();
+                    filterChain.doFilter(request, response);
+                    return;
+                }
+
+                /*
                  * Token phat truoc lan doi mat khau gan nhat thi khong con gia tri.
                  * Nho vay doi mat khau moi that su da duoc ke dang cam token cu ra ngoai,
                  * chu khong phai doi xong ma no van dung tiep den khi token het han.

@@ -2,7 +2,7 @@
 
 Dictionaries: `src/i18n/locales/<lng>/<namespace>.json` (`vi` = primary, `en`). They are the only place for user-visible
 text. Namespaces: common, errors, football, predictions, miniLeague, community, social, notifications, account, admin,
-system (`NAMESPACES` in `src/i18n/index.js`). Keys: `namespace:area.name` (snake_case), interpolation `{{name}}`.
+system, landing, info (`NAMESPACES` in `src/i18n/index.js`). Keys: `namespace:area.name` (snake_case), interpolation `{{name}}`.
 
 ## Commands
 | Command | What it does |
@@ -45,7 +45,7 @@ Only in `scripts/i18n/i18n-check.config.json` → `allow`, one entry per exact k
    `data-text-<lng>` on the boot text, `locales` in `i18next.config.js`, the language switcher, and `localeOf()` in
    `src/i18n/format.js`.
 3. Plural forms follow `Intl.PluralRules(<lng>)` — the gate requires every category of that language.
-4. Re-measure the bundle: both current languages are loaded eagerly by design.
+4. Re-measure the bundle: both current languages are loaded eagerly by design (only `info` is loaded with the lazy information pages).
 
 ## Missing translations at runtime
 CI and the build (`prebuild`) reject them, so a key missing in both languages cannot ship. If one still reaches the app (dynamic

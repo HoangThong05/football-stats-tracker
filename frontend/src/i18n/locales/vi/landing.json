@@ -1,0 +1,97 @@
+{
+  "nav": {
+    "leagues": "Giải đấu",
+    "analytics": "Phân tích",
+    "predict": "Dự đoán",
+    "mini_league": "Mini League",
+    "community": "Cộng đồng",
+    "menu": "Mở menu",
+    "open_app": "Vào ứng dụng",
+    "reopen": "Trang giới thiệu"
+  },
+  "hero": {
+    "title_l1": "Đọc trận đấu.",
+    "title_l2": "Làm chủ cuộc chơi.",
+    "lead": "Theo dõi sáu giải đấu hàng đầu châu Âu, dự đoán tỉ số và so tài cùng bạn bè.",
+    "enter": "Vào ứng dụng",
+    "register": "Tạo tài khoản",
+    "note": "Miễn phí. Xem dữ liệu không cần đăng ký."
+  },
+  "leagues": {
+    "title": "6 giải đấu hàng đầu châu Âu",
+    "lead": "Chọn một giải để xem bảng xếp hạng, lịch thi đấu, kết quả và vua phá lưới.",
+    "region_england": "Anh",
+    "region_spain": "Tây Ban Nha",
+    "region_germany": "Đức",
+    "region_italy": "Ý",
+    "region_france": "Pháp",
+    "region_europe": "Châu Âu"
+  },
+  "analytics": {
+    "title": "Đọc trận đấu bằng con số.",
+    "lead": "Thứ hạng, lịch đấu và kết quả của từng giải, đọc được trong một lượt nhìn.",
+    "table_label": "Bảng xếp hạng Ngoại hạng Anh",
+    "snapshot": "Số liệu Ngoại hạng Anh ngày {{date}}, nguồn football-data.org. Vào ứng dụng để xem số liệu mới nhất.",
+    "open": "Mở bảng xếp hạng",
+    "scorers_title": "Cuộc đua ghi bàn",
+    "scorers_text": "Bàn thắng, kiến tạo và số trận của từng chân sút.",
+    "compare_title": "Đặt hai đội lên bàn cân",
+    "compare_text": "Chọn hai đội bất kỳ để thử. Biểu đồ lấy cả giải làm mốc, nên thấy ngay mỗi đội mạnh ở đâu."
+  },
+  "arena": {
+    "title": "Bạn đoán.\nTrận đấu trả lời.",
+    "lead": "Thử với một trận đã đá xong: chọn tỉ số, đặt x2 rồi xem mình được mấy điểm.",
+    "rules_label": "Luật tính điểm",
+    "rule_exact": "điểm khi đúng tỉ số",
+    "rule_outcome": "điểm khi đúng đội thắng hoặc hòa",
+    "rule_x2": "nhân đôi điểm một trận, mỗi tuần một lượt",
+    "trial_note": "Chơi thử, không lưu lại",
+    "x2": "Đặt x2 cho trận này",
+    "reveal": "Xem kết quả",
+    "again": "Đoán lại",
+    "final": "Tỉ số thật",
+    "verdict_exact": "Đúng tỉ số!",
+    "verdict_outcome": "Đúng kết quả.",
+    "verdict_miss": "Trượt mất rồi.",
+    "points": "+{{count}} điểm",
+    "history_title": "Lượt đoán nào cũng được ghi lại",
+    "history_text": "Xem lại từng trận, điểm nhận được và đà tăng điểm của bạn.",
+    "open": "Vào mục dự đoán"
+  },
+  "mini": {
+    "title": "Một phòng riêng. Một ngôi vương.",
+    "lead": "Tạo phòng, gửi mã mời sáu ký tự cho bạn bè, rồi để điểm dự đoán xếp hạng cả nhóm.",
+    "open": "Mở Mini League",
+    "room": "Hội Bóng Đêm",
+    "badges_title": "Tám huy hiệu, đoán giỏi mới có",
+    "badges_text": "Chọn một huy hiệu để xem cách giành được."
+  },
+  "community": {
+    "title": "Hết trận, chuyện mới bắt đầu.",
+    "lead": "Đăng bài trên diễn đàn, kết bạn và nhắn tin riêng với người cùng mê bóng.",
+    "open": "Vào cộng đồng",
+    "post": "Arsenal 3–2 MU. Ai đoán đúng tỉ số này điểm danh nào?",
+    "comment": "Mình đoán 2–1, được 1 điểm an ủi.",
+    "reply": "Mình đặt x2 đúng 3–2, đủ 6 điểm luôn.",
+    "dm_1": "Tottenham – Bournemouth bạn đoán mấy mấy?",
+    "dm_2": "2–1. Mình để dành x2 cho trận này.",
+    "dm_3": "Chơi luôn. Vào phòng Hội Bóng Đêm nhé!"
+  },
+  "demo": {
+    "accounts": "Tài khoản và nội dung minh hoạ",
+    "history": "Tài khoản minh hoạ, trận đấu và tỉ số thật",
+    "player_1": "Khánh An",
+    "player_2": "Minh Quân",
+    "player_3": "Hà Linh",
+    "player_4": "Đức Anh",
+    "player_5": "Thu Trang",
+    "player_6": "Bảo Long"
+  },
+  "final": {
+    "text": "Xem số liệu không cần tài khoản. Muốn đoán tỉ số cùng bạn bè thì tạo một tài khoản, miễn phí.",
+    "text_signed": "Số liệu, dự đoán và bạn bè của bạn ở ngay trong ứng dụng."
+  },
+  "end": {
+    "ai_note": "Ảnh Cristiano Ronaldo ở đầu trang là hình minh hoạ tạo bằng AI. Cầu thủ, câu lạc bộ, giải đấu và nhãn hiệu xuất hiện trong ảnh không bảo trợ hay liên kết với Football Stats Tracker."
+  }
+}

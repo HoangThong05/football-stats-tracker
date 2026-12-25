@@ -31,7 +31,7 @@ function weekRange(offset) {
   return { from, to, monday: from, sunday }
 }
 
-export default function LeaderboardView({ token, myName, onBack, onSelectUser }) {
+export default function LeaderboardView({ token, myUserId, onBack, onSelectUser }) {
   const { t, i18n: { language: lang } } = useTranslation()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(false)
@@ -68,7 +68,9 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
 
   const emptyMessage = period === 'week' ? t('predictions:lb.week_empty') : t('predictions:lb.empty')
   // Vi tri cua chinh minh - chi tim trong danh sach backend da tra ve (khong tinh lai)
-  const me = myName ? rows.find((r) => r.name === myName) : null
+  // So bang ma tai khoan: ten co the trung, va ten luu trong phien co the da cu
+  const isMine = (r) => myUserId != null && Number(r.userId) === Number(myUserId)
+  const me = rows.find(isMine)
   /*
    * Phase 8 Package 3: 3 hang dau len buc vinh danh, bang chi con tu nguoi thu 4 (khong lap). Thu tu / hang / diem giu
    * nguyen tu backend (dong hang van giu so hang backend tra ve).
@@ -170,7 +172,7 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
             meta: `${r.totalPredictions} ${t('predictions:lb.col_predictions').toLowerCase()}`,
             flair: r.featuredBadge,
             crown: crownOf(r),
-            isMe: r.name === myName,
+            isMe: isMine(r),
             onSelect: () => onSelectUser(r.userId),
           }))}
         />
@@ -192,7 +194,7 @@ export default function LeaderboardView({ token, myName, onBack, onSelectUser })
             </thead>
             <tbody className="ft-stagger">
               {rest.map((r) => {
-                const mine = r.name === myName
+                const mine = isMine(r)
                 return (
                   <tr key={r.name} className={mine ? 'is-me' : r.rank <= 3 ? `is-top is-top-${r.rank}` : undefined}>
                     <td className="ft-col-pos">

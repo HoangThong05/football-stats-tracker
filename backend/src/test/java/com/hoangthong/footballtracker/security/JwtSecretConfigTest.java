@@ -58,7 +58,7 @@ class JwtSecretConfigTest {
     void khoa_hop_le_thi_khoi_dong_va_ky_duoc_token() {
         app.withPropertyValues("JWT_SECRET=" + VALID).run(context -> {
             assertThat(context).hasNotFailed();
-            String token = context.getBean(JwtService.class).generateToken("an@example.com", "USER", 3);
+            String token = context.getBean(JwtService.class).generateToken(1L, "an@example.com", "USER", 3);
             // Khoa van duoc hieu nhu cu (UTF-8 thang, khong giai Base64): token cu con dung sau khi nang cap
             var claims = new JwtService(VALID, 1000).parseClaims(token);
             assertThat(claims.getSubject()).isEqualTo("an@example.com");

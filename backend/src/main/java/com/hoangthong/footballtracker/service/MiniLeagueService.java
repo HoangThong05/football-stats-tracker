@@ -149,7 +149,7 @@ public class MiniLeagueService {
             Object[] row = rows.get(i);
             String memberName = row[2] != null && !((String) row[2]).isBlank()
                     ? (String) row[2]
-                    : User.fallbackName((String) row[1]);
+                    : User.defaultName(((Number) row[0]).longValue());
             entries.add(new MiniLeagueDto.LeagueLeaderboardEntry(
                     i + 1,
                     ((Number) row[0]).longValue(),

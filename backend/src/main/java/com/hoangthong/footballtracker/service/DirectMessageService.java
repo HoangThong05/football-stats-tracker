@@ -137,7 +137,8 @@ public class DirectMessageService {
                                 m.getCreatedAt(), m.getReadAt(), java.util.List.of(), null,
                                 null, null, false, true, false);
                     }
-                    DirectMessage rt = m.getReplyTo();
+                    // Tin goc da thu hoi -> khong tra trich dan, neu khong noi dung van doc duoc qua cau tra loi
+                    DirectMessage rt = m.getReplyTo() == null || m.getReplyTo().isRecalled() ? null : m.getReplyTo();
                     return new DirectMessageDto.Message(
                             m.getId(),
                             mine,
@@ -278,8 +279,8 @@ public class DirectMessageService {
                     partner.displayNameOrFallback(),
                     partner.getAvatarUrl(),
                     partner.getFeaturedBadge(),
-                    last.getContent() == null ? "" : excerpt(last.getContent()),
-                    last.getImageUrl() != null,
+                    last.isRecalled() || last.getContent() == null ? "" : excerpt(last.getContent()),
+                    !last.isRecalled() && last.getImageUrl() != null,
                     fromMe,
                     last.getCreatedAt(),
                     unread,

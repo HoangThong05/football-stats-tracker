@@ -1,0 +1,604 @@
+/* features/landing.css — Trang gioi thieu (Landing LP-02): man cho, dieu huong, hero dien anh, sau giai dau, dong cuoi trang.
+   Hero luon toi o ca hai theme (nhu header / panel giai); phan duoi theo token cua theme. Chi opacity / transform chuyen dong,
+   mot lan; khong theo con tro, khong lap. */
+
+/* ---------- Man cho (noi tiep splash index.html) ---------- */
+.ft-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 1080;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #0a0f18;
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: var(--ft-fw-medium);
+}
+
+.ft-boot path {
+  transform-origin: 25px 25px;
+  animation: ft-boot-spin 0.9s linear infinite;
+}
+
+@keyframes ft-boot-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Dieu huong ---------- */
+.ft-land {
+  --ft-land-night: #070b14;
+  position: relative;
+  overflow-x: clip;
+  background: var(--ft-bg);
+  color: var(--ft-ink);
+}
+
+.ft-land-nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1030;
+  color: var(--ft-header-ink);
+}
+
+/* Nen dai toi la lop rieng -> chi doi opacity khi cuon */
+.ft-land-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ft-header-edge) left bottom / 100% 1px no-repeat, var(--ft-header-grad);
+  box-shadow: 0 10px 26px -8px rgba(2, 6, 14, 0.6);
+  opacity: 0;
+  transition: opacity var(--ft-dur-state) var(--ft-ease);
+}
+
+.ft-land-nav.is-scrolled::before {
+  opacity: 1;
+}
+
+.ft-land-nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 72px;
+}
+
+.ft-land-links {
+  display: flex;
+  gap: 4px;
+}
+
+.ft-land-link {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ft-header-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+  white-space: nowrap;
+  transition: color var(--ft-dur-hover) var(--ft-ease), background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-land-link:hover {
+  color: var(--ft-header-ink);
+  background: var(--ft-header-hover);
+}
+
+.ft-land-link:focus-visible,
+.ft-land-cta:focus-visible {
+  outline: 2px solid var(--ft-header-ink);
+  outline-offset: 2px;
+}
+
+.ft-land-menu.ft-user-menu {
+  display: none;
+}
+
+/* ---------- Hero ---------- */
+.ft-land-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-height: clamp(620px, calc(100vh - 88px), 900px);
+  min-height: clamp(620px, calc(100svh - 88px), 900px);
+  background: var(--ft-land-night);
+  color: #f4f7fb;
+}
+
+.ft-land-scene,
+.ft-land-backlight,
+.ft-land-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ft-land-scene {
+  z-index: -1;
+}
+
+/* San van dong o xa: mo nhe (do sau truong anh), toi dan ve phia cau thu */
+.ft-land-stadium {
+  position: absolute;
+  inset: -6px;
+  opacity: 0.72;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7) 42%, rgba(0, 0, 0, 0.3) 72%, rgba(0, 0, 0, 0.6) 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgba(0, 0, 0, 0.7) 42%, rgba(0, 0, 0, 0.3) 72%, rgba(0, 0, 0, 0.6) 100%);
+  animation: ft-land-fade 900ms var(--ft-ease) both;
+}
+
+.ft-land-stadium img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  filter: blur(1.6px);
+}
+
+/* Den pha sau lung: tach dang nguoi khoi nen, giong anh sang vien co san trong anh */
+.ft-land-backlight {
+  background:
+    radial-gradient(26% 44% at 70% 34%, rgba(150, 200, 225, 0.2), transparent 72%),
+    radial-gradient(44% 58% at 72% 56%, rgba(34, 211, 197, 0.13), transparent 72%);
+  animation: ft-land-fade 1200ms var(--ft-ease) 150ms both;
+}
+
+/* Khung cau thu: 1236 x 939, chan sat mep duoi */
+.ft-land-figure {
+  position: absolute;
+  right: max(-70px, calc(50vw - 840px));
+  bottom: 0;
+  height: min(calc(100% - 28px), 64vw);
+  aspect-ratio: 1236 / 939;
+}
+
+.ft-land-key {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.ft-land-key img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Bong do mem theo dung dang nguoi: tach cau thu khoi khan dai, dong thoi nuot vien toi con sot quanh than */
+.ft-land-cast {
+  position: absolute;
+  inset: 0;
+  filter: blur(26px);
+  transform: translate(10px, 14px) scale(1.03);
+  animation: ft-land-fade 820ms var(--ft-ease) 120ms both;
+}
+
+.ft-land-cast > div {
+  position: absolute;
+  inset: 0;
+  background: #04070d;
+  -webkit-mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
+}
+
+/* Tia nuoc: nen den cua anh bien mat khi hoa "lighten" */
+.ft-land-key.is-spray {
+  mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 86%, transparent);
+  animation: ft-land-fade 1000ms var(--ft-ease) 380ms both;
+}
+
+.ft-land-key.is-body {
+  -webkit-mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
+  animation: ft-land-step-in 820ms var(--ft-ease-emph) 120ms both;
+}
+
+/* Bong do tren mat san: vet toi mem duoi giay tru va duoi qua bong (hai diem tiep xuc) */
+.ft-land-shadow {
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background:
+    radial-gradient(17% 34% at 24% 92%, rgba(0, 0, 0, 0.85), transparent 74%),
+    radial-gradient(9% 22% at 11% 72%, rgba(0, 0, 0, 0.8), transparent 74%),
+    radial-gradient(46% 60% at 40% 100%, rgba(0, 0, 0, 0.6), transparent 76%);
+  animation: ft-land-fade 700ms var(--ft-ease) 300ms both;
+}
+
+/* Lop chinh sang truoc: toi ben trai cho chu, tan vao nen o mep duoi */
+.ft-land-grade {
+  background:
+    linear-gradient(180deg, rgba(7, 11, 20, 0.72) 0%, transparent 18%),
+    linear-gradient(0deg, var(--ft-land-night) 0%, rgba(7, 11, 20, 0.4) 4%, transparent 13%),
+    linear-gradient(90deg, rgba(7, 11, 20, 0.82) 0%, rgba(7, 11, 20, 0.5) 34%, transparent 56%);
+}
+
+.ft-land-hero-body {
+  padding-top: 88px;
+  padding-bottom: 56px;
+}
+
+.ft-land-title {
+  margin: 0;
+  font-size: clamp(3.25rem, 5.5vw, 5.25rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-shadow: 0 2px 28px rgba(4, 7, 14, 0.55);
+}
+
+.ft-land-title > span {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+}
+
+.ft-land-lead {
+  max-width: 29rem;
+  margin: 24px 0 32px;
+  color: #d3dce7;
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.ft-land-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ft-land-cta {
+  min-height: 54px;
+  padding: 0 28px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--ft-header-cta);
+  color: var(--ft-on-header-cta);
+  font-size: 1rem;
+  font-weight: var(--ft-fw-bold);
+  box-shadow: 0 16px 34px -16px rgba(34, 211, 197, 0.75);
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), border-color var(--ft-dur-hover) var(--ft-ease),
+    transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+.ft-land-cta:hover {
+  background: var(--ft-header-cta-hover);
+}
+
+.ft-land-cta:active {
+  transform: scale(0.98);
+}
+
+.ft-land-cta.is-quiet {
+  border-color: rgba(160, 176, 198, 0.55);
+  background: rgba(10, 16, 27, 0.72);
+  color: #f4f7fb;
+  box-shadow: none;
+}
+
+.ft-land-cta.is-quiet:hover {
+  border-color: #f4f7fb;
+  background: rgba(24, 34, 52, 0.85);
+}
+
+.ft-land-note {
+  margin: 18px 0 0;
+  color: #b3c0cf;
+  font-size: var(--ft-fs-sm);
+}
+
+/* Chu vao theo nhip doc: tieu de -> mo ta -> nut */
+.ft-land-title > span,
+.ft-land-lead,
+.ft-land-actions,
+.ft-land-note {
+  animation: ft-land-rise 640ms var(--ft-ease-emph) both;
+}
+
+.ft-land-title > span + span { animation-delay: 90ms; }
+.ft-land-lead { animation-delay: 200ms; }
+.ft-land-actions { animation-delay: 280ms; }
+.ft-land-note { animation-delay: 340ms; }
+
+@keyframes ft-land-fade {
+  from { opacity: 0; }
+}
+
+@keyframes ft-land-rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+@keyframes ft-land-step-in {
+  from { opacity: 0; transform: translateX(44px) scale(1.025); }
+}
+
+/* ---------- Sau giai dau ---------- */
+.ft-land-leagues {
+  padding: 88px 0 96px;
+  background: var(--ft-body-bg);
+  scroll-margin-top: 16px;
+  outline: none;
+}
+
+.ft-land-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 48px;
+  margin-bottom: 36px;
+}
+
+.ft-land-h2 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.028em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.ft-land-sub {
+  max-width: 25rem;
+  margin: 0;
+  color: var(--ft-ink-2);
+  line-height: 1.6;
+}
+
+.ft-land-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-land-grid > li {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 560ms var(--ft-ease), transform 640ms var(--ft-ease-emph);
+  transition-delay: calc(var(--i) * 60ms);
+}
+
+.ft-land-grid.is-shown > li {
+  opacity: 1;
+  transform: none;
+}
+
+/* Anh 16:9 bo goc, ten giai nam duoi anh (theo mau cua theme) */
+.ft-land-league {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ft-r-2xl, 16px);
+  background: none;
+  color: var(--ft-ink);
+  text-align: left;
+}
+
+.ft-land-league:focus-visible {
+  outline: 3px solid var(--ft-focus-color);
+  outline-offset: 4px;
+}
+
+.ft-land-art {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 14px;
+  border-radius: var(--ft-r-2xl, 16px);
+  background: #0b0f17;
+  box-shadow: 0 24px 40px -22px rgba(5, 10, 20, 0.7), 0 6px 14px -8px rgba(5, 10, 20, 0.45);
+}
+
+.ft-land-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 520ms var(--ft-ease-emph);
+}
+
+/* Vien trong mong, doi sang mau giai khi tro vao */
+.ft-land-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(200, 212, 228, 0.18);
+  transition: box-shadow var(--ft-dur-state) var(--ft-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ft-land-league:hover .ft-land-art img {
+    transform: scale(1.04);
+  }
+
+  .ft-land-league:hover .ft-land-art::after {
+    box-shadow: inset 0 0 0 2px var(--ft-league);
+  }
+}
+
+.ft-land-league-name,
+.ft-land-league-region {
+  display: block;
+}
+
+.ft-land-league-name {
+  font-size: 1.25rem;
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.ft-land-league-region {
+  margin-top: 2px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+/* ---------- Man hep: cau thu o tren, chu o duoi ---------- */
+@media (max-width: 991.98px) {
+  .ft-land-links {
+    display: none;
+  }
+
+  .ft-land-menu.ft-user-menu {
+    display: flex;
+  }
+
+  .ft-land-nav-row {
+    min-height: 64px;
+    gap: 8px;
+  }
+
+  .ft-land-hero {
+    display: block;
+    min-height: 0;
+  }
+
+  .ft-land-figure {
+    top: 60px;
+    right: auto;
+    bottom: auto;
+    left: 50%;
+    width: min(118vw, 640px);
+    height: auto;
+    aspect-ratio: 880 / 939;
+    margin-left: calc(min(118vw, 640px) / -2);
+  }
+
+  .ft-land-cast > div,
+  .ft-land-key.is-body {
+    -webkit-mask-image: url('/images/landing/hero-mask-mobile-880.webp');
+    mask-image: url('/images/landing/hero-mask-mobile-880.webp');
+  }
+
+  .ft-land-shadow {
+    display: none;
+  }
+
+  .ft-land-stadium {
+    bottom: auto;
+    height: 560px;
+    opacity: 0.62;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent);
+    mask-image: linear-gradient(#000 45%, transparent);
+  }
+
+  .ft-land-backlight {
+    height: 620px;
+    background: radial-gradient(60% 46% at 52% 40%, rgba(120, 190, 215, 0.2), transparent 74%);
+  }
+
+  /* Chan chim vao bong toi phia sau chu */
+  .ft-land-grade {
+    background:
+      linear-gradient(180deg, rgba(7, 11, 20, 0.7) 0, transparent 90px),
+      linear-gradient(180deg, transparent calc(60px + min(70vw, 380px)), rgba(7, 11, 20, 0.86) calc(60px + min(100vw, 545px)), var(--ft-land-night) calc(60px + min(118vw, 640px)));
+  }
+
+  .ft-land-hero-body {
+    padding-top: calc(60px + min(93vw, 505px));
+    padding-bottom: 36px;
+  }
+
+  .ft-land-title {
+    font-size: clamp(2.5rem, 11.4vw, 4rem);
+  }
+
+  .ft-land-lead {
+    margin: 14px 0 22px;
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+
+  .ft-land-leagues {
+    padding: 56px 0 64px;
+    scroll-margin-top: 36px;
+  }
+
+  .ft-land-head {
+    display: block;
+    margin-bottom: 24px;
+  }
+
+  .ft-land-sub {
+    margin-top: 10px;
+  }
+
+  .ft-land-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 20px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .ft-land-actions {
+    display: grid;
+  }
+
+  .ft-land-note {
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  .ft-land-grid {
+    gap: 22px 12px;
+  }
+
+  .ft-land-art {
+    margin-bottom: 10px;
+  }
+
+  .ft-land-league,
+  .ft-land-art {
+    border-radius: 12px;
+  }
+
+  .ft-land-league-name {
+    font-size: 1rem;
+  }
+}
+
+/* Dong hai dai ("Làm chủ cuộc chơi.") -> nho mot bac: luon dung hai dong, khong cham canh tay cau thu */
+@media (max-width: 575.98px) {
+  .ft-land-title { font-size: clamp(2rem, 10.2vw, 2.75rem); }
+}
+
+@media (min-width: 992px) {
+  .ft-land-title { font-size: clamp(2.75rem, 4.15vw, 4.375rem); }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .ft-land-lead { max-width: 21rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-land *,
+  .ft-boot path {
+    animation: none !important;
+  }
+
+  .ft-land-grid > li {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .ft-land-league:hover .ft-land-art img {
+    transform: none;
+  }
+}

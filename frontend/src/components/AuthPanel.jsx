@@ -3,7 +3,9 @@ import { API_BASE } from '../api'
 import { explainError, responseError } from '../errors'
 import { useTranslation } from 'react-i18next'
 import { toast } from '../ui/toast'
+import { fetchLegalStatus, legalChecked, legalPayload, legalVersionsMatch } from '../legal'
 import GoogleLoginButton from './GoogleLoginButton'
+import LegalConsent from './LegalConsent'
 import { Icon } from './icons'
 
 /*
@@ -43,12 +45,12 @@ function googleEmail(credential) {
   }
 }
 
-export default function AuthPanel({ onSuccess }) {
+export default function AuthPanel({ onSuccess, initialMode = 'login' }) {
   const { t } = useTranslation()
   const uid = useId()
   // Mo lai /reset-password ma khong con token (tai lai trang, nut lui/tien) -> huong dan mo lai link hoac xin link moi
   const [reopened, setReopened] = useState(() => !pageRecoveryToken && window.location.pathname === RECOVERY_PATH)
-  const [mode, setMode] = useState(() => (pageRecoveryToken ? 'reset' : reopened ? 'forgot' : liveSignup() ? 'verify' : 'login'))
+  const [mode, setMode] = useState(() => (pageRecoveryToken ? 'reset' : reopened ? 'forgot' : liveSignup() ? 'verify' : initialMode))
   // Ma 6 so dang go (chi chu so)
   const [otp, setOtp] = useState('')
   const [resetToken] = useState(() => pageRecoveryToken)
@@ -60,13 +62,25 @@ export default function AuthPanel({ onSuccess }) {
   const [error, setError] = useState(null)
   const [success, setSuccess] = useState(null)
   const [submitting, setSubmitting] = useState(false)
-  // Token Google dang cho xac nhan bang mat khau (mode 'link', SR-01). Chi o bo nho, doi man la bo.
+  // Token Google dang cho: xac nhan bang mat khau (mode 'link', SR-01) hoac xac nhan Dieu khoan / 18+ truoc khi tao tai
+  // khoan moi (mode 'gsignup'). Chi o bo nho, doi man la bo.
   const [linkCredential, setLinkCredential] = useState(null)
   // Man xac nhan tai khoan: 'choose' (chon email / mat khau) hoac 'password'. Email chi de hien thi.
   const [linkStep, setLinkStep] = useState('choose')
   const [linkEmail, setLinkEmail] = useState('')
   // Token Google cho buoc khoi phuc bang Google (mode 'recover'). Chi o bo nho.
   const [recoverCredential, setRecoverCredential] = useState(null)
+  // Xac nhan Dieu khoan / 18+ khi tao tai khoan. legal = may chu can gi (null = chua biet); hai o luon bat dau trong.
+  const [legal, setLegal] = useState(null)
+  const [consent, setConsent] = useState({ terms: false, age: false })
+  const creating = mode === 'register' || mode === 'verify' || mode === 'gsignup'
+  useEffect(() => {
+    if (!creating || legal) return undefined
+    let cancelled = false
+    // Khong hoi duoc (mang, may chu cu): form van dung nhu cu, may chu tu kiem o buoc tao tai khoan
+    fetchLegalStatus().then((s) => { if (!cancelled) setLegal(s) }).catch(() => {})
+    return () => { cancelled = true }
+  }, [creating, legal])
 
   /*
    * Link khoi phuc nam tren URL: doc xong thi xoa khoi thanh dia chi va lich su trinh duyet, de khong ai mo lai / chep
@@ -117,6 +131,7 @@ export default function AuthPanel({ onSuccess }) {
       // May chu chua co duong dang ky moi (Vercel cap nhat truoc Render): KHONG quay ve duong cu
       'HTTP 404': t('account:auth.register_not_ready'),
     }),
+    ...(mode === 'gsignup' && { invalid_google_token: t('account:auth.link_expired') }),
     ...(mode === 'link' && {
       invalid_credentials: t('account:auth.link_wrong_password'),
       invalid_google_token: t('account:auth.link_expired'),
@@ -138,12 +153,33 @@ export default function AuthPanel({ onSuccess }) {
     setLinkStep('choose')
     setLinkEmail('')
     setRecoverCredential(null)
+    setConsent({ terms: false, age: false })
   }
 
   const startLink = (credential) => {
     switchMode('link')
     setLinkCredential(credential)
     setLinkEmail(googleEmail(credential))
+  }
+
+  /** Tai khoan Google moi: may chu CHUA tao gi, hoi xac nhan roi gui lai chinh token nay. */
+  const startGoogleSignup = (credential) => {
+    switchMode('gsignup')
+    setLinkCredential(credential)
+    setLinkEmail(googleEmail(credential))
+  }
+
+  /** Xac nhan da nop kem ma dang cho -> khong hoi lai o buoc nhap ma. */
+  const askConsent = !!legal?.required && (mode === 'register' || mode === 'gsignup' || (mode === 'verify' && !liveSignup()?.legal))
+
+  /** Ban xac nhan de gui di; undefined = may chu khong yeu cau. Thieu o hoac van ban lech phien ban -> nem loi. */
+  const takeConsent = async () => {
+    const status = legal || await fetchLegalStatus().catch(() => null)
+    if (!status?.required) return undefined
+    if (!legal) setLegal(status)
+    if (!legalVersionsMatch(status)) throw new Error('legal_version_mismatch')
+    if (!legalChecked(status, consent)) throw new Error('legal_confirmation_required')
+    return legalPayload(status, consent)
   }
 
   // Chan gui trung: hai cu bam trong cung mot nhip deu doc `submitting` cu, nen khoa bang ref
@@ -175,7 +211,7 @@ export default function AuthPanel({ onSuccess }) {
   }
 
   /** Buoc 1 dang ky (va gui lai ma): chi gui email. Mat khau o lai trong bo nho trang. */
-  const startSignup = async (target, pw) => {
+  const startSignup = async (target, pw, legalConsent) => {
     const res = await fetch(`${API_BASE}/auth/register/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -183,7 +219,7 @@ export default function AuthPanel({ onSuccess }) {
     })
     if (!res.ok) throw await responseError(res)
     const data = await res.json().catch(() => ({}))
-    signupDraft = { email: target.trim().toLowerCase(), password: pw, until: Date.now() + SIGNUP_TTL_MS }
+    signupDraft = { email: target.trim().toLowerCase(), password: pw, legal: legalConsent, until: Date.now() + SIGNUP_TTL_MS }
     setOtp('')
     setResendIn(Number(data.resendInSeconds) || 60)
   }
@@ -196,7 +232,7 @@ export default function AuthPanel({ onSuccess }) {
     setSuccess(null)
     setSubmitting(true)
     try {
-      await startSignup(draft.email, draft.password)
+      await startSignup(draft.email, draft.password, draft.legal)
       setSuccess(t('account:auth.verify_resent'))
     } catch (err) {
       setError(explainError(err, t, errMap))
@@ -246,7 +282,7 @@ export default function AuthPanel({ onSuccess }) {
 
     try {
       if (mode === 'register') {
-        await startSignup(email, password)
+        await startSignup(email, password, await takeConsent())
         setMode('verify')
         setPassword('')
         setConfirmPassword('')
@@ -259,10 +295,11 @@ export default function AuthPanel({ onSuccess }) {
           setError(t('account:auth.verify_code_expired'))
           return
         }
+        if (!draft.legal) draft.legal = await takeConsent()
         const res = await fetch(`${API_BASE}/auth/register/verify`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: draft.email, code: otp, password: draft.password }),
+          body: JSON.stringify({ email: draft.email, code: otp, password: draft.password, legal: draft.legal }),
         })
         if (!res.ok) throw await responseError(res)
         const data = await res.json()
@@ -281,6 +318,17 @@ export default function AuthPanel({ onSuccess }) {
         // Chi bao sau khi may chu xac nhan da lien ket (200), khong bao truoc
         if (mode === 'link') toast.success(t('account:auth.link_done'))
         // Chuyen nguyen ca AuthResponse: them truong moi o backend thi khong phai sua chuoi tham so o day
+        onSuccess(data)
+
+      } else if (mode === 'gsignup') {
+        const res = await fetch(`${API_BASE}/auth/google`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ credential: linkCredential, legal: await takeConsent() }),
+        })
+        if (!res.ok) throw await responseError(res)
+        const data = await res.json()
+        toast.success(t('account:auth.register_done'))
         onSuccess(data)
 
       } else if (mode === 'recover') {
@@ -308,7 +356,9 @@ export default function AuthPanel({ onSuccess }) {
         setTimeout(() => switchMode('login'), 2000)
       }
     } catch (err) {
-      setError(explainError(err, t, errMap))
+      // Vua co tai khoan mat khau cung email (dang ky o noi khac): quay ve luong xac nhan chu tai khoan san co
+      if (mode === 'gsignup' && err.message === 'google_link_required') startLink(linkCredential)
+      else setError(explainError(err, t, errMap))
     } finally {
       sendingRef.current = false
       setSubmitting(false)
@@ -409,7 +459,7 @@ export default function AuthPanel({ onSuccess }) {
     )
   }
 
-  const icon = { login: 'user', register: 'user', verify: 'mail', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock' }[mode]
+  const icon = { login: 'user', register: 'user', verify: 'mail', forgot: 'key', reset: 'lock', link: 'lock', recover: 'lock', gsignup: 'user' }[mode]
   const title = {
     login: t('account:auth.login_title'),
     register: t('account:auth.register_title'),
@@ -418,6 +468,7 @@ export default function AuthPanel({ onSuccess }) {
     link: t('account:auth.link_title'),
     recover: t('account:auth.recover_title'),
     verify: t('account:auth.verify_title'),
+    gsignup: t('account:auth.register_title'),
   }[mode]
   const subtitle = {
     login: t('account:auth.login_subtitle'),
@@ -427,6 +478,7 @@ export default function AuthPanel({ onSuccess }) {
     link: linkEmail ? t('account:auth.link_password_sub', { email: linkEmail }) : t('account:auth.link_password_sub_plain'),
     recover: t('account:auth.recover_subtitle'),
     verify: t('account:auth.verify_lead'),
+    gsignup: t('account:legal.google_lead'),
   }[mode]
 
   return (
@@ -435,6 +487,9 @@ export default function AuthPanel({ onSuccess }) {
         <div className="ft-auth-icon" key={mode}><Icon name={icon} size={24} /></div>
         <h2 className="ft-auth-title">{title}</h2>
         <p className="ft-auth-sub">{subtitle}</p>
+        {mode === 'gsignup' && linkEmail && (
+          <p className="ft-auth-email"><Icon name="mail" size={16} /><span>{linkEmail}</span></p>
+        )}
         {mode === 'verify' && liveSignup() && (
           <p className="ft-auth-email"><Icon name="mail" size={16} /><span>{liveSignup().email}</span></p>
         )}
@@ -453,7 +508,7 @@ export default function AuthPanel({ onSuccess }) {
           </div>
         )}
 
-        {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && mode !== 'verify' && (
+        {mode !== 'reset' && mode !== 'link' && mode !== 'recover' && mode !== 'verify' && mode !== 'gsignup' && (
           <div>
             <label className="form-label ft-auth-label" htmlFor={`${uid}-email`}>{t('account:auth.email_label')}</label>
             <input id={`${uid}-email`} type="email" autoComplete="email" className="form-control" placeholder={t('account:auth.email_placeholder')}
@@ -461,7 +516,7 @@ export default function AuthPanel({ onSuccess }) {
           </div>
         )}
 
-        {mode !== 'forgot' && mode !== 'recover' && mode !== 'verify' && (
+        {mode !== 'forgot' && mode !== 'recover' && mode !== 'verify' && mode !== 'gsignup' && (
           <div>
             <div className="ft-auth-label-row">
               <label className="form-label ft-auth-label" htmlFor={`${uid}-password`}>
@@ -515,6 +570,8 @@ export default function AuthPanel({ onSuccess }) {
           </ul>
         )}
 
+        {askConsent && <LegalConsent needed={legal.outstanding} value={consent} onChange={setConsent} />}
+
         {error && <div className="alert alert-danger ft-auth-alert" role="alert">{error}</div>}
         {success && (
           <div className="alert alert-success ft-auth-alert" role="status">
@@ -531,6 +588,7 @@ export default function AuthPanel({ onSuccess }) {
             reset: t('account:auth.reset_btn'),
             link: t('account:auth.link_btn'),
             recover: t('account:auth.recover_btn'),
+            gsignup: t('account:legal.create'),
           }[mode]}
         </button>
       </form>
@@ -550,6 +608,7 @@ export default function AuthPanel({ onSuccess }) {
           onSuccess={onSuccess}
           onError={(code) => setError(explainError(code, t, errMap))}
           onLinkRequired={startLink}
+          onConfirmRequired={startGoogleSignup}
         />
       )}
 
@@ -575,6 +634,11 @@ export default function AuthPanel({ onSuccess }) {
         {mode === 'recover' && (
           <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('reset')}>
             {t('account:auth.recover_back')}
+          </button>
+        )}
+        {mode === 'gsignup' && (
+          <button type="button" className="btn btn-link ft-auth-link" onClick={() => switchMode('login')}>
+            {t('account:auth.link_cancel')}
           </button>
         )}
         {mode === 'link' && (

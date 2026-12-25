@@ -184,10 +184,10 @@ public class PredictionService {
         int rank = 1;
         for (PredictionRepository.LeaderboardRow row : rows) {
             if (rank > MAX_LEADERBOARD_SIZE) break;
-            // Ten hien thi, chua dat thi lay phan truoc dau @ - khong bao gio tra ca email ra
+            // Ten hien thi, chua dat thi dung ten trung tinh - khong bao gio lay tu email
             String name = row.getDisplayName() != null && !row.getDisplayName().isBlank()
                     ? row.getDisplayName()
-                    : com.hoangthong.footballtracker.entity.User.fallbackName(row.getEmail());
+                    : com.hoangthong.footballtracker.entity.User.defaultName(row.getUserId());
             result.add(new LeaderboardEntryDto(rank++, row.getUserId(), name, row.getAvatarUrl(),
                     row.getFeaturedBadge(), row.getTotalPoints(), row.getTotalPredictions()));
         }

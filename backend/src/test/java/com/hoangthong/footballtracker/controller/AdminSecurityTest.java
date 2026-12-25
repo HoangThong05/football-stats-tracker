@@ -42,11 +42,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 })
 class AdminSecurityTest {
 
+    private static final Long ID = 42L;
+
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private JwtService jwtService;
+
+    // LegalGateFilter can bean nay
+    @MockBean
+    private com.hoangthong.footballtracker.service.LegalService legalService;
 
     @MockBean
     private AdminService adminService;
@@ -67,6 +73,7 @@ class AdminSecurityTest {
 
     private void coNguoiDung(String email, Role role, boolean enabled) {
         User u = new User(email, "hash");
+        org.springframework.test.util.ReflectionTestUtils.setField(u, "id", ID);
         u.setRole(role);
         u.setEnabled(enabled);
         when(userRepository.findByEmail(email)).thenReturn(Optional.of(u));
@@ -81,7 +88,7 @@ class AdminSecurityTest {
     @Test
     void user_thuong_goi_api_admin_thi_bi_chan_403() throws Exception {
         coNguoiDung("an@example.com", Role.USER, true);
-        String tokenUser = jwtService.generateToken("an@example.com", "USER", 0);
+        String tokenUser = jwtService.generateToken(ID, "an@example.com", "USER", 0);
 
         mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + tokenUser))
                 .andExpect(status().isForbidden());
@@ -91,7 +98,7 @@ class AdminSecurityTest {
     @Test
     void tai_khoan_bi_khoa_thi_token_cu_cung_khong_dung_duoc() throws Exception {
         coNguoiDung("admin@example.com", Role.ADMIN, false);
-        String token = jwtService.generateToken("admin@example.com", "ADMIN", 0);
+        String token = jwtService.generateToken(ID, "admin@example.com", "ADMIN", 0);
 
         mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
                 .andExpect(status().isForbidden());
@@ -101,7 +108,7 @@ class AdminSecurityTest {
     @Test
     void token_ghi_ADMIN_nhung_DB_da_ha_xuong_USER_thi_bi_chan() throws Exception {
         coNguoiDung("cuu-admin@example.com", Role.USER, true);
-        String tokenCu = jwtService.generateToken("cuu-admin@example.com", "ADMIN", 0);
+        String tokenCu = jwtService.generateToken(ID, "cuu-admin@example.com", "ADMIN", 0);
 
         mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + tokenCu))
                 .andExpect(status().isForbidden());
@@ -117,9 +124,10 @@ class AdminSecurityTest {
     @Test
     void doi_mat_khau_xong_thi_token_phat_truoc_do_het_hieu_luc() throws Exception {
         User u = new User("admin@example.com", "hash");
+        org.springframework.test.util.ReflectionTestUtils.setField(u, "id", ID);
         u.setRole(Role.ADMIN);
         u.setEnabled(true);
-        String tokenCu = jwtService.generateToken("admin@example.com", "ADMIN", u.getTokenVersion());
+        String tokenCu = jwtService.generateToken(ID, "admin@example.com", "ADMIN", u.getTokenVersion());
 
         // Token con dung truoc khi doi mat khau
         when(userRepository.findByEmail("admin@example.com")).thenReturn(Optional.of(u));
@@ -132,20 +140,49 @@ class AdminSecurityTest {
                 .andExpect(status().isForbidden());
     }
 
-    /** Token phat truoc khi co tinh nang nay khong co claim "tv" -> khong duoc da ai ra ngoai. */
+    /**
+     * Tai khoan cu da xoa, nguoi khac (hoac chinh nguoi do) dang ky lai cung email: token cu con han, dung doi token,
+     * nhung thuoc ma tai khoan khac -> khong duoc vao.
+     */
     @Test
-    void token_cu_khong_co_claim_doi_van_dung_duoc_binh_thuong() throws Exception {
-        coNguoiDung("admin@example.com", Role.ADMIN, true);
-        String tokenKhongCoClaim = io.jsonwebtoken.Jwts.builder()
-                .subject("admin@example.com")
-                .claim("role", "ADMIN")
-                .expiration(new java.util.Date(System.currentTimeMillis() + 3600_000))
-                .signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(
-                        "test-secret-key-phai-dai-toi-thieu-32-ky-tu!!".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
-                .compact();
+    void token_cua_tai_khoan_da_xoa_khong_vao_duoc_tai_khoan_moi_cung_email() throws Exception {
+        coNguoiDung("admin@example.com", Role.ADMIN, true); // tai khoan moi, ma = ID
+        String cuaTaiKhoanCu = jwtService.generateToken(ID - 1, "admin@example.com", "ADMIN", 0);
+        String cuaTaiKhoanMoi = jwtService.generateToken(ID, "admin@example.com", "ADMIN", 0);
 
-        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + tokenKhongCoClaim))
+        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + cuaTaiKhoanCu))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + cuaTaiKhoanMoi))
                 .andExpect(status().isOk());
+    }
+
+    /** Email khong con trong database (tai khoan da xoa) -> tu choi, ke ca khi ma tai khoan van con dong an danh. */
+    @Test
+    void token_cua_tai_khoan_da_xoa_thi_bi_tu_choi() throws Exception {
+        String token = jwtService.generateToken(ID, "admin@example.com", "ADMIN", 0);
+
+        mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
+                .andExpect(status().isForbidden());
+    }
+
+    /** Token phat truoc khi co claim "uid", hoac claim sai kieu -> tu choi, nguoi dung dang nhap lai mot lan. */
+    @Test
+    void token_khong_co_ma_tai_khoan_hop_le_thi_bi_tu_choi() throws Exception {
+        coNguoiDung("admin@example.com", Role.ADMIN, true);
+        for (Object uid : new Object[]{null, "42", "abc", 42.5}) {
+            String token = io.jsonwebtoken.Jwts.builder()
+                    .subject("admin@example.com")
+                    .claim("role", "ADMIN")
+                    .claim("tv", 0)
+                    .claim("uid", uid)
+                    .expiration(new java.util.Date(System.currentTimeMillis() + 3600_000))
+                    .signWith(io.jsonwebtoken.security.Keys.hmacShaKeyFor(
+                            "test-secret-key-phai-dai-toi-thieu-32-ky-tu!!".getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                    .compact();
+
+            mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))
+                    .andExpect(status().isForbidden());
+        }
     }
 
     @Test
@@ -155,7 +192,7 @@ class AdminSecurityTest {
                 new UserSummaryDto(1, "an@example.com", "USER", "2026-07-09T00:00:00Z", true),
                 new UserSummaryDto(2, "admin@example.com", "ADMIN", "2026-07-09T00:00:00Z", true)));
 
-        String tokenAdmin = jwtService.generateToken("admin@example.com", "ADMIN", 0);
+        String tokenAdmin = jwtService.generateToken(ID, "admin@example.com", "ADMIN", 0);
 
         mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + tokenAdmin))
                 .andExpect(status().isOk())
@@ -199,9 +236,9 @@ class AdminSecurityTest {
     void token_het_han_hoac_ky_bang_khoa_khac_thi_khong_vao_duoc_admin() throws Exception {
         coNguoiDung("admin@example.com", Role.ADMIN, true);
         String hetHan = new JwtService("test-secret-key-phai-dai-toi-thieu-32-ky-tu!!", -1000)
-                .generateToken("admin@example.com", "ADMIN", 0);
+                .generateToken(ID, "admin@example.com", "ADMIN", 0);
         String khoaKhac = new JwtService("mot-khoa-khac-cung-dai-hon-32-ky-tu-nhe!!", 60_000)
-                .generateToken("admin@example.com", "ADMIN", 0);
+                .generateToken(ID, "admin@example.com", "ADMIN", 0);
 
         for (String token : List.of(hetHan, khoaKhac)) {
             mockMvc.perform(get("/api/admin/users").header("Authorization", "Bearer " + token))

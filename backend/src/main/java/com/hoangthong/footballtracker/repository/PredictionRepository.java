@@ -132,7 +132,7 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
 
         String getEmail();
 
-        /** Co the null (chua dat ten) - tang tren tu thay bang phan truoc dau @. */
+        /** Co the null (chua dat ten) - tang tren tu thay bang ten trung tinh (User.defaultName). */
         String getDisplayName();
 
         /** Co the null (chua dat anh) - giao dien ve vong tron chu cai dau. */

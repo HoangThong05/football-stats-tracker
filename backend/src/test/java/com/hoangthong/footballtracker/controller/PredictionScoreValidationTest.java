@@ -68,6 +68,10 @@ class PredictionScoreValidationTest {
     @Autowired
     private JwtService jwtService;
 
+    // LegalGateFilter can bean nay
+    @MockBean
+    private com.hoangthong.footballtracker.service.LegalService legalService;
+
     @MockBean
     private MaintenanceService maintenanceService;
     @MockBean
@@ -97,7 +101,7 @@ class PredictionScoreValidationTest {
 
     private ResultActions send(String json) throws Exception {
         return mockMvc.perform(post("/api/predictions")
-                .header("Authorization", "Bearer " + jwtService.generateToken(EMAIL, "USER", 0))
+                .header("Authorization", "Bearer " + jwtService.generateToken(1L, EMAIL, "USER", 0))
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 

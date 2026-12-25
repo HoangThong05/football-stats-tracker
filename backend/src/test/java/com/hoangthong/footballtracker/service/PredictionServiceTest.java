@@ -162,23 +162,25 @@ class PredictionServiceTest {
 
     @Test
     void bang_xep_hang_danh_so_thu_hang_tang_dan_tu_1() {
-        PredictionRepository.LeaderboardRow row1 = leaderboardRow("top@example.com", 15L, 5L);
-        PredictionRepository.LeaderboardRow row2 = leaderboardRow("nhi@example.com", 9L, 4L);
-        when(predictionRepository.findLeaderboard()).thenReturn(List.of(row1, row2));
+        PredictionRepository.LeaderboardRow row1 = leaderboardRow(1L, "top@example.com", null, 15L, 5L);
+        PredictionRepository.LeaderboardRow row2 = leaderboardRow(1841L, "nhi@example.com", null, 9L, 4L);
+        PredictionRepository.LeaderboardRow row3 = leaderboardRow(7L, "ba@example.com", "Ba Đen", 3L, 1L);
+        when(predictionRepository.findLeaderboard()).thenReturn(List.of(row1, row2, row3));
 
         List<LeaderboardEntryDto> result = service.getLeaderboard();
 
-        assertThat(result).extracting(LeaderboardEntryDto::rank).containsExactly(1, 2);
-        // Chua dat ten hien thi -> lay phan truoc dau @, KHONG tra ca dia chi email ra
+        assertThat(result).extracting(LeaderboardEntryDto::rank).containsExactly(1, 2, 3);
+        // Chua dat ten hien thi -> ten trung tinh, KHONG lay tu email; ten tu dat giu nguyen
         assertThat(result).extracting(LeaderboardEntryDto::name)
-                .containsExactly("top", "nhi");
+                .containsExactly("Fan1001", "Fan2841", "Ba Đen");
         assertThat(result.get(0).totalPoints()).isEqualTo(15L);
     }
 
-    private static PredictionRepository.LeaderboardRow leaderboardRow(String email, long points, long count) {
+    private static PredictionRepository.LeaderboardRow leaderboardRow(long userId, String email, String displayName,
+                                                                   long points, long count) {
         return new PredictionRepository.LeaderboardRow() {
             public Long getUserId() {
-                return 1L;
+                return userId;
             }
 
             public String getEmail() {
@@ -186,7 +188,7 @@ class PredictionServiceTest {
             }
 
             public String getDisplayName() {
-                return null;
+                return displayName;
             }
 
             public String getAvatarUrl() {

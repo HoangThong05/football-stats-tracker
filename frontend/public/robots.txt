@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /reset-password
+
+Sitemap: https://football-stats-tracker-jet.vercel.app/sitemap.xml

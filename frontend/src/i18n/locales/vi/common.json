@@ -69,5 +69,31 @@
     "updated_at": "Cập nhật lúc",
     "just_now": "vừa xong",
     "minutes_ago": "phút trước"
+  },
+  "footer": {
+    "label": "Chân trang",
+    "slogan_l1": "Bóng đá.",
+    "slogan_l2": "Hơn cả tỷ số.",
+    "tagline": "Số liệu, dự đoán và cộng đồng của sáu giải bóng đá châu Âu. Miễn phí, độc lập.",
+    "group_product": "Khám phá",
+    "group_info": "Thông tin",
+    "group_legal": "Quy định",
+    "standings": "Bảng xếp hạng",
+    "about": "Giới thiệu",
+    "author": "Tác giả",
+    "data_sources": "Nguồn dữ liệu",
+    "credits": "Ghi công",
+    "contact": "Liên hệ",
+    "terms": "Điều khoản sử dụng",
+    "privacy": "Chính sách quyền riêng tư",
+    "guidelines": "Quy tắc cộng đồng",
+    "disclaimer": "Miễn trừ trách nhiệm",
+    "predict": "Dự đoán",
+    "role": "Người sáng lập & phát triển",
+    "author_intro": "Sinh viên Kỹ thuật phần mềm K19, Đại học FPT. Mê bóng đá và công nghệ.",
+    "author_more": "Gặp tác giả",
+    "social": "{{name}} trên {{site}} (mở thẻ mới)",
+    "independent": "Dự án cá nhân, phi thương mại. Không liên kết chính thức với cầu thủ, câu lạc bộ hay giải đấu.",
+    "name": "Phan Hoàng Thông"
   }
 }

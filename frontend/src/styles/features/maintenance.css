@@ -83,6 +83,23 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.ft-maint-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 var(--ft-space-4);
+  margin-top: var(--ft-space-4);
+}
+.ft-maint-legal a {
+  padding: 6px 0;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  line-height: 1.4;
+  text-underline-offset: 3px;
+}
+.ft-maint-legal a:hover {
+  color: var(--ft-ink);
+}
 @media (max-width: 575.98px) {
   .ft-maint-card {
     padding: 26px 18px 22px;

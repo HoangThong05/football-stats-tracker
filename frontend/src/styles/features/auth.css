@@ -232,3 +232,44 @@
   box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ft-brand) 90%, transparent);
   animation: ft-icon-pop var(--ft-dur-state) var(--ft-ease);
 }
+
+/* ---------- Xac nhan Dieu khoan / 18+ (LegalConsent, LegalGate) ---------- */
+.ft-legal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ft-space-3);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-legal .form-check-input {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  margin-left: -28px;
+  border-color: var(--ft-border-strong);
+}
+
+.ft-legal .form-check { padding-left: 28px; }
+
+.ft-legal a {
+  display: inline-block;
+  padding: 3px 0;
+}
+
+.ft-legal-note {
+  margin: 0;
+  color: var(--ft-ink-2);
+}
+
+.ft-legal-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ft-space-2) var(--ft-space-3);
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--ft-border);
+  background: var(--ft-surface);
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-sm);
+}

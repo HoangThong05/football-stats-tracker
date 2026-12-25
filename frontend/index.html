@@ -45,35 +45,32 @@
     />
 
     <!--
-      The chia se (Open Graph): quyet dinh link hien ra the nao khi dan vao Messenger,
-      Zalo, Facebook. Thieu chung thi link hien ra mot o trong tron, khong anh khong
-      mo ta - nhin nhu link hong nen it ai bam vao.
-
-      og:image dang dung bieu tuong vuong 512x512 co san. Muon dep hon thi dat mot anh
-      ngang 1200x630 vao public/og-image.png roi doi duong dan o duoi - kich thuoc do la
-      chuan cua Facebook, hien ra thanh banner rong thay vi o vuong nho.
+      The chia se (Open Graph / Twitter): the tinh, dung chung cho moi duong dan. og-image.jpg (1200x630) chi gom logo qua bong
+      va chu cua du an - khong anh cau thu, khong logo CLB / giai dau. Doi anh thi doi ca ten file (Facebook, Zalo luu dem anh cu).
+      Canonical va mo ta tung trang: src/usePageMeta.js.
     -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Football Stats Tracker" />
     <meta property="og:locale" content="vi_VN" />
-    <meta property="og:title" content="Football Stats Tracker" />
-    <meta
-      property="og:description"
-      content="Bảng xếp hạng, lịch thi đấu và kết quả 6 giải hàng đầu châu Âu. Dự đoán tỉ số và thi tài với bạn bè."
-    />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:title" content="Football Stats Tracker | Bóng đá. Hơn cả tỷ số." />
+    <meta property="og:description" content="Theo dõi sáu giải đấu hàng đầu châu Âu, dự đoán tỉ số và so tài cùng bạn bè." />
     <meta property="og:url" content="https://football-stats-tracker-jet.vercel.app/" />
-    <meta property="og:image" content="https://football-stats-tracker-jet.vercel.app/icon-512.png" />
-    <meta property="og:image:width" content="512" />
-    <meta property="og:image:height" content="512" />
-    <meta property="og:image:alt" content="Football Stats Tracker" />
+    <meta property="og:image" content="https://football-stats-tracker-jet.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Football Stats Tracker. Bóng đá. Hơn cả tỷ số." />
 
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="Football Stats Tracker" />
-    <meta
-      name="twitter:description"
-      content="Bảng xếp hạng, lịch thi đấu và kết quả 6 giải hàng đầu châu Âu. Dự đoán tỉ số và thi tài với bạn bè."
-    />
-    <meta name="twitter:image" content="https://football-stats-tracker-jet.vercel.app/icon-512.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Football Stats Tracker | Bóng đá. Hơn cả tỷ số." />
+    <meta name="twitter:description" content="Theo dõi sáu giải đấu hàng đầu châu Âu, dự đoán tỉ số và so tài cùng bạn bè." />
+    <meta name="twitter:image" content="https://football-stats-tracker-jet.vercel.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Football Stats Tracker. Bóng đá. Hơn cả tỷ số." />
+
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebSite","name":"Football Stats Tracker","alternateName":"FST","url":"https://football-stats-tracker-jet.vercel.app/","inLanguage":["vi","en"]}
+    </script>
 
     <link rel="manifest" href="/manifest.json" />
 <meta name="theme-color" content="#0A0F18" />

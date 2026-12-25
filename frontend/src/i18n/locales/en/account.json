@@ -108,5 +108,27 @@
   },
   "account": {
     "menu": "Account"
+  },
+  "legal": {
+    "group": "Confirm before you continue",
+    "age": "I confirm that I am at least 18 years old.",
+    "terms": "I agree to the Terms of Service.",
+    "read_terms": "Read the Terms of Service",
+    "privacy_note": "The Privacy Policy explains how the app uses your data. By continuing, you confirm that you have been informed about it. This is not consent to every use of your data.",
+    "read_privacy": "Read the Privacy Policy",
+    "new_tab": "(opens in a new tab)",
+    "google_lead": "There is no account for this Google email yet. Confirm below to create one.",
+    "create": "Create account",
+    "gate_title": "Confirm to continue",
+    "gate_lead": "You need to confirm once to predict, post and send messages. You can still view everything.",
+    "gate_privacy": "The Privacy Policy has been updated. Please review it before you go on predicting, posting and sending messages.",
+    "confirm": "Confirm",
+    "understood": "I have been informed",
+    "later": "Not now",
+    "logout": "Log out",
+    "under_18": "If you are under 18, do not confirm. You can write to the support email to ask for your account to be deleted.",
+    "bar": "Your account is view-only until you complete the confirmation.",
+    "review": "Review and confirm",
+    "saved": "Your confirmation has been saved."
   }
 }

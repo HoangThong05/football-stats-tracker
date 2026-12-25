@@ -27,6 +27,7 @@ class ForumServiceTest {
 
     private ForumPostRepository postRepo;
     private PostLikeRepository likeRepo;
+    private PostReportRepository reportRepo;
     private ForumService service;
 
     private final User an = user(1L, "an@example.com", Role.USER);
@@ -51,7 +52,7 @@ class ForumServiceTest {
         postRepo = mock(ForumPostRepository.class);
         likeRepo = mock(PostLikeRepository.class);
         ForumCommentRepository commentRepo = mock(ForumCommentRepository.class);
-        PostReportRepository reportRepo = mock(PostReportRepository.class);
+        reportRepo = mock(PostReportRepository.class);
         UserRepository userRepo = mock(UserRepository.class);
         var moderationRepo = mock(com.hoangthong.footballtracker.repository.ModerationNoticeRepository.class);
         var commentReactionRepo = mock(com.hoangthong.footballtracker.repository.CommentReactionRepository.class);
@@ -179,5 +180,33 @@ class ForumServiceTest {
     void duong_dan_anh_rong_thi_thanh_null_chu_khong_loi() {
         assertThat(ForumService.cleanImageUrl("   ")).isNull();
         assertThat(ForumService.cleanImageUrl(null)).isNull();
+    }
+
+    @Test
+    void bao_cao_bai_thi_luu_nguoi_bao_va_ly_do() {
+        ForumPost post = baiCuaAn();
+        service.report("binh@example.com", 10L, "spam");
+
+        var saved = org.mockito.ArgumentCaptor.forClass(com.hoangthong.footballtracker.entity.PostReport.class);
+        verify(reportRepo).save(saved.capture());
+        assertThat(saved.getValue().getPost()).isSameAs(post);
+        assertThat(saved.getValue().getReporter()).isSameAs(binh);
+        assertThat(saved.getValue().getReason()).isEqualTo("spam");
+    }
+
+    @Test
+    void bao_cao_lan_hai_thi_bo_qua() {
+        baiCuaAn();
+        when(reportRepo.existsByPostIdAndReporterId(10L, 2L)).thenReturn(true);
+        service.report("binh@example.com", 10L, "spam");
+        verify(reportRepo, never()).save(any());
+    }
+
+    @Test
+    void khong_bao_cao_duoc_bai_khong_con() {
+        assertThatThrownBy(() -> service.report("binh@example.com", 99L, "spam"))
+                .isInstanceOf(ResponseStatusException.class)
+                .hasMessageContaining("post_not_found");
+        verify(reportRepo, never()).save(any());
     }
 }

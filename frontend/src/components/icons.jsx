@@ -68,6 +68,7 @@ const PATHS = {
       <circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none" />
     </>
   ),
+  menu: <path d="M4.5 7h15M4.5 12h15M4.5 17h15" />,
   close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
   logout: <path d="M14.5 4H18a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3.5M10 8l-4 4 4 4M6 12h10" />,
   mail: (
