@@ -9,7 +9,7 @@ direction only.
 
 | File | Size | Content |
 |---|---|---|
-| `stadium-night-1920.webp` / `stadium-night-768.webp` | 123 KB / 48 KB | Page background (all leagues, static) |
+| `stadium-floodlights-2400.webp` / `stadium-floodlights-768.webp` | 115 KB / 32 KB | Page background (all leagues, static; since 2026-12-25) |
 | `pl-scene-1760.webp` / `pl-scene-1080.webp` | 26 / 13 KB | Premier League lighting layer (purple) |
 | `pl-cast-1760.webp` / `pl-cast-1080.webp` | 35 / 26 KB | Bukayo Saka |
 | `pd-scene-1760.webp` / `pd-scene-1080.webp` | 29 / 15 KB | La Liga lighting layer (blaugrana vs white / gold) |
@@ -29,7 +29,8 @@ Desktop layers are 1760 x 440, mobile layers 1080 x 360; the scene and cast of a
 
 | Subject (kit) | Author | Licence | Used in | Source |
 |---|---|---|---|---|
-| Floodlights, Parc des Princes, Paris Saint-Germain v Manchester City, 22 Jan 2025 | Like tears in rain | CC BY-SA 4.0 | page background; blurred backdrop of every league scene | https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_-_Manchester_City_FC,_22_January_2025_(210).jpg |
+| Salt Lake Stadium (Vivekananda Yuba Bharati Krirangan), Kolkata — 2021 Durand Cup Final, 3 Oct 2021 | ArnabSaha | CC BY-SA 4.0 | page background (since 2026-12-25) | https://commons.wikimedia.org/wiki/File:2021_Durand_Cup_Final-1.jpg |
+| Floodlights, Parc des Princes, Paris Saint-Germain v Manchester City, 22 Jan 2025 | Like tears in rain | CC BY-SA 4.0 | blurred backdrop of every league scene (page background until 2026-12-24) | https://commons.wikimedia.org/wiki/File:Paris_Saint-Germain_-_Manchester_City_FC,_22_January_2025_(210).jpg |
 | Bukayo Saka, Arsenal (club kit), 2025 — uploader marked it AI-upscaled (Gigapixel) | Chensiyuan | CC BY-SA 4.0 | Premier League | https://commons.wikimedia.org/wiki/File:1_bukayo_saka_arsenal_2025.jpg |
 | Lamine Yamal, Spain (national kit), 2025 | Biso | CC BY 4.0 | La Liga | https://commons.wikimedia.org/wiki/File:Lamine_Yamal_in_2025.jpg |
 | Kylian Mbappé, Real Madrid (club kit) v Málaga, 30 Aug 2026 | Jester77aa08 | CC BY-SA 4.0 | La Liga, Champions League | https://commons.wikimedia.org/wiki/File:Kylian_Mbapp%C3%A9_against_M%C3%A1laga,_match_valid_for_the_third_round_of_La_Liga_on_August_30,_2026.png |
@@ -49,12 +50,16 @@ https://creativecommons.org/licenses/by/2.0/
   Musiala additionally limited to a hand-drawn outline and cleaned of neighbouring players; small mask holes filled; resized;
   contrast +7 %, shadows tinted in the league colour, coloured rim light, glow and contact shadow added, lower body faded
   into haze; composited into one layer per league.
-- Stadium: cropped, resized, contrast +8 % (page background); the LED advertising band (competition / sponsor lettering)
-  blurred (Gaussian 9 px) and darkened 18 % in both page-background files (2026-12-24, D-8 — the lettering was readable at
-  the page edges on wide screens); in the league scenes also blurred, desaturated and tinted.
+- Page background (Salt Lake Stadium, 2026-12-25): advertising boards, supporters' banners / flags and the big screen
+  blurred (Gaussian 14 px on the 4032 px original); resized to 2400 x 1081 (full frame) and cropped to a 3 : 4 portrait
+  around the left floodlight bank for mobile (768 x 1024); night colour grade (22 % of the original colour kept, split tone
+  midnight navy / steel blue / ice, turf tinted dark teal, lower half darkened progressively); floodlight glow added. A
+  48 x 22 / 18 x 24 px preview of the same graded image is embedded in the CSS (first paint).
+- Parc des Princes (league scenes only since 2026-12-25): blurred, desaturated and tinted in the league colour.
 - League scenes: the blurred stadium plus generated lighting (glows, beams, light shards, particles) — the generated
   shapes are original, no logos or league marks are drawn.
-- All layers converted to WebP. The league artwork contains CC BY-SA material and is shared under **CC BY-SA 4.0**.
+- All layers converted to WebP. The league artwork and the page background contain CC BY-SA material and are shared under
+  **CC BY-SA 4.0**.
 
 ## Attribution placement
 
@@ -64,9 +69,9 @@ original, licence with link, where it is used, modification notice) is in the ap
 allow attribution "in any reasonable manner based on the medium"; none of the source files asks for a credit placed on or
 next to the image. Bryan Berlin's files request the credit line "Bryan Berlin / WikiPortraits", which is used.
 
-## Verification status (2026-12-24, Commons API)
+## Verification status (2026-12-24, Commons API; background photo added and checked 2026-12-25)
 
-All 10 source pages exist; author and licence above match the Commons metadata. No file carries an editorial-only /
+All 11 source pages exist (the background photo: own work, CC BY-SA 4.0, no restriction template, SHA-1 of the downloaded original matches Commons); author and licence above match the Commons metadata. No file carries an editorial-only /
 accreditation template (the Haaland photo by Steffen Prößdorf has no DFL template). Saka is marked "AI upscaled" by its uploader.
 **Unresolved (not verifiable from here):** the Mbappé PNG is an uploader-declared "own work" (provenance rests on that
 declaration); Yamal, Musiala, Lautaro and Dembélé appear in national-team kits. Personal / non-commercial use does not by

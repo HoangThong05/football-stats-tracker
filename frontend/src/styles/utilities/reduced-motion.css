@@ -28,7 +28,8 @@
     animation: none !important;
   }
 
-  .ft-stage {
+  .ft-stage,
+  .ft-stage-photo {
     transition: none !important;
   }
 

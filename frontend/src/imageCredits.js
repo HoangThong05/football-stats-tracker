@@ -16,10 +16,19 @@ const C = 'https://commons.wikimedia.org/wiki/File:'
  */
 export const IMAGE_CREDITS = [
   {
+    // Nen trang tu 2026-12-25 (thay anh Parc des Princes): mo ta theo trang Commons, khong them du lieu tran dau
+    subject: { key: 'system:credits.subject_event', values: { venue: 'Salt Lake Stadium (Vivekananda Yuba Bharati Krirangan)', event: '2021 Durand Cup Final', date: '03/10/2021' } },
+    author: 'ArnabSaha',
+    page: `${C}2021_Durand_Cup_Final-1.jpg`,
+    usedIn: ['bg'],
+    edit: 'system:credits.edit_stadium_bg',
+    ...BY_SA_4,
+  },
+  {
     subject: { key: 'system:credits.subject_match', values: { venue: 'Parc des Princes', home: 'Paris Saint-Germain', away: 'Manchester City', date: '22/01/2025' } },
     author: 'Like tears in rain',
     page: `${C}Paris_Saint-Germain_-_Manchester_City_FC,_22_January_2025_(210).jpg`,
-    usedIn: ['bg', 'PL', 'PD', 'BL1', 'SA', 'FL1', 'CL'],
+    usedIn: ['PL', 'PD', 'BL1', 'SA', 'FL1', 'CL'],
     edit: 'system:credits.edit_stadium',
     ...BY_SA_4,
   },

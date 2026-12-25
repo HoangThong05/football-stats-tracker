@@ -80,20 +80,12 @@
   /* Soft Light: xam xanh + teal pastel, khong vung trang choi */
   --ft-stage-sky: linear-gradient(180deg, #d5e5e4 0%, #dde6ed 42%, #cbd9e5 100%);
   --ft-stage-haze-1: rgba(20, 184, 166, 0.1);
-  --ft-stage-haze-2: rgba(99, 102, 241, 0.06);
-  --ft-stage-stand: rgba(30, 41, 59, 0.07);
-  --ft-stage-stand-2: rgba(30, 41, 59, 0.045);
-  --ft-stage-lamp: rgba(148, 163, 184, 0.45);
-  --ft-stage-lamp-glow: rgba(255, 255, 255, 0);
-  --ft-stage-beam: rgba(255, 255, 255, 0.28);
-  --ft-stage-line: rgba(15, 118, 110, 0.16);
-  --ft-stage-turf: rgba(15, 118, 110, 0.05);
   --ft-stage-vignette: rgba(203, 217, 229, 0);
-  /* Anh cau thu / san phia sau (Phase 8): do dam anh + lop chinh mau (sang: ban ngay, mo; toi: dem, dam) */
-  /* Anh san tinh, tuong phan thap: lop phu teal pastel -> xam xanh */
-  --ft-stage-photo-o: 0.22;
-  --ft-stage-photo-grade: linear-gradient(180deg, rgba(213, 229, 228, 0.55) 0%, rgba(221, 230, 237, 0.7) 38%,
-    rgba(221, 230, 237, 0.92) 72%, #dde6ed 100%);
+  /* Anh san ban dem (2026-12-25): Soft Light = cung anh, nang sang + giam tuong phan thanh khung san xanh bang nhat
+     (anh mo xem truoc dung chung bo loc -> khong doi mau khi anh that tai xong). Duoi dai anh: mau nen sang. */
+  --ft-stage-photo-o: 0.62;
+  --ft-stage-photo-filter: saturate(0.75) brightness(1.45) contrast(0.78);
+  --ft-stage-base: #dde6ed;
   /* Nen cot noi dung tren anh: chu ngoai the van dat AA */
   --ft-main-backing: rgba(221, 230, 237, 0.9);
   /* Ten cu (man bao tri, Phase 1) */
@@ -340,20 +332,13 @@
 
   /* San van dong ban dem */
   --ft-stage-sky: linear-gradient(180deg, #070a11 0%, #0a0f18 38%, #0b1119 70%, #0a1414 100%);
-  --ft-stage-haze-1: rgba(34, 211, 197, 0.13);
-  --ft-stage-haze-2: rgba(99, 102, 241, 0.13);
-  --ft-stage-stand: rgba(148, 163, 184, 0.1);
-  --ft-stage-stand-2: rgba(148, 163, 184, 0.045);
-  --ft-stage-lamp: rgba(236, 254, 255, 0.92);
-  --ft-stage-lamp-glow: rgba(204, 251, 241, 0.32);
-  --ft-stage-beam: rgba(186, 230, 253, 0.16);
-  --ft-stage-line: rgba(94, 234, 212, 0.1);
-  --ft-stage-turf: rgba(34, 211, 197, 0.03);
-  --ft-stage-vignette: rgba(3, 5, 9, 0.55);
-  --ft-stage-photo-o: 0.62;
-  /* Navy phu len anh san xam + toi dan xuong duoi: khong vung sang nao sau chu */
-  --ft-stage-photo-grade: linear-gradient(180deg, rgba(9, 16, 30, 0.5) 0%, rgba(9, 16, 30, 0.58) 35%,
-    rgba(11, 15, 23, 0.86) 70%, #0b0f17 100%);
+  --ft-stage-haze-1: rgba(34, 211, 197, 0.1);
+  --ft-stage-vignette: rgba(3, 5, 9, 0.45);
+  /* Anh da chinh mau dem san (navy / teal / xanh bang) -> hien du, khong phu navy chong len; cot noi dung da co nen
+     ban duc rieng (--ft-main-backing) nen chu van dat AA */
+  --ft-stage-photo-o: 1;
+  --ft-stage-photo-filter: none;
+  --ft-stage-base: #080c14;
   --ft-main-backing: rgba(11, 15, 23, 0.9);
   --ft-pitch-line: rgba(255, 255, 255, 0.06);
   --ft-mow-stripe: rgba(255, 255, 255, 0.016);

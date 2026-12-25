@@ -16,9 +16,14 @@ const BASE = '/images/stadium-elite'
 /** Diem ngat chon ban anh nho - khop @media (max-width: 767.98px) trong CSS. */
 export const ART_MOBILE_MEDIA = '(max-width: 767.98px)'
 
+/*
+ * Nen trang (2026-12-25): san Salt Lake ban dem, hai dai den pha tren mai o hai goc tren -> luon nam o le trai / phai
+ * tren desktop. Desktop 2400 x 1081 (khung goc 2.22 : 1, phu theo chieu ngang, neo mep tren); di dong 768 x 1024 (cat
+ * doc quanh dai den ben trai). Anh mo xem truoc (LQIP) cung khung nam ngay trong CSS (layout/background.css).
+ */
 export const STADIUM = {
-  desktop: `${BASE}/stadium-night-1920.webp`,
-  mobile: `${BASE}/stadium-night-768.webp`,
+  desktop: `${BASE}/stadium-floodlights-2400.webp`,
+  mobile: `${BASE}/stadium-floodlights-768.webp`,
 }
 
 const FILES = { PL: 'pl', PD: 'pd', BL1: 'bl1', SA: 'sa', FL1: 'fl1', CL: 'cl' }
