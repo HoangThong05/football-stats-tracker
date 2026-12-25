@@ -37,9 +37,12 @@
 }
 
 .ft-land-nav {
-  position: fixed;
-  inset: 0 0 auto;
+  --ft-land-nav-row: 72px;
+  /* sticky + le am = hang thuong hieu nam de len hero; dai bao tri (neu co) van chiem cho that phia tren */
+  position: sticky;
+  top: 0;
   z-index: 1030;
+  margin-bottom: calc(-1 * var(--ft-land-nav-row));
   color: var(--ft-header-ink);
 }
 
@@ -63,7 +66,7 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  min-height: 72px;
+  min-height: var(--ft-land-nav-row);
 }
 
 .ft-land-links {
@@ -459,8 +462,11 @@
     display: flex;
   }
 
+  .ft-land-nav {
+    --ft-land-nav-row: 64px;
+  }
+
   .ft-land-nav-row {
-    min-height: 64px;
     gap: 8px;
   }
 

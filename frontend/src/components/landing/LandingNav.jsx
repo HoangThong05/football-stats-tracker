@@ -5,8 +5,9 @@ import DisplayControls from '../DisplayControls'
 import FootballMark from '../FootballMark'
 import { Icon } from '../icons'
 
-/** Dieu huong trang gioi thieu: trong suot tren hero, thanh dai toi khi cuon. Man hep: lien ket nam trong menu. */
-export default function LandingNav({ scrolled, signedIn, display, onSection, onEnter, onLogin }) {
+/** Dieu huong trang gioi thieu: trong suot tren hero, thanh dai toi khi cuon. Man hep: lien ket nam trong menu.
+    banner: dai bao tri, nam TRONG thanh dinh de day hang thuong hieu xuong thay vi de len no. */
+export default function LandingNav({ banner, scrolled, signedIn, display, onSection, onEnter, onLogin }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef(null)
@@ -23,6 +24,7 @@ export default function LandingNav({ scrolled, signedIn, display, onSection, onE
 
   return (
     <header className={scrolled ? 'ft-land-nav is-scrolled' : 'ft-land-nav'} data-bs-theme="dark">
+      {banner}
       <div className="ft-container ft-land-nav-row">
         <div className="ft-navbar-brand">
           <span className="ft-ball"><FootballMark size={30} /></span>

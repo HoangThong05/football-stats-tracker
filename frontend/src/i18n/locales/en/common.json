@@ -20,6 +20,7 @@
     "name_en": "English"
   },
   "nav": {
+    "home": "Football Stats Tracker: home",
     "today": "Today",
     "leaderboard": "Leaderboard",
     "profile": "Profile",

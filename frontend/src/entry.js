@@ -15,6 +15,7 @@ import { infoPageFromPath, infoPath } from './infoPages'
 
 const ENTERED_KEY = 'ft_entered'
 export const WELCOME_PATH = '/welcome'
+const HOME_PATH = '/app'
 const APP_PARAMS = ['admin', 'token', 'post', 'dm']
 
 const isWelcomePath = () => window.location.pathname.replace(/\/+$/, '') === WELCOME_PATH
@@ -53,6 +54,11 @@ export function tagHistory(entry) {
 export function pushEntry(entry, infoPage) {
   const url = entry === 'landing' ? WELCOME_PATH : entry === 'info' ? infoPath(infoPage) : '/'
   window.history.pushState({ ftEntry: entry }, '', url)
+}
+
+/** Bam thuong hieu -> trang chu ung dung. Thay muc lich su hien tai, khong them muc moi. */
+export function showHomeUrl() {
+  window.history.replaceState({ ftEntry: 'app' }, '', HOME_PATH)
 }
 
 export function entryFromHistory(state) {

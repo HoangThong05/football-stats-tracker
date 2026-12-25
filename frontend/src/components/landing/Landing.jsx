@@ -15,7 +15,7 @@ import LandingNav from './LandingNav'
  * App.jsx chi render SAU cong bao tri.
  * Thuan giao dien: khong goi backend, khong dong ho; moi nut goi lai handler cua App.
  */
-export default function Landing({ scrolled, signedIn, display, onEnter, onLogin, onRegister, onSelectLeague, onSelectTeam, onAbout, onOpenInfo }) {
+export default function Landing({ banner, scrolled, signedIn, display, onEnter, onLogin, onRegister, onSelectLeague, onSelectTeam, onAbout, onOpenInfo }) {
   const { t } = useTranslation()
   // /welcome va / la cung mot trang doi voi cong cu tim kiem
   usePageMeta({ description: t('landing:hero.lead'), path: '/' })
@@ -30,7 +30,7 @@ export default function Landing({ scrolled, signedIn, display, onEnter, onLogin,
 
   return (
     <div className="ft-land">
-      <LandingNav scrolled={scrolled} signedIn={signedIn} display={display} onSection={goTo} onEnter={onEnter} onLogin={onLogin} />
+      <LandingNav banner={banner} scrolled={scrolled} signedIn={signedIn} display={display} onSection={goTo} onEnter={onEnter} onLogin={onLogin} />
       <main>
         <LandingHero signedIn={signedIn} onEnter={onEnter} onRegister={onRegister} />
         <LandingLeagues onSelect={onSelectLeague} />

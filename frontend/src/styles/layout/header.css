@@ -63,6 +63,21 @@
   flex-shrink: 1;
 }
 
+/* Trong ung dung thuong hieu la nut ve trang chu */
+button.ft-navbar-brand {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+button.ft-navbar-brand:focus-visible {
+  outline: 2px solid var(--ft-header-ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
 /* Huy hieu thuong hieu: o vuong bo goc, vien teal mong, qua bong o giua */
 .ft-ball {
   display: inline-grid;
@@ -95,6 +110,11 @@
 
 .ft-brand-text {
   min-width: 0;
+}
+
+.ft-brand-text,
+.ft-brand-text .ft-brand {
+  display: block;
 }
 
 /* Wordmark: chu dam 800, khong in hoa / khong condensed; "Tracker" mau teal */

@@ -175,7 +175,7 @@
 @media (max-width: 575.98px) {
   .ft-bell-btn ~ .ft-user-menu-panel {
     position: fixed;
-    top: 54px;
+    top: calc(var(--ft-navbar-h, 56px) - 2px); /* gom ca dai bao tri nam trong header */
     left: 8px;
     right: 8px;
     min-width: 0 !important;

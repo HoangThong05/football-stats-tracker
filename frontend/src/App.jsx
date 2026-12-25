@@ -20,7 +20,7 @@ import MaintenanceScreen from "./components/MaintenanceScreen";
 import useTheme from "./useTheme";
 import { infoPageFromPath, isLegalPage } from "./infoPages";
 import SiteFooter from "./components/SiteFooter";
-import { entryFromHistory, pushEntry, rememberAppVisit, tagHistory } from "./entry";
+import { entryFromHistory, pushEntry, rememberAppVisit, showHomeUrl, tagHistory } from "./entry";
 import BootScreen from "./components/BootScreen";
 import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
@@ -626,6 +626,12 @@ export default function App({ start }) {
     enterApp();
   };
 
+  /** Thuong hieu o dau trang (ung dung, trang thong tin) -> trang chu ung dung, khong phai trang gioi thieu. */
+  const goHome = () => {
+    enterAppAt("standings");
+    showHomeUrl();
+  };
+
   const openLanding = () => {
     setEntry("landing");
     pushEntry("landing");
@@ -859,7 +865,8 @@ export default function App({ start }) {
     /></Suspense>
   );
 
-  // Dai bao tri (dem nguoc / canh bao admin): dung chung cho ung dung va trang gioi thieu
+  // Dai bao tri (dem nguoc / canh bao admin): luon nam TRONG thanh dinh dau trang (ung dung, gioi thieu, thong tin)
+  // de day hang thuong hieu xuong, khong de len no
   const maintBanners = (
     <>
       {/* Dem nguoc bao truoc khi phu kin - cho nguoi dang thao tac kip hoan tat */}
@@ -882,12 +889,13 @@ export default function App({ start }) {
 
   const infoScreen = (
     <>
-      {maintBanners}
       <Suspense fallback={<BootScreen />}>
         <InfoPage
+          banner={maintBanners}
           page={infoPage}
           display={{ lang, setLang, theme, setTheme }}
           onEnter={enterAppAt}
+          onHome={goHome}
           onOpenInfo={openInfo}
           onOpenLanding={openLanding}
           onAbout={() => setShowAbout(true)}
@@ -935,9 +943,9 @@ export default function App({ start }) {
           <BootScreen />
         ) : (
           <>
-            {maintBanners}
             <Suspense fallback={<BootScreen />}>
               <Landing
+                banner={maintBanners}
                 scrolled={scrolled}
                 signedIn={!!userEmail}
                 display={{ lang, setLang, theme, setTheme }}
@@ -980,8 +988,6 @@ export default function App({ start }) {
             dang bao tri thi app bi thay bang man bao tri -> khong tai anh nao */}
         <PitchBackdrop league={maintReady !== "unknown" ? league : null} />
 
-        {maintBanners}
-
         {/* Tai khoan chua xac nhan Dieu khoan / 18+; chi hoi khi da biet trang thai bao tri */}
         {token && maintReady !== "unknown" && <LegalGate key={token} token={token} onLogout={handleLogout} />}
 
@@ -1012,18 +1018,19 @@ export default function App({ start }) {
           className={scrolled ? "ft-navbar scrolled" : "ft-navbar"}
           aria-label={t("common:nav.main_label")}
         >
+          {maintBanners}
           <div className="ft-container ft-navbar-row">
-            <div className="ft-navbar-brand">
+            <button type="button" className="ft-navbar-brand" aria-label={t("common:nav.home")} onClick={goHome}>
               <span className="ft-ball">
                 <FootballMark size={30} />
               </span>
-              <div className="ft-brand-text">
-                <div className="ft-brand">
+              <span className="ft-brand-text">
+                <span className="ft-brand">
                   <span className="ft-brand-l1">{t("common:app.name_l1")}</span>{" "}
                   <span className="ft-brand-l2">{t("common:app.name_l2")}</span>
-                </div>
-              </div>
-            </div>
+                </span>
+              </span>
+            </button>
 
             {renderPrimaryNav("bar")}
 

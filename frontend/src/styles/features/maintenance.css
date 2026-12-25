@@ -208,3 +208,15 @@
   color: #fff;
   background: #b91c1c;
 }
+
+/* Dang co dai bao tri: thanh dinh cao hon -> cuon toi tung phan chua them cho, tieu de khong bi che */
+html:has(:is(.ft-land-nav, .ft-info-bar) :is(.ft-maint-adminbar, .ft-maint-grace)) {
+  scroll-padding-top: 52px;
+}
+
+@media (min-width: 992px) {
+  .ft-info:has(:is(.ft-maint-adminbar, .ft-maint-grace)) .ft-info-toc {
+    top: 128px;
+    max-height: calc(100vh - 152px);
+  }
+}
