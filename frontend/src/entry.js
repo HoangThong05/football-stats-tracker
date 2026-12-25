@@ -7,7 +7,7 @@
  * - "/welcome"                 -> luon mo lai trang gioi thieu (nut o chan trang app).
  * - "/about", "/privacy"...     -> trang thong tin (infoPages.js, LP-04). Khong tinh la "da vao app".
  *
- * Vao app thi URL van la "/" (khong them duong dan moi): Service Worker da luu san "/" nen PWA tai lai offline nhu cu.
+ * Bam vao app thi URL la "/app"; bam thuong hieu thi ve "/welcome", ke ca khi dang dang nhap (phien giu nguyen).
  * Trang thai bao tri KHONG quyet dinh o day: App.jsx chan truoc, trang gioi thieu nam ben trong cong do.
  * Ngoai le duy nhat: bon trang phap ly (infoPages.js isLegalPage, Root.jsx) luon doc duoc.
  */
@@ -15,7 +15,7 @@ import { infoPageFromPath, infoPath } from './infoPages'
 
 const ENTERED_KEY = 'ft_entered'
 export const WELCOME_PATH = '/welcome'
-const HOME_PATH = '/app'
+const APP_PATH = '/app'
 const APP_PARAMS = ['admin', 'token', 'post', 'dm']
 
 const isWelcomePath = () => window.location.pathname.replace(/\/+$/, '') === WELCOME_PATH
@@ -52,13 +52,8 @@ export function tagHistory(entry) {
 
 /** infoPage: khoa trang thong tin khi entry = 'info'. */
 export function pushEntry(entry, infoPage) {
-  const url = entry === 'landing' ? WELCOME_PATH : entry === 'info' ? infoPath(infoPage) : '/'
+  const url = entry === 'landing' ? WELCOME_PATH : entry === 'info' ? infoPath(infoPage) : APP_PATH
   window.history.pushState({ ftEntry: entry }, '', url)
-}
-
-/** Bam thuong hieu -> trang chu ung dung. Thay muc lich su hien tai, khong them muc moi. */
-export function showHomeUrl() {
-  window.history.replaceState({ ftEntry: 'app' }, '', HOME_PATH)
 }
 
 export function entryFromHistory(state) {

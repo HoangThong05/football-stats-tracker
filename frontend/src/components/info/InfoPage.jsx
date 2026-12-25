@@ -63,7 +63,7 @@ function Block({ type, items, onOpenInfo }) {
  * Khung cac trang thong tin (LP-04): /about, /author, /data-sources, /credits, /contact, /terms, /privacy, /guidelines,
  * /disclaimer. Thuan noi dung: khong goi backend, khong dong ho.
  */
-export default function InfoPage({ banner, page, display, onEnter, onHome, onOpenInfo, onOpenLanding, onAbout }) {
+export default function InfoPage({ banner, page, display, onEnter, onOpenInfo, onOpenLanding, onAbout }) {
   const { t } = useTranslation()
   const headingRef = useRef(null)
   const coldPage = useRef(INITIAL_ENTRY === 'info' ? page : null)
@@ -95,7 +95,7 @@ export default function InfoPage({ banner, page, display, onEnter, onHome, onOpe
       <header className="ft-info-bar" data-bs-theme="dark">
         {banner}
         <div className="ft-container">
-          <button type="button" className="ft-info-home" onClick={onHome} aria-label={t('common:nav.home')}>
+          <button type="button" className="ft-info-home" onClick={onOpenLanding} aria-label={t('common:nav.welcome')}>
             <FootballMark size={30} />
             <span className="ft-brand"><span className="ft-brand-l1">{t('common:app.name_l1')}</span>{' '}<span className="ft-brand-l2">{t('common:app.name_l2')}</span></span>
           </button>

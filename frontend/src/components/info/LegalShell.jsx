@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { entryFromHistory, pushEntry, showHomeUrl, tagHistory } from '../../entry'
+import { entryFromHistory, pushEntry, tagHistory } from '../../entry'
 import { infoPageFromPath, isLegalPage } from '../../infoPages'
 import useTheme from '../../useTheme'
 import BootScreen from '../BootScreen'
@@ -34,13 +34,6 @@ export default function LegalShell({ onLeave }) {
     pushEntry(entry, info)
     toTop()
     onLeave({ entry, page: target })
-  }
-
-  const goHome = () => {
-    pushEntry('app')
-    showHomeUrl()
-    toTop()
-    onLeave({ entry: 'app', page: 'standings' })
   }
 
   const openInfo = (next) => {
@@ -80,7 +73,6 @@ export default function LegalShell({ onLeave }) {
           page={page}
           display={{ lang, setLang, theme, setTheme }}
           onEnter={(target) => leave('app', { page: target })}
-          onHome={goHome}
           onOpenInfo={openInfo}
           onOpenLanding={() => leave('landing')}
           onAbout={() => setShowAbout(true)}

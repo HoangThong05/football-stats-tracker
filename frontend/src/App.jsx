@@ -20,7 +20,7 @@ import MaintenanceScreen from "./components/MaintenanceScreen";
 import useTheme from "./useTheme";
 import { infoPageFromPath, isLegalPage } from "./infoPages";
 import SiteFooter from "./components/SiteFooter";
-import { entryFromHistory, pushEntry, rememberAppVisit, showHomeUrl, tagHistory } from "./entry";
+import { entryFromHistory, pushEntry, rememberAppVisit, tagHistory } from "./entry";
 import BootScreen from "./components/BootScreen";
 import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
@@ -600,7 +600,7 @@ export default function App({ start }) {
     dmUnread.refresh();
   };
 
-  /** Trang gioi thieu -> ung dung (URL "/"; nut lui cua trinh duyet quay lai trang gioi thieu). */
+  /** Trang gioi thieu -> ung dung (URL "/app"; nut lui cua trinh duyet quay lai trang gioi thieu). */
   const enterApp = () => {
     setShowAuthForm(false);
     // Lien ket chan trang bam ngay trong app: khong them muc lich su, chi ve dau trang
@@ -626,12 +626,7 @@ export default function App({ start }) {
     enterApp();
   };
 
-  /** Thuong hieu o dau trang (ung dung, trang thong tin) -> trang chu ung dung, khong phai trang gioi thieu. */
-  const goHome = () => {
-    enterAppAt("standings");
-    showHomeUrl();
-  };
-
+  /** Thuong hieu o dau trang va lien ket chan trang -> trang gioi thieu; khong dung toi phien dang nhap. */
   const openLanding = () => {
     setEntry("landing");
     pushEntry("landing");
@@ -895,7 +890,6 @@ export default function App({ start }) {
           page={infoPage}
           display={{ lang, setLang, theme, setTheme }}
           onEnter={enterAppAt}
-          onHome={goHome}
           onOpenInfo={openInfo}
           onOpenLanding={openLanding}
           onAbout={() => setShowAbout(true)}
@@ -1020,7 +1014,7 @@ export default function App({ start }) {
         >
           {maintBanners}
           <div className="ft-container ft-navbar-row">
-            <button type="button" className="ft-navbar-brand" aria-label={t("common:nav.home")} onClick={goHome}>
+            <button type="button" className="ft-navbar-brand" aria-label={t("common:nav.welcome")} onClick={openLanding}>
               <span className="ft-ball">
                 <FootballMark size={30} />
               </span>
