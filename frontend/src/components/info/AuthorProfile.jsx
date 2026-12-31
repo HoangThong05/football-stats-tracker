@@ -15,13 +15,7 @@ const VERBS = [
   { icon: 'community', title: 'info:author.verb_4', text: 'info:author.verb_4_text' },
 ]
 
-const STACK = [
-  { labelKey: 'info:author.stack_front', items: ['React 18', 'Vite', 'i18next', 'Bootstrap 5', 'three.js'] },
-  { labelKey: 'info:author.stack_back', items: ['Java 21', 'Spring Boot 3'] },
-  { labelKey: 'info:author.stack_data', items: ['PostgreSQL', 'football-data.org'] },
-]
-
-/** Trang tac gia: dau chu cai lon tren san dem, cau chuyen du an, cong nghe that cua ma nguon, kenh lien he. */
+/** Trang tac gia: dau chu cai lon tren san dem, cau chuyen du an, kenh lien he. */
 export default function AuthorProfile({ headingRef }) {
   const { t } = useTranslation()
   const name = t('common:footer.name')
@@ -34,11 +28,6 @@ export default function AuthorProfile({ headingRef }) {
             <p className="ft-author-role">{t('common:footer.role')}</p>
             <h1 ref={headingRef} tabIndex={-1}>{name}</h1>
             <p className="ft-author-lead">{t('info:author.lead')}</p>
-            <ul className="ft-author-facts">
-              <li>{t('info:author.kicker_program')}</li>
-              <li>{t('info:author.kicker_class')}</li>
-              <li>{t('info:author.kicker_school')}</li>
-            </ul>
             <SocialLinks />
           </div>
           <div className="ft-author-photo">
@@ -65,18 +54,6 @@ export default function AuthorProfile({ headingRef }) {
             </li>
           ))}
         </ol>
-
-        <section className="ft-author-stack" aria-labelledby="ft-author-stack">
-          <div>
-            <h2 id="ft-author-stack">{t('info:author.stack_title')}</h2>
-            <p>{t('info:author.stack_text')}</p>
-          </div>
-          <dl>
-            {STACK.map((s) => (
-              <div key={s.labelKey}><dt>{t(s.labelKey)}</dt><dd>{s.items.join(' · ')}</dd></div>
-            ))}
-          </dl>
-        </section>
 
         <section className="ft-author-contact" aria-labelledby="ft-author-contact">
           <h2 id="ft-author-contact">{t('info:author.contact_title')}</h2>

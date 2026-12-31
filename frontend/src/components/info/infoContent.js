@@ -1,7 +1,6 @@
 /*
  * Khung noi dung cua cac trang thong tin (LP-04): thu tu muc va khoa i18n. Chu nam trong locales/<lng>/info.json.
  * type: p | li | note | dl (term = ten rieng, termKey = khoa) | to (sang trang khac) | email | social | leagues | images.
- * draft: trang phap ly con la ban nhap, cho chu du an duyet.
  */
 export const INFO_CONTENT = {
   'about': {
@@ -102,7 +101,6 @@ export const INFO_CONTENT = {
   },
   'terms': {
     lead: 'info:terms.lead',
-    draft: true,
     sections: [
       { id: 'service', title: 'info:terms.service_title', blocks: [
         { type: 'p', key: 'info:terms.service_t1' },
@@ -162,7 +160,6 @@ export const INFO_CONTENT = {
   },
   'privacy': {
     lead: 'info:privacy.lead',
-    draft: true,
     sections: [
       { id: 'who', title: 'info:privacy.who_title', blocks: [
         { type: 'p', key: 'info:privacy.who_t1' },
@@ -283,7 +280,6 @@ export const INFO_CONTENT = {
   },
   'guidelines': {
     lead: 'info:guidelines.lead',
-    draft: true,
     sections: [
       { id: 'who', title: 'info:guidelines.who_title', blocks: [
         { type: 'p', key: 'info:guidelines.who_t1' },
@@ -328,7 +324,6 @@ export const INFO_CONTENT = {
   },
   'disclaimer': {
     lead: 'info:disclaimer.lead',
-    draft: true,
     sections: [
       { id: 'fun', title: 'info:disclaimer.fun_title', blocks: [
         { type: 'p', key: 'info:disclaimer.fun_t1' },

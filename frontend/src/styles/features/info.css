@@ -158,7 +158,6 @@
 .ft-info article section > ul:not([class]) li { margin-bottom: 6px; }
 .ft-info article section > ul:not([class]) li::marker { color: var(--ft-accent-text); }
 
-.ft-info-draft,
 .ft-info-note {
   display: flex;
   gap: 12px;
@@ -167,18 +166,9 @@
   line-height: 1.6;
 }
 
-.ft-info-draft svg,
 .ft-info-note svg {
   flex-shrink: 0;
   margin-top: 3px;
-}
-
-.ft-info-draft {
-  margin-bottom: 40px;
-  border: 1px solid currentColor;
-  background: var(--ft-reward-soft);
-  color: var(--ft-reward-text);
-  font-weight: var(--ft-fw-semibold);
 }
 
 .ft-info-note {
@@ -308,24 +298,10 @@
 
 .ft-author-lead {
   max-width: 34ch;
+  margin-bottom: 28px;
   color: #cbd5e1;
   font-size: 1.25rem;
   line-height: 1.55;
-}
-
-.ft-author-facts {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 28px 0;
-  padding: 0;
-  list-style: none;
-  font-weight: var(--ft-fw-semibold);
-}
-
-.ft-author-facts li + li {
-  margin-left: 18px;
-  padding-left: 18px;
-  border-left: 1px solid var(--ft-border-strong);
 }
 
 /* Dau chu cai dung tren mep duoi cua san khau, vet sang teal phia sau */
@@ -372,8 +348,7 @@
   text-wrap: balance;
 }
 
-.ft-author-story,
-.ft-author-stack {
+.ft-author-story {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
   gap: 24px 72px;
@@ -407,20 +382,6 @@
 }
 
 .ft-author-verbs span { color: var(--ft-ink-2); line-height: 1.55; }
-.ft-author-stack p { color: var(--ft-ink-2); }
-.ft-author-stack dl { margin: 0; }
-
-.ft-author-stack dl > div {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--ft-border);
-}
-
-.ft-author-stack dt { color: var(--ft-ink-2); font-weight: var(--ft-fw-medium); }
-.ft-author-stack dd { margin: 0; font-size: 1.125rem; font-weight: var(--ft-fw-bold); }
-.ft-author-contact { margin-top: 96px; }
 .ft-author-contact > p { max-width: 60ch; color: var(--ft-ink-2); line-height: 1.65; }
 
 .ft-author-mails {
@@ -462,14 +423,10 @@
   .ft-info-leagues { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ft-author-hero > .ft-container { grid-template-columns: minmax(0, 1fr); padding-top: 44px; }
   .ft-author-id { padding-bottom: 0; }
-  .ft-author-lead { font-size: 1.125rem; }
-  .ft-author-facts { flex-direction: column; gap: 6px; margin: 22px 0; }
-  .ft-author-facts li + li { margin-left: 0; padding-left: 0; border-left: 0; }
+  .ft-author-lead { margin-bottom: 22px; font-size: 1.125rem; }
   .ft-author-photo { justify-self: center; max-width: 340px; }
   .ft-author-body { padding-top: 64px; padding-bottom: 72px; }
   .ft-author-story,
-  .ft-author-stack,
   .ft-author-mails { grid-template-columns: minmax(0, 1fr); }
   .ft-author-verbs { margin: 44px 0 64px; }
-  .ft-author-contact { margin-top: 64px; }
 }

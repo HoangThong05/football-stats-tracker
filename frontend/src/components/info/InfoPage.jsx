@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LEAGUES } from '../../constants'
 import { INITIAL_ENTRY } from '../../entry'
-import { INFO_GROUPS, INFO_PAGES, SUPPORT_EMAIL, infoPath } from '../../infoPages'
+import { INFO_GROUPS, INFO_PAGES, SUPPORT_EMAIL, infoPath, isLegalPage } from '../../infoPages'
 import { STADIUM } from '../../stadiumArt'
 import usePageMeta from '../../usePageMeta'
 import DisplayControls from '../DisplayControls'
@@ -74,7 +74,6 @@ export default function InfoPage({ banner, page, display, onEnter, onOpenInfo, o
     title: page === 'author' ? `${t('common:footer.name')} · ${t('common:app.name')}` : `${title} · ${t('common:app.name')}`,
     description: page === 'author' ? t('common:footer.author_intro') : t(content.lead),
     path: infoPath(page),
-    noindex: !!content?.draft,
   })
 
   // Mo thang bang /privacy#push: chunk nap sau nen trinh duyet khong tu cuon toi muc
@@ -125,9 +124,7 @@ export default function InfoPage({ banner, page, display, onEnter, onOpenInfo, o
               </nav>
             </aside>
             <article>
-              {content.draft
-                ? <p className="ft-info-draft" role="note"><Icon name="alert" size={20} /><span>{t('info:ui.draft')}</span></p>
-                : <p className="ft-info-updated">{t('info:ui.updated')}</p>}
+              <p className="ft-info-updated">{isLegalPage(page) ? t('info:ui.legal_version') : t('info:ui.updated')}</p>
               {content.sections.map((s) => (
                 <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
                   <h2 id={`${s.id}-title`}>{t(s.title)}</h2>

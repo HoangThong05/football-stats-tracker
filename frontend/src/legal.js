@@ -3,10 +3,11 @@ import { API_BASE, authHeaders } from './api'
 /*
  * Phien ban van ban phap ly DI KEM ban giao dien nay (noi dung o infoContent.js + info.json).
  *
- * null = van ban con la ban nhap: may chu se tu choi moi xac nhan. Chi dat khi chu du an da duyet, cung luc bo nhan nhap;
- * phai trung LEGAL_VERSION / LEGAL_PRIVACY_VERSION tren Render. Doi rieng Chinh sach thi chi tang privacy.
+ * Chi khai bao, KHONG bat tinh nang: may chu chi hoi khi LEGAL_VERSION tren Render duoc dat, va phai trung so o day
+ * (LEGAL_PRIVACY_VERSION trong = dung chung). Doi van ban thi tang so o day va o info:ui.legal_version; doi rieng
+ * Chinh sach thi chi tang privacy.
  */
-export const LEGAL_VERSIONS = { terms: null, privacy: null }
+export const LEGAL_VERSIONS = { terms: '1.0', privacy: '1.0' }
 
 export const TERMS = 'TERMS_ACCEPTED'
 export const PRIVACY = 'PRIVACY_NOTICE_ACKNOWLEDGED'
