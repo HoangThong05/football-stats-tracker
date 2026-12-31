@@ -41,7 +41,6 @@ export default function AuthorProfile({ headingRef }) {
           <h2 id="ft-author-story">{t('info:author.story_title')}</h2>
           <div>
             <p>{t('info:author.story_1')}</p>
-            <p>{t('info:author.story_2', { name })}</p>
           </div>
         </section>
 
