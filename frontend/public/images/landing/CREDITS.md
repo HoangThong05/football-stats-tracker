@@ -4,11 +4,14 @@
 |---|---|
 | `hero-key-1978.webp`, `hero-key-1236.webp`, `hero-key-mobile-880.webp` | Hero key visual (Cristiano Ronaldo), opaque, black background |
 | `hero-mask-1236.webp`, `hero-mask-mobile-880.webp` | Alpha mask of the player and the ball |
+| `water/*` | Water of the same hero picture split into layers (mist, droplets, still background, tighter player mask), same recomposed water as the hero picture; `wide` = desktop, `narrow` = below 992 px. Nothing drawn in addition |
+| `/videos/cr7-entrance.mp4`, `/videos/cr7-entrance-mobile.mp4` | Kick transition into the app: AI video made with Kling AI from the hero picture, exported without watermark on the project owner's paid Kling plan (2026-12-31). Changes: speed, in-between frames, size and compression. Credited to Kling AI in the page footer and on `/credits`. Likeness and brand rights unresolved like the picture |
 
 - Source: AI-generated with ChatGPT, supplied and approved by the project owner for **local development** (2026-12-25).
 - **Public-use rights are unresolved**: likeness of a real person, kit maker logo and national team crest are visible. Resolve before
   this page is shown publicly. The page states that the picture is an AI illustration and that no endorsement is implied.
-- Changes: cropped, resized (Lanczos), light sharpening. Face, pose and body are not altered.
+- Changes: cropped, resized (Lanczos), light sharpening. Face, pose and body are not altered. The water behind
+  the player is recomposed from the picture's own mist and droplets (bright ring removed, 2026-12-31).
 - The stadium behind the player is the app's own file: `../stadium-elite/CREDITS.md`.
 
 ## Competition cards (`league-<code>-1120.webp`, `league-<code>-640.webp`, 2026-12-25)

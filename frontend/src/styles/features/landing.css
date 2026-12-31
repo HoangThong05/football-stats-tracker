@@ -199,6 +199,79 @@
   animation: ft-land-fade 1000ms var(--ft-ease) 380ms both;
 }
 
+/* Nuoc song (HeroWater): nuoc tach tu chinh anh, WebGL. Hoa "lighten" + mat na mep y nhu lop tia nuoc tinh -> thay vao
+   khong thay vet noi. Lop tinh chi mo di SAU khi lop dong da hien du (is-water-live). */
+.ft-land-live {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: lighten;
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 86%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 86%, transparent);
+  transition: opacity 500ms var(--ft-ease);
+}
+
+.ft-land-live canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.is-water-arming > .ft-land-live,
+.is-water-live > .ft-land-live {
+  opacity: 1;
+}
+
+.ft-land-figure > .is-spray,
+.ft-land-figure > .is-body {
+  transition: opacity 600ms var(--ft-ease);
+}
+
+.ft-land-figure.is-water-live > .is-spray,
+.ft-land-figure.is-water-live > .is-body {
+  opacity: 0;
+}
+
+.ft-land-key.is-tight {
+  -webkit-mask: url('/images/landing/water/wide-body.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/images/landing/water/wide-body.webp') 0 0 / 100% 100% no-repeat;
+  animation: ft-land-fade 200ms linear 200ms both; /* tren lop giong het -> khong thay gi; cho giai ma xong moi hien -> khong bi tinh la LCP */
+}
+
+/* Ban du phong (HeroDroplets): giot nuoc tren canvas + anh sang rat mo, trai rong sau man nuoc. Truoc tia nuoc, SAU cau thu.
+   --ft-splash = tam man nuoc trong khung anh (di dong: khung cat khac) */
+.ft-land-water {
+  --ft-splash: 38% 80%;
+  position: absolute;
+  inset: 0;
+  animation: ft-land-fade 500ms var(--ft-ease) 250ms both;
+}
+
+.ft-land-water canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ft-land-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(42% 34% at var(--ft-splash), rgba(110, 170, 210, 0.1), transparent 100%);
+  animation: ft-land-breathe 7s ease-in-out infinite alternate;
+}
+
+.ft-land-water.is-paused .ft-land-glow {
+  animation-play-state: paused;
+}
+
+@keyframes ft-land-breathe {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
 .ft-land-key.is-body {
   -webkit-mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
   mask: url('/images/landing/hero-mask-1236.webp') 0 0 / 100% 100% no-repeat;
@@ -215,6 +288,66 @@
     radial-gradient(9% 22% at 11% 72%, rgba(0, 0, 0, 0.8), transparent 74%),
     radial-gradient(46% 60% at 40% 100%, rgba(0, 0, 0, 0.6), transparent 76%);
   animation: ft-land-fade 700ms var(--ft-ease) 300ms both;
+}
+
+/* Chuyen canh cu sut (kickTransition.js): chu + nut mo di, video phu len hero dung khit, cuoi canh mo sang app */
+.ft-land-hero-body {
+  transition: opacity 240ms var(--ft-ease);
+}
+
+.ft-land-hero.is-kicking .ft-land-hero-body {
+  opacity: 0;
+}
+
+.ft-land:has(.ft-land-hero.is-kicking) .ft-land-nav {
+  opacity: 0;
+  transition: opacity 240ms var(--ft-ease);
+}
+
+.ft-kick {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Phan trang ben duoi hero (sang o giao dien sang): toi di cung luc */
+.ft-kick::before {
+  content: '';
+  position: absolute;
+  inset: var(--kick-floor) 0 0;
+  background: #070b14;
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+
+.ft-kick.is-on::before {
+  opacity: 1;
+}
+
+.ft-kick video {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+  opacity: 0;
+  transition: opacity 180ms linear;
+  will-change: transform;
+}
+
+.ft-kick.is-on video {
+  opacity: 1;
+}
+
+/* Video da hien xong: go han cau thu tinh + nuoc cua hero -> khong lo ra o mep mo, vong lap WebGL cung dung (GPU danh cho video) */
+.ft-land-figure.is-kicked {
+  display: none;
+}
+
+.ft-kick.is-leaving {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease-in-out;
 }
 
 /* Lop chinh sang truoc: toi ben trai cho chu, tan vao nen o mep duoi */
@@ -297,6 +430,28 @@
   margin: 18px 0 0;
   color: #b3c0cf;
   font-size: var(--ft-fs-sm);
+}
+
+/* Nut o hero: sang len + nhich nhe khi re chuot, lun xuong khi bam (chi thiet bi co chuot moi co re) */
+.ft-land-hero .ft-land-cta {
+  transition: background-color var(--ft-dur-hover) var(--ft-ease), border-color var(--ft-dur-hover) var(--ft-ease),
+    box-shadow var(--ft-dur-state) var(--ft-ease), transform var(--ft-dur-fast) var(--ft-ease);
+}
+
+@media (hover: hover) {
+  .ft-land-hero .ft-land-cta:hover {
+    box-shadow: 0 18px 38px -14px rgba(34, 211, 197, 0.9), 0 0 0 4px rgba(94, 234, 212, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .ft-land-hero .ft-land-cta.is-quiet:hover {
+    box-shadow: 0 16px 34px -18px rgba(150, 205, 238, 0.7), 0 0 0 4px rgba(190, 226, 248, 0.1);
+  }
+}
+
+.ft-land-hero .ft-land-cta:active {
+  box-shadow: 0 6px 16px -10px rgba(34, 211, 197, 0.8);
+  transform: translateY(0) scale(0.975);
 }
 
 /* Chu vao theo nhip doc: tieu de -> mo ta -> nut */
@@ -492,6 +647,15 @@
     mask-image: url('/images/landing/hero-mask-mobile-880.webp');
   }
 
+  .ft-land-key.is-tight {
+    -webkit-mask-image: url('/images/landing/water/narrow-body.webp');
+    mask-image: url('/images/landing/water/narrow-body.webp');
+  }
+
+  .ft-land-water {
+    --ft-splash: 36% 74%;
+  }
+
   .ft-land-shadow {
     display: none;
   }
@@ -602,6 +766,10 @@
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .ft-land-hero .ft-land-cta:is(:hover, :active) {
+    transform: none;
   }
 
   .ft-land-league:hover .ft-land-art img {
