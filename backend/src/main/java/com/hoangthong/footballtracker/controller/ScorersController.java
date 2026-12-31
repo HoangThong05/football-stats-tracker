@@ -2,6 +2,7 @@ package com.hoangthong.footballtracker.controller;
 
 import com.hoangthong.footballtracker.dto.ScorerDto;
 import com.hoangthong.footballtracker.service.ScorersService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +22,9 @@ public class ScorersController {
 
     private final ScorersService service;
 
+    @Value("${app.cache.ttl-minutes:30}")
+    private long cacheTtlMinutes = 30;
+
     public ScorersController(ScorersService service) {
         this.service = service;
     }
@@ -32,6 +36,7 @@ public class ScorersController {
         ScorersService.Result result = service.getScorers(code.toUpperCase(), season);
         return ResponseEntity.ok()
                 .header("X-Season-Label", result.seasonLabel() != null ? result.seasonLabel() : "")
+                .headers(h -> DataAge.addTo(h, result.fetchedAt(), cacheTtlMinutes))
                 .body(result.scorers());
     }
 }

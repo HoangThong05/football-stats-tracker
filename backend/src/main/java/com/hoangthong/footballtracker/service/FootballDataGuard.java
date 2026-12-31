@@ -94,6 +94,11 @@ public class FootballDataGuard {
         admitUser(core);
     }
 
+    /** Con du luot de lam moi o nen? Luon chua lai 2 luot cho nguoi dang cho du lieu that su (cache trong). */
+    public synchronized boolean hasSpareUserCall() {
+        return usedInWindow(millis.getAsLong()) < UPSTREAM_LIMIT - SCHEDULED_RESERVE - 2;
+    }
+
     /** Truoc moi lan goi ra ngoai cua nhom DETAIL. key = "team:57" / "match:123" / "h2h:1:2". Ma da biet khong ton tai -> 404, khong ton luot. */
     public void acquireDetail(String key) {
         if (missing.getIfPresent(key) != null) {

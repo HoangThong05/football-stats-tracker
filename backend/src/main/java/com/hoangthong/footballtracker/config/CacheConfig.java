@@ -1,13 +1,18 @@
 package com.hoangthong.footballtracker.config;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.hoangthong.footballtracker.service.FootballDataGuard;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
-import org.springframework.cache.caffeine.CaffeineCacheManager;
+import org.springframework.cache.caffeine.CaffeineCache;
+import org.springframework.cache.support.SimpleCacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Cache dung Caffeine. Nho co cache nay, ta khong goi football-data.org moi lan
@@ -27,21 +32,32 @@ public class CacheConfig {
 
     private final long ttlMinutes;
     private final long maxSize;
+    private final long staleHours;
 
     public CacheConfig(
             @Value("${app.cache.ttl-minutes:30}") long ttlMinutes,
-            @Value("${app.cache.max-size:200}") long maxSize) {
+            @Value("${app.cache.max-size:200}") long maxSize,
+            @Value("${app.cache.stale-hours:24}") long staleHours) {
         this.ttlMinutes = ttlMinutes;
         this.maxSize = maxSize;
+        this.staleHours = staleHours;
     }
 
+    /**
+     * BXH / vua pha luoi / lich + ket qua: qua TTL van giu ban cu toi da staleHours (StaleCache). Doi bong: het han la bo nhu cu.
+     */
     @Bean
-    public CacheManager cacheManager() {
-        CaffeineCacheManager manager = new CaffeineCacheManager(
-                STANDINGS_CACHE, MATCHES_CACHE, TEAMS_CACHE, SCORERS_CACHE);
-        manager.setCaffeine(Caffeine.newBuilder()
-                .expireAfterWrite(Duration.ofMinutes(ttlMinutes))
-                .maximumSize(maxSize));
+    public CacheManager cacheManager(FootballDataGuard guard) {
+        Duration ttl = Duration.ofMinutes(ttlMinutes);
+        List<Cache> caches = new ArrayList<>();
+        for (String name : List.of(STANDINGS_CACHE, MATCHES_CACHE, SCORERS_CACHE)) {
+            caches.add(new StaleCache(name, ttl, Duration.ofHours(staleHours), maxSize,
+                    guard::hasSpareUserCall, Thread::startVirtualThread, System::nanoTime));
+        }
+        caches.add(new CaffeineCache(TEAMS_CACHE,
+                Caffeine.newBuilder().expireAfterWrite(ttl).maximumSize(maxSize).build()));
+        SimpleCacheManager manager = new SimpleCacheManager();
+        manager.setCaches(caches);
         return manager;
     }
 }

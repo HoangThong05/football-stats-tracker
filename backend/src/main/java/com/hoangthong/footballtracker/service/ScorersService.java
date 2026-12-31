@@ -14,6 +14,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -131,7 +132,10 @@ public class ScorersService {
         return new Result(result, seasonLabel);
     }
 
-    /** scorers: du lieu tra ve nguyen JSON body; seasonLabel: gan vao header X-Season-Label (xem ScorersController). */
-    public record Result(List<ScorerDto> scorers, String seasonLabel) {
+    /** scorers: du lieu tra ve nguyen JSON body; seasonLabel, fetchedAt (luc THUC SU goi nguon): gan vao header (xem ScorersController). */
+    public record Result(List<ScorerDto> scorers, String seasonLabel, Instant fetchedAt) {
+        Result(List<ScorerDto> scorers, String seasonLabel) {
+            this(scorers, seasonLabel, Instant.now());
+        }
     }
 }

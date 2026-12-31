@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { formatTime } from '../i18n/format'
+import { formatShortDateTime, formatTime } from '../i18n/format'
+import { Icon } from './icons'
 
 /**
  * Dong nho "Cap nhat luc HH:mm" duoi noi dung.
@@ -35,6 +36,20 @@ export default function DataFreshness({ fetchedAt }) {
           ? ` · ${t('common:freshness.just_now')}`
           : ` · ${minutesAgo} ${t('common:freshness.minutes_ago')}`}
       </span>
+    </p>
+  )
+}
+
+/** Dong ghi chu TREN noi dung khi backend phai dung ban luu cu (het luot goi nguon): noi ro du lieu cua luc nao. */
+export function StaleNote({ fetchedAt }) {
+  const { t, i18n: { language: lang } } = useTranslation()
+  const at = new Date(fetchedAt)
+  if (!fetchedAt || Number.isNaN(at.getTime())) return null
+
+  return (
+    <p className="ft-stale-note" role="status">
+      <Icon name="history" size={16} />
+      <span>{t('common:freshness.stale', { time: formatShortDateTime(at, lang) })}</span>
     </p>
   )
 }

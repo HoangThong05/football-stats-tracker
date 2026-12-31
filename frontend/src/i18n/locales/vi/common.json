@@ -69,7 +69,13 @@
   "freshness": {
     "updated_at": "Cập nhật lúc",
     "just_now": "vừa xong",
-    "minutes_ago": "phút trước"
+    "minutes_ago": "phút trước",
+    "stale": "Đang hiện dữ liệu đã lưu, cập nhật lần cuối {{time}}. Bản mới sẽ có ở lần tải sau."
+  },
+  "quota": {
+    "title": "Nguồn dữ liệu bóng đá đang hết lượt truy cập trong phút này",
+    "retry_in": "Dữ liệu sẽ tự tải lại sau {{count}} giây.",
+    "retrying": "Đang tải lại…"
   },
   "footer": {
     "label": "Chân trang",

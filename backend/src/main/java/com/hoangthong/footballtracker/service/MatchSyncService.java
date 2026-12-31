@@ -65,9 +65,11 @@ public class MatchSyncService {
     private volatile boolean kickoffsLoaded = false;
 
     private final FootballDataGuard guard;
+    private final MatchesService matchesService;
 
     public MatchSyncService(FootballDataClient client, MatchFixtureRepository repository,
-                            PredictionScoringService scoringService, FootballDataGuard guard) {
+                            PredictionScoringService scoringService, FootballDataGuard guard, MatchesService matchesService) {
+        this.matchesService = matchesService;
         this.client = client;
         this.repository = repository;
         this.scoringService = scoringService;
@@ -223,6 +225,14 @@ public class MatchSyncService {
         MatchesApiResponse response = client.getMatches(code, from, to);
         if (response == null || response.matches() == null) {
             return 0;
+        }
+        // syncAll (cua so day du 14 ngay toi): dung luon cho tab Lich thi dau. Loi o day khong duoc lam hong dong bo.
+        if (kickoffSink != null) {
+            try {
+                matchesService.rememberUpcoming(code, response);
+            } catch (RuntimeException ex) {
+                log.warn("Khong dua duoc lich thi dau giai {} vao cache: {}", code, ex.getMessage());
+            }
         }
 
         int count = 0;

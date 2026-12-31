@@ -184,7 +184,7 @@ class UpstreamFailureCacheTest {
     @Configuration
     @EnableCaching
     static class Config {
-        @Bean CacheManager cacheManager() { return new CacheConfig(30, 200).cacheManager(); }
+        @Bean CacheManager cacheManager(FootballDataGuard guard) { return new CacheConfig(30, 200, 24).cacheManager(guard); }
         @Bean FootballDataGuard guard() { return new FootballDataGuard(CLOCK::get, CLOCK::addAndGet, since -> null); }
         @Bean FootballDataClient client() { return mock(FootballDataClient.class); }
         @Bean StandingsService standings(FootballDataClient c, FootballDataGuard g) { return new StandingsService(c, g); }

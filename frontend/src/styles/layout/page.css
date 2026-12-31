@@ -223,6 +223,31 @@
   opacity: 0.7;
 }
 
+/* Du lieu cu (het luot goi nguon): dong ghi chu tren noi dung */
+.ft-stale-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ft-space-2);
+  margin: 0 2px var(--ft-space-2);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+.ft-stale-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.ft-quota-wait-title {
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-quota-wait-hint {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-variant-numeric: tabular-nums;
+}
+
 /* Khi "cap nhat luc" nam CHUNG hang voi chu thich mau (BXH): bo le rieng de thang hang */
 .ft-legend .ft-freshness {
   margin: 0;

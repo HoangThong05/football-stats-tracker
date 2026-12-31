@@ -69,7 +69,14 @@
   "freshness": {
     "updated_at": "Updated at",
     "just_now": "just now",
-    "minutes_ago": "min ago"
+    "minutes_ago": "min ago",
+    "stale": "Showing saved data, last updated {{time}}. Newer data will appear the next time you load it."
+  },
+  "quota": {
+    "title": "The football data source has reached its request limit for this minute",
+    "retry_in_one": "The data will reload automatically in {{count}} second.",
+    "retry_in_other": "The data will reload automatically in {{count}} seconds.",
+    "retrying": "Reloading…"
   },
   "footer": {
     "label": "Footer",

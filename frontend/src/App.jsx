@@ -45,7 +45,8 @@ import ConfirmDialog from "./components/ConfirmDialog";
 import ScrollTopButton from "./components/ScrollTopButton";
 import PullToRefresh from "./components/PullToRefresh";
 import SeasonBreak from "./components/SeasonBreak";
-import DataFreshness from "./components/DataFreshness";
+import DataFreshness, { StaleNote } from "./components/DataFreshness";
+import QuotaWait from "./components/QuotaWait";
 
 /*
  * Phase 6 (6D): cac trang phu tai theo nhu cau (code-splitting). Trang chu (bang xep hang, lich,
@@ -111,6 +112,8 @@ export default function App({ start }) {
   const [autoSeasonYear, setAutoSeasonYear] = useState(null);
   const [seasonStart, setSeasonStart] = useState(null);
   const [fetchedAt, setFetchedAt] = useState(null);
+  const [stale, setStale] = useState(false); // backend tra ban cu (X-Data-Stale), dang doi luot de lam moi
+  const [quotaWait, setQuotaWait] = useState(null); // { key, until }: het luot goi nguon, chua co gi de hien
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [selectedTeamId, setSelectedTeamId] = useState(null);
@@ -256,6 +259,7 @@ export default function App({ start }) {
     viewAbortRef.current?.abort();
     viewAbortRef.current = null;
     setLoading(false);
+    setQuotaWait(null);
     setError(null);
     setResultKey(null);
   };
@@ -271,6 +275,7 @@ export default function App({ start }) {
     viewAbortRef.current = controller;
     const isLatest = () => viewRequestRef.current === requestId;
     if (!silent) setLoading(true);
+    setQuotaWait(null);
     setError(null);
     const { signal } = controller;
 
@@ -281,10 +286,11 @@ export default function App({ start }) {
       .then(async (res) => {
         /*
          * 503 upstream_busy: may chu het luot goi nguon trong 60 s (khong phai bao tri). Backend cho biet sau bao nhieu giay co luot
-         * lai -> giu khung dang tai, hoi lai DUNG MOT lan. Doi giai / tab trong luc cho thi lan cho nay bi huy, khong gui gi.
+         * lai -> bao phai cho bao lau (QuotaWait), hoi lai DUNG MOT lan. Doi giai / tab trong luc cho thi lan cho nay bi huy, khong gui gi.
          */
         const wait = silent || res.status !== 503 ? 0 : Number(res.headers.get("Retry-After"));
         if (!(wait > 0 && wait <= 90)) return res;
+        if (isLatest()) setQuotaWait({ key, until: Date.now() + wait * 1000 });
         await pause(wait * 1000, signal);
         return request();
       })
@@ -305,6 +311,7 @@ export default function App({ start }) {
         // Gio backend THUC SU goi nguon du lieu. Chi bang xep hang / lich / ket qua
         // moi gan header nay; cac view khac tra null va dong "cap nhat" se an di.
         setFetchedAt(res.headers.get("X-Data-Fetched-At") || null);
+        setStale(res.headers.get("X-Data-Stale") === "true");
         return res.json();
       })
       .then((result) => {
@@ -318,10 +325,12 @@ export default function App({ start }) {
         setResultKey(key);
       })
       // Lan moi nhat ket thuc thi tat spinner, ke ca khi no la lan "ngam" de len mot lan tai thuong dang cho
-      .finally(() => { if (isLatest()) setLoading(false); });
+      .finally(() => { if (isLatest()) { setLoading(false); setQuotaWait(null); } });
   };
 
   // (Effect tai du lieu view nam BEN DUOI, sau khi tinh blockedByMaintenance - xem F-33.)
+
+  const waitingQuota = loading && quotaWait?.key === viewKey;
 
   /*
    * Hoan hien spinner ~250ms: tai nhanh (thuong <250ms) thi KHONG kip hien spinner,
@@ -1415,8 +1424,9 @@ export default function App({ start }) {
 
               {/* showLoading chi tat trong effect (sau khi ve) -> them "&& loading" de khung xuong khong
                   cung hien MOT khung hinh voi du lieu (day noi dung xuong roi nhay len = CLS, Phase 8) */}
-              {showLoading && loading && <Loading variant={LOADING_VARIANT[view]} league={currentLeague} art={maintReady !== "unknown"} />}
-              {showLoading && loading && slowLoading && (
+              {waitingQuota && <QuotaWait until={quotaWait.until} />}
+              {showLoading && loading && !waitingQuota && <Loading variant={LOADING_VARIANT[view]} league={currentLeague} art={maintReady !== "unknown"} />}
+              {showLoading && loading && slowLoading && !waitingQuota && (
                 <div className="ft-loading-note ft-fade" role="status">
                   <span className="ft-loading-note-title">{t("common:loading.slow")}</span>
                   <span className="ft-loading-note-hint">{t("common:loading.slow_hint")}</span>
@@ -1431,6 +1441,7 @@ export default function App({ start }) {
               {/* resultKey === viewKey: khong bao gio hien du lieu cua giai/mua/view khac duoi tieu de hien tai */}
               {!loading && !error && resultKey === viewKey && (
                 <div className="ft-fade" key={`${league}-${view}-${season ?? "auto"}`}>
+                  {stale && <StaleNote fetchedAt={fetchedAt} />}
                   {view === "standings" && (
                     <StandingsTable
                       rows={data}

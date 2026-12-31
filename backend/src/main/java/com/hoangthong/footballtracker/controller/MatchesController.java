@@ -1,11 +1,11 @@
 package com.hoangthong.footballtracker.controller;
 
 import com.hoangthong.footballtracker.dto.DayMatchDto;
-import com.hoangthong.footballtracker.config.ApiHeaders;
 import com.hoangthong.footballtracker.dto.MatchDetailDto;
 import com.hoangthong.footballtracker.dto.MatchDto;
 import com.hoangthong.footballtracker.service.DayMatchesService;
 import com.hoangthong.footballtracker.service.MatchesService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,6 +27,9 @@ public class MatchesController {
 
     private final MatchesService service;
     private final DayMatchesService dayMatchesService;
+
+    @Value("${app.cache.ttl-minutes:30}")
+    private long cacheTtlMinutes = 30;
 
     public MatchesController(MatchesService service, DayMatchesService dayMatchesService) {
         this.service = service;
@@ -52,9 +55,9 @@ public class MatchesController {
      * dung moc nay hien "Cap nhat luc HH:mm" - nguoi dung so ti so voi TV thay lech thi
      * biet ngay la do do tre, khong phai web sai.
      */
-    private static ResponseEntity<List<MatchDto>> withFetchedAt(MatchesService.Result result) {
+    private ResponseEntity<List<MatchDto>> withFetchedAt(MatchesService.Result result) {
         return ResponseEntity.ok()
-                .header(ApiHeaders.DATA_FETCHED_AT, result.fetchedAt().toString())
+                .headers(h -> DataAge.addTo(h, result.fetchedAt(), cacheTtlMinutes))
                 .body(result.matches());
     }
 

@@ -8,6 +8,7 @@ import com.hoangthong.footballtracker.dto.MatchDetailDto;
 import com.hoangthong.footballtracker.dto.MatchDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -85,8 +86,21 @@ public class MatchesService {
         log.info("CACHE MISS -> goi football-data.org lay lich thi dau giai: {}", competitionCode);
 
         LocalDate today = LocalDate.now();
-        MatchesApiResponse response = fetchMatches(competitionCode, today, today.plusDays(WINDOW_DAYS));
+        return upcomingFrom(fetchMatches(competitionCode, today, today.plusDays(WINDOW_DAYS)));
+    }
 
+    /**
+     * Job dong bo moi gio (MatchSyncService.syncAll) da tai san dung nhung tran nay (2 ngay truoc -> 14 ngay toi): dua luon vao
+     * cache lich thi dau, nguoi dung khoi phai goi nguon lan nua cho cung du lieu.
+     */
+    @CachePut(value = CacheConfig.MATCHES_CACHE, key = "'UPCOMING:' + #competitionCode")
+    public Result rememberUpcoming(String competitionCode, MatchesApiResponse synced) {
+        String today = LocalDate.now().toString();   // utcDate dang ISO -> so chuoi la so ngay
+        return upcomingFrom(new MatchesApiResponse(synced.matches().stream()
+                .filter(m -> m.utcDate().compareTo(today) >= 0).toList()));
+    }
+
+    private static Result upcomingFrom(MatchesApiResponse response) {
         List<MatchDto> matches = response.matches().stream()
                 .filter(m -> UPCOMING_STATUSES.contains(m.status()))
                 .sorted(Comparator.comparing(MatchesApiResponse.Match::utcDate))
