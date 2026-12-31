@@ -280,8 +280,23 @@
   min-width: 0;
 }
 
-.ft-league-hero-name {
+/* Ten giai + cup nho: cup canh giua theo chieu doc, khong bao gio bi ep; ten dai thi rut gon */
+.ft-league-hero-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
   max-width: min(100%, 560px);
+}
+
+.ft-league-hero-trophy {
+  flex-shrink: 0;
+  width: auto;
+  height: 36px;
+}
+
+.ft-league-hero-name {
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   color: var(--ft-ink);
@@ -499,43 +514,6 @@
   .ft-hero-scene img {
     object-position: 56.6% 0;
   }
-}
-
-/* Cup ben phai (desktop): truc cup o 89% be ngang KHOI = (89 - 24) / 76 cua khung anh. Neo theo khoi, khong theo anh nen
-   -> khoi hep lai cup van nguyen ven, khong cham cau thu. */
-.ft-hero-trophy {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 85.5%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  opacity: 0;
-}
-
-.ft-hero-trophy img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.ft-hero-trophy.is-ready {
-  opacity: 1;
-}
-
-.ft-hero-art.is-switch .ft-hero-trophy.is-ready {
-  animation: ft-trophy-in 440ms var(--ft-ease-emph) both;
-}
-
-/* Khoi hep (tablet): cup rong hon cup Premier League -> thu nho, van dung tren mep duoi, khong bi cat mep phai */
-@media (min-width: 768px) and (max-width: 991.98px) {
-  .ft-league-hero:not([data-league='PL']) .ft-hero-trophy {
-    top: 16%;
-  }
-}
-
-@keyframes ft-trophy-in {
-  from { opacity: 0; }
 }
 
 /* Canh hien NGAY khi tai xong: day la phan tu LCP (hoa dan o lan tai dau day LCP - da do o ban truoc) */
@@ -761,10 +739,6 @@
     border-radius: var(--ft-r-xl);
   }
 
-  .ft-hero-trophy {
-    display: none;
-  }
-
   .ft-hero-art {
     left: 12%;
     -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
@@ -776,6 +750,24 @@
     height: 42px;
     border-radius: 11px;
     font-size: 0.875rem;
+  }
+
+  .ft-league-hero-title {
+    gap: 10px;
+  }
+
+  .ft-league-hero-trophy {
+    height: 24px;
+  }
+
+  /* Ten dai + cup phai dung truoc mat cau thu (anh neo mep phai, cao co dinh -> mat cach mep phai ~100px o moi be ngang):
+     co chu = cho trong con lai / (be ngang ten tinh theo em). Ten ngan khong cham toi mat -> giu co chung. */
+  .ft-league-hero[data-league='CL'] .ft-league-hero-name {
+    font-size: clamp(15px, calc((100vw - 217px) / 9), var(--ft-fs-display));
+  }
+
+  .ft-league-hero[data-league='PL'] .ft-league-hero-name {
+    font-size: clamp(15px, calc((100vw - 224px) / 7.3), var(--ft-fs-display));
   }
 
   .ft-league-hero-meta {

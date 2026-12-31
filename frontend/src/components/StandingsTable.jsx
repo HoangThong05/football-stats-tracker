@@ -6,7 +6,7 @@ import CountUp from './CountUp'
 import DataFreshness from './DataFreshness'
 import EmptyState from './EmptyState'
 import FormDots, { parseForm } from './FormDots'
-import LeagueArt from './LeagueArt'
+import LeagueArt, { LeagueTrophy } from './LeagueArt'
 import { Icon } from './icons'
 
 // Tra ve class huy hieu vi tri theo vung (suat cup chau Au / nguy hiem)
@@ -142,7 +142,10 @@ export default function StandingsTable({ rows, zones, league, onSelectTeam, fetc
           <LeagueArt code={league?.code} />
           <span className="ft-league-hero-emblem" aria-hidden="true">{league?.short}</span>
           <div className="ft-league-hero-main">
-            <h2 className="ft-league-hero-name">{league?.name}</h2>
+            <div className="ft-league-hero-title">
+              <h2 className="ft-league-hero-name">{league?.name}</h2>
+              <LeagueTrophy code={league?.code} />
+            </div>
             <p className="ft-league-hero-meta m-0">
               <span>{t('football:standings.ctx_teams', { n: rows.length })}</span>
               {seasonStarted && <span>{t('football:standings.ctx_played', { count: maxPlayed })}</span>}

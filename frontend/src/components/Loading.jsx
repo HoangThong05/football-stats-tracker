@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import LeagueArt from './LeagueArt'
+import LeagueArt, { LeagueTrophy } from './LeagueArt'
 
 /**
  * Khung xuong trong luc tai. Hinh dang theo noi dung sap hien de trang khong nhay khi du lieu ve:
@@ -57,7 +57,10 @@ export default function Loading({ rows, variant = 'lines', league, art = false }
                 {art && <LeagueArt code={league.code} />}
                 <span className="ft-league-hero-emblem">{league.short}</span>
                 <div className="ft-league-hero-main">
-                  <span className="ft-league-hero-name">{league.name}</span>
+                  <div className="ft-league-hero-title">
+                    <span className="ft-league-hero-name">{league.name}</span>
+                    <LeagueTrophy code={league.code} />
+                  </div>
                   <span className="ft-skel-bar ft-skel-meta" />
                 </div>
                 <span className="ft-skel-leader" />

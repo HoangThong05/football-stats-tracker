@@ -23,7 +23,6 @@
 
   /* Phase 8: anh giai hoa vao, vet sang quet, doi mau anh sang -> tat (anh hien ngay) */
   .ft-hero-scene,
-  .ft-hero-trophy,
   .ft-hero-art::after {
     animation: none !important;
   }

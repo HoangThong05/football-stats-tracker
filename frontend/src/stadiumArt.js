@@ -12,7 +12,6 @@ const BASE = '/images/stadium-elite'
 
 /** Diem ngat chon ban anh nho - khop @media (max-width: 767.98px) trong CSS. */
 export const ART_MOBILE_MEDIA = '(max-width: 767.98px)'
-export const ART_DESKTOP_MEDIA = '(min-width: 768px)'
 
 /*
  * Nen trang (2026-12-25): san Salt Lake ban dem, hai dai den pha tren mai o hai goc tren -> luon nam o le trai / phai
@@ -38,6 +37,15 @@ export function keepArt(url) {
   kept.set(url, img)
 }
 
+/** Be ngang file cup (cao 144 px = 4 x 36 px CSS) -> giu ty le goc, khong nhay bo cuc khi tai */
+const TROPHY_WIDTHS = { PL: 72, PD: 132, BL1: 129, SA: 108, FL1: 65, CL: 90 }
+
+/** Cup nho nen trong suot ngay sau ten giai (moi be ngang man hinh) hoac null. */
+export function trophyFor(code) {
+  const width = TROPHY_WIDTHS[code]
+  return width ? { src: `${BASE}/${FILES[code]}-trophy.webp`, width, height: 144 } : null
+}
+
 /** Duong dan anh cua giai hoac null neu giai khong co anh. */
 export function artFor(code) {
   const f = FILES[code]
@@ -45,7 +53,5 @@ export function artFor(code) {
   return {
     desktop: `${BASE}/${f}-hero-1920.webp`,
     mobile: `${BASE}/${f}-hero-1620.webp`,
-    // Cup that ben phai khoi: chi desktop, lop rieng nen trong suot 440x440 (LeagueArt khong tai tren di dong)
-    trophy: `${BASE}/${f}-trophy-440.webp`,
   }
 }

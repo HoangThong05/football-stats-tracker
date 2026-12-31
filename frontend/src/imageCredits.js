@@ -13,7 +13,7 @@ const CC0 = { license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publi
 const C = 'https://commons.wikimedia.org/wiki/File:'
 
 /**
- * usedIn: 'bg' (nen trang), 'landing' (trang gioi thieu) hoac 'hero' (cup o dau bang xep hang, desktop). edit: khoa i18n mo ta chinh sua.
+ * usedIn: 'bg' (nen trang), 'landing' (trang gioi thieu) hoac 'hero' (cup nho sau ten giai o dau bang xep hang). edit: khoa i18n mo ta chinh sua.
  * subject: khoa i18n + gia tri. Ten rieng (san, CLB, giai) giu nguyen.
  * Anh sau giai o khoi tom tat (stadiumArt.js) la anh AI, KHONG nam o day: xem system:credits.ai_league, info:credits.unresolved_t6.
  * Cup Ligue 1 la anh chinh thuc cua ligue1.com, KHONG co giay phep tu do -> khong nam o day: xem system:credits.trophy_fl1, info:credits.unresolved_t7.

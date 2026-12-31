@@ -9,7 +9,7 @@ six **league hero images are AI-generated illustrations** supplied and approved 
 |---|---|---|
 | `stadium-floodlights-2400.webp` / `stadium-floodlights-768.webp` | 115 KB / 32 KB | Page background (all leagues, static; since 2026-12-25) |
 | `<league>-hero-1920.webp` / `<league>-hero-1620.webp` | 45-66 KB | League hero, desktop 1920 x 440 / mobile 1620 x 540 (own crop) |
-| `<league>-trophy-440.webp` | 33-77 KB | Real trophy, cut out, transparent 440 x 440 layer, desktop only |
+| `<league>-trophy.webp` | 6-12 KB | Real trophy, cut out, transparent, 144 px high; shown at 36 / 24 px after the league name |
 
 ## League hero images (AI-generated, not photographs)
 
@@ -20,13 +20,14 @@ six **league hero images are AI-generated illustrations** supplied and approved 
 | `bl1` | Bundesliga | Harry Kane |
 | `sa` | Serie A | Lautaro Martínez |
 | `fl1` | Ligue 1 | Ousmane Dembélé |
-| `cl` | Champions League | Kylian Mbappé, with the trophy |
+| `cl` | Champions League | Kylian Mbappé |
 
 - Changes: cropped, resized (Lanczos), the dark left edge extended and softened so that it blends into the panel, the dark left background brightened (desktop only), WebP. Face, body,
   kit and colours are not altered. The generator used is not recorded in the files.
 - Desktop (2026-12-31): the player is only moved and scaled uniformly; the stadium on the right is a mirrored copy of the background on the
-  left of the same image. Champions League desktop: the AI-drawn trophy behind the player is replaced by a photo of the real one.
-- **Public-use rights are unresolved**: likeness of real people, kits, club crests, sponsor logos and the trophy design are visible.
+  left of the same image. Champions League (desktop and mobile): the AI-drawn trophy behind the player is
+  replaced by stadium background from the same image.
+- **Public-use rights are unresolved**: likeness of real people, kits, club crests, and sponsor logos are visible.
   No free licence is claimed. The app says that they are AI illustrations and that no endorsement is implied (About dialog, `/credits`).
 - They replaced the composites made from Commons photos (2026-12-23), which are in the git history up to `45a5a2e`.
 
@@ -35,12 +36,12 @@ six **league hero images are AI-generated illustrations** supplied and approved 
 | Subject (kit) | Author | Licence | Used in | Source |
 |---|---|---|---|---|
 | Salt Lake Stadium (Vivekananda Yuba Bharati Krirangan), Kolkata — 2021 Durand Cup Final, 3 Oct 2021 | ArnabSaha | CC BY-SA 4.0 | page background (since 2026-12-25) | https://commons.wikimedia.org/wiki/File:2021_Durand_Cup_Final-1.jpg |
-| UEFA Champions League trophy, FC Barcelona Museum | Daniel | CC BY 2.0 | landing page card (`../landing/`), Champions League hero (desktop) | https://commons.wikimedia.org/wiki/File:2010_-_UEFA_Champions_League_Trophy.jpg |
-| Premier League trophy, 2013/14 (cut out, regraded, ribbons tinted purple and lettering softened, glow and shadow added) | Espandero | CC BY-SA 4.0 | Premier League hero, desktop | https://commons.wikimedia.org/wiki/File:Troph%C3%A9e_Premier_League_13-14.jpg |
-| La Liga trophy, FC Barcelona Museum | David Jones | CC BY 2.0 | La Liga hero, desktop | https://www.flickr.com/photos/45457437@N00/20251522109 |
-| Bundesliga Meisterschale, Singapore 2023 | Pangalau | CC BY-SA 4.0 | Bundesliga hero, desktop | https://commons.wikimedia.org/wiki/File:Trophy_of_Fu%C3%9Fball-Bundesliga_in_Singapore,_2023.jpg |
-| Serie A trophy, 2012/13 | pablocanateam | **CC BY-NC 2.0 (non-commercial only)** | Serie A hero, desktop | https://www.flickr.com/photos/25896590@N04/9501330189 |
-| Ligue 1 trophy since 2024/25 (Mathias Kiss / Christofle) | Ligue 1 (LFP), official picture | **No free licence, rights unresolved** | Ligue 1 hero, desktop | https://ligue1.com/fr/articles/l1_article_1031-un-nouveau-trophee-pour-le-champion-de-france |
+| UEFA Champions League trophy, FC Barcelona Museum | Daniel | CC BY 2.0 | landing page card (`../landing/`), Champions League title (small image) | https://commons.wikimedia.org/wiki/File:2010_-_UEFA_Champions_League_Trophy.jpg |
+| Premier League trophy, 2013/14 (cut out, regraded, ribbons tinted purple and lettering softened, reduced) | Espandero | CC BY-SA 4.0 | Premier League title (small image) | https://commons.wikimedia.org/wiki/File:Troph%C3%A9e_Premier_League_13-14.jpg |
+| La Liga trophy, FC Barcelona Museum | David Jones | CC BY 2.0 | La Liga title (small image) | https://www.flickr.com/photos/45457437@N00/20251522109 |
+| Bundesliga Meisterschale, Singapore 2023 | Pangalau | CC BY-SA 4.0 | Bundesliga title (small image) | https://commons.wikimedia.org/wiki/File:Trophy_of_Fu%C3%9Fball-Bundesliga_in_Singapore,_2023.jpg |
+| Serie A trophy, 2012/13 | pablocanateam | **CC BY-NC 2.0 (non-commercial only)** | Serie A title (small image) | https://www.flickr.com/photos/25896590@N04/9501330189 |
+| Ligue 1 trophy since 2024/25 (Mathias Kiss / Christofle) | Ligue 1 (LFP), official picture | **No free licence, rights unresolved** | Ligue 1 title (small image) | https://ligue1.com/fr/articles/l1_article_1031-un-nouveau-trophee-pour-le-champion-de-france |
 
 Licence texts: https://creativecommons.org/licenses/by-sa/4.0/ · https://creativecommons.org/licenses/by/4.0/ ·
 https://creativecommons.org/licenses/by/2.0/

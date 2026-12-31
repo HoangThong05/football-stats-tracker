@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ART_DESKTOP_MEDIA, ART_MOBILE_MEDIA, artFor, keepArt } from '../stadiumArt'
+import { ART_MOBILE_MEDIA, artFor, keepArt, trophyFor } from '../stadiumArt'
 
 /*
  * Giai vua hien anh (chung cho moi instance: khung xuong Loading va khoi tom tat that). Dung de chi chay chuyen
@@ -19,7 +19,16 @@ export default function LeagueArt({ code }) {
   return <LeagueArtLayers key={code} code={code} />
 }
 
-/** "load" bao truoc khi anh giai ma xong: hien ngay luc do co the ra khoi trong (cup hien ma chua co cau thu) */
+/** Cup nho sau ten giai. Trang tri (ten giai da nam ngay truoc) -> alt rong. */
+export function LeagueTrophy({ code }) {
+  const trophy = trophyFor(code)
+  if (!trophy) return null
+  return (
+    <img key={code} className="ft-league-hero-trophy" src={trophy.src} width={trophy.width} height={trophy.height} alt="" decoding="async" />
+  )
+}
+
+/** "load" bao truoc khi anh giai ma xong: cho giai ma de khong hien khoi trong */
 function whenDecoded(img, show) {
   if (img.decode) img.decode().then(show, show)
   else show()
@@ -29,7 +38,6 @@ function LeagueArtLayers({ code }) {
   const art = artFor(code)
   const [switching] = useState(() => lastShown !== null && lastShown !== code)
   const [scene, setScene] = useState('loading')
-  const [trophy, setTrophy] = useState(false)
 
   const loaded = (e) => {
     keepArt(e.currentTarget.currentSrc)
@@ -43,22 +51,6 @@ function LeagueArtLayers({ code }) {
         <picture className={`ft-hero-scene is-${scene}`}>
           <source media={ART_MOBILE_MEDIA} srcSet={art.mobile} />
           <img src={art.desktop} alt="" decoding="async" fetchpriority="high" onLoad={loaded} onError={() => setScene('error')} />
-        </picture>
-      )}
-      {/* Cup: khong co src du phong -> di dong khong tai file. Hien cung canh, khong hien truoc cau thu */}
-      {art.trophy && (
-        <picture className={trophy && scene === 'ready' ? 'ft-hero-trophy is-ready' : 'ft-hero-trophy'}>
-          <source media={ART_DESKTOP_MEDIA} srcSet={art.trophy} />
-          <img
-            alt=""
-            decoding="async"
-            fetchpriority="low"
-            onLoad={(e) => {
-              keepArt(e.currentTarget.currentSrc)
-              whenDecoded(e.currentTarget, () => setTrophy(true))
-            }}
-            onError={() => setTrophy(false)}
-          />
         </picture>
       )}
     </span>
