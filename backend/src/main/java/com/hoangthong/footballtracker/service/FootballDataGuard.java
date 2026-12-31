@@ -3,9 +3,13 @@ package com.hoangthong.footballtracker.service;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.hoangthong.footballtracker.client.ApiQuotaTracker;
+import com.hoangthong.footballtracker.config.ApiHeaders;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
@@ -23,7 +27,7 @@ import java.util.function.LongSupplier;
  *
  * Mot cua so truot 60 s dem MOI lan duoc phep goi ra ngoai (ghi ngay luc cho phep -> tinh ca request dang bay), kiem va
  * ghi trong cung mot khoi synchronized (nhieu request dong thoi khong vuot duoc):
- * - nguoi dung (cache truot): toi da UPSTREAM_LIMIT - SCHEDULED_RESERVE = 8 trong 60 s, het thi 503 upstream_busy ngay;
+ * - nguoi dung (cache truot): toi da UPSTREAM_LIMIT - SCHEDULED_RESERVE = 8 trong 60 s, het thi 503 upstream_busy ngay, kem Retry-After;
  * - cron dong bo: toi da 10, day thi CHO cua so truot (toi da ~65 s) - luon con it nhat 2 luot cho cron.
  * Header X-Requests-Available-Minute (ApiQuotaTracker) chi dung de SIET THEM khi khoa con bi dung o noi khac: lay so con
  * lai thap nhat trong 60 s; header thieu / cu hon 60 s -> bo qua; ve muon / sai thu tu -> khong noi long duoc.
@@ -123,17 +127,41 @@ public class FootballDataGuard {
         }
     }
 
+    /**
+     * Nguon noi RO mua nay khong co du lieu -> rong hop le, duoc luu cache. Chi co mot dang (kiem tren nguon that 2027-01-01, voi 6 giai
+     * hop le): 404 {"message":"The resource you are looking for does not exist."}. Ma so thoi la khong du: 400 con la "Your API token is
+     * invalid.", 403 la thieu quyen, 404 la cung co the do proxy. Tat ca phan con lai la loi -> 503 qua unavailable(), @Cacheable khong luu.
+     */
+    static boolean meansNoData(RestClientException ex) {
+        return ex instanceof HttpClientErrorException http
+                && http.getStatusCode().value() == 404
+                && http.getResponseBodyAsString().contains("The resource you are looking for does not exist");
+    }
+
+    /** Cung phan hoi voi lich thi dau / ket qua khi nguon loi (MatchesService). Khong co Retry-After: giao dien bao loi, khong tu goi lai. */
+    static ResponseStatusException unavailable(RestClientException cause) {
+        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
+                "Nguon du lieu dang qua tai hoac tam gian doan. Thu lai sau it phut.", cause);
+    }
+
     private synchronized void admitUser(Bucket bucket) {
         long now = millis.getAsLong();
         // Kiem cua so chung TRUOC roi moi tru ngan sach nhom -> khong mat luot oan khi bi tu choi
-        if (usedInWindow(now) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE || !bucket.tryAcquire()) throw busy();
+        if (usedInWindow(now) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE || !bucket.tryAcquire()) {
+            throw new UpstreamBusy(secondsUntilUserSlot(now, bucket));
+        }
         admitted.addLast(now);
     }
 
     /** So luot da dung trong 60 s (chi goi khi dang giu khoa this). */
     private int usedInWindow(long now) {
         while (!admitted.isEmpty() && admitted.peekFirst() <= now - WINDOW_MS) admitted.pollFirst();
-        int used = admitted.size();
+        return usedAt(now);
+    }
+
+    /** Nhu usedInWindow nhung chi doc, nen hoi duoc ca thoi diem sap toi (gia su khong ai goi them). */
+    private int usedAt(long now) {
+        int used = (int) admitted.stream().filter(t -> t > now - WINDOW_MS).count();
         ApiQuotaTracker.Snapshot low = lowestHeaderSince.apply(Instant.ofEpochMilli(now - WINDOW_MS));
         if (low != null && low.remaining() != null && low.seenAt() != null) {
             long seen = low.seenAt().toEpochMilli();
@@ -144,8 +172,26 @@ public class FootballDataGuard {
         return used;
     }
 
-    private static ResponseStatusException busy() {
-        return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "upstream_busy");
+    /** So giay (1..61) toi khi nguoi dung lai co luot, neu khong ai dung them: hoi truoc dung quy tac cua usedAt. */
+    private long secondsUntilUserSlot(long now, Bucket bucket) {
+        long s = Math.max(1, (bucket.millisUntilToken() + 999) / 1_000);
+        while (s < 61 && usedAt(now + s * 1_000) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE) s++;
+        return s;
+    }
+
+    /** 503 upstream_busy: het luot goi nguon, KHONG phai bao tri. Kem Retry-After de giao dien cho dung mot lan roi hoi lai. */
+    private static final class UpstreamBusy extends ResponseStatusException {
+        private final HttpHeaders headers = new HttpHeaders();
+
+        UpstreamBusy(long retryAfterSeconds) {
+            super(HttpStatus.SERVICE_UNAVAILABLE, "upstream_busy");
+            headers.set(ApiHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
+        }
+
+        @Override
+        public HttpHeaders getHeaders() {
+            return headers;
+        }
     }
 
     private static void sleep(long ms) {
@@ -181,6 +227,12 @@ public class FootballDataGuard {
                 return true;
             }
             return false;
+        }
+
+        /** Con bao lau nua thi co 1 luot (0 = dang co). */
+        synchronized long millisUntilToken() {
+            double have = Math.min(capacity, tokens + (clock.getAsLong() - last) / (double) refillNanos);
+            return have >= 1 ? 0 : (long) Math.ceil((1 - have) * refillNanos / 1_000_000d);
         }
     }
 }

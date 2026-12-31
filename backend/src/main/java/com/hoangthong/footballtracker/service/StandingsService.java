@@ -32,9 +32,9 @@ public class StandingsService {
      *               (tu chon boi football-data.org, xem SeasonLabel).
      * @Cacheable: lan dau goi se chay ham nay va luu ket qua vao cache "standings"
      * theo key la ma giai dau + mua. Cac lan sau (trong 30 phut) se lay tu cache,
-     * KHONG goi lai football-data.org.
+     * KHONG goi lai football-data.org. sync: request trung khoa cung luc cung chi goi nguon mot lan.
      */
-    @Cacheable(value = CacheConfig.STANDINGS_CACHE, key = "#competitionCode + ':' + #season")
+    @Cacheable(value = CacheConfig.STANDINGS_CACHE, key = "#competitionCode + ':' + #season", sync = true)
     public Result getStandings(String competitionCode, Integer season) {
         log.info("CACHE MISS -> goi football-data.org cho giai: {} (season={})", competitionCode, season);
         // SR-06: giai / mua ngoai pham vi -> dung ket qua "khong co du lieu" nhu khi nguon tu choi, nhung khong ton luot goi
@@ -47,6 +47,8 @@ public class StandingsService {
         try {
             response = client.getStandings(competitionCode, season);
         } catch (RestClientException ex) {
+            // Loi tam thoi cua nguon: bao loi, KHONG luu bang rong vao cache 30 phut
+            if (!FootballDataGuard.meansNoData(ex)) throw FootballDataGuard.unavailable(ex);
             // Vd chon mua qua cu ma football-data.org khong co du lieu -> coi nhu rong,
             // khong de loi 500 lan ra frontend.
             log.warn("Khong lay duoc bang xep hang giai {} (season={}): {}", competitionCode, season, ex.getMessage());

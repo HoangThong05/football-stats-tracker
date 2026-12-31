@@ -38,7 +38,8 @@ public class GlobalExceptionHandler {
         if (ex.getStatusCode().is5xxServerError()) {
             log.error("Loi 5xx tu ResponseStatusException", ex);
         }
-        return ResponseEntity.status(ex.getStatusCode())
+        // getHeaders(): rong, tru upstream_busy (Retry-After)
+        return ResponseEntity.status(ex.getStatusCode()).headers(ex.getHeaders())
                 .body(Map.of("message", reason == null ? "" : reason));
     }
 }

@@ -119,9 +119,10 @@ class ScorersServiceTest {
     }
 
     @Test
-    void goi_loi_ca_2_lan_thi_tra_danh_sach_rong_khong_nem_ngoai_le() {
-        when(client.getScorers(eq("CL"), isNull())).thenThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST));
-        when(client.getScorers(eq("CL"), anyInt())).thenThrow(new HttpClientErrorException(HttpStatus.BAD_REQUEST));
+    void nguon_bao_khong_co_mua_ca_2_lan_thi_tra_danh_sach_rong_khong_nem_ngoai_le() {
+        var noSeason = HttpClientErrorException.create(HttpStatus.NOT_FOUND, "x", null, "{\"message\":\"The resource you are looking for does not exist.\",\"error\":404}".getBytes(), null);
+        when(client.getScorers(eq("CL"), isNull())).thenThrow(noSeason);
+        when(client.getScorers(eq("CL"), anyInt())).thenThrow(noSeason);
 
         assertThat(service.getScorers("CL", null).scorers()).isEmpty();
     }

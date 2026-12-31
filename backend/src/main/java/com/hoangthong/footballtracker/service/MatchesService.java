@@ -80,7 +80,7 @@ public class MatchesService {
     }
 
     /** Lich thi dau: hom nay -> 14 ngay toi, sap xep tran gan nhat len dau. */
-    @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'UPCOMING:' + #competitionCode")
+    @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'UPCOMING:' + #competitionCode", sync = true)
     public Result getUpcoming(String competitionCode) {
         log.info("CACHE MISS -> goi football-data.org lay lich thi dau giai: {}", competitionCode);
 
@@ -97,7 +97,7 @@ public class MatchesService {
     }
 
     /** Ket qua: 14 ngay qua -> hom nay, tran moi da xong len dau. */
-    @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'RESULTS:' + #competitionCode")
+    @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'RESULTS:' + #competitionCode", sync = true)
     public Result getResults(String competitionCode) {
         log.info("CACHE MISS -> goi football-data.org lay ket qua giai: {}", competitionCode);
 

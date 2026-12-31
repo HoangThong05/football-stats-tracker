@@ -24,6 +24,9 @@ public final class ApiHeaders {
     /** Thoi diem THUC SU goi nguon du lieu (ISO-8601), dung de hien "Cap nhat luc HH:mm". */
     public static final String DATA_FETCHED_AT = "X-Data-Fetched-At";
 
+    /** Kem 503 upstream_busy: sau bao nhieu giay thi nguoi dung lai co luot goi nguon (FootballDataGuard). */
+    public static final String RETRY_AFTER = "Retry-After";
+
     /** Danh sach cho WebCorsConfig - them header moi o tren thi nho them vao day. */
-    public static final List<String> EXPOSED = List.of(SEASON_LABEL, SEASON_START, DATA_FETCHED_AT);
+    public static final List<String> EXPOSED = List.of(SEASON_LABEL, SEASON_START, DATA_FETCHED_AT, RETRY_AFTER);
 }

@@ -8,6 +8,7 @@ import {
   clearSavedSession,
   setMaintenanceBlocked, releaseMaintenanceGate,
 } from "./api";
+import { responseError } from "./errors";
 import { LEAGUES, VIEWS } from "./constants";
 import { useTranslation } from "react-i18next";
 import { useSlidingIndicator } from "./useSlidingIndicator";
@@ -84,6 +85,15 @@ const LOADING_VARIANT = { standings: "standings", scorers: "table", upcoming: "m
 
 /** Dau hieu "phan hoi nay da cu" trong chuoi promise cua loadViewData (F1). */
 const STALE = Symbol("stale-view-response");
+
+/** Doi giai / tab lien tiep nhanh hon muc nay thi chi tai muc DUNG LAI cuoi cung: moi muc luot qua cung ton mot luot goi nguon. */
+const SWITCH_SETTLE_MS = 400;
+
+/** Cho ms; bi huy thi reject nhu fetch. */
+const pause = (ms, signal) => new Promise((resolve, reject) => {
+  const id = setTimeout(resolve, ms);
+  signal.addEventListener("abort", () => { clearTimeout(id); reject(signal.reason); }, { once: true });
+});
 
 /** start = { entry, page }: man mo dau, do Root.jsx quyet dinh. page: muc bam tu chan trang cua trang phap ly. */
 export default function App({ start }) {
@@ -236,6 +246,7 @@ export default function App({ start }) {
   const viewRequestRef = useRef(0);
   // Huy lan tai truoc: con dang cho cong bao tri (F3) thi khong bao gio duoc gui; da gui thi trinh duyet bo phan hoi.
   const viewAbortRef = useRef(null);
+  const lastSwitchRef = useRef(0);
   /*
    * Bao tri chan app: bo moi lan tai dang cho VA ket qua cu (F3). Khong xoa, thi khi bao tri tat, loi 503 cua luc khoi dong
    * van khop khoa (khach khong doi token) va chop len mot khung hinh truoc khi lan tai moi xoa no. Admin khong bao gio bi chan.
@@ -261,14 +272,26 @@ export default function App({ start }) {
     const isLatest = () => viewRequestRef.current === requestId;
     if (!silent) setLoading(true);
     setError(null);
+    const { signal } = controller;
 
     // Gan them token (neu co) cho moi request: cac endpoint cong khai bo qua header nay,
     // rieng "predict" dung no de biet du doan hien tai cua nguoi dung.
-    fetch(endpointFor(view, league, season), { headers: authHeaders(token), signal: controller.signal })
-      .then((res) => {
+    const request = () => fetch(endpointFor(view, league, season), { headers: authHeaders(token), signal });
+    (opts?.delay ? pause(opts.delay, signal).then(request) : request())
+      .then(async (res) => {
+        /*
+         * 503 upstream_busy: may chu het luot goi nguon trong 60 s (khong phai bao tri). Backend cho biet sau bao nhieu giay co luot
+         * lai -> giu khung dang tai, hoi lai DUNG MOT lan. Doi giai / tab trong luc cho thi lan cho nay bi huy, khong gui gi.
+         */
+        const wait = silent || res.status !== 503 ? 0 : Number(res.headers.get("Retry-After"));
+        if (!(wait > 0 && wait <= 90)) return res;
+        await pause(wait * 1000, signal);
+        return request();
+      })
+      .then(async (res) => {
         // Da co lan tai moi hon: bo ca thanh cong lan loi cua lan nay (khong doc body, khong cham header)
         if (!isLatest()) return STALE;
-        if (!res.ok) throw new Error(`Loi ${res.status}`);
+        if (!res.ok) throw await responseError(res);
         // Standings/Scorers kem header nay: football-data.org tu chon "mua hien tai"
         // theo tung giai (khong nhan tham so season). Chi cap nhat moc "mua hien tai"
         // khi dang o che do tu dong (season=null) - dung de dung 2 lua chon mua truoc do.
@@ -415,7 +438,10 @@ export default function App({ start }) {
     if (blockedByMaintenance) { dropPendingViewData(); return; }
     // Trang gioi thieu / thong tin khong dung du lieu bong da: chi tai khi vao ung dung
     if (outsideApp) return;
-    loadViewData();
+    const now = Date.now();
+    const rapid = now - lastSwitchRef.current < SWITCH_SETTLE_MS;
+    lastSwitchRef.current = now;
+    loadViewData({ delay: rapid ? SWITCH_SETTLE_MS : 0 }); // lan bam dau di ngay, bam don dap thi cho dung lai
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, view, token, season, blockedByMaintenance, outsideApp]);
 

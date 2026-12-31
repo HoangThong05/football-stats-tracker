@@ -1,5 +1,7 @@
 package com.hoangthong.footballtracker.service;
 
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.ScorersApiResponse;
 import com.hoangthong.footballtracker.config.CacheConfig;
@@ -8,8 +10,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +27,12 @@ public class ScorersService {
 
     private final FootballDataGuard guard;
 
+    /**
+     * Giai vua biet mua tu dong la rong. Het luot ngay truoc lan goi du phong thi lan hoi lai di thang toi mua du phong,
+     * khong ton them mot luot cho cau tra loi da biet (neu khong, moi lan hoi lai deu het luot o dung cho nay).
+     */
+    private final Cache<String, Boolean> autoSeasonEmpty = Caffeine.newBuilder().expireAfterWrite(Duration.ofMinutes(2)).build();
+
     public ScorersService(FootballDataClient client, FootballDataGuard guard) {
         this.client = client;
         this.guard = guard;
@@ -32,7 +42,8 @@ public class ScorersService {
      * @param requestedSeason nam bat dau mua giai nguoi dung chon tuong minh (vd 2024 = mua
      *                        2024/25), null = "mua hien tai" (tu dong, co retry - xem duoi).
      */
-    @Cacheable(value = CacheConfig.SCORERS_CACHE, key = "#competitionCode + ':' + #requestedSeason")
+    // sync: nhieu request trung khoa cung luc -> mot lan goi nguon, cac request con lai cho ket qua do
+    @Cacheable(value = CacheConfig.SCORERS_CACHE, key = "#competitionCode + ':' + #requestedSeason", sync = true)
     public Result getScorers(String competitionCode, Integer requestedSeason) {
         log.info("CACHE MISS -> goi football-data.org lay vua pha luoi giai: {} (season={})",
                 competitionCode, requestedSeason);
@@ -40,21 +51,27 @@ public class ScorersService {
         if (!guard.allowsCompetition(competitionCode) || !guard.allowsSeason(requestedSeason)) {
             return new Result(List.of(), requestedSeason != null ? SeasonLabel.ofStartYear(requestedSeason) : null);
         }
-        guard.acquireCore();
 
-        ScorersApiResponse response;
+        ScorersApiResponse response = null;
         Integer fallbackSeasonYear = null;
-        try {
-            response = client.getScorers(competitionCode, requestedSeason);
-        } catch (RestClientException ex) {
-            if (requestedSeason != null) {
-                // Nguoi dung da chon mua cu the (vd qua cu, khong co du lieu) -> coi nhu rong.
-                log.warn("Khong lay duoc vua pha luoi giai {} cho season={}: {}",
-                        competitionCode, requestedSeason, ex.getMessage());
-                return new Result(List.of(), SeasonLabel.ofStartYear(requestedSeason));
+        if (requestedSeason != null || autoSeasonEmpty.getIfPresent(competitionCode) == null) {
+            guard.acquireCore();
+            try {
+                response = client.getScorers(competitionCode, requestedSeason);
+            } catch (RestClientException ex) {
+                // Loi tam thoi cua nguon: bao loi, KHONG luu danh sach rong vao cache, khong goi them lan du phong
+                // (400 o mua tu dong: nguon tung tra vay khi mua moi chua mo -> van thu mua du phong, lan do quyet dinh ket qua)
+                boolean tryFallback = requestedSeason == null && ex instanceof HttpClientErrorException http
+                        && http.getStatusCode().value() == 400;
+                if (!tryFallback && !FootballDataGuard.meansNoData(ex)) throw FootballDataGuard.unavailable(ex);
+                if (requestedSeason != null) {
+                    // Nguoi dung da chon mua cu the (vd qua cu, khong co du lieu) -> coi nhu rong.
+                    log.warn("Khong lay duoc vua pha luoi giai {} cho season={}: {}",
+                            competitionCode, requestedSeason, ex.getMessage());
+                    return new Result(List.of(), SeasonLabel.ofStartYear(requestedSeason));
+                }
+                log.warn("Loi khi lay vua pha luoi giai {} (mua tu dong): {}", competitionCode, ex.getMessage());
             }
-            log.warn("Loi khi lay vua pha luoi giai {} (mua tu dong): {}", competitionCode, ex.getMessage());
-            response = null;
         }
 
         /*
@@ -66,12 +83,15 @@ public class ScorersService {
         boolean emptyAuto = requestedSeason == null
                 && (response == null || response.scorers() == null || response.scorers().isEmpty());
         if (emptyAuto) {
+            autoSeasonEmpty.asMap().putIfAbsent(competitionCode, Boolean.TRUE); // khong gia han khi hoi lai
             fallbackSeasonYear = SeasonLabel.likelyCurrentSeasonStartYear(LocalDate.now());
             log.info("Vua pha luoi giai {} rong o mua tu dong -> thu lai voi season={}",
                     competitionCode, fallbackSeasonYear);
+            guard.acquireCore(); // cung la mot lan goi ra ngoai -> cung phai xin luot
             try {
                 response = client.getScorers(competitionCode, fallbackSeasonYear);
             } catch (RestClientException ex2) {
+                if (!FootballDataGuard.meansNoData(ex2)) throw FootballDataGuard.unavailable(ex2);
                 log.warn("Van khong lay duoc vua pha luoi giai {} du da chi dinh season={}: {}",
                         competitionCode, fallbackSeasonYear, ex2.getMessage());
                 return new Result(List.of(), null);
