@@ -27,6 +27,8 @@ six **league hero images are AI-generated illustrations** supplied and approved 
 - Desktop (2026-12-31): the player is only moved and scaled uniformly; the stadium on the right is a mirrored copy of the background on the
   left of the same image. Champions League (desktop and mobile): the AI-drawn trophy behind the player is
   replaced by stadium background from the same image.
+- Repair (2027-01-01, desktop only): `bl1` the source picture ends at the wrist of the right-hand arm, so the missing hand is the mirrored other hand from the same picture;
+  `pd` the cut-off flag keeps a clean edge; `cl` the shoulder outline is restored from the source.
 - **Public-use rights are unresolved**: likeness of real people, kits, club crests, and sponsor logos are visible.
   No free licence is claimed. The app says that they are AI illustrations and that no endorsement is implied (About dialog, `/credits`).
 - They replaced the composites made from Commons photos (2026-12-23), which are in the git history up to `45a5a2e`.
