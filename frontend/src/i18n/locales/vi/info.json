@@ -65,6 +65,8 @@
     "unresolved_t3": "Mô hình tượng 3D và âm thanh ăn mừng: dự án chưa có hồ sơ về tác giả và giấy phép.",
     "unresolved_t4": "Ảnh chân dung cầu thủ từ các nguồn này: điều khoản dùng lại chưa được xác minh.",
     "unresolved_t5": "Logo đội, tên giải và nhãn hiệu thuộc về chủ sở hữu của chúng và chỉ được dùng để nhận biết đội, giải.",
+    "unresolved_t6": "Sáu ảnh ở đầu bảng xếp hạng là hình minh hoạ tạo bằng AI, không phải ảnh chụp. Ảnh có chân dung người thật, áo đấu, logo câu lạc bộ và nhà tài trợ; bản máy tính ghép thêm ảnh cúp thật của từng giải. Các cầu thủ không ủng hộ hay liên quan đến ứng dụng.",
+    "unresolved_t7": "Ảnh cúp Ligue 1 (dùng từ mùa 2024/25, thiết kế của Mathias Kiss, Christofle chế tác) ở đầu bảng xếp hạng, bản máy tính. Đây là ảnh chính thức của Ligue 1, đã tách nền, cắt, chỉnh màu và ánh sáng; không có giấy phép tự do.",
     "portraits_title": "Ảnh chân dung cầu thủ",
     "portraits_t1": "Ở trang đội và trang vua phá lưới, tác giả và giấy phép của từng ảnh được ghi ngay dưới danh sách.",
     "software_title": "Phần mềm và phông chữ",
@@ -291,7 +293,7 @@
     "data_title": "Số liệu có thể trễ hoặc sai",
     "data_t1": "Số liệu đến từ bên thứ ba và được lưu tạm trước khi hiển thị. Hãy kiểm tra nguồn chính thức nếu bạn cần độ chính xác tuyệt đối.",
     "images_title": "Hình ảnh và âm thanh",
-    "images_t1": "Ảnh Cristiano Ronaldo ở đầu trang giới thiệu là hình minh hoạ tạo bằng AI, không phải ảnh chụp và không thể hiện sự ủng hộ của cầu thủ. Quyền sử dụng công khai của hình này, mô hình tượng 3D, âm thanh ăn mừng và một số ảnh cầu thủ chưa được xác nhận. Trang Ghi công liệt kê từng phần.",
+    "images_t1": "Ảnh Cristiano Ronaldo ở đầu trang giới thiệu và sáu ảnh giải đấu ở đầu bảng xếp hạng (Bukayo Saka, Lamine Yamal, Harry Kane, Lautaro Martínez, Ousmane Dembélé, Kylian Mbappé) là hình minh hoạ tạo bằng AI. Đây không phải ảnh chụp thật và không phải bằng chứng cho thấy cầu thủ, câu lạc bộ hay giải đấu ủng hộ ứng dụng. Quyền sử dụng công khai của các hình này, mô hình tượng 3D, âm thanh ăn mừng và một số ảnh cầu thủ chưa được xác nhận. Trang Ghi công liệt kê từng phần.",
     "users_title": "Nội dung của người dùng và liên kết ngoài",
     "users_t1": "Bài viết và tin nhắn thể hiện ý kiến của người đăng. Liên kết ngoài dẫn tới trang do bên khác quản lý."
   }

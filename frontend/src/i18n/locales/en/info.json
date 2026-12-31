@@ -65,6 +65,8 @@
     "unresolved_t3": "The 3D statue model and the celebration sound: the project has no record of their author or licence.",
     "unresolved_t4": "Player portraits from these sources: reuse terms have not been verified.",
     "unresolved_t5": "Team crests, competition names and trademarks belong to their owners and are used only to identify teams and competitions.",
+    "unresolved_t6": "The six pictures above the league tables are AI-generated illustrations, not photographs. They show the likeness of real people, kits, club crests and sponsor logos; the desktop versions also include a picture of each competition's real trophy. The players do not endorse and are not connected with the app.",
+    "unresolved_t7": "Picture of the Ligue 1 trophy (in use since the 2024/25 season, designed by Mathias Kiss, made by Christofle) above the Ligue 1 table, desktop version. It is an official Ligue 1 picture with the background removed, cropped, with colours and light adjusted; it has no free licence.",
     "portraits_title": "Player portraits",
     "portraits_t1": "On team pages and the top scorers page, the author and licence of each photo are listed right below.",
     "software_title": "Software and fonts",
@@ -291,7 +293,7 @@
     "data_title": "Data can be late or wrong",
     "data_t1": "Data comes from third parties and is cached before you see it. Check an official source if you need complete accuracy.",
     "images_title": "Pictures and sound",
-    "images_t1": "The Cristiano Ronaldo picture at the top of the welcome page is an AI-generated illustration. It is not a photograph and does not suggest the player’s support. Public-use rights for this picture, the 3D statue model, the celebration sound and some player photos have not been confirmed. The Credits page lists each item.",
+    "images_t1": "The Cristiano Ronaldo picture at the top of the welcome page and the six league pictures above the tables (Bukayo Saka, Lamine Yamal, Harry Kane, Lautaro Martínez, Ousmane Dembélé, Kylian Mbappé) are AI-generated illustrations. They are not authentic photographs and are not evidence that any player, club or competition endorses the app. Public-use rights for these pictures, the 3D statue model, the celebration sound and some player photos have not been confirmed. The Credits page lists each item.",
     "users_title": "User content and external links",
     "users_t1": "Posts and messages are the opinions of the people who wrote them. External links lead to sites run by others."
   }

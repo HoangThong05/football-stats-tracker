@@ -1,20 +1,22 @@
 /*
  * Ghi cong hinh anh "Stadium Elite" - nguon duy nhat cho muc "Ghi cong hinh anh" trong hop thoai Gioi thieu.
  * Chi duoc import tu AboutDialog (tai luoi) -> khong nam trong bundle chinh.
- * Moi file nguon: Wikimedia Commons, giay phep da kiem tra qua Commons API (xem CREDITS.md).
+ * File nguon: Wikimedia Commons, rieng cup La Liga va Serie A tu Flickr (xem CREDITS.md). Cup Serie A la CC BY-NC: chi dung phi thuong mai.
  * CC BY / CC BY-SA cho phep ghi cong "theo cach hop ly voi phuong tien": app ghi cong tai mot muc rieng, de tim
  * (chan trang -> Gioi thieu), khong ghi chu len anh. Khong file nao yeu cau ghi cong ngay tren anh.
  */
 const BY_SA_4 = { license: 'CC BY-SA 4.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/' }
-const BY_4 = { license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/' }
 const BY_2 = { license: 'CC BY 2.0', licenseUrl: 'https://creativecommons.org/licenses/by/2.0/' }
 const BY_SA_2 = { license: 'CC BY-SA 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-sa/2.0/' }
+const BY_NC_2 = { license: 'CC BY-NC 2.0', licenseUrl: 'https://creativecommons.org/licenses/by-nc/2.0/' }
 const CC0 = { license: 'CC0 1.0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/' }
 const C = 'https://commons.wikimedia.org/wiki/File:'
 
 /**
- * usedIn: ma giai (PL, PD, BL1, SA, FL1, CL) 'bg' (nen trang) hoac 'landing' (trang gioi thieu). edit: khoa i18n mo ta chinh sua.
- * subject: khoa i18n + gia tri. Ten rieng (nguoi, CLB, san, giai) giu nguyen; chi phan mo ta / ten quoc gia (teamKey) duoc dich.
+ * usedIn: 'bg' (nen trang), 'landing' (trang gioi thieu) hoac 'hero' (cup o dau bang xep hang, desktop). edit: khoa i18n mo ta chinh sua.
+ * subject: khoa i18n + gia tri. Ten rieng (san, CLB, giai) giu nguyen.
+ * Anh sau giai o khoi tom tat (stadiumArt.js) la anh AI, KHONG nam o day: xem system:credits.ai_league, info:credits.unresolved_t6.
+ * Cup Ligue 1 la anh chinh thuc cua ligue1.com, KHONG co giay phep tu do -> khong nam o day: xem system:credits.trophy_fl1, info:credits.unresolved_t7.
  */
 export const IMAGE_CREDITS = [
   {
@@ -27,84 +29,44 @@ export const IMAGE_CREDITS = [
     ...BY_SA_4,
   },
   {
-    subject: { key: 'system:credits.subject_match', values: { venue: 'Parc des Princes', home: 'Paris Saint-Germain', away: 'Manchester City', date: '22/01/2025' } },
-    author: 'Like tears in rain',
-    page: `${C}Paris_Saint-Germain_-_Manchester_City_FC,_22_January_2025_(210).jpg`,
-    usedIn: ['PL', 'PD', 'BL1', 'SA', 'FL1', 'CL'],
-    edit: 'system:credits.edit_stadium',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Bukayo Saka', team: 'Arsenal', date: '2025' } },
-    author: 'Chensiyuan',
-    page: `${C}1_bukayo_saka_arsenal_2025.jpg`,
-    usedIn: ['PL'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Lamine Yamal', teamKey: 'system:credits.country_spain', date: '2025' } },
-    author: 'Biso',
-    page: `${C}Lamine_Yamal_in_2025.jpg`,
-    usedIn: ['PD'],
-    edit: 'system:credits.edit_player',
-    ...BY_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player_vs', values: { name: 'Kylian Mbappé', team: 'Real Madrid', opponent: 'Málaga', date: '30/08/2026' } },
-    author: 'Jester77aa08',
-    page: `${C}Kylian_Mbapp%C3%A9_against_M%C3%A1laga,_match_valid_for_the_third_round_of_La_Liga_on_August_30,_2026.png`,
-    usedIn: ['PD', 'CL'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Jamal Musiala', teamKey: 'system:credits.country_germany', date: '25/06/2026' } },
-    author: 'Bryan Berlin / WikiPortraits',
-    page: `${C}Jamal_Musiala_Ecuador_v_Germany_25_June_2026-174.jpg`,
-    usedIn: ['BL1'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Harry Kane', team: 'FC Bayern München', date: '06/01/2025' } },
-    author: 'Werner100359',
-    page: `${C}FC_Red_Bull_Salzburg_gegen_Bayern_M%C3%BCnchen_(2025-01-06_Testspiel)_29.jpg`,
-    usedIn: ['BL1'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Lautaro Martínez', teamKey: 'system:credits.country_argentina', date: '07/07/2026' } },
-    author: 'Bryan Berlin / WikiPortraits',
-    page: `${C}Lautaro_Martinez_Argentina_v_Egypt_7_July_2026-275.jpg`,
-    usedIn: ['SA'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player', values: { name: 'Ousmane Dembélé', teamKey: 'system:credits.country_france', date: '26/06/2026' } },
-    author: 'Bryan Berlin / WikiPortraits',
-    page: `${C}Ousmane_Dembele_France_v_Norway_26_June_26-084.jpg`,
-    usedIn: ['FL1'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
-    subject: { key: 'system:credits.subject_player_competition', values: { name: 'Erling Haaland', team: 'Manchester City', competition: 'UEFA Champions League', date: '04/10/2023' } },
-    author: 'Steffen Prößdorf',
-    page: `${C}2023-10-04_Fu%C3%9Fball,_M%C3%A4nner,_UEFA_Champions_League,_RB_Leipzig_-_Manchester_City_FC_1DX_2718.jpg`,
-    usedIn: ['CL'],
-    edit: 'system:credits.edit_player',
-    ...BY_SA_4,
-  },
-  {
     subject: { key: 'system:credits.subject_trophy', values: {} },
     author: 'Daniel',
     page: `${C}2010_-_UEFA_Champions_League_Trophy.jpg`,
-    usedIn: ['CL', 'landing'],
+    usedIn: ['landing', 'hero'],
     edit: 'system:credits.edit_trophy',
     ...BY_2,
+  },
+  {
+    subject: { key: 'system:credits.subject_trophy_pl', values: {} },
+    author: 'Espandero',
+    page: `${C}Troph%C3%A9e_Premier_League_13-14.jpg`,
+    usedIn: ['hero'],
+    edit: 'system:credits.edit_trophy_pl',
+    ...BY_SA_4,
+  },
+  {
+    subject: { key: 'system:credits.subject_trophy_pd', values: {} },
+    author: 'David Jones',
+    page: 'https://www.flickr.com/photos/45457437@N00/20251522109',
+    usedIn: ['hero'],
+    edit: 'system:credits.edit_trophy_hero',
+    ...BY_2,
+  },
+  {
+    subject: { key: 'system:credits.subject_trophy_bl1', values: {} },
+    author: 'Pangalau',
+    page: `${C}Trophy_of_Fu%C3%9Fball-Bundesliga_in_Singapore,_2023.jpg`,
+    usedIn: ['hero'],
+    edit: 'system:credits.edit_trophy_hero',
+    ...BY_SA_4,
+  },
+  {
+    subject: { key: 'system:credits.subject_trophy_sa', values: {} },
+    author: 'pablocanateam',
+    page: 'https://www.flickr.com/photos/25896590@N04/9501330189',
+    usedIn: ['hero'],
+    edit: 'system:credits.edit_trophy_hero',
+    ...BY_NC_2,
   },
   // Anh giai dau cua trang gioi thieu
   {

@@ -21,9 +21,9 @@
     display: none;
   }
 
-  /* Phase 8: cau thu buoc vao, vet sang quet, doi mau anh sang -> tat (anh hien ngay) */
+  /* Phase 8: anh giai hoa vao, vet sang quet, doi mau anh sang -> tat (anh hien ngay) */
   .ft-hero-scene,
-  .ft-hero-cast,
+  .ft-hero-trophy,
   .ft-hero-art::after {
     animation: none !important;
   }
