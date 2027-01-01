@@ -40,6 +40,8 @@ import Modal from "./components/Modal";
 import PitchBackdrop from "./components/PitchBackdrop";
 import LiveTicker from "./components/LiveTicker";
 import LegalGate from "./components/LegalGate";
+import LegalBanner from "./components/LegalBanner";
+import { useLegalGate } from "./useLegalGate";
 import Toaster from "./components/Toaster";
 import ConfirmDialog from "./components/ConfirmDialog";
 import ScrollTopButton from "./components/ScrollTopButton";
@@ -454,6 +456,13 @@ export default function App({ start }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, view, token, season, blockedByMaintenance, outsideApp]);
 
+  // Tai khoan chua xac nhan Dieu khoan / 18+ (chi hoi trong ung dung, khi da biet trang thai bao tri)
+  const legal = useLegalGate({
+    token,
+    accountId: userId ?? userEmail,
+    active: !outsideApp && maintReady !== "unknown" && !blockedByMaintenance,
+  });
+
   // Banner thong bao he thong moi nhat, chay ngang dau trang (khong chan app, tat duoc).
   const [latestAnn, setLatestAnn] = useState(null);
   const [annDismissed, setAnnDismissed] = useState(
@@ -514,6 +523,7 @@ export default function App({ start }) {
     if (avatar) localStorage.setItem("ft_avatar_url", avatar);
     else localStorage.removeItem("ft_avatar_url");
     if (id) localStorage.setItem("ft_user_id", String(id));
+    legal.resetDismissal();
     setToken(newToken);
     setUserEmail(email);
     setUserRole(role);
@@ -1017,9 +1027,6 @@ export default function App({ start }) {
             dang bao tri thi app bi thay bang man bao tri -> khong tai anh nao */}
         <PitchBackdrop league={maintReady !== "unknown" ? league : null} />
 
-        {/* Tai khoan chua xac nhan Dieu khoan / 18+; chi hoi khi da biet trang thai bao tri */}
-        {token && maintReady !== "unknown" && <LegalGate key={token} token={token} onLogout={handleLogout} />}
-
         {/* Banner thong bao he thong moi nhat - noi bat, chay ngang dau trang, tat duoc */}
         {showAnnBanner && (
           <div className="ft-ann-banner">
@@ -1187,6 +1194,21 @@ export default function App({ start }) {
                           <span>{t("common:nav.admin")}</span>
                         </button>
                       )}
+                      {legal.needed && (
+                        <button
+                          type="button"
+                          className="ft-user-menu-item"
+                          onClick={(e) => {
+                            // Muc nay bien mat cung menu: dong hop thoai thi focus ve nut tai khoan
+                            e.currentTarget.closest(".ft-user-menu").querySelector(".ft-user-btn").focus();
+                            setShowUserMenu(false);
+                            legal.review();
+                          }}
+                        >
+                          <Icon name="shield-check" size={17} />
+                          <span>{t("account:legal.menu")}</span>
+                        </button>
+                      )}
                       <div className="ft-user-menu-divider" />
                       <button
                         type="button"
@@ -1220,6 +1242,10 @@ export default function App({ start }) {
         <nav className="ft-subnav" aria-label={t("common:nav.main_label")}>
           <div className="ft-container">{renderPrimaryNav("row")}</div>
         </nav>
+
+        {/* Nhac xac nhan Dieu khoan / 18+: nam trong dong chay cua trang, ngay duoi dau trang (dai bao tri nam trong dau trang) */}
+        <LegalBanner show={legal.bannerVisible} outstanding={legal.status?.outstanding}
+          onReview={legal.review} onDismiss={legal.dismiss} />
 
         {/* Dan ngay duoi navbar, khong co khe ho - navbar da bo mb-4 de nhuong cho.
             Trai mua giai thi LiveTicker tu tra null, luc do khoang cach van nhu cu
@@ -1526,6 +1552,10 @@ export default function App({ start }) {
           <Suspense fallback={null}>
             <AboutDialog onClose={() => setShowAbout(false)} />
           </Suspense>
+        )}
+
+        {legal.dialogOpen && (
+          <LegalGate token={token} status={legal.status} onSaved={legal.saved} onClose={legal.closeDialog} onLogout={handleLogout} />
         )}
 
         <StatueDrawer />

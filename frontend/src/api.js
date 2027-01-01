@@ -39,6 +39,21 @@ export function releaseMaintenanceGate(state = 'resolved') {
   list.forEach((release) => release())
 }
 
+/** window nhan su kien nay (detail = token cua request) khi may chu tu choi mot thao tac vi tai khoan chua xac nhan Dieu khoan / 18+. */
+export const LEGAL_REQUIRED_EVENT = 'ft-legal-required'
+
+/** Chi doc ban sao cua phan hoi 403; man hinh goi van nhan phan hoi goc va tu bao loi nhu cu. */
+function announceLegalGate(res, init) {
+  if (res.status !== 403) return
+  const auth = new Headers(init.headers || {}).get('Authorization')
+  if (!auth) return
+  res.clone().json().then((body) => {
+    if (body?.message === 'legal_confirmation_required') {
+      window.dispatchEvent(new CustomEvent(LEGAL_REQUIRED_EVENT, { detail: auth.replace(/^Bearer /, '') }))
+    }
+  }).catch(() => {})
+}
+
 function currentToken() {
   try { return localStorage.getItem('ft_token') } catch { return null }
 }
@@ -105,6 +120,7 @@ if (typeof window !== 'undefined' && !window.__ftFetchPatched) {
           init = { ...init, headers }
         }
       }
+      return nativeFetch(input, init).then((res) => { announceLegalGate(res, init); return res })
     }
     return nativeFetch(input, init)
   }

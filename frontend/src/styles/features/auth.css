@@ -261,15 +261,73 @@
   color: var(--ft-ink-2);
 }
 
+/* Dai nhac xac nhan ngay duoi dau trang (LegalBanner): trong dong chay, khong che noi dung. Chuyen dong: slide() trong LegalBanner.jsx */
 .ft-legal-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ft-space-2) var(--ft-space-3);
-  padding: 8px 14px;
   border-bottom: 1px solid var(--ft-border);
-  background: var(--ft-surface);
+  background: linear-gradient(90deg, var(--ft-accent-soft), transparent 60%), var(--ft-surface);
+  color: var(--ft-ink);
+}
+.ft-legal-bar.is-leaving { pointer-events: none; }
+
+.ft-legal-bar-row {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-3);
+  padding-block: 10px;
+}
+
+.ft-legal-bar-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--ft-accent-soft);
+  color: var(--ft-accent-text);
+}
+
+.ft-legal-bar-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--ft-fs-meta);
+  line-height: 1.4;
+  color: var(--ft-ink-2);
+}
+.ft-legal-bar-text strong {
   color: var(--ft-ink);
   font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-legal-bar-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-2);
+}
+.ft-legal-bar-later { color: var(--ft-ink-2); }
+.ft-legal-bar-later:hover { color: var(--ft-ink); background: var(--ft-surface-2); }
+
+.ft-legal-bar-x {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--ft-r-lg);
+  background: transparent;
+  color: var(--ft-ink-2);
+}
+.ft-legal-bar-x:hover { color: var(--ft-ink); background: var(--ft-surface-2); }
+
+@media (max-width: 767.98px) {
+  .ft-legal-bar-row { flex-wrap: wrap; gap: 10px var(--ft-space-3); }
+  .ft-legal-bar-x { order: 1; width: 44px; height: 44px; margin: -4px -8px -4px 0; }
+  .ft-legal-bar-actions { order: 2; flex-basis: 100%; }
+  .ft-legal-bar-actions .btn { min-height: 44px; }
+  .ft-legal-bar-actions .btn-primary { flex: 1; }
 }

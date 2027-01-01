@@ -127,7 +127,11 @@
     "later": "Để sau",
     "logout": "Đăng xuất",
     "under_18": "Nếu bạn chưa đủ 18 tuổi, đừng xác nhận. Bạn có thể viết tới email hỗ trợ để yêu cầu xoá tài khoản.",
-    "bar": "Tài khoản của bạn chưa hoàn tất xác nhận nên đang ở chế độ chỉ xem.",
+    "bar_title": "Hoàn tất xác nhận tài khoản",
+    "bar_title_privacy": "Chính sách quyền riêng tư đã cập nhật",
+    "bar": "Xác nhận một lần để dự đoán, đăng bài và nhắn tin.",
+    "dismiss": "Đóng thông báo",
+    "menu": "Xem lại điều khoản",
     "review": "Xem và xác nhận",
     "saved": "Đã lưu xác nhận của bạn."
   }
