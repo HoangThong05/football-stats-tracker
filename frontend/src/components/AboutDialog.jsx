@@ -20,6 +20,7 @@ export default function AboutDialog({ onClose }) {
         <section className="ft-about-credits" aria-labelledby="ft-image-credits">
           <h3 id="ft-image-credits" className="ft-about-subtitle">{t('system:credits.title')}</h3>
           <p>{t('system:credits.ai_league')}</p>
+          <p>{t('system:credits.ai_stadium')}</p>
           <p>{t('system:credits.trophy_fl1')}</p>
           <p>{t('system:credits.intro')}</p>
           <ImageCreditList />

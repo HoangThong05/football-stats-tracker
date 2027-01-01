@@ -63,6 +63,7 @@ export const INFO_CONTENT = {
         { type: 'dl', term: 'ligue1.com', key: 'info:credits.unresolved_t7' },
         { type: 'dl', term: 'ronaldo.glb · siuuu.mp3', key: 'info:credits.unresolved_t3' },
         { type: 'dl', term: 'TheSportsDB, UEFA, OneFootball, Bundesliga, EA SPORTS FC, Premier League', key: 'info:credits.unresolved_t4' },
+        { type: 'p', key: 'system:credits.ai_stadium' },
         { type: 'p', key: 'info:credits.unresolved_t5' },
       ] },
       { id: 'portraits', title: 'info:credits.portraits_title', blocks: [

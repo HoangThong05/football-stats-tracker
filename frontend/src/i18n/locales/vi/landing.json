@@ -15,6 +15,7 @@
     "lead": "Theo dõi sáu giải đấu hàng đầu châu Âu, dự đoán tỉ số và so tài cùng bạn bè.",
     "enter": "Vào ứng dụng",
     "register": "Tạo tài khoản",
+    "entrance_slogan": "BEYOND THE SCORE",
     "note": "Miễn phí. Xem dữ liệu không cần đăng ký."
   },
   "leagues": {
@@ -92,6 +93,6 @@
     "text_signed": "Số liệu, dự đoán và bạn bè của bạn ở ngay trong ứng dụng."
   },
   "end": {
-    "ai_note": "Ảnh Cristiano Ronaldo ở đầu trang là hình minh hoạ tạo bằng AI. Đoạn video cú sút khi vào ứng dụng được tạo bằng Kling AI. Cầu thủ, câu lạc bộ, giải đấu và nhãn hiệu xuất hiện trong ảnh không bảo trợ hay liên kết với Football Stats Tracker."
+    "ai_note": "Ảnh Cristiano Ronaldo ở đầu trang là hình minh hoạ tạo bằng AI. Đoạn video cú sút khi vào ứng dụng được tạo bằng Kling AI. Hai ảnh đường hầm sân vận động hiện ngay sau đó cũng được tạo bằng AI. Cầu thủ, câu lạc bộ, giải đấu và nhãn hiệu xuất hiện trong ảnh không bảo trợ hay liên kết với Football Stats Tracker."
   }
 }

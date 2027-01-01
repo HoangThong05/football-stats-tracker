@@ -25,10 +25,10 @@ function KeyVisual({ layer }) {
 }
 
 /**
- * Nut "Vao ung dung": phat chuyen canh cu sut (kickTransition.js) roi moi goi onEnter.
+ * Nut "Vao ung dung" (hero, goc tren phai - LandingNav, cuoi trang - LandingFinal): phat chuyen canh cu sut (kickTransition.js) roi moi goi onEnter.
  * Giam chuyen dong, tiet kiem du lieu, video chua tai xong hoac khong phat duoc -> goi onEnter ngay. Moi lan bam chi vao app mot lan.
  */
-function useKick(onEnter, figureRef, live) {
+function useKick(onEnter, figureRef, live, slogan) {
   const [kicking, setKicking] = useState(false)
   const enterRef = useRef(onEnter)
   const state = useRef({ busy: false, loading: false, kick: null, play: null, cancel: null, gone: false })
@@ -82,6 +82,7 @@ function useKick(onEnter, figureRef, live) {
     s.cancel = s.play(s.kick, {
       figure: figureRef.current,
       narrow: window.matchMedia(NARROW).matches,
+      slogan,
       onArrive: () => enterRef.current(),
     })
   }
@@ -93,12 +94,16 @@ function useKick(onEnter, figureRef, live) {
  * bong do theo dang nguoi -> tia nuoc (hoa "lighten") -> nuoc dong tach tu chinh anh (HeroWater) -> bong do tren mat san -> cau thu + bong (mat na, dac) -> suong gan -> chu.
  * Chuyen dong: mot lan luc vao trang, chi opacity / transform; khong theo con tro. Lap lien tuc duy nhat: HeroWater.
  */
-export default function LandingHero({ signedIn, onEnter, onRegister }) {
+export default function LandingHero({ signedIn, onEnter, onRegister, kickRef }) {
   const { t } = useTranslation()
   // 'static' = anh goc · 'arming' = lop nuoc dong hien chong len · 'live' = da thay han lop nuoc tinh (HeroWater)
   const [water, setWater] = useState('static')
   const figureRef = useRef(null)
-  const { kicking, enter, load } = useKick(onEnter, figureRef, water === 'live')
+  const { kicking, enter, load } = useKick(onEnter, figureRef, water === 'live', t('landing:hero.entrance_slogan'))
+  // Thanh dieu huong va nut cuoi trang dung chung mot lan phat (chung khoa chong bam lap)
+  useEffect(() => {
+    kickRef.current = { enter, load }
+  })
   return (
     <section className={`ft-land-hero${kicking ? ' is-kicking' : ''}`} data-bs-theme="dark" aria-labelledby="ft-land-title">
       <div className="ft-land-scene" aria-hidden="true">

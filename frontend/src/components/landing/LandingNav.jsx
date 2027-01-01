@@ -7,7 +7,7 @@ import { Icon } from '../icons'
 
 /** Dieu huong trang gioi thieu: trong suot tren hero, thanh dai toi khi cuon. Man hep: lien ket nam trong menu.
     banner: dai bao tri, nam TRONG thanh dinh de day hang thuong hieu xuong thay vi de len no. */
-export default function LandingNav({ banner, scrolled, signedIn, display, onSection, onEnter, onLogin }) {
+export default function LandingNav({ banner, scrolled, signedIn, display, onSection, onEnter, onEnterIntent, onLogin }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef(null)
@@ -42,7 +42,8 @@ export default function LandingNav({ banner, scrolled, signedIn, display, onSect
 
         <div className="ft-navbar-tools">
           <DisplayControls {...display} />
-          <button type="button" className="ft-login-btn" onClick={signedIn ? () => onEnter() : onLogin}>
+          <button type="button" className="ft-login-btn" onClick={signedIn ? onEnter : onLogin}
+            onPointerEnter={signedIn ? onEnterIntent : undefined} onFocus={signedIn ? onEnterIntent : undefined}>
             <Icon name={signedIn ? 'ball' : 'user'} size={17} />
             <span>{signedIn ? t('landing:nav.open_app') : t('common:nav.login')}</span>
           </button>

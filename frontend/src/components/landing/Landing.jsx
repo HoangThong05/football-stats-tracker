@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import usePageMeta from '../../usePageMeta'
 import SiteFooter from '../SiteFooter'
@@ -20,6 +21,10 @@ export default function Landing({ banner, scrolled, signedIn, display, onEnter, 
   // /welcome va / la cung mot trang doi voi cong cu tim kiem
   usePageMeta({ description: t('landing:hero.lead'), path: '/' })
 
+  const kickRef = useRef(null) // chuyen canh cu sut do LandingHero giu
+  const enterWithKick = () => kickRef.current.enter()
+  const loadKick = () => kickRef.current?.load()
+
   const goTo = (section) => {
     const el = document.getElementById(`ft-land-${section}`)
     if (!el) return
@@ -30,15 +35,15 @@ export default function Landing({ banner, scrolled, signedIn, display, onEnter, 
 
   return (
     <div className="ft-land">
-      <LandingNav banner={banner} scrolled={scrolled} signedIn={signedIn} display={display} onSection={goTo} onEnter={onEnter} onLogin={onLogin} />
+      <LandingNav banner={banner} scrolled={scrolled} signedIn={signedIn} display={display} onSection={goTo} onEnter={enterWithKick} onEnterIntent={loadKick} onLogin={onLogin} />
       <main>
-        <LandingHero signedIn={signedIn} onEnter={onEnter} onRegister={onRegister} />
+        <LandingHero signedIn={signedIn} onEnter={onEnter} onRegister={onRegister} kickRef={kickRef} />
         <LandingLeagues onSelect={onSelectLeague} />
         <LandingAnalytics onOpenLeague={onSelectLeague} onSelectTeam={onSelectTeam} />
         <LandingArena onOpen={() => onEnter('predict')} />
         <LandingMiniLeague onOpen={() => onEnter('miniLeague')} />
         <LandingCommunity onOpen={() => onEnter('forum')} />
-        <LandingFinal signedIn={signedIn} onEnter={onEnter} onRegister={onRegister} />
+        <LandingFinal signedIn={signedIn} onEnter={enterWithKick} onEnterIntent={loadKick} onRegister={onRegister} />
       </main>
       <SiteFooter onEnter={onEnter} onOpenInfo={onOpenInfo} onAbout={onAbout} note={t('landing:end.ai_note')} />
     </div>

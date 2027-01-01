@@ -1,8 +1,10 @@
 /*
- * Chuyen canh "cu sut" (CR7 Cinematic Entrance, goi B + C): hero -> video cu sut -> bong phu kin man hinh -> ung dung.
+ * Chuyen canh "cu sut" (CR7 Cinematic Entrance): hero -> video cu sut -> bong phu kin man hinh -> canh thuong hieu trong duong ham san van dong -> ung dung.
  * Lop phu nam ngoai cay React (gan vao <body>) nen van con khi trang gioi thieu da doi sang app, roi tu mo di.
  * Video: khung dau TRUNG hero (cung toa do anh 1236 x 939); nhip 60 khung/giay dung san offline (landing-assets/cr7-kick/entrance.py).
  */
+import { brandScene, loadStage } from './brandScene'
+
 const SRC = { wide: '/videos/cr7-entrance.mp4', narrow: '/videos/cr7-entrance-mobile.mp4' }
 /** Khung video tinh theo don vi anh hero: goc anh cau thu nam o (702.3, 30.15) trong khung 2068 x 969 */
 const FRAME = { w: 2068, h: 969, x: 702.3, y: 30.15 }
@@ -14,13 +16,18 @@ const START_MS = 600 // khong co khung hinh dau sau chung nay -> vao thang app
 /** Giay cua video: bong phu kin man hinh -> mo app ben duoi. Video con chay tiep (bong van lao toi) trong luc app hien ra. */
 const COVER = 92 / 60
 const PUSH = 49 / 92 // luc may quay trong video bat dau lao toi (ti le cua COVER; entrance.py: N0)
+/** Canh thuong hieu (landing.css), giay tinh tu dau video: chop va cham + nen toi phu len bong -> duong ham -> logo + ten -> khau hieu -> giu -> mo sang app */
+const BRAND = 1.73
+const LEAVE = 4
+const DARK_MS = 220
 const EXIT_MS = 300
-const READY_MS = 350 // app chua kip ve sau chung nay (the bi an, may rat cham) -> van mo lop phu
+const DIM_MS = 160 // trang dang cuon xuong: toi man hinh truoc, roi moi ve hero de phat video
 const EDGE = 40 // px: mep video lo it hon chung nay thi khong nhin ra (nen san hai ben toi nhu nhau)
 const FADED = 0.19 // giay cua video: luc nay video da hien xong (landing.css: 180 ms)
 
 /** Tai tron video (khong dung range request) -> phat ngay khi bam. */
 export async function loadKick(narrow) {
+  loadStage()
   const res = await fetch(narrow ? SRC.narrow : SRC.wide, { priority: 'low' })
   if (!res.ok) throw new Error('kick')
   const url = URL.createObjectURL(await res.blob())
@@ -78,13 +85,18 @@ function place(video, figure, narrow) {
  * Phat chuyen canh. onArrive goi DUNG MOT LAN: luc bong phu kin man hinh, hoac ngay khi video khong phat duoc.
  * Tra ve cancel(): go lop phu, KHONG goi onArrive (trang gioi thieu bi go giua chung, vd bao tri bat len).
  */
-export function playKick({ video, release }, { figure, narrow, onArrive }) {
+export function playKick({ video, release }, { figure, narrow, slogan, onArrive }) {
   const layer = document.createElement('div')
   layer.className = 'ft-kick'
   layer.setAttribute('aria-hidden', 'true')
-  const zoom = place(video, figure, narrow)
-  layer.style.setProperty('--kick-floor', `${Math.round(figure.closest('section').getBoundingClientRect().bottom)}px`)
-  layer.append(video)
+  const hero = figure.closest('section')
+  const scene = brandScene(figure.closest('.ft-land')?.querySelector('.ft-navbar-brand'), slogan)
+  const shade = document.createElement('div')
+  shade.className = 'ft-kick-shade'
+  const flash = document.createElement('div')
+  flash.className = 'ft-kick-flash'
+  layer.append(shade, video, scene, flash)
+  let zoom = null
   const root = document.getElementById('root')
   const hold = (e) => e.preventDefault() // khong cuon trang ben duoi: khung video dang khop voi hero
   layer.addEventListener('wheel', hold, { passive: false })
@@ -93,6 +105,7 @@ export function playKick({ video, release }, { figure, narrow, onArrive }) {
   let frame = 0
   let timer = 0
   let move = null
+  let entering = 0
   /** Phong to theo dung khung video dang hien (khong theo nhip man hinh 120-144 Hz): nhe GPU, bong va khung luon khop */
   const follow = (now, meta) => {
     if (done) return
@@ -104,9 +117,9 @@ export function playKick({ video, release }, { figure, narrow, onArrive }) {
     cancelAnimationFrame(frame)
     clearTimeout(timer)
     video.removeEventListener('error', arrive)
-    if (root) root.inert = false
   }
   const remove = () => {
+    if (root) root.inert = false
     layer.remove()
     figure.classList.remove('is-kicked')
     release()
@@ -123,17 +136,17 @@ export function playKick({ video, release }, { figure, narrow, onArrive }) {
     if (move) move.currentTime = COVER * 1000
     video.style.webkitMaskImage = ''
     video.style.maskImage = ''
-    onArrive()
-    // Cho app ve xong khung dau roi moi mo dan -> khong khung, khong chop den
-    let left = false
-    const leave = () => {
-      if (left) return
-      left = true
+    const covered = video.currentTime >= COVER - 0.02
+    const wait = covered ? Math.max(0, (BRAND - video.currentTime) * 1000) : 0
+    layer.style.setProperty('--brand-at', `${Math.round(wait)}ms`)
+    layer.classList.add('is-brand')
+    // Canh thuong hieu chay tren compositor truoc, roi app moi dung ben duoi (song song). Video dung giua chung: doi nen toi phu kin da.
+    entering = setTimeout(onArrive, covered ? 34 : DARK_MS + 20)
+    setTimeout(() => {
+      if (root) root.inert = false
       layer.classList.add('is-leaving')
       setTimeout(remove, EXIT_MS + 60)
-    }
-    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(leave)))
-    setTimeout(leave, READY_MS)
+    }, wait + (LEAVE - BRAND) * 1000)
   }
   const watch = () => {
     // Mep tren video mo dan -> khong an cau thu tinh thi toc cua anh tinh hien xuyen qua
@@ -166,13 +179,29 @@ export function playKick({ video, release }, { figure, narrow, onArrive }) {
 
   if (root) root.inert = true // ban phim cung khong bam duoc nut khac trong luc chuyen canh
   document.body.append(layer)
-  video.addEventListener('error', arrive)
-  timer = setTimeout(arrive, START_MS)
-  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(begin)
-  else video.addEventListener('timeupdate', begin, { once: true })
-  video.play().catch(arrive)
+  const start = () => {
+    zoom = place(video, figure, narrow)
+    layer.style.setProperty('--kick-floor', `${Math.round(hero.getBoundingClientRect().bottom)}px`)
+    video.addEventListener('error', arrive)
+    timer = setTimeout(arrive, START_MS)
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(begin)
+    else video.addEventListener('timeupdate', begin, { once: true })
+    video.play().catch(arrive)
+  }
+  // Hero khong con nam gon trong man hinh -> toi dan, ve dau trang, roi phat dung canh nhu o hero
+  const top = hero.getBoundingClientRect().top
+  if (top > -0.25 * window.innerHeight) start()
+  else {
+    layer.classList.add('is-far')
+    timer = setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      start()
+      figure.classList.add('is-kicked') // sau khi da do vi tri. Khung dau cua video co san cau thu: khong danh thuc lop nuoc
+    }, DIM_MS)
+  }
 
   return () => {
+    clearTimeout(entering) // bao tri bat dung luc nay: khong vao app nua (da vao roi thi vo hai)
     if (done) return
     clear()
     remove()

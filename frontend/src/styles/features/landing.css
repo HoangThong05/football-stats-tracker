@@ -344,6 +344,401 @@
   display: none;
 }
 
+/* Bam khi trang dang cuon xuong: man hinh toi truoc (160 ms), ve hero ben duoi, roi video hien len */
+.ft-kick-shade {
+  position: absolute;
+  inset: 0;
+  background: #070b14;
+  opacity: 0;
+}
+
+.ft-kick.is-far .ft-kick-shade {
+  opacity: 1;
+  animation: ft-land-fade 150ms linear;
+}
+
+.ft-kick.is-far::before {
+  opacity: 1;
+}
+
+.ft-kick.is-far.is-on .ft-kick-shade {
+  opacity: 0;
+  transition: opacity 180ms linear 120ms;
+}
+
+/* Canh thuong hieu trong duong ham san van dong (brandScene.js). Moi moc tinh tu --brand-at = 1,73 s cua video:
+   +0 chop va cham + nen toi, +220 duong ham sang dan, +520 logo + ten + vet sang, +920 khau hieu, +1170 giu, +2270 mo sang app */
+@font-face {
+  /* Barlow Condensed Bold, chi A-Z (OFL, public/fonts/cinematic/OFL.txt). CHI dung cho ten tren canh nay. */
+  font-family: 'Barlow Condensed Title';
+  src: url('/fonts/cinematic/barlow-condensed-700.woff') format('woff');
+  font-weight: 700;
+  font-display: block;
+}
+
+.ft-kick-flash {
+  position: absolute;
+  inset: -25%; /* rong hon man hinh + tan het truoc mep -> khong lo canh khi phong to */
+  background: radial-gradient(60% 60% at 50% 50%, rgba(222, 242, 255, 0.95), rgba(160, 214, 250, 0.5) 32%, rgba(84, 164, 220, 0.14) 62%, transparent 82%);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Mot lan duy nhat, khong lap */
+.ft-kick.is-brand .ft-kick-flash {
+  animation: ft-kick-flash 220ms linear var(--brand-at) both;
+}
+
+@keyframes ft-kick-flash {
+  from { opacity: 0; transform: scale(0.8); }
+  28% { opacity: 0.72; animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+.ft-kick-brand {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #010409;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.ft-kick.is-brand .ft-kick-brand {
+  animation: ft-kick-show 160ms ease-in calc(var(--brand-at) + 50ms) both;
+}
+
+@keyframes ft-kick-show {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* San khau = khung anh phu kin man hinh, neo mep tren. Moi kich thuoc theo --w -> chu va quang den luon khop voi anh */
+.ft-kick-stage {
+  --w: max(100vw, 177.7vh);
+  --title-w: min(calc(var(--w) * 0.55), 90vw);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--w);
+  aspect-ratio: 1672 / 941;
+  margin-left: calc(var(--w) / -2);
+}
+
+.is-tall .ft-kick-stage {
+  --w: max(100vw, 56.3vh);
+  --title-w: min(calc(var(--w) * 0.8), 86vw);
+  aspect-ratio: 941 / 1672;
+}
+
+/* May quay tien cham ve phia san (tam = diem tu cua anh), chay lien tuc den het canh */
+.ft-kick-plate {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 66%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ft-kick.is-brand .ft-kick-plate {
+  animation:
+    ft-kick-show 340ms cubic-bezier(0.3, 0, 0.5, 1) calc(var(--brand-at) + 200ms) both,
+    ft-kick-dolly 2400ms linear calc(var(--brand-at) + 200ms) both;
+}
+
+/* Hai chang noi lien van toc: den 2,90 s giu dung duong cong da duyet, sau do tiep tuc tien cham den khi mo sang app */
+@keyframes ft-kick-dolly {
+  from { transform: scale(1); animation-timing-function: cubic-bezier(0.2714, 0.3857, 0.6121, 0.7714); }
+  40.417% { transform: scale(1.0455); animation-timing-function: cubic-bezier(0.3, 0.43, 0.7, 0.8); }
+  to { transform: scale(1.0732); }
+}
+
+.ft-kick-plate > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Quang sang dat dung bon cum den pha co san trong anh: bung len khi den bat, roi diu lai */
+.ft-kick-floods {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(11% 15% at 26.4% 38.8%, rgba(206, 236, 255, 0.75), rgba(96, 178, 232, 0.28) 38%, transparent),
+    radial-gradient(11% 15% at 73.8% 38.8%, rgba(206, 236, 255, 0.75), rgba(96, 178, 232, 0.28) 38%, transparent),
+    radial-gradient(9% 13% at 39.6% 47.2%, rgba(206, 236, 255, 0.6), rgba(96, 178, 232, 0.24) 38%, transparent),
+    radial-gradient(9% 13% at 60.4% 47.2%, rgba(206, 236, 255, 0.6), rgba(96, 178, 232, 0.24) 38%, transparent);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.is-tall .ft-kick-floods {
+  background:
+    radial-gradient(26% 12% at 10.5% 36.6%, rgba(206, 236, 255, 0.7), rgba(96, 178, 232, 0.26) 38%, transparent),
+    radial-gradient(26% 12% at 90% 36.6%, rgba(206, 236, 255, 0.7), rgba(96, 178, 232, 0.26) 38%, transparent),
+    radial-gradient(20% 8% at 33% 48.4%, rgba(206, 236, 255, 0.6), rgba(96, 178, 232, 0.24) 38%, transparent),
+    radial-gradient(20% 8% at 67.5% 48.4%, rgba(206, 236, 255, 0.6), rgba(96, 178, 232, 0.24) 38%, transparent);
+}
+
+.ft-kick.is-brand .ft-kick-floods {
+  animation: ft-kick-floods 1100ms linear calc(var(--brand-at) + 260ms) both;
+}
+
+@keyframes ft-kick-floods {
+  from { opacity: 0; }
+  34% { opacity: 0.85; animation-timing-function: ease-out; }
+  to { opacity: 0.22; }
+}
+
+/* Bong cua ten tren san uot */
+.ft-kick-mirror {
+  position: absolute;
+  top: 83%;
+  left: 50%;
+  width: var(--title-w);
+  margin-left: calc(var(--title-w) / -2);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.is-tall .ft-kick-mirror {
+  top: 74%;
+  width: calc(var(--w) * 0.5);
+  margin-left: calc(var(--w) * -0.25);
+}
+
+.ft-kick-mirror svg {
+  transform: scaleY(-1.5);
+}
+
+.ft-kick.is-brand .ft-kick-mirror {
+  animation: ft-kick-mirror 420ms ease-out calc(var(--brand-at) + 640ms) both;
+}
+
+@keyframes ft-kick-mirror {
+  from { opacity: 0; }
+  to { opacity: 0.34; }
+}
+
+/* Cum chu tien theo nhip cham hon nen -> tach lop, co chieu sau. Ti le luon sat 1 -> chu net */
+.ft-kick-lockup {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: calc(var(--w) * 0.04);
+  transform-origin: 50% 22%;
+  will-change: transform;
+}
+
+.is-tall .ft-kick-lockup {
+  padding-top: calc(var(--w) * 0.2);
+}
+
+.ft-kick.is-brand .ft-kick-lockup {
+  animation: ft-kick-push 2100ms linear calc(var(--brand-at) + 500ms) both;
+}
+
+@keyframes ft-kick-push {
+  from { transform: scale(0.95); animation-timing-function: cubic-bezier(0.2101, 0.4561, 0.4898, 0.8116); }
+  31.905% { transform: scale(0.9935); animation-timing-function: cubic-bezier(0.3, 0.43, 0.7, 0.8); }
+  to { transform: scale(1.0175); }
+}
+
+/* Logo giu nguyen hinh va mau: chi them vien bat sang, mat kinh bong va bong do */
+.ft-kick-logo {
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.ft-kick.is-brand .ft-kick-logo {
+  animation: ft-kick-emerge 300ms ease-out calc(var(--brand-at) + 500ms) both;
+}
+
+@keyframes ft-kick-emerge {
+  from { opacity: 0; transform: translateY(10px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+.ft-kick-logo .ft-ball {
+  position: relative;
+  overflow: hidden;
+  width: calc(var(--title-w) * 0.084);
+  min-width: 52px;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 29%;
+  box-shadow: inset 0 0 0 1px rgba(186, 226, 250, 0.4), inset 0 -1px 0 rgba(214, 240, 255, 0.75), 0 14px 28px -6px rgba(0, 3, 9, 0.95), 0 6px 30px -4px rgba(120, 196, 242, 0.35);
+}
+
+.ft-kick-logo .ft-ball svg {
+  width: 68%;
+  height: 68%;
+}
+
+.ft-kick-logo .ft-ball::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.04) 40%, transparent 41%);
+}
+
+.ft-kick-logo i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 34%, rgba(226, 245, 255, 0.6) 50%, transparent 66%);
+  transform: translateX(-100%);
+  will-change: transform;
+}
+
+.ft-kick.is-brand .ft-kick-logo i {
+  animation: ft-kick-gloss 420ms ease-in-out calc(var(--brand-at) + 640ms) both;
+}
+
+@keyframes ft-kick-gloss {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.ft-kick-title {
+  position: relative;
+  width: var(--title-w);
+  margin-top: calc(var(--title-w) * 0.016);
+}
+
+.is-tall .ft-kick-title {
+  margin-top: calc(var(--title-w) * 0.03);
+}
+
+.ft-kick-brand svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-family: 'Barlow Condensed Title', var(--ft-font-display);
+  font-weight: 700;
+}
+
+/* Nguoc sang truoc (than toi, mep xanh bang) -> den pha lam sang mat titan */
+.ft-kick-backlit,
+.ft-kick-face {
+  opacity: 0;
+  will-change: opacity;
+}
+
+.ft-kick-face {
+  position: absolute;
+  inset: 0;
+}
+
+.ft-kick.is-brand .ft-kick-backlit {
+  animation: ft-kick-show 220ms ease-out calc(var(--brand-at) + 520ms) both;
+}
+
+.ft-kick.is-brand .ft-kick-face {
+  animation: ft-kick-show 300ms ease-in-out calc(var(--brand-at) + 640ms) both;
+}
+
+/* Vet sang chay tren MAT CHU: khung hep truot sang phai, ban chu trang ben trong truot nguoc lai dung bang do -> chu dung yen */
+.ft-kick-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 30%;
+  height: 100%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(106deg, transparent 14%, rgba(0, 0, 0, 0.4) 38%, #000 48%, #000 52%, rgba(0, 0, 0, 0.4) 62%, transparent 86%);
+  mask-image: linear-gradient(106deg, transparent 14%, rgba(0, 0, 0, 0.4) 38%, #000 48%, #000 52%, rgba(0, 0, 0, 0.4) 62%, transparent 86%);
+  transform: translateX(-110%);
+  will-change: transform;
+}
+
+.ft-kick-shine > div {
+  width: calc(100% / 0.3);
+  transform: translateX(33%);
+  will-change: transform;
+}
+
+.ft-kick.is-brand .ft-kick-shine {
+  animation: ft-kick-shine 440ms cubic-bezier(0.4, 0.1, 0.5, 0.95) calc(var(--brand-at) + 620ms) both;
+}
+
+.ft-kick.is-brand .ft-kick-shine > div {
+  animation: ft-kick-shine-in 440ms cubic-bezier(0.4, 0.1, 0.5, 0.95) calc(var(--brand-at) + 620ms) both;
+}
+
+/* 340% cua khung 30% = 102% be ngang chu */
+@keyframes ft-kick-shine {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(340%); }
+}
+
+@keyframes ft-kick-shine-in {
+  from { transform: translateX(33%); }
+  to { transform: translateX(-102%); }
+}
+
+/* Vet loe ong kinh nam ngang, sau chan chu, di cung chieu voi vet sang */
+.ft-kick-flare {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  width: 100vw;
+  height: calc(var(--title-w) * 0.2);
+  margin: 0 0 calc(var(--title-w) * -0.1) -50vw;
+  background:
+    radial-gradient(5% 16% at 50% 50%, rgba(255, 255, 255, 0.95), rgba(176, 226, 255, 0.4) 45%, transparent),
+    radial-gradient(50% 1.5% at 50% 50%, rgba(238, 249, 255, 0.95), rgba(128, 204, 250, 0.5) 45%, transparent),
+    radial-gradient(34% 36% at 50% 50%, rgba(92, 176, 232, 0.24), transparent);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.ft-kick.is-brand .ft-kick-flare {
+  animation: ft-kick-flare 640ms linear calc(var(--brand-at) + 520ms) both;
+}
+
+@keyframes ft-kick-flare {
+  from { opacity: 0; transform: translateX(-34%) scaleX(0.3); }
+  32% { opacity: 0.9; transform: translateX(-14%) scaleX(1); }
+  to { opacity: 0; transform: translateX(32%) scaleX(0.7); }
+}
+
+.ft-kick-lockup p {
+  margin: calc(var(--title-w) * 0.022) 0 0;
+  padding-left: 0.56em; /* bu khoang cach sau chu cuoi -> van can giua */
+  color: #c3d6e4;
+  font-size: clamp(0.6875rem, calc(var(--title-w) * 0.0185), 1.25rem);
+  font-weight: var(--ft-fw-semibold);
+  letter-spacing: 0.56em;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 4, 10, 0.9);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.is-tall .ft-kick-lockup p {
+  margin-top: calc(var(--title-w) * 0.06);
+}
+
+.ft-kick.is-brand .ft-kick-lockup p {
+  animation: ft-kick-slogan 250ms ease-out calc(var(--brand-at) + 920ms) both;
+}
+
+@keyframes ft-kick-slogan {
+  from { opacity: 0; transform: scaleX(1.05); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Mo sang app: chu tan truoc -> khong chong len noi dung app */
+.ft-kick.is-leaving .ft-kick-lockup {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
 .ft-kick.is-leaving {
   pointer-events: none;
   opacity: 0;

@@ -4,7 +4,7 @@ import { STADIUM } from '../../stadiumArt'
 import Reveal from './Reveal'
 
 /** Ket: khau hieu thuong hieu tren san dem, sau vet sang mau giai quet len mot lan. */
-export default function LandingFinal({ signedIn, onEnter, onRegister }) {
+export default function LandingFinal({ signedIn, onEnter, onEnterIntent, onRegister }) {
   const { t } = useTranslation()
   return (
     <section className="ft-land-final" data-bs-theme="dark" aria-labelledby="ft-land-final-title">
@@ -19,7 +19,7 @@ export default function LandingFinal({ signedIn, onEnter, onRegister }) {
         </h2>
         <p className="ft-land-lead">{signedIn ? t('landing:final.text_signed') : t('landing:final.text')}</p>
         <div className="ft-land-actions">
-          <button type="button" className="ft-land-cta" onClick={() => onEnter()}>{t('landing:hero.enter')}</button>
+          <button type="button" className="ft-land-cta" onClick={onEnter} onPointerEnter={onEnterIntent} onFocus={onEnterIntent}>{t('landing:hero.enter')}</button>
           {!signedIn && (
             <button type="button" className="ft-land-cta is-quiet" onClick={onRegister}>{t('landing:hero.register')}</button>
           )}
