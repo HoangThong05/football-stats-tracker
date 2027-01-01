@@ -3,6 +3,7 @@ package com.hoangthong.footballtracker.service;
 import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.StandingsApiResponse;
 import com.hoangthong.footballtracker.config.CacheConfig;
+import com.hoangthong.footballtracker.config.PersistedResult;
 import com.hoangthong.footballtracker.dto.StandingRow;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -46,6 +47,8 @@ public class StandingsService {
         StandingsApiResponse response;
         try {
             response = client.getStandings(competitionCode, season);
+            if (response == null || response.standings() == null) throw new RestClientException("Phan hoi BXH thieu du lieu");
+            SeasonLabel.requireSeason(season, response.season());
         } catch (RestClientException ex) {
             // Loi tam thoi cua nguon: bao loi, KHONG luu bang rong vao cache 30 phut
             if (!FootballDataGuard.meansNoData(ex)) throw FootballDataGuard.unavailable(ex);
@@ -103,6 +106,18 @@ public class StandingsService {
      * moc do dong bang lai va cac lan doc cache sau van tra dung gio goi that - do chinh
      * la thu can hien "Cap nhat luc HH:mm", chu khong phai gio cua request hien tai.
      */
-    public record Result(List<StandingRow> rows, String seasonLabel, String seasonStart, Instant fetchedAt) {
+    public record Result(List<StandingRow> rows, String seasonLabel, String seasonStart, Instant fetchedAt) implements PersistedResult {
+
+        /** Cung mua ma rong hoac it doi hon ban dang co -> bat thuong. Sang mua moi (nhan khac) thi duoc. */
+        @Override
+        public String rejectOver(PersistedResult old) {
+            return old instanceof Result o && rows.size() < o.rows.size() && SeasonLabel.sameOrUnknown(seasonLabel, o.seasonLabel)
+                    ? "BXH con " + rows.size() + " / " + o.rows.size() + " doi" : null;
+        }
+
+        @Override
+        public boolean storable() {
+            return !rows.isEmpty() || seasonLabel != null;
+        }
     }
 }

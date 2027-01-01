@@ -39,7 +39,8 @@ public class MatchesController {
     /** Cac tran trong 14 ngay toi, tran gan nhat truoc. */
     @GetMapping("/{code}/upcoming")
     public ResponseEntity<List<MatchDto>> getUpcoming(@PathVariable String code) {
-        return withFetchedAt(service.getUpcoming(code.toUpperCase()));
+        MatchesService.Result result = service.getUpcoming(code.toUpperCase());
+        return withFetchedAt(DataAge.isStale(result.fetchedAt(), cacheTtlMinutes) ? result.withoutStarted(Instant.now()) : result);
     }
 
     /** Ket qua 14 ngay qua, tran moi nhat truoc. */

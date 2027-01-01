@@ -2,10 +2,12 @@ package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.MatchesApiResponse;
+import com.hoangthong.footballtracker.config.FootballDataStore;
 import com.hoangthong.footballtracker.entity.MatchFixture;
 import com.hoangthong.footballtracker.repository.MatchFixtureRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
@@ -13,7 +15,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Job dinh ky keo tran dau tu football-data.org va luu vao SQL Server.
@@ -26,11 +32,15 @@ public class MatchSyncService {
     private static final Logger log = LoggerFactory.getLogger(MatchSyncService.class);
 
     // 6 giai dang hien thi tren frontend.
-    private static final List<String> COMPETITIONS = List.of("PL", "PD", "BL1", "SA", "FL1", "CL");
+    static final List<String> COMPETITIONS = List.of("PL", "PD", "BL1", "SA", "FL1", "CL");
 
     // Cua so dong bo: 2 ngay truoc (ket qua moi) -> 14 ngay toi (lich sap da).
     private static final int PAST_DAYS = 2;
     private static final int FUTURE_DAYS = 14;
+    // Mot lan goi lay du 14 ngay truoc -> cung nuoi luon tab Ket qua. Phan cu hon PAST_DAYS KHONG ghi vao match_fixture (nhu truoc).
+    private static final int RESULT_DAYS = 14;
+    /** Moi nhip toi da bay nhieu giai -> dong bo (ke ca luc khoi dong) khong an het luot cua nguoi dang xem. */
+    private static final int MAX_SYNC_PER_TICK = 2;
 
     /*
      * Cua so coi la "dang co bong lan".
@@ -66,9 +76,20 @@ public class MatchSyncService {
 
     private final FootballDataGuard guard;
     private final MatchesService matchesService;
+    private final FootballDataStore store;
+
+    /** Ma giai -> lan dong bo thanh cong gan nhat; null = chua doc tu database (vua khoi dong). */
+    private Map<String, Instant> lastSync;
+    /** Lan thu gan nhat ke ca that bai: giai loi khong bi goi lai moi phut. */
+    private final Map<String, Instant> lastAttempt = new HashMap<>();
+
+    @Value("${app.sync.matches-interval-ms:3600000}")
+    private long syncIntervalMs = 3_600_000;
 
     public MatchSyncService(FootballDataClient client, MatchFixtureRepository repository,
-                            PredictionScoringService scoringService, FootballDataGuard guard, MatchesService matchesService) {
+                            PredictionScoringService scoringService, FootballDataGuard guard, MatchesService matchesService,
+                            FootballDataStore store) {
+        this.store = store;
         this.matchesService = matchesService;
         this.client = client;
         this.repository = repository;
@@ -77,20 +98,45 @@ public class MatchSyncService {
     }
 
     /**
-     * Chay ngay khi khoi dong (initialDelay nho) roi lap lai theo cau hinh
-     * app.sync.matches-interval-ms (mac dinh 30 phut).
+     * Moi phut xem TRONG RAM giai nao den han (app.sync.matches-interval-ms, 60 phut), dong bo toi da MAX_SYNC_PER_TICK giai.
+     * Vua khoi dong: lan dong bo truoc nam trong database -> con han thi KHONG goi nguon; gio bong lan doc tu match_fixture nen
+     * job truc tiep biet ngay co tran hay khong.
      */
     @Scheduled(
             initialDelayString = "${app.sync.initial-delay-ms:10000}",
-            fixedDelayString = "${app.sync.matches-interval-ms:1800000}")
-    public void syncAll() {
+            fixedDelayString = "${app.sync.tick-ms:60000}")
+    public synchronized void syncDue() {
+        if (lastSync == null) {
+            lastSync = new HashMap<>(store.lastSyncs());
+            loadKickoffs(List.of());
+        }
+        Instant now = Instant.now();
+        List<String> due = COMPETITIONS.stream()
+                .filter(c -> isOlder(lastSync.get(c), now, syncIntervalMs) && isOlder(lastAttempt.get(c), now, 300_000))
+                .limit(MAX_SYNC_PER_TICK)
+                .toList();
+        if (!due.isEmpty()) sync(due);
+    }
+
+    private static boolean isOlder(Instant at, Instant now, long ms) {
+        return at == null || at.isBefore(now.minusMillis(ms));
+    }
+
+    /** Dong bo ca 6 giai ngay (nut cua admin). */
+    public synchronized void syncAll() {
+        if (lastSync == null) lastSync = new HashMap<>(store.lastSyncs());
+        sync(COMPETITIONS);
+    }
+
+    private void sync(List<String> codes) {
         LocalDate today = LocalDate.now();
-        LocalDate from = today.minusDays(PAST_DAYS);
-        LocalDate to = today.plusDays(FUTURE_DAYS);
+        LocalDate from = today.minusDays(RESULT_DAYS);
+        LocalDate to = today.plusDays(FUTURE_DAYS + 1); // hoi du mot ngay, cat lai khi ghi (xem MatchesService.lastUpcomingDay)
 
         List<Instant> collected = new ArrayList<>();
         int totalSaved = 0;
-        for (String code : COMPETITIONS) {
+        for (String code : codes) {
+            lastAttempt.put(code, Instant.now());
             try {
                 totalSaved += syncCompetition(code, from, to, collected);
             } catch (Exception ex) {
@@ -98,10 +144,26 @@ public class MatchSyncService {
                 log.warn("Dong bo tran that bai cho giai {}: {}", code, ex.getMessage());
             }
         }
+        loadKickoffs(collected);
+        log.info("Dong bo tran {} hoan tat: luu/cap nhat {} tran.", codes, totalSaved);
+    }
+
+    /** Gio bong lan cua MOI giai tu match_fixture (khong chi giai vua dong bo), cong voi cac tran vua lay ve. */
+    private void loadKickoffs(List<Instant> justSynced) {
+        Set<Instant> all = new HashSet<>(justSynced);
+        boolean complete = false;
+        try {
+            Instant now = Instant.now();
+            repository.findByUtcDateBetweenOrderByUtcDateAsc(now.minus(LIVE_LOOKBACK), now.plus(Duration.ofDays(FUTURE_DAYS)))
+                    .forEach(m -> all.add(m.getUtcDate()));
+            complete = true;
+        } catch (RuntimeException ex) {
+            log.warn("Khong doc duoc gio bong lan tu database: {}", ex.getMessage());
+            all.addAll(kickoffs);
+        }
         // Trao doi tham chieu (atomic nho volatile) cho job live doc gio bong lan moi nhat.
-        this.kickoffs = List.copyOf(collected);
-        this.kickoffsLoaded = true;
-        log.info("Dong bo tran hoan tat: luu/cap nhat {} tran.", totalSaved);
+        this.kickoffs = List.copyOf(all);
+        if (complete || !justSynced.isEmpty()) this.kickoffsLoaded = true;
     }
 
     /**
@@ -226,17 +288,22 @@ public class MatchSyncService {
         if (response == null || response.matches() == null) {
             return 0;
         }
-        // syncAll (cua so day du 14 ngay toi): dung luon cho tab Lich thi dau. Loi o day khong duoc lam hong dong bo.
+        // Dong bo day du (14 ngay truoc -> 14 ngay toi): dung luon cho tab Lich thi dau va Ket qua. Loi o day khong duoc lam hong dong bo.
         if (kickoffSink != null) {
             try {
                 matchesService.rememberUpcoming(code, response);
+                matchesService.rememberResults(code, response);
             } catch (RuntimeException ex) {
                 log.warn("Khong dua duoc lich thi dau giai {} vao cache: {}", code, ex.getMessage());
             }
         }
 
         int count = 0;
+        // match_fixture giu dung cua so cu: cham diem / ti so truc tiep khong doi vi lan goi rong hon
+        String first = LocalDate.now().minusDays(PAST_DAYS).toString();
+        String last = LocalDate.now().plusDays(FUTURE_DAYS + 1).toString();
         for (MatchesApiResponse.Match m : response.matches()) {
+            if (kickoffSink != null && (m.utcDate().compareTo(first) < 0 || m.utcDate().compareTo(last) >= 0)) continue;
             repository.save(toEntity(code, m));
             if (kickoffSink != null) {
                 try {
@@ -246,6 +313,11 @@ public class MatchSyncService {
                 }
             }
             count++;
+        }
+        if (kickoffSink != null) {
+            Instant at = Instant.now();
+            lastSync.put(code, at);
+            store.recordSync(code, at); // chi ghi khi moi tran da vao match_fixture
         }
         return count;
     }

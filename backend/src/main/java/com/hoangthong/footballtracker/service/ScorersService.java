@@ -5,6 +5,7 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.ScorersApiResponse;
 import com.hoangthong.footballtracker.config.CacheConfig;
+import com.hoangthong.footballtracker.config.PersistedResult;
 import com.hoangthong.footballtracker.dto.ScorerDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +60,7 @@ public class ScorersService {
             guard.acquireCore();
             try {
                 response = client.getScorers(competitionCode, requestedSeason);
+                if (response != null) SeasonLabel.requireSeason(requestedSeason, response.season());
             } catch (RestClientException ex) {
                 // Loi tam thoi cua nguon: bao loi, KHONG luu danh sach rong vao cache, khong goi them lan du phong
                 // (400 o mua tu dong: nguon tung tra vay khi mua moi chua mo -> van thu mua du phong, lan do quyet dinh ket qua)
@@ -91,6 +93,7 @@ public class ScorersService {
             guard.acquireCore(); // cung la mot lan goi ra ngoai -> cung phai xin luot
             try {
                 response = client.getScorers(competitionCode, fallbackSeasonYear);
+                if (response != null) SeasonLabel.requireSeason(fallbackSeasonYear, response.season());
             } catch (RestClientException ex2) {
                 if (!FootballDataGuard.meansNoData(ex2)) throw FootballDataGuard.unavailable(ex2);
                 log.warn("Van khong lay duoc vua pha luoi giai {} du da chi dinh season={}: {}",
@@ -133,9 +136,21 @@ public class ScorersService {
     }
 
     /** scorers: du lieu tra ve nguyen JSON body; seasonLabel, fetchedAt (luc THUC SU goi nguon): gan vao header (xem ScorersController). */
-    public record Result(List<ScorerDto> scorers, String seasonLabel, Instant fetchedAt) {
+    public record Result(List<ScorerDto> scorers, String seasonLabel, Instant fetchedAt) implements PersistedResult {
         Result(List<ScorerDto> scorers, String seasonLabel) {
             this(scorers, seasonLabel, Instant.now());
+        }
+
+        /** Cung mua ma dang co nguoi ghi ban lai thanh rong -> bat thuong. */
+        @Override
+        public String rejectOver(PersistedResult old) {
+            return old instanceof Result o && scorers.isEmpty() && !o.scorers.isEmpty()
+                    && SeasonLabel.sameOrUnknown(seasonLabel, o.seasonLabel) ? "vua pha luoi rong" : null;
+        }
+
+        @Override
+        public boolean storable() {
+            return !scorers.isEmpty() || seasonLabel != null;
         }
     }
 }

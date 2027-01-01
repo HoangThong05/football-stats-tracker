@@ -14,8 +14,12 @@ final class DataAge {
 
     static void addTo(HttpHeaders headers, Instant fetchedAt, long ttlMinutes) {
         headers.set(ApiHeaders.DATA_FETCHED_AT, fetchedAt.toString());
-        if (Duration.between(fetchedAt, Instant.now()).compareTo(Duration.ofMinutes(ttlMinutes)) >= 0) {
+        if (isStale(fetchedAt, ttlMinutes)) {
             headers.set(ApiHeaders.DATA_STALE, "true");
         }
+    }
+
+    static boolean isStale(Instant fetchedAt, long ttlMinutes) {
+        return Duration.between(fetchedAt, Instant.now()).compareTo(Duration.ofMinutes(ttlMinutes)) >= 0;
     }
 }

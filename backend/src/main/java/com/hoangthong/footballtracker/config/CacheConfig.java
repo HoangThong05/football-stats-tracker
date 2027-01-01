@@ -37,22 +37,22 @@ public class CacheConfig {
     public CacheConfig(
             @Value("${app.cache.ttl-minutes:30}") long ttlMinutes,
             @Value("${app.cache.max-size:200}") long maxSize,
-            @Value("${app.cache.stale-hours:24}") long staleHours) {
+            @Value("${app.cache.stale-hours:168}") long staleHours) {
         this.ttlMinutes = ttlMinutes;
         this.maxSize = maxSize;
         this.staleHours = staleHours;
     }
 
     /**
-     * BXH / vua pha luoi / lich + ket qua: qua TTL van giu ban cu toi da staleHours (StaleCache). Doi bong: het han la bo nhu cu.
+     * BXH / vua pha luoi / lich + ket qua: qua TTL van giu ban cu toi da staleHours (StaleCache), ke ca qua lan khoi dong lai. Doi bong: het han la bo nhu cu.
      */
     @Bean
-    public CacheManager cacheManager(FootballDataGuard guard) {
+    public CacheManager cacheManager(FootballDataGuard guard, FootballDataStore persistent) {
         Duration ttl = Duration.ofMinutes(ttlMinutes);
         List<Cache> caches = new ArrayList<>();
         for (String name : List.of(STANDINGS_CACHE, MATCHES_CACHE, SCORERS_CACHE)) {
             caches.add(new StaleCache(name, ttl, Duration.ofHours(staleHours), maxSize,
-                    guard::hasSpareUserCall, Thread::startVirtualThread, System::nanoTime));
+                    guard::hasSpareUserCall, Thread::startVirtualThread, System::nanoTime, persistent));
         }
         caches.add(new CaffeineCache(TEAMS_CACHE,
                 Caffeine.newBuilder().expireAfterWrite(ttl).maximumSize(maxSize).build()));

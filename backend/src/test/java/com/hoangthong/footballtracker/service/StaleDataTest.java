@@ -44,7 +44,7 @@ class StaleDataTest {
     void setUp() {
         guard = new FootballDataGuard(millis::get, millis::addAndGet, since -> null);
         cache = new StaleCache("t", Duration.ofMinutes(30), Duration.ofHours(24), 200,
-                guard::hasSpareUserCall, background::add, nanos::get);
+                guard::hasSpareUserCall, background::add, nanos::get, com.hoangthong.footballtracker.config.FootballDataStore.NONE);
     }
 
     private void later(Duration d) {

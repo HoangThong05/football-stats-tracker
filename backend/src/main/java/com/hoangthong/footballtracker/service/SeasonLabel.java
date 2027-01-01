@@ -53,6 +53,20 @@ final class SeasonLabel {
         return startYear + "/" + String.valueOf(startYear + 1).substring(2);
     }
 
+    /** Nhan mua cua ban moi trung ban cu, hoac nguon khong noi la mua nao -> phai coi la cung mua. */
+    static boolean sameOrUnknown(String fresh, String old) {
+        return fresh == null || fresh.equals(old);
+    }
+
+    /** Hoi ro mot mua ma nguon tra mua khac -> loi nguon, khong duoc hien / luu duoi nhan mua da hoi. */
+    static void requireSeason(Integer requested, StandingsApiResponse.Season actual) {
+        if (requested != null && actual != null && actual.startDate() != null
+                && !actual.startDate().startsWith(requested + "-")) {
+            throw new org.springframework.web.client.RestClientException(
+                    "Hoi mua " + requested + " nhung nguon tra mua bat dau " + actual.startDate());
+        }
+    }
+
     /**
      * Doan nam bat dau mua giai "gan nhat" theo lich chau Au (thang 8 nam X -> thang 5 nam X+1).
      * Dung khi phai chi dinh tuong minh tham so "season" cho football-data.org (vd khi goi

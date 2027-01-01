@@ -4,6 +4,7 @@ import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.MatchDetailApiResponse;
 import com.hoangthong.footballtracker.client.dto.MatchesApiResponse;
 import com.hoangthong.footballtracker.config.CacheConfig;
+import com.hoangthong.footballtracker.config.PersistedResult;
 import com.hoangthong.footballtracker.dto.MatchDetailDto;
 import com.hoangthong.footballtracker.dto.MatchDto;
 import org.slf4j.Logger;
@@ -59,7 +60,9 @@ public class MatchesService {
         }
         guard.acquireCore();
         try {
-            return client.getMatches(competitionCode, from, to);
+            MatchesApiResponse response = client.getMatches(competitionCode, from, to);
+            if (response == null || response.matches() == null) throw new RestClientException("Phan hoi tran dau thieu du lieu");
+            return response;
         } catch (RestClientException ex) {
             log.warn("Khong lay duoc tran cua giai {} ({} -> {}): {}", competitionCode, from, to, ex.getMessage());
             throw new ResponseStatusException(
@@ -77,7 +80,22 @@ public class MatchesService {
      * sau van tra dung gio goi that, dung thu can de hien "Cap nhat luc HH:mm".
      * Khong boc vao body vi frontend dang doc thang mang tu response.json().
      */
-    public record Result(List<MatchDto> matches, Instant fetchedAt) {
+    public record Result(List<MatchDto> matches, Instant fetchedAt) implements PersistedResult {
+
+        /** Rong trong khi ban cu con tran dang le phai co mat (sap da, hoac vua da xong va con trong cua so) -> bat thuong. */
+        @Override
+        public String rejectOver(PersistedResult old) {
+            if (!matches.isEmpty() || !(old instanceof Result o)) return null;
+            String now = Instant.now().toString();
+            String oldest = LocalDate.now().minusDays(WINDOW_DAYS - 1).toString();
+            return o.matches.stream().anyMatch(m -> m.utcDate().compareTo("FINISHED".equals(m.status()) ? oldest : now) > 0)
+                    ? "danh sach tran rong" : null;
+        }
+
+        /** Lich lay tu lau: bo nhung tran da qua gio bong lan, khong hien chung la "sap da". */
+        public Result withoutStarted(Instant now) {
+            return new Result(matches.stream().filter(m -> Instant.parse(m.utcDate()).isAfter(now)).toList(), fetchedAt);
+        }
     }
 
     /** Lich thi dau: hom nay -> 14 ngay toi, sap xep tran gan nhat len dau. */
@@ -86,12 +104,20 @@ public class MatchesService {
         log.info("CACHE MISS -> goi football-data.org lay lich thi dau giai: {}", competitionCode);
 
         LocalDate today = LocalDate.now();
-        return upcomingFrom(fetchMatches(competitionCode, today, today.plusDays(WINDOW_DAYS)));
+        return upcomingFrom(fetchMatches(competitionCode, today, today.plusDays(WINDOW_DAYS + 1)));
+    }
+
+    /*
+     * Ngay cuoi: endpoint gop /matches cua nguon KHONG tinh ngay dateTo (kiem 2027-01-01: thieu tran dung ngay do); endpoint theo giai
+     * chua chung minh duoc. Nen luon hoi du mot ngay roi cat lai dung cua so o day -> khong mat tran o bien.
+     */
+    private static String lastUpcomingDay() {
+        return LocalDate.now().plusDays(WINDOW_DAYS).toString();
     }
 
     /**
-     * Job dong bo moi gio (MatchSyncService.syncAll) da tai san dung nhung tran nay (2 ngay truoc -> 14 ngay toi): dua luon vao
-     * cache lich thi dau, nguoi dung khoi phai goi nguon lan nua cho cung du lieu.
+     * Job dong bo moi gio (MatchSyncService) tai mot lan 14 ngay truoc -> 14 ngay toi: dua luon vao cache lich va ket qua,
+     * nguoi dung khoi phai goi nguon lan nua cho cung du lieu.
      */
     @CachePut(value = CacheConfig.MATCHES_CACHE, key = "'UPCOMING:' + #competitionCode")
     public Result rememberUpcoming(String competitionCode, MatchesApiResponse synced) {
@@ -100,9 +126,16 @@ public class MatchesService {
                 .filter(m -> m.utcDate().compareTo(today) >= 0).toList()));
     }
 
+    /** Nhu rememberUpcoming, cho tab Ket qua. */
+    @CachePut(value = CacheConfig.MATCHES_CACHE, key = "'RESULTS:' + #competitionCode")
+    public Result rememberResults(String competitionCode, MatchesApiResponse synced) {
+        return resultsFrom(synced);
+    }
+
     private static Result upcomingFrom(MatchesApiResponse response) {
         List<MatchDto> matches = response.matches().stream()
                 .filter(m -> UPCOMING_STATUSES.contains(m.status()))
+                .filter(m -> m.utcDate().substring(0, 10).compareTo(lastUpcomingDay()) <= 0)
                 .sorted(Comparator.comparing(MatchesApiResponse.Match::utcDate))
                 .map(MatchesService::toDto)
                 .toList();
@@ -116,8 +149,10 @@ public class MatchesService {
         log.info("CACHE MISS -> goi football-data.org lay ket qua giai: {}", competitionCode);
 
         LocalDate today = LocalDate.now();
-        MatchesApiResponse response = fetchMatches(competitionCode, today.minusDays(WINDOW_DAYS), today);
+        return resultsFrom(fetchMatches(competitionCode, today.minusDays(WINDOW_DAYS), today.plusDays(1)));
+    }
 
+    private static Result resultsFrom(MatchesApiResponse response) {
         List<MatchDto> matches = response.matches().stream()
                 .filter(m -> "FINISHED".equals(m.status()))
                 .sorted(Comparator.comparing(MatchesApiResponse.Match::utcDate).reversed())
