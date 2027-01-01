@@ -48,8 +48,8 @@ const VARS = [
  * Phase 8 (Stadium Elite): cap nhat theo bang mau moi trong styles/foundation/tokens.css.
  */
 const SURFACES = {
-  // Phase 8 Soft Light (2026-12-24): nen + the cua theme sang de mau nhan tuy chon van dat 4.5:1
-  light: { surface: "#dde6ed", card: "#f3f6f8", onDark: "#0b0f17" },
+  // Slate Light (2027-01-01): nen + the cua theme sang de mau nhan tuy chon van dat 4.5:1
+  light: { surface: "#b5c2ce", card: "#d5dfe7", onDark: "#0b0f17" },
   dark: { surface: "#1b2533", card: "#131a25", onDark: "#0b0f17" },
 };
 
@@ -103,7 +103,8 @@ export function resolveAccent(hex, theme) {
   const ink = parseHex(ref.onDark);
 
   // Mau chinh (nen nut, tab dang chon, chu nhan manh) - dat 4.5:1 tren be mat tham chieu
-  const accent = adjustUntil(base, surface, 4.5, isDark ? lighten : darken);
+  // Theme sang: nen trang dam (slate) -> nut / vach can 4.5:1 tren the; chu ngoai the dung "strong" (4.5:1 tren nen trang)
+  const accent = adjustUntil(base, isDark ? surface : card, 4.5, isDark ? lighten : darken);
   // "strong" = bien the TUONG PHAN CAO HON tren be mat (sang: dam hon, toi: sang hon).
   // Dung cho hover/nhan va chu tren nen accent-soft (nen soft nam tren the).
   const softAlpha = isDark ? 0.16 : 0.12;
@@ -112,7 +113,7 @@ export function resolveAccent(hex, theme) {
     g: accent.g * softAlpha + card.g * (1 - softAlpha),
     b: accent.b * softAlpha + card.b * (1 - softAlpha),
   };
-  const strong = adjustUntil(isDark ? lighten(accent, 0.2) : darken(accent, 0.18), softOnSurface, 4.5,
+  const strong = adjustUntil(isDark ? lighten(accent, 0.2) : darken(accent, 0.18), isDark ? softOnSurface : surface, 4.5,
     isDark ? lighten : darken);
   // "bright" chi de trang tri (vien, vet sang) - giu sac mau nguoi dung chon
   const bright = isDark ? lighten(base, 0.12) : lighten(base, 0.22);
@@ -125,9 +126,9 @@ export function resolveAccent(hex, theme) {
     "--ft-accent-bright": toHex(bright),
     "--ft-accent-soft": `rgba(${toRgbList(accent)}, ${softAlpha})`,
     "--ft-on-accent": toHex(onAccent),
-    "--ft-accent-text": toHex(isDark ? strong : accent),
+    "--ft-accent-text": toHex(strong),
     "--ft-accent-rgb": toRgbList(accent),
-    "--ft-accent-text-rgb": toRgbList(isDark ? strong : accent),
+    "--ft-accent-text-rgb": toRgbList(strong),
     "--ft-accent-strong-rgb": toRgbList(strong),
   };
 }

@@ -48,9 +48,9 @@ h1, h2, h3, h4, h5, h6,
 
 /* Chu canh bao / loi / thanh cong: cung cach, gia tri = --ft-warning-text, --ft-danger, --ft-success cua tung theme
    (vang mac dinh cua Bootstrap tren nen trang chi 1.63:1) */
-.text-warning { --bs-warning-rgb: 146, 64, 14; }
-.text-danger { --bs-danger-rgb: 185, 28, 28; }
-.text-success { --bs-success-rgb: 21, 128, 61; }
+.text-warning { --bs-warning-rgb: 80, 36, 5; }
+.text-danger { --bs-danger-rgb: 107, 10, 10; }
+.text-success { --bs-success-rgb: 5, 54, 25; }
 
 [data-bs-theme='dark'] .text-warning { --bs-warning-rgb: 251, 191, 36; }
 [data-bs-theme='dark'] .text-danger { --bs-danger-rgb: 248, 113, 113; }

@@ -20,7 +20,7 @@
   margin-bottom: var(--ft-space-3);
   padding: 5px;
   border-radius: 14px;
-  background: var(--ft-surface);
+  background: var(--ft-nav-surface);
   border: 1px solid var(--ft-border);
   box-shadow: var(--ft-shadow-rest);
   overflow-x: auto;

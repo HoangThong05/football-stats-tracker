@@ -68,7 +68,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  --ft-skel-sheen: rgba(255, 255, 255, 0.75);
+  --ft-skel-sheen: rgba(255, 255, 255, 0.16);
 }
 
 [data-bs-theme='dark'] .ft-skel {
@@ -325,9 +325,10 @@
   min-height: 100vh;
   min-height: 100dvh;
   /* Phase 8: nen ban duc cho cot noi dung - anh san/cau thu phia sau chi con la ket cau mo, moi dong chu nam
-     ngoai the (tab muc, chu thich, cap nhat luc, chan trang) van dat tuong phan AA. Hai mep (le ngoai) mo dan. */
-  background: linear-gradient(90deg, transparent 0, var(--ft-main-backing) var(--ft-gutter),
-    var(--ft-main-backing) calc(100% - var(--ft-gutter)), transparent 100%);
+     ngoai the (tab muc, chu thich, cap nhat luc, chan trang) van dat tuong phan AA. Hai mep: theme toi mo dan, theme sang lien mau + bong toi. */
+  background: linear-gradient(90deg, var(--ft-main-edge) 0, var(--ft-main-backing) var(--ft-gutter),
+    var(--ft-main-backing) calc(100% - var(--ft-gutter)), var(--ft-main-edge) 100%);
+  box-shadow: var(--ft-main-shadow);
 }
 
 /* F-70 (Phase 8, O1): trang chu luc CHUA co du lieu (khoang cho 250ms truoc khung xuong, khung xuong, man khoi dong)

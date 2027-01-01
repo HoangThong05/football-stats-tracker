@@ -264,7 +264,7 @@
 /* Dai nhac xac nhan ngay duoi dau trang (LegalBanner): trong dong chay, khong che noi dung. Chuyen dong: slide() trong LegalBanner.jsx */
 .ft-legal-bar {
   border-bottom: 1px solid var(--ft-border);
-  background: linear-gradient(90deg, var(--ft-accent-soft), transparent 60%), var(--ft-surface);
+  background: linear-gradient(90deg, var(--ft-accent-soft), transparent 60%), var(--ft-nav-surface);
   color: var(--ft-ink);
 }
 .ft-legal-bar.is-leaving { pointer-events: none; }
