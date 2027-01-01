@@ -1,5 +1,6 @@
 // v2: bo cac trang da luu kem token khoi phuc tren URL (ban truoc luu ca link /reset-password?token=...)
-const CACHE_NAME = 'football-tracker-v2'
+// v3: bo bieu tuong cu da luu
+const CACHE_NAME = 'football-tracker-v3'
 const API_CACHE = 'football-tracker-api-v1'
 
 const STATIC_ASSETS = [
@@ -71,8 +72,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'Football Stats Tracker'
   const options = {
     body: data.body || '',
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/icon-192.png?v=2',
+    badge: '/icon-192.png?v=2',
     data: { url: data.url || '/' },
   }
   event.waitUntil(self.registration.showNotification(title, options))
