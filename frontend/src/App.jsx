@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useSlidingIndicator } from "./useSlidingIndicator";
 import { usePendingPredictions } from "./usePendingPredictions";
 import { useForumUnread } from "./useForumUnread";
+import { forgetScroll, markBack, useScreenScroll } from "./scroll";
 import ErrorState from "./components/ErrorState";
 import Loading from "./components/Loading";
 import AuthPanel from "./components/AuthPanel";
@@ -640,6 +641,7 @@ export default function App({ start }) {
   /** Mo hop thu (user=null) hoac mo thang hoi thoai voi mot nguoi (tu nut "Nhan tin"). */
   const openMessages = (user = null) => {
     closeAllPages();
+    forgetScroll("dm-list"); // vao moi tu ngoai: danh sach bat dau tu dau, khong theo lan xem truoc
     setDmInitialUser(user);
     setShowMessages(true);
     dmUnread.refresh();
@@ -699,6 +701,7 @@ export default function App({ start }) {
     tagHistory(start.entry);
     if (start.page) enterAppAt(start.page);
     const onPop = (e) => {
+      markBack();
       setShowAuthForm(false);
       setInfoPage(infoPageFromPath());
       setEntry(entryFromHistory(e.state));
@@ -708,15 +711,36 @@ export default function App({ start }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Da vao app -> lan sau mo "/" vao thang app. Doi man thi bat dau tu dau trang.
-  const screenKey = entry === "info" ? infoPage : entry;
-  const lastScreen = useRef(screenKey);
+  // Da vao app -> lan sau mo "/" vao thang app.
   useLayoutEffect(() => {
     if (entry === "app") rememberAppVisit();
-    if (lastScreen.current === screenKey) return;
-    lastScreen.current = screenKey;
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [entry, screenKey]);
+  }, [entry]);
+
+  /*
+   * Doi man thi bat dau tu dau trang, quay lai thi ve dung cho cu (scroll.js). Khoa man theo DUNG thu tu uu tien cua khoi hien
+   * noi dung ben duoi. Doi giai / tab du lieu o trang chu khong phai doi man -> giu do cuon nhu cu.
+   */
+  const screenKey =
+    entry === "info" ? `info:${infoPage}`
+      : entry !== "app" ? entry
+      : selectedUserId != null ? `user:${selectedUserId}`
+      : selectedTeamId != null ? `team:${selectedTeamId}`
+      : selectedMatchId != null ? `match:${selectedMatchId}`
+      : showFavorites ? "favorites"
+      : showAdmin ? "admin"
+      : showLeaderboard ? "leaderboard"
+      : showMyPredictions ? "history"
+      : showMessages ? "messages"
+      : showForum ? `forum:${focusPostId ?? "feed"}`
+      : showMiniLeague ? "mini"
+      : showProfile ? "profile"
+      : showToday ? "today"
+      : "home";
+  useScreenScroll(screenKey);
+  const goBack = (close) => () => {
+    markBack();
+    close();
+  };
 
   /*
    * Mo tu thong bao day: URL ?post=<id> -> mo dien dan o dung bai do, roi don query
@@ -1285,19 +1309,19 @@ export default function App({ start }) {
             /* Bam vao chinh minh -> trang Ho so day du (co cai dat, doi yeu thich...),
                khong phai ban rut gon danh cho nguoi la nhin vao */
             selectedUserId === userId ? (
-              renderMyProfile(() => setSelectedUserId(null))
+              renderMyProfile(goBack(() => setSelectedUserId(null)))
             ) : (
               <Suspense fallback={<Loading />}><PublicProfile
                 userId={selectedUserId}
                 token={token}
-                onBack={() => setSelectedUserId(null)}
+                onBack={goBack(() => setSelectedUserId(null))}
                 onMessage={openMessages}
               /></Suspense>
             )
           ) : selectedTeamId != null ? (
             <Suspense fallback={<Loading />}><TeamDetail
               teamId={selectedTeamId}
-              onBack={() => setSelectedTeamId(null)}
+              onBack={goBack(() => setSelectedTeamId(null))}
               token={token}
               favorites={favorites}
               onFavoritesChange={() => refreshFavorites(token)}
@@ -1306,32 +1330,32 @@ export default function App({ start }) {
           ) : selectedMatchId != null ? (
             <Suspense fallback={<Loading />}><MatchDetail
               matchId={selectedMatchId}
-              onBack={() => setSelectedMatchId(null)}
+              onBack={goBack(() => setSelectedMatchId(null))}
               token={token}
             /></Suspense>
           ) : showFavorites ? (
             <Suspense fallback={<Loading />}><FavoritesList
               favorites={favorites}
               onSelectTeam={goToTeam}
-              onBack={() => setShowFavorites(false)}
+              onBack={goBack(() => setShowFavorites(false))}
             /></Suspense>
           ) : showAdmin ? (
             <Suspense fallback={<Loading />}><AdminUsers
               token={token}
               currentEmail={userEmail}
-              onBack={() => setShowAdmin(false)}
+              onBack={goBack(() => setShowAdmin(false))}
             /></Suspense>
           ) : showLeaderboard ? (
             <Suspense fallback={<Loading />}><LeaderboardView
               token={token}
               myUserId={userId}
               onSelectUser={goToUser}
-              onBack={() => setShowLeaderboard(false)}
+              onBack={goBack(() => setShowLeaderboard(false))}
             /></Suspense>
           ) : showMyPredictions ? (
             <Suspense fallback={<Loading />}><MyPredictionsHistory
               token={token}
-              onBack={() => setShowMyPredictions(false)}
+              onBack={goBack(() => setShowMyPredictions(false))}
             /></Suspense>
           ) : showMessages ? (
             <Suspense fallback={<Loading />}><Messages
@@ -1339,8 +1363,12 @@ export default function App({ start }) {
               myName={displayName}
               myAvatar={avatarUrl}
               initialUser={dmInitialUser}
-              onBack={() => { setShowMessages(false); dmUnread.refresh(); }}
-              onSelectUser={goToUser}
+              onBack={goBack(() => { setShowMessages(false); dmUnread.refresh(); })}
+              onSelectUser={(id, peer) => {
+                // Xem ho so tu trong cuoc chat: quay lai thi mo dung cuoc chat do, khong roi ve danh sach
+                setDmInitialUser(peer);
+                goToUser(id);
+              }}
             /></Suspense>
           ) : showForum ? (
             <Suspense fallback={<Loading />}><Forum
@@ -1351,17 +1379,17 @@ export default function App({ start }) {
               isAdmin={userRole === "ADMIN"}
               focusPostId={focusPostId}
               onClearFocus={() => setFocusPostId(null)}
-              onBack={() => setShowForum(false)}
+              onBack={goBack(() => setShowForum(false))}
               onSelectUser={goToUser}
             /></Suspense>
           ) : showMiniLeague ? (
-            <Suspense fallback={<Loading />}><MiniLeague token={token} isAdmin={userRole === "ADMIN"} onBack={() => setShowMiniLeague(false)}
+            <Suspense fallback={<Loading />}><MiniLeague token={token} isAdmin={userRole === "ADMIN"} onBack={goBack(() => setShowMiniLeague(false))}
               onSelectUser={goToUser} myUserId={userId} /></Suspense>
           ) : showProfile ? (
-            renderMyProfile(() => setShowProfile(false))
+            renderMyProfile(goBack(() => setShowProfile(false)))
           ) : showToday ? (
             <Suspense fallback={<Loading />}><TodayMatches
-              onBack={() => setShowToday(false)}
+              onBack={goBack(() => setShowToday(false))}
               onSelectMatch={goToMatch}
               favorites={favorites}
             /></Suspense>

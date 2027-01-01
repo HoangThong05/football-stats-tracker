@@ -14,6 +14,7 @@ import { renderMentions } from '../mentions'
 import { toast } from '../ui/toast'
 import { usePresence, presenceTag } from '../usePresence'
 import { Icon } from './icons'
+import { useStickToBottom } from '../scroll'
 import { formatShortDateTime } from '../i18n/format'
 
 const MAX_LENGTH = 500
@@ -222,7 +223,7 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
   const [showGif, setShowGif] = useState(false)
   const boxRef = useRef(null)
   // Chi tu cuon xuong khi nguoi dung DANG o duoi cung - dang doc tin cu thi de yen
-  const stickToBottom = useRef(true)
+  const stickToBottom = useStickToBottom(boxRef, [messages], 40)
 
   useEffect(() => {
     load()
@@ -238,13 +239,6 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
       document.removeEventListener('visibilitychange', tick)
     }
   }, [load])
-
-  useEffect(() => {
-    const box = boxRef.current
-    if (box && stickToBottom.current) {
-      box.scrollTop = box.scrollHeight
-    }
-  }, [messages])
 
   const deliver = async (toBody, media) => {
     if (await sender.submit(toBody, media)) {
@@ -277,10 +271,6 @@ export default function RoomChat({ token, leagueId, roomName, myUserId, onSelect
       <div className="ft-card p-3">
         <div
           ref={boxRef}
-          onScroll={(e) => {
-            const el = e.currentTarget
-            stickToBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40
-          }}
           className="ft-chat-log"
           role="log"
           tabIndex={0}

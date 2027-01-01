@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { useTranslation } from 'react-i18next'
 import { imageUploadEnabled } from '../cloudinary'
@@ -15,6 +15,7 @@ import { usePresence, presenceTag } from '../usePresence'
 import EmptyState from './EmptyState'
 import { ChatNotice, FeedError, useFeed, useMessageSend } from './RoomChat'
 import { Icon } from './icons'
+import { useStickToBottom } from '../scroll'
 
 const MAX = 2000
 const REFRESH_MS = 8000
@@ -37,7 +38,8 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
   const [replyTo, setReplyTo] = useState(null) // tin dang tra loi
   const fileRef = useRef(null)
   const scrollRef = useRef(null)
-  const stick = useRef(true)
+  // Mo ra o tin moi nhat; tin moi / o soan doi cao chi keo xuong khi nguoi dung dang o gan cuoi
+  const stick = useStickToBottom(scrollRef, [messages, sender.failed, feed.error])
 
   useEffect(() => {
     load()
@@ -50,11 +52,6 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
     if (messages?.length) onLoaded?.(other.userId, messages[messages.length - 1])
   }, [messages, other.userId, onLoaded])
 
-  const scrollToBottom = useCallback(() => {
-    const el = scrollRef.current
-    if (el) el.scrollTop = el.scrollHeight
-  }, [])
-
   // Bam vao trich dan -> nhay toi tin goc va nhay sang
   const jumpTo = (mid) => {
     const el = scrollRef.current?.querySelector(`[data-mid="${mid}"]`)
@@ -63,12 +60,6 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
     el.classList.add('ft-dm-flash')
     setTimeout(() => el.classList.remove('ft-dm-flash'), 1300)
   }
-
-  // Cuon xuong cuoi khi co tin moi, hoac khi thong bao tren o soan lam khung tin thap lai (neu dang o gan day).
-  // Layout effect de tranh nhay.
-  useLayoutEffect(() => {
-    if (stick.current) scrollToBottom()
-  }, [messages, sender.failed, feed.error, scrollToBottom])
 
   // Gui hong thi giu tin dang tra loi; gui xong chi bo dung tin da dung (nguoi dung co the vua chon tin khac)
   const deliver = async (toBody, media) => {
@@ -163,11 +154,6 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
     callMsg(`pin/${id}`, { pinned })
   }
 
-  const onScroll = () => {
-    const el = scrollRef.current
-    if (el) stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80
-  }
-
   // Trang thai hien duoi tin CUOI neu do la tin cua minh: ✓ Da gui -> ✓✓ Da xem
   const last = messages && messages.length > 0 ? messages[messages.length - 1] : null
   const showStatus = last && last.mine && !last.recalled
@@ -218,7 +204,7 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
         </div>
       )}
 
-      <div className="ft-dm-scroll" ref={scrollRef} onScroll={onScroll} role="group" tabIndex={0}
+      <div className="ft-dm-scroll" ref={scrollRef} role="group" tabIndex={0}
         aria-label={t('social:dm.with', { name: other.name })}>
         {messages === null ? (
           feed.error ? <FeedError feed={feed} /> : <Loading rows={4} />
@@ -243,11 +229,9 @@ export default function DmChat({ token, other, myName, myAvatar, onLoaded, onBac
                   <div className="ft-dm-bubble">
                     {m.content && <span className="ft-dm-text">{renderMentions(m.content, onSelectUser)}</span>}
                     {m.imageUrl && (isVideoUrl(m.imageUrl) ? (
-                      <video src={m.imageUrl} controls preload="metadata" className="ft-dm-image"
-                        onLoadedMetadata={() => { if (stick.current) scrollToBottom() }} />
+                      <video src={m.imageUrl} controls preload="metadata" className="ft-dm-image" />
                     ) : (
-                      <img src={m.imageUrl} alt="" loading="lazy" className="ft-dm-image"
-                        onLoad={() => { if (stick.current) scrollToBottom() }} />
+                      <img src={m.imageUrl} alt="" loading="lazy" className="ft-dm-image" />
                     ))}
                   </div>
 

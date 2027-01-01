@@ -12,8 +12,10 @@ import { stripMentions } from '../mentions'
 import { usePresence, presenceTag } from '../usePresence'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
+import { markBack, useScreenScroll } from '../scroll'
 
 const REFRESH_MS = 10000
+const NARROW = '(max-width: 991.98px)' // messages.css: duoi muc nay danh sach va cuoc chat thay nhau
 
 /**
  * Hop thu nhan tin rieng: danh sach hoi thoai + mo mot cuoc chat.
@@ -36,6 +38,8 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   const [menu, setMenu] = useState(null) // { userId, pinned, muted, top, left, up }
   const [live, setLive] = useState(null) // { userId, last } - tin cuoi cua cuoc chat dang mo
   const askedFor = useRef(null)
+  // Man hep: danh sach -> cuoc chat la doi man (ve dau trang, quay lai thi ve cho cu). Hai khung canh nhau: trang dung yen
+  useScreenScroll(open ? `dm:${open.userId}` : composing ? 'dm-compose' : 'dm-list', window.matchMedia(NARROW).matches)
   const presence = usePresence(token, (list || []).map((c) => c.userId))
 
   // Mo che do "chon ban de nhan" -> tai danh sach ban be
@@ -162,7 +166,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   return (
     <div className={`ft-fade ft-dm-page${open ? ' is-open' : ''}`}>
       <div className="ft-dm-top">
-        <button className="btn btn-link ps-0 mb-3" onClick={composing ? () => setComposing(false) : onBack}>{t('common:back.default')}</button>
+        <button className="btn btn-link ps-0 mb-3" onClick={composing ? () => { markBack(); setComposing(false) } : onBack}>{t('common:back.default')}</button>
         <div className="d-flex align-items-center justify-content-between gap-2 mb-3">
           <h3 className="ft-page-title mb-0">
             <Icon name="mail" size={20} />
@@ -240,7 +244,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
           {open ? (
             /* key: doi nguoi = cuoc chat moi hoan toan. Tin dang go, tra loi va cau tra loi ve muon cua nguoi truoc khong dinh sang */
             <DmChat key={open.userId} token={token} other={open} myName={myName} myAvatar={myAvatar} onLoaded={onLoaded}
-              onBack={() => { setOpen(null); load() }} onSelectUser={onSelectUser} />
+              onBack={() => { markBack(); setOpen(null); load() }} onSelectUser={(id) => onSelectUser(id, open)} />
           ) : (
             <EmptyState icon="mail">{t('social:dm.pick')}</EmptyState>
           )}
