@@ -876,8 +876,22 @@
 
 /* ---------- Sau giai dau ---------- */
 .ft-land-leagues {
+  --ft-land-melt: 124px;
   padding: 88px 0 96px;
-  background: var(--ft-body-bg);
+  /* Hero tan vao trang: mep duoi hero la mau dem dac -> mo dan (duong cong mem) tren nen cua theme, nam trong khoang dem co san.
+     Dat o day, khong dat tren hero -> khong phu len giay va bong. */
+  background:
+    linear-gradient(
+      var(--ft-land-night),
+      color-mix(in srgb, var(--ft-land-night) 96%, transparent) 10%,
+      color-mix(in srgb, var(--ft-land-night) 84%, transparent) 22%,
+      color-mix(in srgb, var(--ft-land-night) 64%, transparent) 36%,
+      color-mix(in srgb, var(--ft-land-night) 40%, transparent) 50%,
+      color-mix(in srgb, var(--ft-land-night) 20%, transparent) 63%,
+      color-mix(in srgb, var(--ft-land-night) 7%, transparent) 77%,
+      transparent
+    ) top / 100% var(--ft-land-melt) no-repeat,
+    var(--ft-body-bg);
   scroll-margin-top: 16px;
   outline: none;
 }
@@ -1091,6 +1105,7 @@
   }
 
   .ft-land-leagues {
+    --ft-land-melt: 80px;
     padding: 56px 0 64px;
     scroll-margin-top: 36px;
   }
