@@ -72,6 +72,7 @@ public class MatchNotificationService {
     @Scheduled(
             initialDelayString = "${app.notify.initial-delay-ms:30000}",
             fixedDelayString = "${app.notify.interval-ms:3600000}")
+    @SingleInstance("match-notification")
     public void notifyUpcomingMatches() {
         // Chay neu bat DU MOT kenh: email hoac thong bao day
         if (!emailEnabled && !webPush.isEnabled()) {

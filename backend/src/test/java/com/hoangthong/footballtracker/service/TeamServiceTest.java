@@ -56,7 +56,7 @@ class TeamServiceTest {
                 new TeamDetailDto.PlayerDto(101, "B. Saka", "Midfield", null, "saka.png", 7, 22),
                 new TeamDetailDto.PlayerDto(102, "Declan Rice", "Midfield", null, "rice.png", 41, 25)));
 
-        TeamDetailDto result = service.getTeam(57);
+        TeamDetailDto result = service.getTeam(57).team();
 
         assertThat(result.squad()).hasSize(2);
         // Giu TEN va QUOC TICH cua football-data (khong bi ghi de)
@@ -74,7 +74,7 @@ class TeamServiceTest {
         String dob = LocalDate.now().minusYears(24).minusDays(10).toString();
         when(client.getTeam(57)).thenReturn(teamWith(List.of(player(1, "X", dob))));
 
-        assertThat(service.getTeam(57).squad().get(0).age()).isEqualTo(24);
+        assertThat(service.getTeam(57).team().squad().get(0).age()).isEqualTo(24);
     }
 
     @Test
@@ -83,7 +83,7 @@ class TeamServiceTest {
                 player(1, "X", "khong-phai-ngay"),
                 player(2, "Y", null))));
 
-        assertThat(service.getTeam(57).squad()).extracting(TeamDetailDto.PlayerDto::age)
+        assertThat(service.getTeam(57).team().squad()).extracting(TeamDetailDto.PlayerDto::age)
                 .containsExactly(null, null);
     }
 
@@ -91,7 +91,7 @@ class TeamServiceTest {
     void giu_lai_quoc_tich_vi_day_la_thu_API_Football_khong_co() {
         when(client.getTeam(57)).thenReturn(teamWith(List.of(player(1, "Saka", "2001-09-05"))));
 
-        assertThat(service.getTeam(57).squad().get(0).nationality()).isEqualTo("England");
+        assertThat(service.getTeam(57).team().squad().get(0).nationality()).isEqualTo("England");
     }
 
     @Test
@@ -100,7 +100,7 @@ class TeamServiceTest {
         when(squadService.getSquad(anyLong(), anyString(), anyString())).thenReturn(List.of(
                 new TeamDetailDto.PlayerDto(9, "Du phong", "Forward", null, "photo.png", 9, 27)));
 
-        TeamDetailDto result = service.getTeam(57);
+        TeamDetailDto result = service.getTeam(57).team();
 
         assertThat(result.squad()).hasSize(1);
         assertThat(result.squad().get(0).name()).isEqualTo("Du phong");
@@ -111,6 +111,6 @@ class TeamServiceTest {
         when(client.getTeam(57)).thenReturn(teamWith(null));
         when(squadService.getSquad(anyLong(), any(), any())).thenReturn(List.of());
 
-        assertThat(service.getTeam(57).squad()).isEmpty();
+        assertThat(service.getTeam(57).team().squad()).isEmpty();
     }
 }

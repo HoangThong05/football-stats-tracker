@@ -49,8 +49,8 @@ class SR06SharedQuotaTest {
 
     @BeforeEach
     void setUp() {
-        guard = new FootballDataGuard(clock::get, ms -> clock.addAndGet(ms),
-                since -> { var h = header.get(); return h != null && !h.seenAt().isBefore(since) ? h : null; });
+        guard = new FootballDataGuard(clock::get,
+                since -> { var h = header.get(); return h != null && !h.seenAt().isBefore(since) ? h : null; }, UpstreamQuota.ALONE);
     }
 
     private synchronized void upstreamCall() {
@@ -68,9 +68,8 @@ class SR06SharedQuotaTest {
         try { guard.acquireDetail(key); upstreamCall(); return true; } catch (ResponseStatusException e) { return false; }
     }
 
-    private void scheduled() {
-        guard.acquireScheduled();
-        upstreamCall();
+    private boolean live() {
+        try { guard.acquireScheduled(FootballDataGuard.Priority.LIVE); upstreamCall(); return true; } catch (ResponseStatusException e) { return false; }
     }
 
     @Test
@@ -93,13 +92,15 @@ class SR06SharedQuotaTest {
     }
 
     @Test
-    void k2_khach_an_danh_dung_luc_cron_dong_bo_cron_van_du_6_giai_khong_vuot_han_muc() {
+    void k2_khach_dung_het_phan_thi_ti_so_truc_tiep_van_con_2_luot_va_khong_bao_gio_vuot() {
         int users = 0;
         for (int i = 0; i < 40; i++) if (userCore() || userDetail("match:" + i)) users++;
         assertThat(users).isEqualTo(8);
-        long t0 = clock.get();
-        for (int c = 0; c < 6; c++) scheduled();           // dong bo 6 giai: 2 luot de danh, 4 luot cho cua so truot
-        assertThat(clock.get() - t0).isBetween(55_000L, 66_000L); // cho mot cua so, khong bi treo, khong that bai
+        int live = 0;
+        for (int c = 0; c < 6; c++) if (live()) live++;      // 2 luot de danh; het thi bo nhip, KHONG cho va KHONG goi vuot
+        assertThat(live).isEqualTo(2);
+        clock.addAndGet(60_001);
+        assertThat(live()).isTrue();
         for (int i = 0; i < 40; i++) userCore();            // khach tiep tuc spam trong luc / sau dong bo
         assertThat(overQuota).isZero();
     }

@@ -41,7 +41,7 @@ public class TeamController {
     @GetMapping("/{id}")
     public ResponseEntity<?> getTeam(@PathVariable long id) {
         try {
-            TeamDetailDto team = service.getTeam(id);
+            TeamDetailDto team = service.getTeam(id).team();
             return ResponseEntity.ok(team);
         } catch (HttpClientErrorException.Forbidden e) {
             // football-data.org goi free khong cho xem chi tiet mot so doi

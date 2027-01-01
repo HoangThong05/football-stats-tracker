@@ -20,8 +20,18 @@ public record MatchesApiResponse(List<Match> matches) {
             String stage,
             StandingsApiResponse.Team homeTeam,
             StandingsApiResponse.Team awayTeam,
-            Score score
+            Score score,
+            Competition competition
     ) {
+        public Match(long id, String utcDate, String status, Integer matchday, String stage,
+                     StandingsApiResponse.Team homeTeam, StandingsApiResponse.Team awayTeam, Score score) {
+            this(id, utcDate, status, matchday, stage, homeTeam, awayTeam, score, null);
+        }
+    }
+
+    /** Can cho lan goi gop nhieu giai: tran nay thuoc giai nao. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Competition(String code) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

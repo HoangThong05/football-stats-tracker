@@ -45,6 +45,7 @@ public class WeeklyChampionService {
             initialDelayString = "${app.champion.initial-delay-ms:60000}",
             fixedDelayString = "${app.champion.interval-ms:21600000}")
     @Transactional
+    @SingleInstance("weekly-champion")
     public void awardLastCompletedWeek() {
         ZonedDateTime now = ZonedDateTime.now(VN);
         LocalDate thisMonday = now.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));

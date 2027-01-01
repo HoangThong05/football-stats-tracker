@@ -185,7 +185,7 @@ class UpstreamFailureCacheTest {
     @EnableCaching
     static class Config {
         @Bean CacheManager cacheManager(FootballDataGuard guard) { return new CacheConfig(30, 200, 168).cacheManager(guard, com.hoangthong.footballtracker.config.FootballDataStore.NONE); }
-        @Bean FootballDataGuard guard() { return new FootballDataGuard(CLOCK::get, CLOCK::addAndGet, since -> null); }
+        @Bean FootballDataGuard guard() { return new FootballDataGuard(CLOCK::get, since -> null, UpstreamQuota.ALONE); }
         @Bean FootballDataClient client() { return mock(FootballDataClient.class); }
         @Bean StandingsService standings(FootballDataClient c, FootballDataGuard g) { return new StandingsService(c, g); }
         @Bean ScorersService scorers(FootballDataClient c, FootballDataGuard g) { return new ScorersService(c, g); }

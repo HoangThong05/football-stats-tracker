@@ -24,7 +24,7 @@ import java.util.function.LongSupplier;
  * - bo nho chua co (vua khoi dong lai): lay ban trong database (FootballDataStore), tuoi tinh tu luc goi nguon that;
  * - ca hai deu khong co: goi nguon, request trung khoa cho chung mot lan nap, loi thi nem ra va khong luu.
  * Ban moi rong / thieu bat thuong (PersistedResult.rejectOver) khong duoc ghi de ban dang co.
- * @Cacheable thuong (chi tiet tran, doi dau) di qua lookup(): chi thay ban con han, dung nhu truoc, khong luu database.
+ * @Cacheable thuong (khong sync) di qua lookup(): chi thay ban con han.
  */
 public class StaleCache extends AbstractValueAdaptingCache {
 
@@ -71,7 +71,8 @@ public class StaleCache extends AbstractValueAdaptingCache {
     }
 
     private boolean isFresh(Entry e) {
-        return age(e) < ttlNanos;
+        long fresh = e.value() instanceof PersistedResult p ? p.freshFor(Duration.ofNanos(ttlNanos)).toNanos() : ttlNanos;
+        return age(e) < fresh;
     }
 
     /** Qua tuoi toi da thi coi nhu khong co (ban lay tu database vao bo nho tre hon luc no duoc goi). */
@@ -88,6 +89,16 @@ public class StaleCache extends AbstractValueAdaptingCache {
         if (saved == null) return null;
         long age = Math.max(0, Duration.between(saved.fetchedAt(), Instant.now()).toNanos());
         return usable(new Entry(saved, nanos.getAsLong() - age, 0));
+    }
+
+    /** Luc goi nguon cua ban dang giu (bo nho, khong co thi database), null = chua co. Khong bao gio goi nguon. */
+    public Instant savedAt(Object key) {
+        Entry e = usable(store.getIfPresent(key));
+        if (e == null) {
+            e = fromDatabase(key);
+            if (e != null) store.asMap().putIfAbsent(key, e);
+        }
+        return e != null && e.value() instanceof PersistedResult p ? p.fetchedAt() : null;
     }
 
     @Override
@@ -137,7 +148,13 @@ public class StaleCache extends AbstractValueAdaptingCache {
         executor.execute(() -> {
             try {
                 retryAt.remove(key);
-                replace(key, entry(loader.call()));
+                // Ban backend khac (luc deploy co hai) vua lam moi roi thi dung luon, khong ton them luot
+                Entry saved = fromDatabase(key);
+                if (saved != null && isFresh(saved)) {
+                    store.put(key, new Entry(saved.value(), saved.storedAt(), generation));
+                } else {
+                    replace(key, entry(loader.call()));
+                }
             } catch (Exception ex) {
                 retryAt.put(key, nanos.getAsLong() + RETRY_AFTER_FAILURE_NANOS);
                 log.info("Chua lam moi duoc {} [{}], giu ban cu: {}", name, key, ex.getMessage());
@@ -186,7 +203,7 @@ public class StaleCache extends AbstractValueAdaptingCache {
 
     /**
      * Nut "xoa cache" cua admin: lan xem toi hoi lai nguon NGAY nhu truoc, nhung het luot / nguon loi thi van con ban da luu de hien
-     * (khong xoa database). Chi tiet tran / doi dau: mat hieu luc ngay nhu truoc.
+     * (khong xoa database).
      */
     @Override
     public void clear() {

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
@@ -162,9 +163,34 @@ public class MatchesService {
         return new Result(matches, Instant.now());
     }
 
+    /** Ban cua nguon luc fetchedAt; trang thai / ti so dang dien ra do MatchDetailService ghep tu match_fixture. */
+    public record Detail(MatchDetailDto match, Instant fetchedAt) implements PersistedResult {
+
+        /** Lay sau khi tran da xong han (6 gio sau gio bong lan) thi khong con gi doi: khong ton luot lam moi nua. */
+        @Override
+        public Duration freshFor(Duration cacheTtl) {
+            boolean settled = "FINISHED".equals(match.status())
+                    && fetchedAt.isAfter(Instant.parse(match.utcDate()).plus(Duration.ofHours(6)));
+            return settled ? Duration.ofDays(30) : cacheTtl;
+        }
+
+        @Override
+        public String rejectOver(PersistedResult old) {
+            return null;
+        }
+    }
+
+    public record History(List<MatchDto> matches, Instant fetchedAt) implements PersistedResult {
+
+        @Override
+        public String rejectOver(PersistedResult old) {
+            return matches.isEmpty() && old instanceof History o && !o.matches.isEmpty() ? "lich su tran rong" : null;
+        }
+    }
+
     /** Chi tiet 1 tran: gio da/hiep 1, san van dong, trong tai, ten giai day du. */
-    @Cacheable(value = CacheConfig.MATCHES_CACHE, key = "'DETAIL:' + #matchId")
-    public MatchDetailDto getMatchDetail(long matchId) {
+    @Cacheable(value = CacheConfig.MATCH_DETAIL_CACHE, key = "#matchId", sync = true)
+    public Detail getMatchDetail(long matchId) {
         log.info("CACHE MISS -> goi football-data.org lay chi tiet tran: {}", matchId);
         String key = "match:" + matchId;
         guard.acquireDetail(key);
@@ -175,7 +201,11 @@ public class MatchesService {
                  | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
             guard.rememberMissing(key); // ma tran khong ton tai / ngoai goi -> lan sau khong ton luot
             throw ex;
+        } catch (RestClientException ex) {
+            throw FootballDataGuard.unavailable(ex); // 429, 5xx, mang: 503 nhu lich / ket qua, khong phai 500
         }
+        if (r == null) throw FootballDataGuard.unavailable(null);
+        Instant fetchedAt = Instant.now();
 
         Integer homeScore = null;
         Integer awayScore = null;
@@ -196,7 +226,7 @@ public class MatchesService {
                 ? List.of()
                 : r.referees().stream().map(MatchDetailApiResponse.Referee::name).toList();
 
-        return new MatchDetailDto(
+        return new Detail(new MatchDetailDto(
                 r.id(),
                 r.utcDate(),
                 r.status(),
@@ -217,40 +247,38 @@ public class MatchesService {
                 homeHalfScore,
                 awayHalfScore,
                 referees
-        );
+        ), fetchedAt);
     }
 
     /**
-     * 5 tran gan nhat da dien ra giua 2 doi (bat ke giai dau).
-     * Lay tu lich su tran cua doi A, loc ra nhung tran co doi thu la doi B.
-     * Key cache sap xep theo id de A-vs-B va B-vs-A dung chung 1 cache entry.
+     * Moi tran da xong trong mot nam cua mot doi (moi giai). Luu theo DOI chu khong theo cap: mot lan goi tra loi doi dau cua
+     * doi nay voi MOI doi thu (MatchDetailService.headToHead loc ra).
      */
-    @Cacheable(value = CacheConfig.MATCHES_CACHE,
-            key = "'H2H:' + T(Math).min(#teamAId, #teamBId) + ':' + T(Math).max(#teamAId, #teamBId)")
-    public List<MatchDto> getHeadToHead(long teamAId, long teamBId) {
-        log.info("CACHE MISS -> goi football-data.org lay lich su doi dau: {} vs {}", teamAId, teamBId);
+    @Cacheable(value = CacheConfig.HISTORY_CACHE, key = "#teamId", sync = true)
+    public History getTeamHistory(long teamId) {
+        log.info("CACHE MISS -> goi football-data.org lay lich su tran cua doi: {}", teamId);
 
         // football-data.org khong cong khai gioi han khoang ngay toi da cho endpoint nay;
         // dung 1 nam (~1 mua giai) de vua bat duoc it nhat 1 lan doi dau, vua tranh bi tu choi vi khoang qua rong.
-        String key = "h2h:" + Math.min(teamAId, teamBId) + ":" + Math.max(teamAId, teamBId);
+        String key = "h2h:" + teamId;
         guard.acquireDetail(key);
         LocalDate today = LocalDate.now();
         MatchesApiResponse response;
         try {
-            response = client.getTeamMatches(teamAId, today.minusYears(1), today);
+            response = client.getTeamMatches(teamId, today.minusYears(1), today);
         } catch (org.springframework.web.client.HttpClientErrorException.NotFound
                  | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
             guard.rememberMissing(key);
             throw ex;
+        } catch (RestClientException ex) {
+            throw FootballDataGuard.unavailable(ex);
         }
+        if (response == null || response.matches() == null) throw FootballDataGuard.unavailable(null);
 
-        return response.matches().stream()
+        return new History(response.matches().stream()
                 .filter(m -> "FINISHED".equals(m.status()))
-                .filter(m -> m.homeTeam().id() == teamBId || m.awayTeam().id() == teamBId)
-                .sorted(Comparator.comparing(MatchesApiResponse.Match::utcDate).reversed())
-                .limit(5)
                 .map(MatchesService::toDto)
-                .toList();
+                .toList(), Instant.now());
     }
 
     private static MatchDto toDto(MatchesApiResponse.Match m) {

@@ -39,6 +39,16 @@ public interface MatchFixtureRepository extends JpaRepository<MatchFixture, Long
             @org.springframework.data.repository.query.Param("teamId") long teamId,
             org.springframework.data.domain.Pageable pageable);
 
+    /** Tran da xong giua hai doi (san nao cung tinh). */
+    @org.springframework.data.jpa.repository.Query("""
+            SELECT m FROM MatchFixture m
+            WHERE m.status = 'FINISHED'
+              AND ((m.homeTeamId = :a AND m.awayTeamId = :b) OR (m.homeTeamId = :b AND m.awayTeamId = :a))
+            """)
+    List<MatchFixture> findFinishedBetween(
+            @org.springframework.data.repository.query.Param("a") long a,
+            @org.springframework.data.repository.query.Param("b") long b);
+
     /** Tran SAP DA cua mot doi, gan nhat truoc. */
     @org.springframework.data.jpa.repository.Query("""
             SELECT m FROM MatchFixture m

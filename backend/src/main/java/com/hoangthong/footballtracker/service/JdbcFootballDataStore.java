@@ -16,6 +16,7 @@ import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Bang football_data_cache (db/2027-01-01-football-data-cache.sql). Co y dung JdbcTemplate chu khong phai @Entity: ddl-auto=update
@@ -34,7 +35,9 @@ public class JdbcFootballDataStore implements FootballDataStore {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final FootballDataGuard guard;
+    private static final Set<String> DETAIL_KINDS = Set.of("TEAM", "MATCH", "H2H");
     private volatile Instant pausedUntil = Instant.EPOCH;
+    private volatile Instant cleanAt = Instant.EPOCH;
 
     public JdbcFootballDataStore(JdbcTemplate jdbc, ObjectMapper json, FootballDataGuard guard) {
         this.jdbc = jdbc;
@@ -47,9 +50,15 @@ public class JdbcFootballDataStore implements FootballDataStore {
 
     /**
      * Khoa cache -> dong trong bang; mua tu dong la ":current", mua chon tay la ":2025" -> khong bao gio lan nhau. null = khong luu:
-     * chi tiet tran, doi dau, va moi ma giai / mua ngoai pham vi (khong de URL tuy y lam day bang).
+     * moi ma giai / mua ngoai pham vi (khong de URL tuy y lam day bang). Chi tiet: xem them knownDetail.
      */
     Row rowOf(String cacheName, Object key) {
+        switch (cacheName) {
+            case CacheConfig.TEAMS_CACHE: return new Row("TEAM:" + key, "TEAM", TeamService.Result.class);
+            case CacheConfig.MATCH_DETAIL_CACHE: return new Row("MATCH:" + key, "MATCH", MatchesService.Detail.class);
+            case CacheConfig.HISTORY_CACHE: return new Row("H2H:" + key, "H2H", MatchesService.History.class);
+            default: break;
+        }
         String[] p = String.valueOf(key).split(":");
         if (p.length != 2) return null;
         if (CacheConfig.MATCHES_CACHE.equals(cacheName)) {
@@ -91,10 +100,28 @@ public class JdbcFootballDataStore implements FootballDataStore {
         Row row = rowOf(cacheName, key);
         if (row == null || !value.storable()) return;
         try {
-            upsert(row.dbKey(), row.kind(), json.writeValueAsString(value), value.fetchedAt());
+            String payload = json.writeValueAsString(value);
+            if (!DETAIL_KINDS.contains(row.kind()) || knownDetail(row, key)) upsert(row.dbKey(), row.kind(), payload, value.fetchedAt());
         } catch (Exception ex) {
             failed("luu", row.dbKey(), ex);
         }
+    }
+
+    /**
+     * Chi luu doi / tran co trong match_fixture (6 giai cua app): ma tuy y tren URL khong lam day bang duoc. Nhan tien moi ngay mot lan
+     * don ban chi tiet da qua tuoi toi da (khong bao gio duoc hien nua).
+     */
+    private boolean knownDetail(Row row, Object key) {
+        if (paused()) return false;
+        Instant now = Instant.now();
+        if (now.isAfter(cleanAt)) {
+            cleanAt = now.plus(Duration.ofDays(1));
+            jdbc.update("DELETE FROM football_data_cache WHERE kind IN ('TEAM', 'MATCH', 'H2H') AND fetched_at < now() - interval '8 days'");
+        }
+        long id = Long.parseLong(String.valueOf(key));
+        return Boolean.TRUE.equals("MATCH".equals(row.kind())
+                ? jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM match_fixture WHERE id = ?)", Boolean.class, id)
+                : jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM match_fixture WHERE home_team_id = ? OR away_team_id = ?)", Boolean.class, id, id));
     }
 
     /** Mot cau lenh nguyen tu: hai luong / hai ban backend cung ghi thi ban lay tu nguon MUON hon luon thang. */

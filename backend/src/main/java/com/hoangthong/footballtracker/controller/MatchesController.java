@@ -4,6 +4,7 @@ import com.hoangthong.footballtracker.dto.DayMatchDto;
 import com.hoangthong.footballtracker.dto.MatchDetailDto;
 import com.hoangthong.footballtracker.dto.MatchDto;
 import com.hoangthong.footballtracker.service.DayMatchesService;
+import com.hoangthong.footballtracker.service.MatchDetailService;
 import com.hoangthong.footballtracker.service.MatchesService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -27,11 +28,13 @@ public class MatchesController {
 
     private final MatchesService service;
     private final DayMatchesService dayMatchesService;
+    private final MatchDetailService detailService;
 
     @Value("${app.cache.ttl-minutes:30}")
     private long cacheTtlMinutes = 30;
 
-    public MatchesController(MatchesService service, DayMatchesService dayMatchesService) {
+    public MatchesController(MatchesService service, DayMatchesService dayMatchesService, MatchDetailService detailService) {
+        this.detailService = detailService;
         this.service = service;
         this.dayMatchesService = dayMatchesService;
     }
@@ -65,13 +68,13 @@ public class MatchesController {
     /** Chi tiet 1 tran theo id (football-data.org matchId), vi du /api/matches/12345. */
     @GetMapping("/{id:\\d+}")
     public MatchDetailDto getMatch(@PathVariable long id) {
-        return service.getMatchDetail(id);
+        return detailService.getMatch(id);
     }
 
     /** 5 tran gan nhat giua 2 doi, vi du /api/matches/head-to-head?teamA=57&teamB=61. */
     @GetMapping("/head-to-head")
     public List<MatchDto> getHeadToHead(@RequestParam long teamA, @RequestParam long teamB) {
-        return service.getHeadToHead(teamA, teamB);
+        return detailService.headToHead(teamA, teamB);
     }
 
     /**

@@ -118,7 +118,7 @@ class RapidSwitchQuotaTest {
     @EnableCaching
     static class Config {
         @Bean CacheManager cacheManager(FootballDataGuard guard) { return new CacheConfig(30, 200, 168).cacheManager(guard, com.hoangthong.footballtracker.config.FootballDataStore.NONE); }
-        @Bean FootballDataGuard guard() { return new FootballDataGuard(CLOCK::get, CLOCK::addAndGet, RapidSwitchQuotaTest::lowest); }
+        @Bean FootballDataGuard guard() { return new FootballDataGuard(CLOCK::get, RapidSwitchQuotaTest::lowest, UpstreamQuota.ALONE); }
         @Bean FootballDataClient client() {
             FootballDataClient c = mock(FootballDataClient.class);
             when(c.getStandings(anyString(), any())).thenAnswer(i -> { upstreamCall(); return new StandingsApiResponse(null,

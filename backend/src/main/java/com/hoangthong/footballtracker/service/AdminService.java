@@ -28,6 +28,8 @@ public class AdminService {
     private static final List<String> CACHE_NAMES = List.of(
             CacheConfig.STANDINGS_CACHE,
             CacheConfig.MATCHES_CACHE,
+            CacheConfig.MATCH_DETAIL_CACHE,
+            CacheConfig.HISTORY_CACHE,
             CacheConfig.TEAMS_CACHE,
             CacheConfig.SCORERS_CACHE);
 

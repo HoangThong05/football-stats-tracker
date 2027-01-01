@@ -5,7 +5,7 @@ import java.util.Map;
 
 /**
  * Noi giu du lieu bong da qua cac lan khoi dong lai. Khong bao gio nem loi: database hong thi chay bang bo nho nhu truoc.
- * CHI danh cho man hinh BXH / vua pha luoi / lich / ket qua. Ti so truc tiep va cham diem du doan doc match_fixture.
+ * CHI danh cho man hinh BXH / vua pha luoi / lich / ket qua / chi tiet doi, tran, doi dau. Ti so truc tiep va cham diem du doan doc match_fixture.
  */
 public interface FootballDataStore {
 

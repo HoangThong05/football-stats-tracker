@@ -78,7 +78,8 @@ class PersistentCacheTest {
     /** Mot lan chay backend: bo nho moi, database cu. */
     private final class Backend implements AutoCloseable {
         final FootballDataClient client = mock(FootballDataClient.class);
-        final FootballDataGuard guard = new FootballDataGuard();
+        final java.util.concurrent.atomic.AtomicLong clock = new java.util.concurrent.atomic.AtomicLong(10_000_000);
+        final FootballDataGuard guard = new FootballDataGuard(clock::get, since -> null, UpstreamQuota.ALONE);
         final AnnotationConfigApplicationContext ctx = new AnnotationConfigApplicationContext();
         final StandingsService standings;
         final ScorersService scorers;
@@ -238,10 +239,10 @@ class PersistentCacheTest {
     }
 
     @Test
-    void khong_luu_ma_tuy_y_chi_tiet_tran_va_doi_dau() {
+    void khong_luu_ma_giai_hoac_mua_tuy_y() {
         for (String k : List.of("XX:null", "PL:1900", "PL")) assertThat(db.keys.rowOf(CacheConfig.STANDINGS_CACHE, k)).isNull();
         for (String k : List.of("DETAIL:1", "H2H:1:2", "UPCOMING:XX")) assertThat(db.keys.rowOf(CacheConfig.MATCHES_CACHE, k)).isNull();
-        assertThat(db.keys.rowOf(CacheConfig.TEAMS_CACHE, "57")).isNull();
+        assertThat(db.keys.rowOf(CacheConfig.TEAMS_CACHE, "57").dbKey()).isEqualTo("TEAM:57");
     }
 
     @Test
@@ -282,7 +283,7 @@ class PersistentCacheTest {
     private final MatchFixtureRepository fixtures = mock(MatchFixtureRepository.class);
 
     private MatchSyncService sync(Backend b) {
-        return new MatchSyncService(b.client, fixtures, mock(PredictionScoringService.class), b.guard, b.matches, db);
+        return new MatchSyncService(b.client, fixtures, mock(PredictionScoringService.class), b.guard, b.matches, db, JobLease.ALWAYS);
     }
 
     @Test
@@ -290,15 +291,15 @@ class PersistentCacheTest {
         for (String c : FootballDataGuard.COMPETITIONS) db.syncs.put(c, Instant.now().minus(Duration.ofMinutes(20)));
         MatchFixture live = new MatchFixture(7);
         live.setUtcDate(Instant.now().minusSeconds(1800));
+        live.setCompetition("SA");
         when(fixtures.findByUtcDateBetweenOrderByUtcDateAsc(any(), any())).thenReturn(List.of(live));
-        when(fixtures.findCompetitionsWithMatchesAround(any(), any(), any())).thenReturn(List.of("SA"));
+        when(fixtures.findByStatusInAndUtcDateBetween(any(), any(), any())).thenReturn(List.of(live));
         try (Backend b = new Backend()) {
-            when(b.client.getMatches(anyString(), any(), any())).thenReturn(new MatchesApiResponse(List.of()));
             MatchSyncService s = sync(b);
             s.syncDue();
             verifyNoInteractions(b.client);
             s.syncLiveCompetitions();
-            verify(b.client, times(1)).getMatches(eq("SA"), any(), any());
+            verify(b.client, times(1)).getMatchesOf(any(), any(), any());
         }
     }
 
@@ -320,6 +321,7 @@ class PersistentCacheTest {
             MatchSyncService s = sync(b);
             for (int tick = 1; tick <= 5; tick++) {
                 s.syncDue();
+                b.clock.addAndGet(31_000); // muc nen: toi da 6 luot moi phut
                 verify(b.client, times(Math.min(6, tick * 2))).getMatches(anyString(), any(), any());
             }
             assertThat(db.syncs).hasSize(6);
@@ -331,7 +333,7 @@ class PersistentCacheTest {
         try (Backend b = new Backend()) {
             when(b.client.getMatches(anyString(), any(), any())).thenThrow(new HttpClientErrorException(HttpStatus.TOO_MANY_REQUESTS));
             MatchSyncService s = sync(b);
-            for (int i = 0; i < 6; i++) s.syncDue();
+            for (int i = 0; i < 6; i++) { s.syncDue(); b.clock.addAndGet(61_000); }
             verify(b.client, times(6)).getMatches(anyString(), any(), any());
             assertThat(db.syncs).isEmpty();
         }
@@ -359,7 +361,7 @@ class PersistentCacheTest {
     void nap_sau_khoi_dong_moi_nhip_mot_muc_va_nhuong_nguoi_dung() {
         try (Backend b = new Backend()) {
             when(b.client.getStandings(anyString(), any())).thenReturn(table(YEAR, 20));
-            StartupFill fill = new StartupFill(b.standings, b.scorers, b.guard);
+            StartupFill fill = new StartupFill(b.standings, b.scorers, b.guard, mock(DetailFill.class));
             fill.fillNext();
             verify(b.client, times(1)).getStandings(anyString(), any());
             for (int i = 0; i < 5; i++) b.guard.acquireCore();

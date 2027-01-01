@@ -46,6 +46,9 @@ class MatchesRangeApiTest {
     private com.hoangthong.footballtracker.service.LegalService legalService;
 
     @MockBean
+    private com.hoangthong.footballtracker.service.MatchDetailService matchDetailService;
+
+    @MockBean
     private MatchesService matchesService;
 
     // SecurityConfig nay tao MaintenanceGateFilter -> can MaintenanceService trong slice test.

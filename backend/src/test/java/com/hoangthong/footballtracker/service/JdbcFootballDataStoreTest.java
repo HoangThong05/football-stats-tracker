@@ -81,4 +81,31 @@ class JdbcFootballDataStoreTest {
             jdbc.execute("ALTER TABLE fdc_x RENAME TO football_data_cache");
         }
     }
+
+    @Test
+    void chi_tiet_chi_luu_doi_va_tran_co_trong_match_fixture_va_don_ban_qua_han() {
+        jdbc.execute("CREATE TABLE IF NOT EXISTS match_fixture (id bigint PRIMARY KEY, competition varchar(255), utc_date timestamptz, "
+                + "status varchar(255), home_team_id bigint NOT NULL, away_team_id bigint NOT NULL, updated_at timestamptz)");
+        jdbc.update("INSERT INTO match_fixture (id, competition, utc_date, status, home_team_id, away_team_id, updated_at) "
+                + "VALUES (990001, 'PL', now(), 'TIMED', 990011, 990012, now()) ON CONFLICT DO NOTHING");
+        try {
+            jdbc.update("INSERT INTO football_data_cache VALUES ('TEAM:1', 'TEAM', '{}', 1, now() - interval '9 days')");
+            var history = new MatchesService.History(List.of(), t0);
+            JdbcFootballDataStore s = store();
+            s.save(CacheConfig.HISTORY_CACHE, 990012L, history);
+            s.save(CacheConfig.HISTORY_CACHE, 123456789L, history);
+            assertThat(s.load(CacheConfig.HISTORY_CACHE, 990012L)).isEqualTo(history);
+            var team = new TeamService.Result(new com.hoangthong.footballtracker.dto.TeamDetailDto(990011, "A", null, 1900, "V", null, null, "C",
+                    List.of(new com.hoangthong.footballtracker.dto.TeamDetailDto.PlayerDto(1, "P", "GK", "X", null, null, 20))), t0);
+            s.save(CacheConfig.TEAMS_CACHE, 990011L, team);
+            assertThat(s.load(CacheConfig.TEAMS_CACHE, 990011L)).isEqualTo(team);
+            s.save(CacheConfig.MATCH_DETAIL_CACHE, 5L, DetailCacheTest.detail(5, t0, "TIMED", t0));
+            s.save(CacheConfig.MATCH_DETAIL_CACHE, 990001L, DetailCacheTest.detail(990001, t0, "TIMED", t0));
+            assertThat(s.load(CacheConfig.MATCH_DETAIL_CACHE, 990001L)).isEqualTo(DetailCacheTest.detail(990001, t0, "TIMED", t0));
+            assertThat(jdbc.queryForList("SELECT cache_key FROM football_data_cache ORDER BY 1", String.class))
+                    .containsExactly("H2H:990012", "MATCH:990001", "TEAM:990011");
+        } finally {
+            jdbc.update("DELETE FROM match_fixture WHERE id = 990001");
+        }
+    }
 }

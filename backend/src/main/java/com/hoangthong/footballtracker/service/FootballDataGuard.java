@@ -19,16 +19,19 @@ import java.time.ZoneOffset;
 import java.util.ArrayDeque;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.LongConsumer;
 import java.util.function.LongSupplier;
 
 /**
+ * Hai lop: (1) cua so va ngan sach TRONG tien trinh nay (duoi day) chan som, khong ton database; (2) UpstreamQuota - so dem dung chung
+ * cho moi ban backend, la lop quyet dinh. Khong hoi duoc lop 2 thi khong goi nguon. Muc uu tien: LIVE 10, USER 8, BACKGROUND 6, DETAIL 4
+ * (chi duoc goi khi tong so luot da dung con duoi so do).
+ *
  * SR-06: football-data.org goi mien phi cho 10 request / phut / khoa, dung CHUNG cho nguoi dung va cron dong bo.
  *
  * Mot cua so truot 60 s dem MOI lan duoc phep goi ra ngoai (ghi ngay luc cho phep -> tinh ca request dang bay), kiem va
  * ghi trong cung mot khoi synchronized (nhieu request dong thoi khong vuot duoc):
  * - nguoi dung (cache truot): toi da UPSTREAM_LIMIT - SCHEDULED_RESERVE = 8 trong 60 s, het thi 503 upstream_busy ngay, kem Retry-After;
- * - cron dong bo: toi da 10, day thi CHO cua so truot (toi da ~65 s) - luon con it nhat 2 luot cho cron.
+ * - ti so truc tiep / sua tran ket: toi da 10, luon con it nhat 2 luot; het thi BO NHIP, nhip sau thu lai - khong bao gio goi vuot.
  * Header X-Requests-Available-Minute (ApiQuotaTracker) chi dung de SIET THEM khi khoa con bi dung o noi khac: lay so con
  * lai thap nhat trong 60 s; header thieu / cu hon 60 s -> bo qua; ve muon / sai thu tu -> khong noi long duoc.
  *
@@ -43,12 +46,34 @@ public class FootballDataGuard {
     public static final int UPSTREAM_LIMIT = 10;
     static final int SCHEDULED_RESERVE = 2;
     private static final long WINDOW_MS = 60_000;
-    private static final long SCHEDULED_MAX_WAIT_MS = 65_000;
+
+    public enum Priority {
+        /** Ti so truc tiep, sua tran bi ket (cham diem du doan phu thuoc vao day). */
+        LIVE(UPSTREAM_LIMIT),
+        /** Nguoi dung dang cho du lieu chua tung co. */
+        USER(UPSTREAM_LIMIT - SCHEDULED_RESERVE),
+        /** Dong bo lich, lam moi cache, nap sau khoi dong, trang doi va doi dau. */
+        BACKGROUND(6),
+        /**
+         * Trang chi tiet tran: thap nhat, vi moi tran mot khoa rieng nen nhu cau gan nhu vo han (thu tai 10 nguoi: de ngang muc USER thi
+         * BXH va vua pha luoi khong bao gio duoc lam moi), ma het luot van con match_fixture de hien.
+         */
+        DETAIL(4);
+
+        final int limit;
+
+        Priority(int limit) {
+            this.limit = limit;
+        }
+    }
+
+    private final UpstreamQuota shared;
+    /** Luong dang lam viec nen: acquireCore cua no dung muc BACKGROUND. */
+    private final ThreadLocal<Boolean> background = new ThreadLocal<>();
 
     private final Bucket core;
     private final Bucket detail;
     private final LongSupplier millis;
-    private final LongConsumer sleeper;
     private final Function<Instant, ApiQuotaTracker.Snapshot> lowestHeaderSince;
     /** Moc (ms) cua moi lan duoc phep goi trong 60 s gan nhat - ca nguoi dung lan cron. */
     private final ArrayDeque<Long> admitted = new ArrayDeque<>();
@@ -58,18 +83,18 @@ public class FootballDataGuard {
             .build();
 
     @Autowired
-    public FootballDataGuard(ApiQuotaTracker quota) {
-        this(System::currentTimeMillis, FootballDataGuard::sleep, quota::lowestSince);
+    public FootballDataGuard(ApiQuotaTracker quota, UpstreamQuota shared) {
+        this(System::currentTimeMillis, quota::lowestSince, shared);
     }
 
     /** Cho test va noi khong co Spring: khong co header. */
     public FootballDataGuard() {
-        this(new ApiQuotaTracker());
+        this(new ApiQuotaTracker(), UpstreamQuota.ALONE);
     }
 
-    FootballDataGuard(LongSupplier millis, LongConsumer sleeper, Function<Instant, ApiQuotaTracker.Snapshot> lowestHeaderSince) {
+    FootballDataGuard(LongSupplier millis, Function<Instant, ApiQuotaTracker.Snapshot> lowestHeaderSince, UpstreamQuota shared) {
         this.millis = millis;
-        this.sleeper = sleeper;
+        this.shared = shared;
         this.lowestHeaderSince = lowestHeaderSince;
         LongSupplier nanos = () -> millis.getAsLong() * 1_000_000L;
         // CORE dot 8 (hoi 8/phut), DETAIL dot 3 (hoi 3/phut); tong nguoi dung van bi cua so chung chan o 8 / 60 s
@@ -91,12 +116,26 @@ public class FootballDataGuard {
 
     /** Truoc moi lan goi ra ngoai cua nhom CORE (chi chay khi cache truot). */
     public void acquireCore() {
-        admitUser(core);
+        admit(background.get() != null ? Priority.BACKGROUND : Priority.USER, core);
     }
 
-    /** Con du luot de lam moi o nen? Luon chua lai 2 luot cho nguoi dang cho du lieu that su (cache trong). */
+    /** Kiem nhanh trong tien trinh nay: con du luot de lam moi o nen? (acquireCore van hoi so dem chung truoc khi goi that.) */
     public synchronized boolean hasSpareUserCall() {
-        return usedInWindow(millis.getAsLong()) < UPSTREAM_LIMIT - SCHEDULED_RESERVE - 2;
+        return hasSpare(Priority.BACKGROUND);
+    }
+
+    public synchronized boolean hasSpare(Priority priority) {
+        return usedInWindow(millis.getAsLong()) < priority.limit;
+    }
+
+    /** Chay viec nen: moi lan goi nguon ben trong chi dung muc BACKGROUND, nhuong nguoi dung va ti so truc tiep. */
+    public void inBackground(Runnable work) {
+        background.set(Boolean.TRUE);
+        try {
+            work.run();
+        } finally {
+            background.remove();
+        }
     }
 
     /** Truoc moi lan goi ra ngoai cua nhom DETAIL. key = "team:57" / "match:123" / "h2h:1:2". Ma da biet khong ton tai -> 404, khong ton luot. */
@@ -104,7 +143,8 @@ public class FootballDataGuard {
         if (missing.getIfPresent(key) != null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "not_found");
         }
-        admitUser(detail);
+        // Trang tran da co match_fixture do khi het luot; trang doi / doi dau thi khong, va DetailFill lam nhu cau cua chung huu han
+        admit(key.startsWith("match:") ? Priority.DETAIL : Priority.BACKGROUND, detail);
     }
 
     /** Nguon tra 404/403 cho khoa nay -> nho 6 gio, lan sau khong ton luot. */
@@ -112,24 +152,9 @@ public class FootballDataGuard {
         missing.put(key, Boolean.TRUE);
     }
 
-    /**
-     * Truoc moi lan cron dong bo goi ra ngoai. Duoc dung toi 10 luot / 60 s; day thi cho cua so truot (khong bao gio cho qua
-     * ~65 s, de cron khong bi treo). Khong nem loi: dong bo van chay nhu cu, chi co the cham vai giay khi dang bi dung nhieu.
-     */
-    public void acquireScheduled() {
-        long deadline = millis.getAsLong() + SCHEDULED_MAX_WAIT_MS;
-        while (true) {
-            long waitMs;
-            synchronized (this) {
-                long now = millis.getAsLong();
-                if (usedInWindow(now) < UPSTREAM_LIMIT || now >= deadline) {
-                    admitted.addLast(now);
-                    return;
-                }
-                waitMs = admitted.isEmpty() ? 1_000 : Math.max(100, admitted.peekFirst() + WINDOW_MS - now + 10);
-            }
-            sleeper.accept(Math.min(waitMs, 5_000));
-        }
+    /** Truoc moi lan job nen goi ra ngoai. Het luot thi nem UpstreamBusy NGAY: job bo nhip va thu lai sau, khong cho, khong goi vuot. */
+    public void acquireScheduled(Priority priority) {
+        admit(priority, null);
     }
 
     /**
@@ -149,13 +174,24 @@ public class FootballDataGuard {
                 "Nguon du lieu dang qua tai hoac tam gian doan. Thu lai sau it phut.", cause);
     }
 
-    private synchronized void admitUser(Bucket bucket) {
-        long now = millis.getAsLong();
-        // Kiem cua so chung TRUOC roi moi tru ngan sach nhom -> khong mat luot oan khi bi tu choi
-        if (usedInWindow(now) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE || !bucket.tryAcquire()) {
-            throw new UpstreamBusy(secondsUntilUserSlot(now, bucket));
+    private void admit(Priority priority, Bucket bucket) {
+        long now;
+        synchronized (this) {
+            now = millis.getAsLong();
+            // Kiem cua so chung TRUOC roi moi tru ngan sach nhom -> khong mat luot oan khi bi tu choi
+            if (usedInWindow(now) >= priority.limit || (bucket != null && !bucket.tryAcquire())) {
+                throw new UpstreamBusy(secondsUntilSlot(now, priority.limit, bucket));
+            }
+            admitted.addLast(now);
         }
-        admitted.addLast(now);
+        // Ngoai khoa: hoi database khong duoc chan cac request khac
+        UpstreamQuota.Admission answer = shared.tryAcquire(priority.limit);
+        if (answer.granted()) return;
+        synchronized (this) {
+            admitted.removeLastOccurrence(now);
+            if (bucket != null) bucket.giveBack();
+        }
+        throw answer.available() ? new UpstreamBusy(answer.retryAfterSeconds()) : new UpstreamBusy();
     }
 
     /** So luot da dung trong 60 s (chi goi khi dang giu khoa this). */
@@ -177,15 +213,15 @@ public class FootballDataGuard {
         return used;
     }
 
-    /** So giay (1..61) toi khi nguoi dung lai co luot, neu khong ai dung them: hoi truoc dung quy tac cua usedAt. */
-    private long secondsUntilUserSlot(long now, Bucket bucket) {
-        long s = Math.max(1, (bucket.millisUntilToken() + 999) / 1_000);
-        while (s < 61 && usedAt(now + s * 1_000) >= UPSTREAM_LIMIT - SCHEDULED_RESERVE) s++;
+    /** So giay (1..61) toi khi muc nay lai co luot, neu khong ai dung them: hoi truoc dung quy tac cua usedAt. */
+    private long secondsUntilSlot(long now, int limit, Bucket bucket) {
+        long s = bucket == null ? 1 : Math.max(1, (bucket.millisUntilToken() + 999) / 1_000);
+        while (s < 61 && usedAt(now + s * 1_000) >= limit) s++;
         return s;
     }
 
     /** 503 upstream_busy: het luot goi nguon, KHONG phai bao tri. Kem Retry-After de giao dien cho dung mot lan roi hoi lai. */
-    private static final class UpstreamBusy extends ResponseStatusException {
+    static final class UpstreamBusy extends ResponseStatusException {
         private final HttpHeaders headers = new HttpHeaders();
 
         UpstreamBusy(long retryAfterSeconds) {
@@ -193,17 +229,14 @@ public class FootballDataGuard {
             headers.set(ApiHeaders.RETRY_AFTER, String.valueOf(retryAfterSeconds));
         }
 
+        /** Khong hoi duoc so dem chung: nhu loi nguon, khong hen gio -> giao dien khong tu hoi lai. */
+        UpstreamBusy() {
+            super(HttpStatus.SERVICE_UNAVAILABLE, "Nguon du lieu dang qua tai hoac tam gian doan. Thu lai sau it phut.");
+        }
+
         @Override
         public HttpHeaders getHeaders() {
             return headers;
-        }
-    }
-
-    private static void sleep(long ms) {
-        try {
-            Thread.sleep(ms);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
         }
     }
 
@@ -232,6 +265,10 @@ public class FootballDataGuard {
                 return true;
             }
             return false;
+        }
+
+        synchronized void giveBack() {
+            tokens = Math.min(capacity, tokens + 1);
         }
 
         /** Con bao lau nua thi co 1 luot (0 = dang co). */

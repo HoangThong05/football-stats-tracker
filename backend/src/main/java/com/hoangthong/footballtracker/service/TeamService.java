@@ -2,13 +2,18 @@ package com.hoangthong.footballtracker.service;
 
 import com.hoangthong.footballtracker.client.FootballDataClient;
 import com.hoangthong.footballtracker.client.dto.TeamApiResponse;
+import com.hoangthong.footballtracker.client.dto.TeamsApiResponse;
 import com.hoangthong.footballtracker.config.CacheConfig;
+import com.hoangthong.footballtracker.config.PersistedResult;
 import com.hoangthong.footballtracker.dto.TeamDetailDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClientException;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.format.DateTimeParseException;
@@ -30,8 +35,32 @@ public class TeamService {
         this.guard = guard;
     }
 
-    @Cacheable(value = CacheConfig.TEAMS_CACHE, key = "#teamId")
-    public TeamDetailDto getTeam(long teamId) {
+    public record Result(TeamDetailDto team, Instant fetchedAt) implements PersistedResult {
+
+        @Override
+        public String rejectOver(PersistedResult old) {
+            return team.squad().isEmpty() && old instanceof Result o && !o.team.squad().isEmpty() ? "doi hinh rong" : null;
+        }
+    }
+
+    /** Moi doi cua mot giai trong mot lan goi (DetailFill). Khong ghep anh: se ton mot lan goi API-Football cho MOI doi. */
+    List<Result> fetchLeague(String competitionCode) {
+        guard.acquireScheduled(FootballDataGuard.Priority.USER);
+        TeamsApiResponse response = client.getTeamsOf(competitionCode);
+        if (response == null || response.teams() == null) throw new RestClientException("Phan hoi doi bong thieu du lieu");
+        Instant at = Instant.now();
+        return response.teams().stream().map(t -> new Result(toDto(t, mapSquad(t.squad())), at))
+                .filter(r -> !r.team().squad().isEmpty())   // thieu doi hinh: de trang doi tu lay nhu cu
+                .toList();
+    }
+
+    @CachePut(value = CacheConfig.TEAMS_CACHE, key = "#teamId")
+    public Result remember(long teamId, Result result) {
+        return result;
+    }
+
+    @Cacheable(value = CacheConfig.TEAMS_CACHE, key = "#teamId", sync = true)
+    public Result getTeam(long teamId) {
         log.info("CACHE MISS -> goi football-data.org cho doi bong id: {}", teamId);
         // SR-06: moi ma doi la (khong co trong cache) la mot lan goi -> ngan sach DETAIL + nho ma khong ton tai
         String key = "team:" + teamId;
@@ -43,8 +72,11 @@ public class TeamService {
                  | org.springframework.web.client.HttpClientErrorException.Forbidden ex) {
             guard.rememberMissing(key);
             throw ex; // TeamController van doi 403 -> 404 nhu cu
+        } catch (RestClientException ex) {
+            throw FootballDataGuard.unavailable(ex); // 429, 5xx, mang: 503 nhu BXH, khong phai 500
         }
-        String coachName = response.coach() != null ? response.coach().name() : null;
+        if (response == null) throw FootballDataGuard.unavailable(null);
+        Instant fetchedAt = Instant.now();
 
         /*
          * football-data.org TRA VE san doi hinh ngay trong chinh request nay (da kiem chung:
@@ -63,6 +95,10 @@ public class TeamService {
             squad = withPhotos(squad, teamId, response.name(), response.shortName());
         }
 
+        return new Result(toDto(response, squad), fetchedAt);
+    }
+
+    private static TeamDetailDto toDto(TeamApiResponse response, List<TeamDetailDto.PlayerDto> squad) {
         return new TeamDetailDto(
                 response.id(),
                 response.name(),
@@ -71,7 +107,7 @@ public class TeamService {
                 response.venue(),
                 response.clubColors(),
                 response.website(),
-                coachName,
+                response.coach() != null ? response.coach().name() : null,
                 squad
         );
     }

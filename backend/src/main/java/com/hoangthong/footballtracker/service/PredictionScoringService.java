@@ -44,6 +44,7 @@ public class PredictionScoringService {
     @Scheduled(
             initialDelayString = "${app.predictions.scoring-initial-delay-ms:20000}",
             fixedDelayString = "${app.predictions.scoring-interval-ms:1800000}")
+    @SingleInstance("prediction-scoring")
     public void scoreFinishedMatches() {
         List<MatchFixture> finished = matchRepository.findByStatus("FINISHED");
         int scoredCount = 0;
