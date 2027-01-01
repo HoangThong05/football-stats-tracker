@@ -68,7 +68,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
 
   // Tach rieng de goi lai duoc sau khi doi huy hieu ghim
   const loadBadges = useCallback(() => {
-    if (!token) {
+    if (!token || isAdmin) {
       setBadges([])
       return
     }
@@ -76,10 +76,10 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setBadges(Array.isArray(data) ? data : []))
       .catch(() => setBadges([]))
-  }, [token])
+  }, [token, isAdmin])
 
   useEffect(() => {
-    if (!token) {
+    if (!token || isAdmin) { // quan tri vien khong thi dau: ho so khong co phong, danh hieu, huy hieu
       setLeagues([])
       setWeeklyWins(0)
       return
@@ -93,7 +93,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
       .then((res) => (res.ok ? res.json() : []))
       .then((data) => setWeeklyWins(Array.isArray(data) ? data.length : 0))
       .catch(() => setWeeklyWins(0))
-  }, [token])
+  }, [token, isAdmin])
 
   useEffect(loadBadges, [loadBadges])
 

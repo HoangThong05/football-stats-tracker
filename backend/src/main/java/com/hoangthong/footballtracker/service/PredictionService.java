@@ -53,6 +53,9 @@ public class PredictionService {
     /** Cac lan "Nhat tuan" cua chinh nguoi dung (moi nhat truoc) - cho chuong thong bao. */
     public List<com.hoangthong.footballtracker.dto.WeeklyChampionDto> myWeeklyChampions(String email) {
         User user = findUser(email);
+        if (!user.isCompetitor()) {
+            return List.of();
+        }
         var page = org.springframework.data.domain.PageRequest.of(0, 12);
         return championRepository.findByUserIdOrderByWeekStartDesc(user.getId(), page).stream()
                 .map(c -> new com.hoangthong.footballtracker.dto.WeeklyChampionDto(
@@ -77,7 +80,7 @@ public class PredictionService {
 
         Map<Long, Prediction> myPredictions = new HashMap<>();
         if (email != null) {
-            userRepository.findByEmail(email).ifPresent(user -> {
+            userRepository.findByEmail(email).filter(User::isCompetitor).ifPresent(user -> {
                 for (Prediction p : predictionRepository.findByUserIdAndCompetition(user.getId(), competitionCode)) {
                     myPredictions.put(p.getMatch().getId(), p);
                 }
@@ -119,6 +122,7 @@ public class PredictionService {
         }
 
         User user = findUser(email);
+        Competitors.require(user);
         // V-06: hai request tao moi cung luc deu thay "chua co du doan" roi cung INSERT -> request sau vap rang buoc
         // (user_id, match_id) va tra 500. Khoa dong tai khoan (cung thu tu voi setDouble/SR-03) de chung di lan luot:
         // request sau thay ban ghi da commit va chuyen sang sua. Kiem tra gio da bat dau chay SAU khi co khoa.
@@ -144,6 +148,9 @@ public class PredictionService {
     /** Toan bo lich su du doan cua user (moi giai, ca da/chua cham diem), tran gan nhat truoc. */
     public List<PredictionHistoryDto> getMyHistory(String email) {
         User user = findUser(email);
+        if (!user.isCompetitor()) {
+            return List.of(); // du doan cu van nam trong DB, chi khong hien
+        }
 
         return predictionRepository.findByUserIdWithMatch(user.getId()).stream()
                 .map(p -> {
@@ -221,6 +228,7 @@ public class PredictionService {
     @org.springframework.transaction.annotation.Transactional
     public void setDouble(String email, long matchId, boolean doubled) {
         User user = findUser(email);
+        Competitors.require(user);
         // SR-03: hai request x2 cung luc deu doc "tuan nay chua co x2" roi cung ghi -> 2 tran x2. Khoa dong tai khoan de
         // chung di lan luot: request sau thay x2 cua request truoc (da commit) va chuyen luot dung quy tac cu.
         userRepository.lockById(user.getId());
@@ -256,6 +264,9 @@ public class PredictionService {
     /** Tran dang dat x2 tuan nay (cho banner tab Du doan). null = chua dung luot tuan nay. */
     public com.hoangthong.footballtracker.dto.CurrentDoubleDto currentWeekDouble(String email) {
         User user = findUser(email);
+        if (!user.isCompetitor()) {
+            return null;
+        }
         Instant[] wk = weekBounds(Instant.now());
         var doubled = predictionRepository.findDoubledInWeek(user.getId(), wk[0], wk[1]);
         if (doubled.isEmpty()) {

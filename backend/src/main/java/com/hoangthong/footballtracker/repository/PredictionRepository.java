@@ -21,8 +21,13 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
                                        @Param("from") java.time.Instant from,
                                        @Param("to") java.time.Instant to);
 
-    /** Du doan chua cham diem cua 1 tran cu the -> dung khi tran vua ket thuc. */
-    List<Prediction> findByMatchAndPointsIsNull(MatchFixture match);
+    /**
+     * Du doan chua cham diem cua 1 tran cu the -> dung khi tran vua ket thuc. Bo qua du doan cua ADMIN: tai khoan van
+     * hanh khong kiem diem, ban ghi cu giu nguyen (points = null).
+     */
+    @Query("SELECT p FROM Prediction p WHERE p.match = :match AND p.points IS NULL "
+            + "AND p.user.role <> com.hoangthong.footballtracker.entity.Role.ADMIN")
+    List<Prediction> findUnscoredByCompetitors(@Param("match") MatchFixture match);
 
     /**
      * JOIN FETCH match ngay trong 1 truy van, tranh N+1 va tranh
@@ -74,7 +79,7 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
                                           @Param("from") java.time.Instant from,
                                           @Param("to") java.time.Instant to);
 
-    /** Bang xep hang: tong diem + so lan du doan cua tung nguoi (chi tinh du doan da cham diem). */
+    /** Bang xep hang (khong gom ADMIN): tong diem + so lan du doan cua tung nguoi (chi tinh du doan da cham diem). */
     /**
      * Du doan cua NHIEU nguoi cho cac tran DA LAN BANH, dung cho man "ca phong doan gi".
      *
@@ -87,6 +92,7 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
             JOIN FETCH p.match m
             JOIN FETCH p.user u
             WHERE p.user.id IN :userIds
+              AND u.role <> com.hoangthong.footballtracker.entity.Role.ADMIN
               AND m.utcDate < :now
               AND m.utcDate >= :since
             ORDER BY m.utcDate DESC
@@ -103,7 +109,7 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
             + "COALESCE(SUM(p.points), 0) AS totalPoints, "
             + "COUNT(p) AS totalPredictions "
             + "FROM Prediction p JOIN p.user u "
-            + "WHERE p.points IS NOT NULL "
+            + "WHERE p.points IS NOT NULL AND u.role <> com.hoangthong.footballtracker.entity.Role.ADMIN "
             // Postgres bat MOI cot khong nam trong ham gop phai co mat o GROUP BY
             + "GROUP BY u.id, u.email, u.displayName, u.avatarUrl, u.featuredBadge "
             + "ORDER BY totalPoints DESC")
@@ -122,6 +128,7 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
             + "COUNT(p) AS totalPredictions "
             + "FROM Prediction p JOIN p.user u JOIN p.match m "
             + "WHERE p.points IS NOT NULL AND m.utcDate >= :from AND m.utcDate < :to "
+            + "AND u.role <> com.hoangthong.footballtracker.entity.Role.ADMIN "
             + "GROUP BY u.id, u.email, u.displayName, u.avatarUrl, u.featuredBadge "
             + "ORDER BY totalPoints DESC")
     List<LeaderboardRow> findLeaderboardBetween(@Param("from") java.time.Instant from,

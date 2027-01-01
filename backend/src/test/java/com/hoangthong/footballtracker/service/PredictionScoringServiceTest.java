@@ -72,7 +72,7 @@ class PredictionScoringServiceTest {
         Prediction exact = new Prediction(u1, match, 2, 1); // dung chinh xac
         Prediction wrong = new Prediction(u2, match, 0, 0); // sai
 
-        when(predictionRepository.findByMatchAndPointsIsNull(match)).thenReturn(List.of(exact, wrong));
+        when(predictionRepository.findUnscoredByCompetitors(match)).thenReturn(List.of(exact, wrong));
 
         service.scoreFinishedMatches();
 
@@ -91,7 +91,7 @@ class PredictionScoringServiceTest {
 
         service.scoreFinishedMatches();
 
-        verify(predictionRepository, never()).findByMatchAndPointsIsNull(any());
+        verify(predictionRepository, never()).findUnscoredByCompetitors(any());
         verify(predictionRepository, never()).save(any());
     }
 

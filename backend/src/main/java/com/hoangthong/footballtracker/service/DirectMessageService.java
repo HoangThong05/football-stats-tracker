@@ -278,7 +278,7 @@ public class DirectMessageService {
                     partner.getId(),
                     partner.displayNameOrFallback(),
                     partner.getAvatarUrl(),
-                    partner.getFeaturedBadge(),
+                    partner.shownBadge(),
                     last.isRecalled() || last.getContent() == null ? "" : excerpt(last.getContent()),
                     !last.isRecalled() && last.getImageUrl() != null,
                     fromMe,

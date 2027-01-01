@@ -434,7 +434,7 @@ export default function App({ start }) {
   // So tran sap da ma chua du doan -> huy hieu tren tab "Du doan". Dat SAU khi co blockedByMaintenance
   // (Phase 6): dang bi chan thi khong goi, het bi chan thi tu dem lai (khong doi logic bao tri).
   const { count: pendingPredictions, refresh: refreshPendingPredictions } =
-    usePendingPredictions(league, token, blockedByMaintenance || outsideApp);
+    usePendingPredictions(league, userRole === "ADMIN" ? null : token, blockedByMaintenance || outsideApp);
 
   /*
    * Tai du lieu view (BXH / lich / ket qua / vua pha luoi / du doan).
@@ -1170,17 +1170,19 @@ export default function App({ start }) {
                         <span>{t("common:nav.favorites")}</span>
                         <span className="ft-user-menu-count ms-auto">{favorites.length}</span>
                       </button>
-                      <button
-                        type="button"
-                        className="ft-user-menu-item"
-                        onClick={() => {
-                          closeAllPages();
-                          setShowMyPredictions(true);
-                        }}
-                      >
-                        <Icon name="history" size={17} />
-                        <span>{t("common:nav.history")}</span>
-                      </button>
+                      {userRole !== "ADMIN" && (
+                        <button
+                          type="button"
+                          className="ft-user-menu-item"
+                          onClick={() => {
+                            closeAllPages();
+                            setShowMyPredictions(true);
+                          }}
+                        >
+                          <Icon name="history" size={17} />
+                          <span>{t("common:nav.history")}</span>
+                        </button>
+                      )}
                       {userRole === "ADMIN" && (
                         <button
                           type="button"
@@ -1353,7 +1355,7 @@ export default function App({ start }) {
               onSelectUser={goToUser}
             /></Suspense>
           ) : showMiniLeague ? (
-            <Suspense fallback={<Loading />}><MiniLeague token={token} onBack={() => setShowMiniLeague(false)}
+            <Suspense fallback={<Loading />}><MiniLeague token={token} isAdmin={userRole === "ADMIN"} onBack={() => setShowMiniLeague(false)}
               onSelectUser={goToUser} myUserId={userId} /></Suspense>
           ) : showProfile ? (
             renderMyProfile(() => setShowProfile(false))
@@ -1493,6 +1495,7 @@ export default function App({ start }) {
                     <PredictionsView
                       matches={data}
                       token={token}
+                      isAdmin={userRole === "ADMIN"}
                       onRefresh={() => {
                         // Lam moi NGAM: cap nhat diem/du doan tai cho, khong chop spinner
                         loadViewData({ silent: true });

@@ -21,7 +21,7 @@ public interface LeagueMemberRepository extends JpaRepository<LeagueMember, Long
     boolean existsByLeagueAndUser(MiniLeague league, User user);
 
     /**
-     * BXH phong: tong diem, so luot da cham diem, va so lan trung CHINH XAC ti so (3 diem).
+     * BXH phong (khong gom ADMIN): tong diem, so luot da cham diem, va so lan trung CHINH XAC ti so (3 diem).
      *
      * Chi co tong diem thi khong phan biet duoc nguoi doan nhieu ma trung it voi nguoi
      * doan it ma trung nhieu - hai kieu choi khac han nhau.
@@ -37,6 +37,7 @@ public interface LeagueMemberRepository extends JpaRepository<LeagueMember, Long
         FROM LeagueMember lm
         LEFT JOIN Prediction p ON p.user = lm.user AND p.points IS NOT NULL
         WHERE lm.league.id = :leagueId
+          AND lm.user.role <> com.hoangthong.footballtracker.entity.Role.ADMIN
         GROUP BY lm.user.id, lm.user.email, lm.user.displayName, lm.user.featuredBadge
         ORDER BY COALESCE(SUM(p.points), 0) DESC
         """)

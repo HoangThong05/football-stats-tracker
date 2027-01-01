@@ -104,6 +104,7 @@ public class MiniLeagueService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "room_name_blank");
         }
         User owner = getUser(email);
+        Competitors.require(owner); // tao phong = tu vao phong
         String code = generateUniqueCode();
         MiniLeague league = leagueRepo.save(new MiniLeague(name.trim(), code, owner));
         memberRepo.save(new LeagueMember(league, owner));
@@ -113,6 +114,7 @@ public class MiniLeagueService {
     @Transactional
     public MiniLeagueDto.LeagueResponse joinLeague(String email, String inviteCode) {
         User user = getUser(email);
+        Competitors.require(user);
         MiniLeague league = leagueRepo.findByInviteCode(inviteCode.toUpperCase())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "invite_code_invalid"));
         if (memberRepo.existsByLeagueAndUser(league, user)) {
@@ -176,7 +178,7 @@ public class MiniLeagueService {
                         m.getAuthor().getId(),
                         m.getAuthor().displayNameOrFallback(),
                         m.getAuthor().getAvatarUrl(),
-                        m.getAuthor().getFeaturedBadge(),
+                        m.getAuthor().shownBadge(),
                         m.getContent(),
                         m.getImageUrl(),
                         m.getCreatedAt()))

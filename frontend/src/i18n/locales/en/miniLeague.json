@@ -29,6 +29,7 @@
     "no_predictions": "No members have made predictions yet",
     "empty": "You have not joined any room yet. Create one or enter an invite code from a friend!",
     "login_hint": "Please log in to use Mini League",
+    "admin_hint": "Admin accounts do not create or join rooms and are not ranked in them.",
     "col_rank": "#",
     "col_member": "Member",
     "col_points": "Points",

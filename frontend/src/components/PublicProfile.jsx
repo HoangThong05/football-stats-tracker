@@ -151,7 +151,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
               <span>{profile.name}</span>
               {profile.isAdmin && <span className="ft-admin-tag">{t('admin:role.admin')}</span>}
               {(() => {
-                const f = profile.badges?.find((b) => b.featured)
+                const f = !profile.isAdmin && profile.badges?.find((b) => b.featured)
                 const meta = f ? BADGE_META[f.code] : null
                 return meta ? (
                   <span className="ft-name-badge" title={t(meta.descKey)}>
@@ -173,7 +173,7 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
                 </div>
               )
             })()}
-            {profile.weeklyWins > 0 && (
+            {!profile.isAdmin && profile.weeklyWins > 0 && (
               <span className="ft-lb-crown mt-1">
                 <Icon name="trophy" size={13} />
                 {t('social:profile.weekly_wins')} ×{profile.weeklyWins}

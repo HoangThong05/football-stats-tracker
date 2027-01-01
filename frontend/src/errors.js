@@ -14,7 +14,7 @@ const CODE_KEYS = { 'Nguoi dung khong ton tai': 'errors:err.session' }
  * uu tien truoc. Danh sach nay cung la "ho khoa dong" errors:api.* ma npm run i18n:check doi chieu voi tu dien.
  */
 export const API_ERROR_CODES = [
-  'announcement_empty', 'announcement_too_long', 'badge_not_earned', 'cannot_friend_self', 'cannot_message_self',
+  'admin_cannot_compete', 'announcement_empty', 'announcement_too_long', 'badge_not_earned', 'cannot_friend_self', 'cannot_message_self',
   'comment_not_found', 'friend_request_exists', 'google_email_not_verified', 'google_login_not_configured',
   'google_signup_confirmation_required', 'google_token_missing_email', 'invalid_role', 'invalid_subscription',
   'legal_confirmation_required', 'legal_version_mismatch', 'message_empty', 'message_not_found',

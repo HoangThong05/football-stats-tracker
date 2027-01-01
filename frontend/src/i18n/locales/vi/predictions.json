@@ -17,6 +17,7 @@
     "inc": "Tăng",
     "empty": "Không có trận nào để dự đoán trong 14 ngày tới.",
     "login_hint": "Đăng nhập để tham gia dự đoán và ghi điểm trên bảng xếp hạng!",
+    "admin_hint": "Tài khoản quản trị chỉ xem lịch các trận, không tham gia dự đoán và không có điểm.",
     "update_btn": "Cập nhật",
     "submit_btn": "Dự đoán",
     "saving": "Đang lưu…",

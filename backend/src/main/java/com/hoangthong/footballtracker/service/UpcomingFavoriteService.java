@@ -83,8 +83,10 @@ public class UpcomingFavoriteService {
          * doi yeu thich thoi thi ho khong bao gio duoc bao la minh vua duoc bao nhieu diem.
          */
         Map<Long, com.hoangthong.footballtracker.entity.Prediction> myPicks = new HashMap<>();
-        for (var p : predictionRepository.findByUserIdInWindow(user.getId(), from, to)) {
-            myPicks.put(p.getMatch().getId(), p);
+        if (user.isCompetitor()) {
+            for (var p : predictionRepository.findByUserIdInWindow(user.getId(), from, to)) {
+                myPicks.put(p.getMatch().getId(), p);
+            }
         }
 
         if (followedNames.isEmpty() && myPicks.isEmpty()) {

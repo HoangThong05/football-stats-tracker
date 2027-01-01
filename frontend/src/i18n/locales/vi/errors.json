@@ -16,6 +16,7 @@
     "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục."
   },
   "api": {
+    "admin_cannot_compete": "Tài khoản quản trị không tham gia dự đoán, phòng thi đấu hay huy hiệu.",
     "announcement_empty": "Tiêu đề và nội dung thông báo không được để trống.",
     "announcement_too_long": "Tiêu đề hoặc nội dung thông báo quá dài.",
     "badge_not_earned": "Bạn chưa đạt huy hiệu này nên chưa thể ghim.",

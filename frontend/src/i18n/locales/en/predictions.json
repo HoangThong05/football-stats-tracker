@@ -17,6 +17,7 @@
     "inc": "Increase",
     "empty": "No matches to predict in the next 14 days.",
     "login_hint": "Log in to join predictions and score points on the leaderboard!",
+    "admin_hint": "Admin accounts can view the matches here but do not predict or earn points.",
     "update_btn": "Update",
     "submit_btn": "Predict",
     "saving": "Saving…",

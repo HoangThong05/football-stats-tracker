@@ -42,10 +42,13 @@ public class PublicProfileService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "user_not_found"));
 
-        var stats = predictionRepository.findProfileStats(userId);
+        // ADMIN khong phai nguoi choi: khong tra so lieu thi dau, ke ca cua cac du doan cu
+        boolean competitor = user.isCompetitor();
+        var stats = competitor ? predictionRepository.findProfileStats(userId) : null;
 
         // Diem tung du doan da cham (cu -> moi) - de ve bieu do va tinh ti le co diem
-        java.util.List<Integer> timeline = predictionRepository.findScoredPointsOrderByDate(userId);
+        java.util.List<Integer> timeline = competitor
+                ? predictionRepository.findScoredPointsOrderByDate(userId) : java.util.List.of();
         long hits = timeline.stream().filter(pt -> pt != null && pt > 0).count();
         int hitRate = timeline.isEmpty() ? 0 : (int) Math.round(hits * 100.0 / timeline.size());
 
@@ -58,7 +61,7 @@ public class PublicProfileService {
         return new PublicProfileDto(
                 user.getId(),
                 user.displayNameOrFallback(),
-                user.getRole() == com.hoangthong.footballtracker.entity.Role.ADMIN,
+                !competitor,
                 user.getAvatarUrl(),
                 user.getCoverUrl(),
                 user.getCoverPos(),
@@ -72,7 +75,7 @@ public class PublicProfileService {
                 friendshipService.friendsCount(userId),
                 favorites,
                 timeline,
-                championRepository.countByUserId(userId),
+                competitor ? championRepository.countByUserId(userId) : 0,
                 badgeService.getBadgesForUserId(userId),
                 friendshipService.relationWith(viewerEmail, userId).name());
     }

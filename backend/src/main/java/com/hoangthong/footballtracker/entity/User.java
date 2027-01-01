@@ -206,6 +206,11 @@ public class User {
         this.role = role;
     }
 
+    /** ADMIN la tai khoan van hanh: khong du doan, khong diem, khong xep hang, khong huy hieu. */
+    public boolean isCompetitor() {
+        return role != Role.ADMIN;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -247,6 +252,11 @@ public class User {
 
     public String getFeaturedBadge() {
         return featuredBadge;
+    }
+
+    /** Huy hieu hien canh ten cho nguoi khac xem: an voi ADMIN, du lieu cu trong DB giu nguyen. */
+    public String shownBadge() {
+        return isCompetitor() ? featuredBadge : null;
     }
 
     public void setFeaturedBadge(String featuredBadge) {

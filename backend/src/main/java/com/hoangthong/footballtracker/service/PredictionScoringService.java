@@ -55,7 +55,7 @@ public class PredictionScoringService {
                 continue; // du lieu chua day du, cho lan dong bo sau
             }
 
-            List<Prediction> unscored = predictionRepository.findByMatchAndPointsIsNull(match);
+            List<Prediction> unscored = predictionRepository.findUnscoredByCompetitors(match);
             for (Prediction prediction : unscored) {
                 int base = computePoints(
                         prediction.getPredictedHomeScore(), prediction.getPredictedAwayScore(),

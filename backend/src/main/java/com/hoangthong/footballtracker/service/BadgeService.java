@@ -52,7 +52,7 @@ public class BadgeService {
 
     /** Huy hieu vua dat trong {@link #RECENT_WINDOW} - nguon cho dong "chuc mung" tren chuong. */
     public List<com.hoangthong.footballtracker.dto.RecentBadgeDto> getRecentBadges(String email) {
-        Long userId = userRepository.findByEmail(email).map(User::getId).orElse(null);
+        Long userId = userRepository.findByEmail(email).filter(User::isCompetitor).map(User::getId).orElse(null);
         if (userId == null) {
             return List.of();
         }
@@ -64,7 +64,9 @@ public class BadgeService {
 
     /** Goi tu PredictionScoringService sau khi cham diem xong cho 1 user. */
     public void evaluateBadgesForUser(Long userId) {
-        evaluateAndAward(userId);
+        if (userRepository.findById(userId).filter(User::isCompetitor).isPresent()) {
+            evaluateAndAward(userId);
+        }
     }
 
     /** Toan bo badge (da dat + chua dat) kem tien do cua 1 user, dung cho FE hien thi. */
@@ -78,6 +80,9 @@ public class BadgeService {
     public List<BadgeDto> getBadgesForUserId(Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "user_not_found"));
+        if (!user.isCompetitor()) {
+            return List.of();
+        }
 
         BadgeProgress p = evaluateAndAward(user.getId());
 
@@ -106,6 +111,7 @@ public class BadgeService {
     public void setFeaturedBadge(String email, String code) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "invalid_credentials"));
+        Competitors.require(user);
         if (code == null || code.isBlank()) {
             user.setFeaturedBadge(null);
             userRepository.save(user);

@@ -108,7 +108,9 @@ export function ScoreStepper({ value, onChange, disabled, label, invalid, errorI
  * - Chip trang thai suy ra tu du lieu san co: chua du doan / da luu / chua luu (sua ma chua
  *   bam luu) / da khoa / x2.
  */
-export default function PredictionsView({ matches, token, onRefresh, onSelectMatch }) {
+export default function PredictionsView({ matches, token, isAdmin, onRefresh, onSelectMatch }) {
+  // Tai khoan quan tri chi xem (may chu cung chan: admin_cannot_compete)
+  const canPredict = !!token && !isAdmin
   const { t, i18n: { language: lang } } = useTranslation()
     // Luu ti so dang nhap cho tung tran: { [matchId]: { home: '2', away: '1' } }
   const [drafts, setDrafts] = useState({})
@@ -141,7 +143,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
 
   // Trang thai luot x2 tuan nay - dung MOT lan chung cho ca 6 giai
   const fetchCurrentDouble = () => {
-    if (!token) {
+    if (!canPredict) {
       setCurrentDouble(null)
       return
     }
@@ -151,7 +153,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
       .catch(() => {})
   }
 
-  useEffect(fetchCurrentDouble, [token])
+  useEffect(fetchCurrentDouble, [token, canPredict])
 
   const setDraft = (matchId, field, value) => {
     setDrafts((prev) => ({ ...prev, [matchId]: { ...prev[matchId], [field]: value } }))
@@ -268,7 +270,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
             <Icon name="lock" size={13} /> {t('predictions:predict.rule_deadline')}
           </span>
         </div>
-        {token && (currentDouble || hasEligible) && (
+        {canPredict && (currentDouble || hasEligible) && (
           <div className={`ft-predict-x2 ${currentDouble ? 'is-used' : 'is-available'}`} role="status">
             <span className="ft-x2-mark" aria-hidden="true">{t('predictions:x2.mark')}</span>
             <span>
@@ -284,6 +286,12 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
         <div className="ft-predict-notice is-login" role="status">
           <Icon name="lock" size={18} />
           <span>{t('predictions:predict.login_hint')}</span>
+        </div>
+      )}
+      {isAdmin && (
+        <div className="ft-predict-notice is-login" role="status">
+          <Icon name="admin" size={18} />
+          <span>{t('predictions:predict.admin_hint')}</span>
         </div>
       )}
 
@@ -345,19 +353,19 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                             {t('predictions:predict.status_locked')}
                           </span>
                         )}
-                        {token && state === 'saved' && (
+                        {canPredict && state === 'saved' && (
                           <span className="ft-pstatus is-saved">
                             <Icon name="check" size={13} />
                             {justSavedId === m.matchId ? t('predictions:predict.saved_ok') : t('predictions:predict.status_saved')}
                           </span>
                         )}
-                        {token && state === 'dirty' && (
+                        {canPredict && state === 'dirty' && (
                           <span className="ft-pstatus is-dirty">
                             <Icon name="edit" size={13} />
                             {t('predictions:predict.status_unsaved')}
                           </span>
                         )}
-                        {token && state === 'none' && <span className="ft-pstatus is-none">{t('predictions:predict.status_none')}</span>}
+                        {canPredict && state === 'none' && <span className="ft-pstatus is-none">{t('predictions:predict.status_none')}</span>}
                         {m.myDoubled && (
                           <span className="ft-x2-chip" title={t('predictions:predict.x2_on_hint')}>{t('predictions:x2.mark')}</span>
                         )}
@@ -375,7 +383,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                         </span>
                       </div>
 
-                      {token ? (
+                      {canPredict ? (
                         <div className="ft-pcard-score" role="group" aria-label={matchName}>
                           <ScoreStepper
                             t={t}
@@ -417,7 +425,7 @@ export default function PredictionsView({ matches, token, onRefresh, onSelectMat
                           <Icon name="lock" size={13} />
                           {t('predictions:predict.locks_at', { time: timeOf(m.utcDate) })}
                         </span>
-                        {token && (
+                        {canPredict && (
                         <div className="ft-pcard-actions">
                           {/* x2: chi bam duoc khi DA du doan va tran trong tuan nay (luat cu). Chua du doan -> o x2 mo
                               (giai thich bang title), giu cho de nut luu khong nhay. Ngoai tuan nay -> khong hien. */}

@@ -19,7 +19,7 @@ const ERROR_CODES = ['already_joined', 'rate_limited', 'invite_code_invalid', 'l
   'not_a_member', 'not_owner', 'room_name_blank', 'user_not_found']
 const knownErrors = (t) => Object.fromEntries(ERROR_CODES.map((c) => [c, t(`miniLeague:ml.err_${c}`)]))
 
-export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
+export default function MiniLeague({ token, isAdmin, onBack, onSelectUser, myUserId }) {
   const { t, i18n: { language: lang } } = useTranslation()
   const [leagues, setLeagues] = useState([])
   const [loaded, setLoaded] = useState(false) // chua tai xong thi khong noi "chua tham gia phong nao"
@@ -265,6 +265,14 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
         </ol>
       </details>
 
+      {/* Tai khoan quan tri khong thi dau: khong tao / vao phong. Phong da o tu truoc van xem, nhan tin, roi / xoa duoc */}
+      {isAdmin && (
+        <div className="ft-predict-notice is-login" role="status">
+          <Icon name="admin" size={18} />
+          <span>{t('miniLeague:ml.admin_hint')}</span>
+        </div>
+      )}
+      {!isAdmin && (
       <div className="ft-ml-actions">
         <section className="ft-ml-action">
           <h4 className="ft-ml-action-title">
@@ -298,6 +306,7 @@ export default function MiniLeague({ token, onBack, onSelectUser, myUserId }) {
           </button>
         </section>
       </div>
+      )}
 
       {leagues.length > 0 && (
         <div className="mb-3">

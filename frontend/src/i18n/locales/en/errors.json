@@ -16,6 +16,7 @@
     "expired": "Your session has expired. Please log in again to continue."
   },
   "api": {
+    "admin_cannot_compete": "Admin accounts do not take part in predictions, rooms or badges.",
     "announcement_empty": "The announcement title and message cannot be empty.",
     "announcement_too_long": "The announcement title or message is too long.",
     "badge_not_earned": "You haven’t earned this badge yet, so it can’t be pinned.",

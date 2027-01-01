@@ -29,6 +29,7 @@
     "no_predictions": "Chưa có thành viên nào dự đoán",
     "empty": "Bạn chưa tham gia phòng nào. Tạo phòng mới hoặc nhập mã mời từ bạn bè!",
     "login_hint": "Vui lòng đăng nhập để dùng tính năng Mini League",
+    "admin_hint": "Tài khoản quản trị không tạo hay tham gia phòng thi đấu, và không nằm trong bảng điểm của phòng.",
     "col_rank": "#",
     "col_member": "Thành viên",
     "col_points": "Điểm",
