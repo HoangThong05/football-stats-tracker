@@ -47,11 +47,13 @@ public class ForumController {
      * Danh sach bai viet. Khach chua dang nhap van doc duoc.
      *
      * viewerEmail null -> khong biet da thich bai nao, va khong duoc xoa gi.
+     * author: chi lay bai cua mot nguoi (tab Hoat dong tren ho so). Bo trong = bang tin nhu cu.
      */
     @GetMapping("/posts")
     public List<ForumDto.Post> feed(@AuthenticationPrincipal String viewerEmail,
-                                    @RequestParam(defaultValue = "0") int page) {
-        return service.feed(viewerEmail, page);
+                                    @RequestParam(defaultValue = "0") int page,
+                                    @RequestParam(required = false) Long author) {
+        return service.feed(viewerEmail, page, author);
     }
 
     /** Mot bai duy nhat kem het binh luan - dung khi bam vao mot dong trong chuong. */

@@ -138,6 +138,7 @@ class AdminNotCompetitorTest {
         assertThat(dto.pointsTimeline()).isEmpty();
         assertThat(dto.analytics()).isNull();
         assertThat(dto.badges()).isEmpty();
+        assertThat(dto.weeklyTitles()).isEmpty();
         verifyNoInteractions(predictions, champions);
     }
 

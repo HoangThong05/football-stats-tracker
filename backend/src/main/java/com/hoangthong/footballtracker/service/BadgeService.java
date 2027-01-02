@@ -13,8 +13,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -86,21 +87,20 @@ public class BadgeService {
 
         BadgeProgress p = evaluateAndAward(user.getId());
 
-        Set<String> earnedCodes = userBadgeRepository.findByUserId(user.getId()).stream()
-                .map(UserBadge::getBadgeCode)
-                .collect(Collectors.toSet());
+        Map<String, Instant> earned = userBadgeRepository.findByUserId(user.getId()).stream()
+                .collect(Collectors.toMap(UserBadge::getBadgeCode, UserBadge::getEarnedAt));
         String featured = user.getFeaturedBadge();
 
         // Thu tu tra ve = thu tu hien tren ho so: nhom theo chu de, de truoc kho sau
         return List.of(
-                toDto(BadgeType.ROOKIE, p.correctCount(), earnedCodes, featured),
-                toDto(BadgeType.SHARP, p.correctCount(), earnedCodes, featured),
-                toDto(BadgeType.PROPHET, p.exactCount(), earnedCodes, featured),
-                toDto(BadgeType.ORACLE, p.exactCount(), earnedCodes, featured),
-                toDto(BadgeType.WIN_STREAK, p.bestStreak(), earnedCodes, featured),
-                toDto(BadgeType.ON_FIRE, p.bestStreak(), earnedCodes, featured),
-                toDto(BadgeType.CENTURION, p.totalPoints(), earnedCodes, featured),
-                toDto(BadgeType.WEEKLY_KING, p.weeklyWins(), earnedCodes, featured)
+                toDto(BadgeType.ROOKIE, p.correctCount(), earned, featured),
+                toDto(BadgeType.SHARP, p.correctCount(), earned, featured),
+                toDto(BadgeType.PROPHET, p.exactCount(), earned, featured),
+                toDto(BadgeType.ORACLE, p.exactCount(), earned, featured),
+                toDto(BadgeType.WIN_STREAK, p.bestStreak(), earned, featured),
+                toDto(BadgeType.ON_FIRE, p.bestStreak(), earned, featured),
+                toDto(BadgeType.CENTURION, p.totalPoints(), earned, featured),
+                toDto(BadgeType.WEEKLY_KING, p.weeklyWins(), earned, featured)
         );
     }
 
@@ -177,10 +177,11 @@ public class BadgeService {
                 "Bạn vừa đạt: " + type.emoji() + " " + type.title(), "/");
     }
 
-    private BadgeDto toDto(BadgeType type, int progress, Set<String> earnedCodes, String featuredCode) {
-        boolean earned = earnedCodes.contains(type.name());
+    private BadgeDto toDto(BadgeType type, int progress, Map<String, Instant> earnedAt, String featuredCode) {
+        boolean earned = earnedAt.containsKey(type.name());
         boolean featured = earned && type.name().equals(featuredCode);
-        return new BadgeDto(type.name(), earned, Math.min(progress, type.getThreshold()), type.getThreshold(), featured);
+        return new BadgeDto(type.name(), earned, Math.min(progress, type.getThreshold()), type.getThreshold(), featured,
+                earnedAt.get(type.name()));
     }
 
     private record BadgeProgress(int correctCount, int exactCount, int totalPoints, int bestStreak, int weeklyWins) {

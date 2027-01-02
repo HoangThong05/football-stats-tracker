@@ -233,6 +233,15 @@ const PATHS = {
       <path d="M15.5 8.5v-2a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2" />
     </>
   ),
+  share: <path d="M12 14.5V4M8.2 7.6 12 3.8l3.8 3.8M7.5 10.5h-2v9.5h13v-9.5h-2" />,
+  download: <path d="M12 4v10.8M7.8 10.8 12 15l4.2-4.2M5 19.5h14" />,
+  card: (
+    <>
+      <path d="M8 3.5h8L19 6.5v11l-3 3H8l-3-3v-11l3-3Z" />
+      <circle cx="12" cy="9.8" r="2.3" />
+      <path d="M8.5 16.5h7" />
+    </>
+  ),
   external: <path d="M13.5 4.5h6v6M19.5 4.5l-8.5 8.5M17.5 13.5v6h-13v-13h6" />,
   /* Phase 8: icon cho tab muc du lieu (BXH, ket qua, vua pha luoi, so sanh, du doan) */
   standings: (

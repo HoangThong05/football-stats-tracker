@@ -10,7 +10,7 @@ import { Icon } from '../icons'
  * backend quyet dinh.
  *
  * @param weeklyWins   so lan Nhat tuan
- * @param champions    [{ weekStart, points }] tung lan, chi co o ho so cua minh
+ * @param champions    [{ weekStart, points }] cac lan gan day; backend cu khong tra ve o ho so nguoi khac
  * @param onSetFeatured (code|null) => void: ghim canh ten. Bo trong = ho so nguoi khac: chi xem huy hieu DA dat
  */
 export default function AchievementShowcase({ badges, weeklyWins, champions, onSetFeatured }) {

@@ -18,6 +18,17 @@ public interface ForumPostRepository extends JpaRepository<ForumPost, Long> {
             """)
     List<ForumPost> findVisible(Pageable pageable);
 
+    /** Bai cua mot nguoi, moi truoc, BO QUA bai da bi an. Cung gio thi theo id de phan trang khong lap bai. */
+    @Query("""
+            SELECT p FROM ForumPost p
+            JOIN FETCH p.author
+            WHERE p.hidden = false
+              AND p.author.id = :authorId
+            ORDER BY p.createdAt DESC, p.id DESC
+            """)
+    List<ForumPost> findVisibleByAuthor(@org.springframework.data.repository.query.Param("authorId") long authorId,
+                                        Pageable pageable);
+
     /**
      * Bai viet NHAC den nguoi xem (@) - do nguoi khac viet, chua bi an.
      * pattern la '%(uid:&lt;id&gt;)%' - phan dac trung cua token @[Ten](uid:ID).

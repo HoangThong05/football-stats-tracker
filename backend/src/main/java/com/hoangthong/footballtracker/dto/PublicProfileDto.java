@@ -42,6 +42,8 @@ public record PublicProfileDto(
         /** Quan he voi nguoi DANG XEM: NONE / PENDING_SENT / PENDING_RECEIVED / FRIENDS / SELF. */
         String relation,
         /** So lieu du doan da gop. null = tai khoan quan tri. */
-        PredictionAnalyticsDto analytics
+        PredictionAnalyticsDto analytics,
+        /** Cac lan Nhat tuan gan day, moi truoc, toi da 12 (weeklyWins la tong). Rong = chua co hoac tai khoan quan tri. */
+        List<WeeklyChampionDto> weeklyTitles
 ) {
 }

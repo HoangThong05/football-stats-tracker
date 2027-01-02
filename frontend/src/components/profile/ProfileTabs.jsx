@@ -8,6 +8,7 @@ const TABS = [
   { key: 'overview', icon: 'user', labelKey: 'social:tabs.overview' },
   { key: 'stats', icon: 'target', labelKey: 'social:tabs.stats' },
   { key: 'achievements', icon: 'medal', labelKey: 'social:tabs.achievements' },
+  { key: 'activity', icon: 'history', labelKey: 'social:tabs.activity' },
   { key: 'friends', icon: 'community', labelKey: 'social:tabs.friends' },
 ]
 const lastTab = new Map() // ho so -> tab luc roi di
@@ -21,7 +22,7 @@ export function useProfileTab(profileKey) {
   }]
 }
 
-/** Thanh 4 tab cua ho so. Mui ten / Home / End chuyen tab (mau tablist cua WAI-ARIA). */
+/** Thanh 5 tab cua ho so. Mui ten / Home / End chuyen tab (mau tablist cua WAI-ARIA). */
 export default function ProfileTabs({ tab, onChange }) {
   const { t, i18n: { language } } = useTranslation()
   const ref = useSlidingIndicator(`${tab}-${language}`)

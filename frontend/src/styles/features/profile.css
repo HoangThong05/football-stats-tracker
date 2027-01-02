@@ -640,14 +640,42 @@
 
 /* Thanh tab dinh day the danh tinh */
 .ft-profile-tabs {
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0;
   border-top: 1px solid var(--ft-border);
 }
 
 .ft-profile-tabs .ft-vtab {
   justify-content: center;
   min-height: 50px;
-  padding: 0 20px;
+  padding: 0 8px;
+}
+
+/* Hang nut: The nguoi choi, Chia se, Cai dat */
+.ft-profile-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ft-space-2);
+}
+
+.ft-profile-tools .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+}
+
+.ft-profile-tools .ft-gcard-btn { border-color: var(--ft-champagne-line); color: var(--ft-champagne-text); }
+.ft-profile-tools .ft-gcard-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ft-champagne) 16%, transparent); }
+
+.ft-profile-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--ft-space-2);
 }
 
 /* Mat phang noi dung */
@@ -1059,6 +1087,50 @@
 .ft-targets .ft-pline { margin-top: 8px; }
 .ft-targets li > .ft-num { color: var(--ft-ink-2); font-size: var(--ft-fs-meta); }
 
+/* ---- Hoat dong: dong thoi gian ---- */
+.ft-tl-month { margin-bottom: var(--ft-space-5); }
+.ft-tl-label { margin: 0 0 var(--ft-space-3); color: var(--ft-ink-2); font-size: var(--ft-fs-sm); font-weight: var(--ft-fw-semibold); }
+.ft-tl-label::first-letter { text-transform: uppercase; }
+.ft-tl { margin: 0; padding: 0; list-style: none; }
+.ft-tl li { position: relative; display: flex; gap: var(--ft-space-4); padding-bottom: var(--ft-space-5); }
+.ft-tl li:last-child { padding-bottom: 0; }
+.ft-tl li:not(:last-child)::before { content: ''; position: absolute; top: 38px; bottom: 4px; left: 17px; width: 1px; background: var(--ft-border); }
+.ft-tl-node { display: grid; flex-shrink: 0; place-items: center; width: 35px; height: 35px; border: 1px solid var(--ft-border); border-radius: 50%; color: var(--ft-accent-text); }
+.ft-tl-node.is-gold { border-color: color-mix(in srgb, var(--ft-champagne-line) 60%, transparent); color: var(--ft-champagne-text); }
+.ft-tl-node:has(.ft-emblem) { border-color: transparent; }
+.ft-tl-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ft-tl-title { color: var(--ft-ink); font-weight: var(--ft-fw-semibold); overflow-wrap: anywhere; }
+.ft-tl-title.ft-name-link { align-self: flex-start; padding: 0; border: 0; background: none; text-align: left; }
+.ft-tl-excerpt { display: -webkit-box; overflow: hidden; margin: 2px 0 4px; color: var(--ft-ink); font-size: var(--ft-fs-sm); -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow-wrap: anywhere; white-space: pre-line; }
+.ft-tl-counts { display: flex; gap: var(--ft-space-3); }
+.ft-tl-media { width: 132px; height: 88px; margin: 4px 0 6px; border-radius: var(--ft-r-lg); background: #0b0f17; object-fit: contain; }
+.ft-tl-date { display: flex; flex-shrink: 0; flex-direction: column; align-items: flex-end; padding-top: 2px; color: var(--ft-ink-2); font-size: var(--ft-fs-micro); }
+.ft-tl-date time { font-size: var(--ft-fs-meta); font-variant-numeric: tabular-nums; }
+
+.ft-tl-filters { display: flex; flex-wrap: wrap; gap: var(--ft-space-2); margin-bottom: var(--ft-space-5); }
+.ft-tl-filter { min-height: 34px; padding: 0 14px; border: 1px solid var(--ft-border); border-radius: var(--ft-r-pill); background: none; color: var(--ft-ink-2); font-size: var(--ft-fs-meta); font-weight: var(--ft-fw-semibold); transition: color var(--ft-dur-hover) var(--ft-ease), border-color var(--ft-dur-hover) var(--ft-ease); }
+.ft-tl-filter:hover { color: var(--ft-ink); }
+.ft-tl-filter.active { border-color: var(--ft-accent); background: var(--ft-accent-soft); color: var(--ft-accent-text); }
+.ft-tl-filter:focus-visible { outline: 2px solid var(--ft-focus-color); outline-offset: 2px; }
+.ft-tl-error { display: grid; justify-items: start; gap: var(--ft-space-3); margin-bottom: var(--ft-space-5); }
+.ft-tl-more { display: block; margin: 0 auto var(--ft-space-5); }
+
+/* ---- The nguoi choi ---- */
+.ft-gcard,
+.ft-pshare { padding: clamp(20px, 4vw, 28px); border: 1px solid var(--ft-border); border-radius: var(--ft-r-xl); background: var(--ft-surface); }
+.ft-gcard { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: center; gap: var(--ft-space-6); }
+.ft-gcard-stage { position: relative; aspect-ratio: 1080 / 1512; }
+.ft-gcard-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; filter: drop-shadow(0 18px 26px rgba(4, 8, 14, 0.45)); transition: opacity var(--ft-dur-enter) var(--ft-ease); }
+.ft-gcard-stage.is-ready canvas { opacity: 1; }
+.ft-gcard-side,
+.ft-pshare { display: grid; gap: var(--ft-space-3); }
+.ft-gcard-side .btn,
+.ft-pshare .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ft-gcard-title { margin: 0; color: var(--ft-ink); font-size: var(--ft-fs-title); font-weight: var(--ft-fw-bold); }
+.ft-pshare-row { display: flex; gap: var(--ft-space-2); }
+.ft-pshare-row input { min-width: 0; font-size: var(--ft-fs-sm); }
+.ft-pshare-row .btn { flex-shrink: 0; }
+
 /* ---- Ban be ---- */
 .ft-friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 clamp(28px, 6vw, 64px); margin-top: var(--ft-space-2); }
 .ft-friends li { display: flex; align-items: center; gap: var(--ft-space-3); min-width: 0; padding: 10px 0; }
@@ -1100,9 +1172,22 @@
   .ft-profile-stat-label { font-size: var(--ft-fs-caption); }
   .ft-profile-stat-note { font-size: var(--ft-fs-micro); }
 
-  /* Bon tab vua man 360px: bo icon, chia deu */
-  .ft-profile-tabs .ft-vtab { flex: 1 1 auto; min-height: 48px; padding: 0 6px; font-size: var(--ft-fs-meta); }
-  .ft-profile-tabs .ft-vtab > .ft-icon { display: none; }
+  /* Nam tab vua man 360px: icon tren, chu duoi. "Achievements" dai hon mot phan nam man hinh nen cot rong theo chu, phan thua chia deu */
+  .ft-profile-tabs { display: flex; }
+  .ft-profile-tabs .ft-vtab { flex: 1 1 auto; flex-direction: column; gap: 3px; min-height: 54px; padding: 0 2px; font-size: var(--ft-fs-micro); }
+
+  .ft-tl li { gap: var(--ft-space-3); }
+  .ft-tl-filters { gap: 6px; }
+  .ft-tl-filter { flex: 1 1 auto; min-height: 40px; padding: 0 8px; }
+  .ft-profile-actions { align-items: stretch; }
+  .ft-profile-actions,
+  .ft-profile-tools { width: 100%; }
+  .ft-profile-tools { flex-wrap: nowrap; }
+  .ft-profile-tools .btn { flex: 1 1 auto; min-height: 44px; padding-inline: 6px; font-size: var(--ft-fs-meta); white-space: nowrap; }
+  .ft-gcard { grid-template-columns: minmax(0, 1fr); }
+  .ft-gcard-stage { width: min(100%, 320px); margin-inline: auto; }
+  .ft-gcard-side .btn,
+  .ft-pshare .btn { min-height: 44px; }
 
   .ft-trophies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ft-space-5) var(--ft-space-3); }
   .ft-friends,

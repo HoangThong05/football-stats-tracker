@@ -5,13 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { shortTeamName, relativeTime } from '../utils'
 import { BADGE_META } from '../constants'
 import Avatar from './Avatar'
+import { useAuthorPosts } from '../useAuthorPosts'
 import { usePresence, presenceTag } from '../usePresence'
 import CoverMedia from './CoverMedia'
+import EmptyState from './EmptyState'
+import ErrorState from './ErrorState'
 import Loading from './Loading'
 import ProfileStats from './ProfileStats'
 import AchievementShowcase from './profile/AchievementShowcase'
 import PerformanceOverview from './profile/PerformanceOverview'
 import ProfileAnalytics from './profile/ProfileAnalytics'
+import ProfileActivity from './profile/ProfileActivity'
+import ProfileTools from './profile/ProfileTools'
 import ProfileTabs, { ProfilePanel, useProfileTab } from './profile/ProfileTabs'
 import { summarize } from '../predictionAnalytics'
 import BadgeEmblem from './BadgeEmblem'
@@ -31,12 +36,14 @@ const REL_CHIP = {
   PENDING_SENT: { key: 'social:rel.pending_sent', icon: 'mail' },
   PENDING_RECEIVED: { key: 'social:rel.pending_received', icon: 'user' },
 }
-export default function PublicProfile({ userId, token, onBack, onMessage }) {
+export default function PublicProfile({ userId, token, onBack, onMessage, onSelectPost }) {
   const { t, i18n: { language: lang } } = useTranslation()
   const [profile, setProfile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [loadError, setLoadError] = useState(null)
   const [tab, setTab] = useProfileTab(userId)
+  const posts = useAuthorPosts(userId, token) // chi tai khi mo tab Hoat dong
   // Backend cu chua tra analytics: gop tu danh sach diem, phan x2 va theo giai ghi la chua co
   const summary = useMemo(() => profile?.analytics
     || summarize((profile?.pointsTimeline || []).map((points) => ({ points }))), [profile])
@@ -44,9 +51,9 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
 
   const load = useCallback(() => {
     fetch(`${API_BASE}/users/${userId}/profile`, { headers: authHeaders(token) })
-      .then((res) => (res.ok ? res.json() : null))
-      .then(setProfile)
-      .catch(() => setProfile(null))
+      .then(async (res) => { if (!res.ok) throw await responseError(res); return res.json() })
+      .then((data) => { setProfile(data); setLoadError(null) })
+      .catch(setLoadError)
   }, [userId, token])
 
   useEffect(load, [load])
@@ -72,7 +79,9 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
     return (
       <div className="ft-fade">
         <button className="btn btn-link ps-0 mb-3" onClick={onBack}>{t('common:back.default')}</button>
-        <Loading rows={3} />
+        {!loadError ? <Loading rows={3} />
+          : loadError.status === 404 ? <EmptyState icon="user">{t('social:pub.not_found')}</EmptyState>
+          : <ErrorState error={loadError} />}
       </div>
     )
   }
@@ -181,9 +190,10 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
             )}
           </div>
 
+          <div className="ft-profile-settings-btn ft-profile-actions">
           {/* Admin khong phai nguoi choi xa hoi -> khong co nut ket ban */}
           {!profile.isAdmin && (
-            <span className="ft-profile-settings-btn ft-rel-actions">
+            <span className="ft-rel-actions">
               {/* Nhan trang thai quan he (chi hien thi, lay tu profile.relation) */}
               {token && REL_CHIP[profile.relation] && (
                 <span className={`ft-rel-chip is-${profile.relation.toLowerCase().replace('_', '-')}`}>
@@ -194,6 +204,12 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
               {friendButton()}
             </span>
           )}
+            <div className="ft-profile-tools">
+              <ProfileTools userId={profile.id} name={profile.name} avatarUrl={profile.avatarUrl}
+                card={profile.isAdmin ? undefined
+                  : { summary, featured: profile.badges?.find((b) => b.featured)?.code, weeklyWins: profile.weeklyWins }} />
+            </div>
+          </div>
         </div>
 
         {error && <div className="alert alert-danger py-2 small mx-3" role="alert">{error}</div>}
@@ -225,7 +241,11 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
             </>
           )}
           {tab === 'stats' && <ProfileAnalytics summary={summary} />}
-          {tab === 'achievements' && <AchievementShowcase badges={profile.badges} weeklyWins={profile.weeklyWins} />}
+          {tab === 'achievements' && <AchievementShowcase badges={profile.badges} weeklyWins={profile.weeklyWins} champions={profile.weeklyTitles} />}
+          {tab === 'activity' && (
+            <ProfileActivity posts={posts} champions={profile.weeklyTitles} badges={profile.badges} joinedAt={profile.joinedAt}
+              onSelectPost={onSelectPost} />
+          )}
           {/* Chi co so luong: danh sach ban cua nguoi khac la rieng tu, backend khong tra ve */}
           {tab === 'friends' && (
             <section className="ft-psec ft-friend-total">

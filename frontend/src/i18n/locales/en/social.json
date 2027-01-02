@@ -41,7 +41,8 @@
   "pub": {
     "joined": "Joined",
     "friends_count": "friends",
-    "badges": "Badges earned"
+    "badges": "Badges earned",
+    "not_found": "This player does not exist, or the account was deleted."
   },
   "rel": {
     "friends": "Friends",
@@ -130,6 +131,7 @@
     "overview": "Overview",
     "stats": "Statistics",
     "achievements": "Achievements",
+    "activity": "Activity",
     "friends": "Friends"
   },
   "achieve": {
@@ -142,5 +144,60 @@
     "featured": "Pinned to name",
     "next": "Working towards",
     "empty": "No achievements yet."
+  },
+  "activity": {
+    "first_settled": "First prediction scored",
+    "settled_one": "{{count}} prediction scored",
+    "settled_other": "{{count}} predictions scored",
+    "first_exact": "First exact score",
+    "streak_one": "{{count}} correct prediction in a row",
+    "streak_other": "{{count}} correct predictions in a row",
+    "weekly_one": "Weekly title with {{count}} point",
+    "weekly_other": "Weekly title with {{count}} points",
+    "badge": "Earned the {{name}} badge",
+    "joined": "Joined Football Stats Tracker",
+    "more": "Show more",
+    "empty": "No activity yet.",
+    "note_mine": "Only you can see prediction milestones. Their date is the day the match was played, not when it was scored.",
+    "post": "Posted in Community",
+    "match": "Match: {{match}}",
+    "reactions_one": "{{count}} reaction",
+    "reactions_other": "{{count}} reactions",
+    "comments_one": "{{count}} comment",
+    "comments_other": "{{count}} comments",
+    "filter_label": "Filter activity",
+    "filter_all": "All",
+    "filter_posts": "Posts",
+    "filter_achievements": "Achievements",
+    "filter_milestones": "Milestones",
+    "date_posted": "Posted",
+    "date_earned": "Earned",
+    "date_awarded": "Awarded",
+    "date_match": "Match day",
+    "date_joined": "Joined",
+    "posts_failed": "Posts could not be loaded.",
+    "retry": "Try again"
+  },
+  "card": {
+    "title": "Player Card",
+    "about": "Based on scored predictions. The card never includes an email address.",
+    "best_streak": "Best streak",
+    "weekly_titles": "Weekly titles",
+    "as_of": "As of {{date}}",
+    "download": "Download PNG",
+    "share": "Share image",
+    "failed": "The card image could not be created. Close this and try again."
+  },
+  "share": {
+    "button": "Share",
+    "title": "Share profile",
+    "note": "Anyone with the link can view this public profile without signing in.",
+    "link": "Profile link",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "copy_failed": "Your browser blocked copying. The link is selected so you can copy it yourself.",
+    "native": "Share with another app",
+    "text": "{{name}}’s profile",
+    "failed": "Sharing did not work. You can copy the link or download the image."
   }
 }

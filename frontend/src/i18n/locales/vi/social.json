@@ -41,7 +41,8 @@
   "pub": {
     "joined": "Tham gia từ",
     "friends_count": "bạn bè",
-    "badges": "Huy hiệu đã đạt"
+    "badges": "Huy hiệu đã đạt",
+    "not_found": "Không có người chơi này, hoặc tài khoản đã bị xoá."
   },
   "rel": {
     "friends": "Bạn bè",
@@ -129,6 +130,7 @@
     "overview": "Tổng quan",
     "stats": "Thống kê",
     "achievements": "Thành tích",
+    "activity": "Hoạt động",
     "friends": "Bạn bè"
   },
   "achieve": {
@@ -139,5 +141,55 @@
     "featured": "Ghim cạnh tên",
     "next": "Đang hướng tới",
     "empty": "Chưa có thành tích nào."
+  },
+  "activity": {
+    "first_settled": "Dự đoán đầu tiên được chấm điểm",
+    "settled": "{{count}} dự đoán đã chấm",
+    "first_exact": "Lần đầu trúng tỉ số",
+    "streak": "{{count}} trận đúng liên tiếp",
+    "weekly": "Nhất tuần với {{count}} điểm",
+    "badge": "Đạt huy hiệu {{name}}",
+    "joined": "Tham gia Football Stats Tracker",
+    "more": "Xem thêm",
+    "empty": "Chưa có hoạt động nào.",
+    "note_mine": "Chỉ bạn thấy các cột mốc dự đoán. Ngày của cột mốc là ngày trận đấu diễn ra, không phải lúc chấm điểm.",
+    "post": "Đăng bài trong Cộng đồng",
+    "match": "Trận {{match}}",
+    "reactions": "{{count}} cảm xúc",
+    "comments": "{{count}} bình luận",
+    "filter_label": "Lọc hoạt động",
+    "filter_all": "Tất cả",
+    "filter_posts": "Bài đăng",
+    "filter_achievements": "Thành tích",
+    "filter_milestones": "Cột mốc",
+    "date_posted": "Ngày đăng",
+    "date_earned": "Ngày đạt",
+    "date_awarded": "Ngày trao",
+    "date_match": "Ngày đá",
+    "date_joined": "Ngày tham gia",
+    "posts_failed": "Chưa tải được bài đăng.",
+    "retry": "Thử lại"
+  },
+  "card": {
+    "title": "Thẻ người chơi",
+    "about": "Số liệu lấy từ các dự đoán đã chấm. Thẻ không chứa email.",
+    "best_streak": "Chuỗi dài nhất",
+    "weekly_titles": "Nhất tuần",
+    "as_of": "Tính đến {{date}}",
+    "download": "Tải ảnh PNG",
+    "share": "Chia sẻ ảnh",
+    "failed": "Chưa tạo được ảnh thẻ. Đóng lại rồi thử lần nữa."
+  },
+  "share": {
+    "button": "Chia sẻ",
+    "title": "Chia sẻ hồ sơ",
+    "note": "Ai có liên kết đều xem được hồ sơ công khai này, không cần đăng nhập.",
+    "link": "Liên kết hồ sơ",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép liên kết.",
+    "copy_failed": "Trình duyệt không cho sao chép. Liên kết đã được chọn sẵn để bạn tự chép.",
+    "native": "Chia sẻ qua ứng dụng khác",
+    "text": "Hồ sơ của {{name}}",
+    "failed": "Chưa chia sẻ được. Bạn có thể sao chép liên kết hoặc tải ảnh."
   }
 }

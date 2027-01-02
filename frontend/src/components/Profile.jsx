@@ -5,6 +5,7 @@ import { BADGE_META } from '../constants'
 import { responseError } from '../errors'
 import { settledRows, summarize } from '../predictionAnalytics'
 import { useTranslation } from 'react-i18next'
+import { useAuthorPosts } from '../useAuthorPosts'
 import AvatarUpload from './AvatarUpload'
 import CoverUpload from './CoverUpload'
 import ChangePassword from './ChangePassword'
@@ -19,6 +20,8 @@ import ErrorState from './ErrorState'
 import AchievementShowcase from './profile/AchievementShowcase'
 import PerformanceOverview from './profile/PerformanceOverview'
 import ProfileAnalytics from './profile/ProfileAnalytics'
+import ProfileActivity from './profile/ProfileActivity'
+import ProfileTools from './profile/ProfileTools'
 import ProfileTabs, { ProfilePanel, useProfileTab } from './profile/ProfileTabs'
 import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
@@ -47,14 +50,14 @@ const rememberCover = (has) => {
  * Trang tong hop ca nhan, dung theo loi trang ca nhan mang xa hoi: mot the "danh tinh"
  * o dau (bia + anh dai dien + ten + dai so lieu), roi ben duoi la cac the noi dung.
  *
- * Ben duoi la 4 tab: Tong quan / Thong ke / Thanh tich / Ban be, moi tab mot mat phang chia bang duong ke manh, khong
+ * Ben duoi la 5 tab: Tong quan / Thong ke / Thanh tich / Hoat dong / Ban be, moi tab mot mat phang chia bang duong ke manh, khong
  * phai nhieu the. Dang xem tab nao chi ve tab do.
  *
  * Hai o cai dat (ten hien thi, mat khau) an sau nut "Cai dat": chung la thu thinh
  * thoang moi dung den mot lan, khong dang chiem cho ngay dau trang.
  */
-export default function Profile({ token, userEmail, hasPassword, viaGoogle, displayName,
-  avatarUrl, isAdmin, onAvatarSaved, onDisplayNameSaved, onSelectUser, onMessage, online, favorites, onBack,
+export default function Profile({ token, userId, userEmail, hasPassword, viaGoogle, displayName,
+  avatarUrl, isAdmin, onAvatarSaved, onDisplayNameSaved, onSelectUser, onSelectPost, onMessage, online, favorites, onBack,
   onSelectTeam, onGoToMiniLeague, onTokenRenewed }) {
   const { t } = useTranslation()
   const [leagues, setLeagues] = useState([])
@@ -63,6 +66,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
   // /predictions/mine - mot lan tai, ba khoi ben duoi dung chung (F-69); null = dang tai
   const [history, setHistory] = useState(null)
   const [historyError, setHistoryError] = useState(null)
+  const posts = useAuthorPosts(userId, token) // chi tai khi mo tab Hoat dong
   const [tab, setTab] = useProfileTab('me')
   const [coverUrl, setCoverUrl] = useState(null)
   const [coverReady, setCoverReady] = useState(false)
@@ -115,7 +119,8 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
     return () => { cancelled = true }
   }, [token, isAdmin])
 
-  const summary = useMemo(() => summarize(settledRows(history || [])), [history])
+  const settled = useMemo(() => settledRows(history || []), [history])
+  const summary = useMemo(() => summarize(settled), [settled])
 
   // Anh bia hien tai (endpoint rieng, khong nam trong phien dang nhap)
   useEffect(() => {
@@ -154,6 +159,8 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
   const featuredMeta = featured ? BADGE_META[featured.code] : null
 
   const ready = history !== null && badges !== null
+  // So lieu chua tai duoc thi khong lam the: the sai con te hon khong co the
+  const card = ready && !historyError ? { summary, featured: featured?.code, weeklyWins: champions.length } : null
 
   /** Mot danh sach ngan o cuoi tab Tong quan. */
   const shortList = (title, count, items, emptyText) => (
@@ -203,16 +210,19 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
             )}
           </div>
 
-          <button type="button" className="btn btn-sm btn-outline-secondary ft-profile-settings-btn"
-            aria-expanded={showSettings}
-            onClick={() => setShowSettings((v) => !v)}>
-            {showSettings ? t('account:pw.cancel') : (
-              <>
-                <Icon name="gear" size={15} className="me-1" />
-                {t('social:profile.settings')}
-              </>
-            )}
-          </button>
+          <div className="ft-profile-settings-btn ft-profile-tools">
+            {/* displayName luon do backend tra ve (chua dat thi la ten mac dinh). Thieu ten thi an, khong thay bang email */}
+            {displayName && <ProfileTools userId={userId} name={displayName} avatarUrl={avatarUrl} card={isAdmin ? undefined : card} />}
+            <button type="button" className="btn btn-sm btn-outline-secondary"
+              aria-expanded={showSettings}
+              onClick={() => setShowSettings((v) => !v)}>
+              {showSettings ? t('account:pw.cancel') : (
+                <>
+                  <Icon name="gear" size={16} /> {t('social:profile.settings')}
+                </>
+              )}
+            </button>
+          </div>
         </div>
 
         {!isAdmin && <ProfileStats summary={summary} pending={(history || []).length - summary.settled} />}
@@ -276,6 +286,8 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
           {tab === 'achievements' && (
             <AchievementShowcase badges={badges} weeklyWins={champions.length} champions={champions} onSetFeatured={setFeatured} />
           )}
+          {tab === 'activity' && (historyError ? <ErrorState error={historyError} />
+            : <ProfileActivity posts={posts} settled={settled} champions={champions} badges={badges} onSelectPost={onSelectPost} />)}
           {tab === 'friends' && <FriendsList token={token} onSelectUser={onSelectUser} onMessage={onMessage} />}
         </ProfilePanel>
       )}

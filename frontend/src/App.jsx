@@ -22,7 +22,7 @@ import MaintenanceScreen from "./components/MaintenanceScreen";
 import useTheme from "./useTheme";
 import { infoPageFromPath, isLegalPage } from "./infoPages";
 import SiteFooter from "./components/SiteFooter";
-import { entryFromHistory, pushEntry, rememberAppVisit, tagHistory } from "./entry";
+import { entryFromHistory, leaveProfilePath, profileIdFromPath, pushEntry, rememberAppVisit, tagHistory } from "./entry";
 import BootScreen from "./components/BootScreen";
 import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
@@ -125,7 +125,7 @@ export default function App({ start }) {
   const [selectedTeamId, setSelectedTeamId] = useState(null);
   const [selectedMatchId, setSelectedMatchId] = useState(null);
   // Ho so cong khai cua nguoi choi khac
-  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [selectedUserId, setSelectedUserId] = useState(profileIdFromPath); // lien ket chia se /u/<id>
   const [showFavorites, setShowFavorites] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showMyPredictions, setShowMyPredictions] = useState(false);
@@ -133,6 +133,8 @@ export default function App({ start }) {
   const [showForum, setShowForum] = useState(false);
   // Bam mot dong trong chuong -> mo dien dan o dung bai do thay vi ca bang tin
   const [focusPostId, setFocusPostId] = useState(null);
+  // Mo bai tu tab Hoat dong cua ho so nao (id, hoac 'me') -> "Quay lai" cua dien dan ve dung ho so do
+  const [postFrom, setPostFrom] = useState(null);
   const [showProfile, setShowProfile] = useState(false);
   // Nhan tin rieng: trang hop thu, va nguoi can mo hoi thoai thang (tu nut "Nhan tin")
   const [showMessages, setShowMessages] = useState(false);
@@ -604,6 +606,7 @@ export default function App({ start }) {
   const closeAllPages = () => {
     setShowForum(false);
     setFocusPostId(null);
+    setPostFrom(null);
     setSelectedUserId(null);
     setSelectedTeamId(null);
     setSelectedMatchId(null);
@@ -671,6 +674,19 @@ export default function App({ start }) {
     closeAllPages();
     setFocusPostId(postId);
     setShowForum(true);
+  };
+
+  const goToPostFromProfile = (postId) => {
+    const from = selectedUserId ?? "me";
+    goToPost(postId);
+    setPostFrom(from);
+  };
+
+  const leaveForum = () => {
+    setShowForum(false);
+    setPostFrom(null);
+    if (postFrom === "me") setShowProfile(true);
+    else if (postFrom != null) setSelectedUserId(postFrom);
   };
 
   /** Mo hop thu (user=null) hoac mo thang hoi thoai voi mot nguoi (tu nut "Nhan tin"). */
@@ -776,6 +792,10 @@ export default function App({ start }) {
     markBack();
     close();
   };
+
+  useEffect(() => {
+    if (entry === "app") leaveProfilePath(selectedUserId);
+  }, [entry, selectedUserId]);
 
   /*
    * Mo tu thong bao day: URL ?post=<id> -> mo dien dan o dung bai do, roi don query
@@ -944,6 +964,7 @@ export default function App({ start }) {
   const renderMyProfile = (onBack) => (
     <Suspense fallback={<Loading />}><Profile
       token={token}
+      userId={userId}
       userEmail={userEmail}
       hasPassword={hasPassword}
       viaGoogle={viaGoogle}
@@ -954,6 +975,7 @@ export default function App({ start }) {
       onDisplayNameSaved={handleDisplayNameSaved}
       onSelectUser={goToUser}
       onMessage={openMessages}
+      onSelectPost={goToPostFromProfile}
       online={myStatusOn}
       onTokenRenewed={handleTokenRenewed}
       favorites={favorites}
@@ -1356,6 +1378,7 @@ export default function App({ start }) {
                 token={token}
                 onBack={goBack(() => setSelectedUserId(null))}
                 onMessage={openMessages}
+                onSelectPost={goToPostFromProfile}
               /></Suspense>
             )
           ) : selectedTeamId != null ? (
@@ -1421,7 +1444,7 @@ export default function App({ start }) {
               isAdmin={userRole === "ADMIN"}
               focusPostId={focusPostId}
               onClearFocus={() => setFocusPostId(null)}
-              onBack={goBack(() => setShowForum(false))}
+              onBack={goBack(leaveForum)}
               onSelectUser={goToUser}
             /></Suspense>
           ) : showMiniLeague ? (

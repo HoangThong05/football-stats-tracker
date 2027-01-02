@@ -94,9 +94,11 @@ public class ForumService {
         return "/?post=" + postId;
     }
 
-    public List<ForumDto.Post> feed(String viewerEmail, int page) {
+    /** @param authorId null = moi nguoi; bai da bi an khong bao gio tra ve, ke ca cho tac gia */
+    public List<ForumDto.Post> feed(String viewerEmail, int page, Long authorId) {
         User viewer = viewerEmail == null ? null : userRepo.findByEmail(viewerEmail).orElse(null);
-        List<ForumPost> posts = postRepo.findVisible(PageRequest.of(Math.max(0, page), PAGE_SIZE));
+        PageRequest at = PageRequest.of(Math.max(0, page), PAGE_SIZE);
+        List<ForumPost> posts = authorId == null ? postRepo.findVisible(at) : postRepo.findVisibleByAuthor(authorId, at);
         return assemble(posts, viewer, false);
     }
 

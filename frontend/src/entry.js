@@ -4,6 +4,7 @@
  * - Khach moi o "/"            -> trang gioi thieu.
  * - Da tung vao app (ft_entered), con dau phien cu (ft_token, ke ca het han - phien chi 24h) hoac mo tu PWA da cai -> app.
  * - ?admin ?token ?post ?dm, /reset-password va moi duong dan khac -> app (link sau, thong bao day giu nguyen).
+ * - "/u/<id>"                  -> app, mo san ho so cong khai do (lien ket chia se).
  * - "/welcome"                 -> luon mo lai trang gioi thieu (nut o chan trang app).
  * - "/about", "/privacy"...     -> trang thong tin (infoPages.js, LP-04). Khong tinh la "da vao app".
  *
@@ -48,6 +49,20 @@ export function rememberAppVisit() {
 /** Gan nhan muc lich su hien tai -> nut lui / tien cua trinh duyet biet muc nao la trang gioi thieu. Giu nguyen URL. */
 export function tagHistory(entry) {
   if (entry === 'landing' || window.history.state?.ftEntry) window.history.replaceState({ ftEntry: entry }, '')
+}
+
+/** Ho so cong khai: /u/<id>. Duong dan on dinh de chia se; chi chua id, khong chua ten hay email. */
+export const profilePath = (userId) => `/u/${userId}`
+
+export function profileIdFromPath() {
+  const m = /^\/u\/(\d{1,15})\/?$/.exec(window.location.pathname)
+  return m ? Number(m[1]) : null
+}
+
+/** Da roi ho so mo tu lien ket -> ve URL cua app, de tai lai trang khong mo lai ho so do. Khong them muc lich su. */
+export function leaveProfilePath(userId) {
+  const linked = profileIdFromPath()
+  if (linked != null && linked !== userId) window.history.replaceState(window.history.state, '', APP_PATH)
 }
 
 /** infoPage: khoa trang thong tin khi entry = 'info'. */

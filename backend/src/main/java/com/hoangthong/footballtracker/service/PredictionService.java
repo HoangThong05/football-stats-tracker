@@ -56,10 +56,9 @@ public class PredictionService {
         if (!user.isCompetitor()) {
             return List.of();
         }
-        var page = org.springframework.data.domain.PageRequest.of(0, 12);
-        return championRepository.findByUserIdOrderByWeekStartDesc(user.getId(), page).stream()
-                .map(c -> new com.hoangthong.footballtracker.dto.WeeklyChampionDto(
-                        c.getWeekStart(), c.getPoints(), c.getCreatedAt()))
+        return championRepository.findByUserIdOrderByWeekStartDesc(user.getId(),
+                        com.hoangthong.footballtracker.repository.WeeklyChampionRepository.LATEST).stream()
+                .map(com.hoangthong.footballtracker.dto.WeeklyChampionDto::of)
                 .toList();
     }
 

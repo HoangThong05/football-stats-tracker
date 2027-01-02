@@ -79,6 +79,10 @@ public class PublicProfileService {
                 competitor ? championRepository.countByUserId(userId) : 0,
                 badgeService.getBadgesForUserId(userId),
                 friendshipService.relationWith(viewerEmail, userId).name(),
-                competitor ? PredictionAnalytics.summarize(settled) : null);
+                competitor ? PredictionAnalytics.summarize(settled) : null,
+                competitor ? championRepository.findByUserIdOrderByWeekStartDesc(userId,
+                                com.hoangthong.footballtracker.repository.WeeklyChampionRepository.LATEST).stream()
+                        .map(com.hoangthong.footballtracker.dto.WeeklyChampionDto::of)
+                        .toList() : java.util.List.of());
     }
 }
