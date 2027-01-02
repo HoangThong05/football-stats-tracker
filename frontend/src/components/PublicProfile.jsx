@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { explainError, responseError } from '../errors'
 import { useTranslation } from 'react-i18next'
@@ -8,8 +8,12 @@ import Avatar from './Avatar'
 import { usePresence, presenceTag } from '../usePresence'
 import CoverMedia from './CoverMedia'
 import Loading from './Loading'
-import PointsAreaChart from './PointsAreaChart'
-import StreakCard from './StreakCard'
+import ProfileStats from './ProfileStats'
+import AchievementShowcase from './profile/AchievementShowcase'
+import PerformanceOverview from './profile/PerformanceOverview'
+import ProfileAnalytics from './profile/ProfileAnalytics'
+import ProfileTabs, { ProfilePanel, useProfileTab } from './profile/ProfileTabs'
+import { summarize } from '../predictionAnalytics'
 import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 import { formatDate } from '../i18n/format'
@@ -32,6 +36,10 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
   const [profile, setProfile] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [tab, setTab] = useProfileTab(userId)
+  // Backend cu chua tra analytics: gop tu danh sach diem, phan x2 va theo giai ghi la chua co
+  const summary = useMemo(() => profile?.analytics
+    || summarize((profile?.pointsTimeline || []).map((points) => ({ points }))), [profile])
   const presence = usePresence(token, userId ? [userId] : [])
 
   const load = useCallback(() => {
@@ -68,14 +76,6 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
       </div>
     )
   }
-
-  const stat = (label, value, note, key) => (
-    <div className={`ft-profile-stat${key ? ' is-key' : ''}`}>
-      <span className="ft-num fw-bold">{value}</span>
-      <span className="ft-profile-stat-label">{label}</span>
-      {note && <span className="ft-profile-stat-note">{note}</span>}
-    </div>
-  )
 
   /* Nut doi theo quan he hien tai - moi trang thai mot hanh dong khac nhau */
   const friendButton = () => {
@@ -198,93 +198,45 @@ export default function PublicProfile({ userId, token, onBack, onMessage }) {
 
         {error && <div className="alert alert-danger py-2 small mx-3" role="alert">{error}</div>}
 
-        {!profile.isAdmin && (
-          <div className="ft-profile-stats">
-            {stat(t('predictions:stats.points'), profile.totalPoints, null, true)}
-            {stat(t('predictions:stats.predicted'), profile.totalPredictions)}
-            {stat(t('predictions:stats.exact'), profile.exactScores)}
-            {/* pointsTimeline = dung tap du doan da cham ma backend dung de tinh hitRate; thieu no thi khong ghi co mau */}
-            {Array.isArray(profile.pointsTimeline) && profile.pointsTimeline.length === 0
-              ? stat(t('predictions:stats.hit_rate'), '—', t('predictions:stats.sample_none'))
-              : stat(
-                t('predictions:stats.hit_rate'),
-                `${profile.hitRate ?? 0}%`,
-                Array.isArray(profile.pointsTimeline) && t('predictions:stats.sample', { hit: profile.pointsTimeline.filter((p) => p > 0).length, n: profile.pointsTimeline.length }),
-              )}
-          </div>
-        )}
+        {!profile.isAdmin && <ProfileStats summary={summary} />}
+        {!profile.isAdmin && <ProfileTabs tab={tab} onChange={setTab} />}
       </div>
-
-      {!profile.isAdmin && profile.badges?.some((b) => b.earned) && (
-        <div className="ft-card p-3 mb-3">
-          <h4 className="ft-section-title">
-            <Icon name="medal" size={16} />
-            {t('social:pub.badges')}
-          </h4>
-          <div className="ft-badge-chips">
-            {profile.badges.filter((b) => b.earned).map((b) => {
-              const meta = BADGE_META[b.code]
-              if (!meta) return null
-              return (
-                <span key={b.code} className="ft-badge-chip" title={t(meta.descKey)}>
-                  <BadgeEmblem code={b.code} size={22} className="ft-badge-chip-icon" />
-                  {t(meta.titleKey)}
-                </span>
-              )
-            })}
-          </div>
-        </div>
-      )}
-
-      {!profile.isAdmin && <StreakCard points={profile.pointsTimeline} />}
-
-      {!profile.isAdmin && (profile.pointsTimeline?.length ?? 0) >= 3 && (
-        <div className="ft-card p-3 mb-3">
-          <div className="fw-semibold mb-1">{t('predictions:myp.chart_points_title')}</div>
-          <PointsAreaChart points={profile.pointsTimeline} ariaLabel={t('predictions:myp.chart_points_title')} />
-          <div className="text-secondary small mt-2">
-            {t('predictions:myp.points_cumulative_total')}{' '}
-            <strong className="text-body ft-num">
-              {profile.pointsTimeline.reduce((s, p) => s + p, 0)} {t('predictions:myp.points_suffix')}
-            </strong>
-          </div>
-        </div>
-      )}
 
       {!profile.isAdmin && (
-      <div className="row g-3">
-        {profile.favorites?.length > 0 && (
-          <div className="col-12 col-md-6">
-            <div className="ft-card p-3 h-100">
-              <div className="fw-semibold mb-2">
-                {t('social:profile.favorites_title')}{' '}
-                <span className="text-secondary ft-num">({profile.favorites.length})</span>
-              </div>
-              <ul className="list-group list-group-flush">
-                {profile.favorites.map((f) => (
-                  <li key={f.teamId} className="list-group-item d-flex align-items-center gap-2 px-0">
-                    {f.teamCrest && <img src={f.teamCrest} alt="" width="22" height="22" loading="lazy" />}
-                    <span className="fw-medium text-truncate" title={f.teamName}>{shortTeamName(f.teamName)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {(profile.friendsCount ?? 0) > 0 && (
-          /* align-self-start: the ban be chi cao theo noi dung, khong gian bang cot doi yeu thich */
-          <div className="col-12 col-md-6 align-self-start">
-            <div className="ft-card p-3 d-flex align-items-center gap-3">
-              <Icon name="user" size={26} className="ft-pub-friends-icon" />
+        <ProfilePanel tab={tab}>
+          {tab === 'overview' && (
+            <>
+              <section className="ft-psec"><PerformanceOverview summary={summary} /></section>
+              {profile.favorites?.length > 0 && (
+                <section className="ft-psec">
+                  <h4 className="ft-ptitle">
+                    {t('social:profile.favorites_title')} <span className="ft-pcount ft-num">{profile.favorites.length}</span>
+                  </h4>
+                  <ul className="ft-plist is-static">
+                    {profile.favorites.map((f) => (
+                      <li key={f.teamId}>
+                        {f.teamCrest && <img src={f.teamCrest} alt="" width="24" height="24" loading="lazy" />}
+                        <span className="text-truncate" title={f.teamName}>{shortTeamName(f.teamName)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </>
+          )}
+          {tab === 'stats' && <ProfileAnalytics summary={summary} />}
+          {tab === 'achievements' && <AchievementShowcase badges={profile.badges} weeklyWins={profile.weeklyWins} />}
+          {/* Chi co so luong: danh sach ban cua nguoi khac la rieng tu, backend khong tra ve */}
+          {tab === 'friends' && (
+            <section className="ft-psec ft-friend-total">
+              <span className="ft-num">{profile.friendsCount ?? 0}</span>
               <div>
-                <div className="ft-num fw-bold fs-4">{profile.friendsCount}</div>
-                <div className="text-secondary small">{t('social:pub.friends_count')}</div>
+                <h4 className="ft-ptitle">{t('social:pub.friends_count')}</h4>
+                <p className="ft-pnote">{t('social:friends.private')}</p>
               </div>
-            </div>
-          </div>
-        )}
-      </div>
+            </section>
+          )}
+        </ProfilePanel>
       )}
     </div>
   )

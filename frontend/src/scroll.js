@@ -19,6 +19,9 @@ export function markBack() {
   setTimeout(() => { goingBack = false }) // bam ma man khong doi -> khong de danh cho lan chuyen sau
 }
 
+/** Dang quay lai man truoc? Chi dung luc man moi ve lan dau (vd chon lai tab cu). */
+export const isGoingBack = () => goingBack
+
 export const forgetScroll = (key) => saved.delete(key)
 
 function put(top) {

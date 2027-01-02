@@ -47,8 +47,9 @@ public class PublicProfileService {
         var stats = competitor ? predictionRepository.findProfileStats(userId) : null;
 
         // Diem tung du doan da cham (cu -> moi) - de ve bieu do va tinh ti le co diem
-        java.util.List<Integer> timeline = competitor
-                ? predictionRepository.findScoredPointsOrderByDate(userId) : java.util.List.of();
+        var settled = competitor ? predictionRepository.findSettledOrderByDate(userId)
+                : java.util.List.<PredictionRepository.SettledRow>of();
+        java.util.List<Integer> timeline = settled.stream().map(PredictionRepository.SettledRow::getPoints).toList();
         long hits = timeline.stream().filter(pt -> pt != null && pt > 0).count();
         int hitRate = timeline.isEmpty() ? 0 : (int) Math.round(hits * 100.0 / timeline.size());
 
@@ -77,6 +78,7 @@ public class PublicProfileService {
                 timeline,
                 competitor ? championRepository.countByUserId(userId) : 0,
                 badgeService.getBadgesForUserId(userId),
-                friendshipService.relationWith(viewerEmail, userId).name());
+                friendshipService.relationWith(viewerEmail, userId).name(),
+                competitor ? PredictionAnalytics.summarize(settled) : null);
     }
 }

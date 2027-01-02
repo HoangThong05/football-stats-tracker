@@ -123,6 +123,10 @@
   --ft-reward-soft: rgba(180, 83, 9, 0.12);
   --ft-reward-text: #622c06;
   --ft-on-reward: #ffffff;
+  /* Vang champagne (ho so, P3): -line cho net ve, -text cho chu - ban goc qua nhat tren nen sang */
+  --ft-champagne: #d8b477;
+  --ft-champagne-line: #8f6726;
+  --ft-champagne-text: #634612;
 
   /* ---------- L5 · Ngu nghia (doc lap voi moi accent) ---------- */
   --ft-success: #0a4a23; /* chu xanh >= 4.6:1 tren the va hang xen ke (Slate Light) */
@@ -362,6 +366,8 @@
   --ft-reward-soft: rgba(240, 169, 58, 0.16);
   --ft-reward-text: #f0a93a;
   --ft-on-reward: #0b0f17;
+  --ft-champagne-line: #d8b477;
+  --ft-champagne-text: #e2c492;
 
   /* ---------- L5 · Ngu nghia ---------- */
   --ft-success: #22c55e;

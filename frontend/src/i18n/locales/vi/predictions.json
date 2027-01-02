@@ -99,7 +99,9 @@
     "points": "Tổng điểm",
     "predicted": "Đã dự đoán",
     "exact": "Trúng tỉ số",
-    "hit_rate": "Tỉ lệ có điểm"
+    "hit_rate": "Tỉ lệ có điểm",
+    "settled_only": "đã chấm",
+    "pending": "{{count}} đang chờ"
   },
   "badge": {
     "earned": "Đã đạt",
@@ -140,5 +142,60 @@
   "x2": {
     "earned": "Điểm đã nhân đôi nhờ lượt x2",
     "mark": "×2"
+  },
+  "perf": {
+    "title": "Phong độ gần đây",
+    "subtitle": "{{count}} dự đoán đã chấm gần nhất",
+    "ring_label": "Đúng {{hit}} trên {{n}} dự đoán gần nhất",
+    "correct": "đúng",
+    "correct_of": "{{frac}} đúng",
+    "exact": "Trúng tỉ số",
+    "outcome": "Đúng kết quả, lệch tỉ số",
+    "wrong": "Sai",
+    "avg_base": "Điểm gốc trung bình mỗi trận",
+    "empty": "Chưa có dự đoán nào được chấm điểm. Số liệu sẽ hiện sau khi trận đầu tiên kết thúc."
+  },
+  "ability": {
+    "title": "Năng lực dự đoán",
+    "subtitle": "Tính trên {{n}} dự đoán đã chấm. Mỗi trục từ 0 đến 100.",
+    "subtitle_partial": "Mới có {{k}} trên 5 trục đủ dữ liệu, tính trên {{n}} dự đoán đã chấm. Mỗi trục từ 0 đến 100.",
+    "locked": "Cần {{min}} dự đoán đã chấm để vẽ năng lực, hiện có {{n}}.",
+    "missing": "chưa đủ dữ liệu",
+    "accuracy": "Độ chính xác",
+    "exact": "Đoán tỉ số",
+    "form": "Phong độ",
+    "x2": "Hiệu quả x2",
+    "consistency": "Ổn định",
+    "raw_accuracy": "{{hit}}/{{n}} dự đoán đúng",
+    "raw_exact": "{{hit}}/{{n}} trúng tỉ số ({{pct}}%)",
+    "raw_form": "{{hit}}/{{n}} trận gần nhất đúng",
+    "raw_x2": "{{hit}}/{{n}} lần x2 đúng",
+    "raw_consistency": "{{hit}}/{{n}} cụm 5 trận đạt",
+    "need_x2": "Chưa đủ dữ liệu: {{n}}/{{min}} lần x2",
+    "x2_unknown": "Chưa có dữ liệu x2",
+    "how": "Cách tính từng trục",
+    "how_accuracy": "Độ chính xác: số dự đoán đúng kết quả chia cho số dự đoán đã chấm.",
+    "how_exact": "Đoán tỉ số: trúng tỉ số từ {{pct}}% số trận trở lên được tính là 100. Mốc {{pct}}% do ứng dụng chọn vì trúng tỉ số vốn hiếm, không phải mức trung bình của người chơi.",
+    "how_form": "Phong độ: tỉ lệ đúng trong 10 dự đoán đã chấm gần nhất.",
+    "how_x2": "Hiệu quả x2: số lần đặt x2 đúng chia cho số lần x2 đã chấm, cần ít nhất {{min}} lần.",
+    "how_consistency": "Ổn định: chia dự đoán theo thứ tự thời gian thành cụm 5 trận. Cụm có từ 3 trận đúng là đạt. Lấy tối đa 10 cụm gần nhất, bỏ cụm chưa đủ 5 trận."
+  },
+  "points": {
+    "title": "Điểm số",
+    "base": "Điểm gốc",
+    "bonus": "Thưởng từ x2",
+    "awarded": "Tổng điểm nhận",
+    "avg": "Điểm gốc mỗi trận",
+    "x2_hits": "Lần x2 đúng",
+    "note": "Điểm gốc theo luật 3, 1, 0. Tổng điểm nhận gồm cả phần thưởng x2 và là điểm dùng để xếp hạng."
+  },
+  "bycomp": {
+    "title": "Theo giải đấu",
+    "competition": "Giải",
+    "settled": "Đã chấm",
+    "correct": "Đúng",
+    "exact": "Tỉ số",
+    "avg": "Điểm gốc/trận",
+    "note": "Dưới {{min}} trận thì chỉ ghi số trận đúng, không ghi phần trăm."
   }
 }

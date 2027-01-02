@@ -17,6 +17,8 @@ public record PredictionHistoryDto(
         Integer actualAwayScore,
         int predictedHomeScore,
         int predictedAwayScore,
-        Integer points
+        Integer points,
+        /** Du doan nay co dat x2 khong. points da la diem SAU khi nhan doi. */
+        boolean doubled
 ) {
 }

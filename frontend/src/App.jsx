@@ -953,6 +953,8 @@ export default function App({ start }) {
       onAvatarSaved={handleAvatarSaved}
       onDisplayNameSaved={handleDisplayNameSaved}
       onSelectUser={goToUser}
+      onMessage={openMessages}
+      online={myStatusOn}
       onTokenRenewed={handleTokenRenewed}
       favorites={favorites}
       onBack={onBack}
@@ -1349,6 +1351,7 @@ export default function App({ start }) {
               renderMyProfile(goBack(() => setSelectedUserId(null)))
             ) : (
               <Suspense fallback={<Loading />}><PublicProfile
+                key={selectedUserId}
                 userId={selectedUserId}
                 token={token}
                 onBack={goBack(() => setSelectedUserId(null))}

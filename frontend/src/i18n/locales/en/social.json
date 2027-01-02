@@ -60,7 +60,9 @@
   "friends": {
     "title": "Friends",
     "requests": "Friend requests",
-    "empty": "No friends yet. Tap a player name on the leaderboard to add them."
+    "empty": "No friends yet. Tap a player name on the leaderboard to add them.",
+    "private": "Only the profile owner can see the list of friends.",
+    "message_to": "Message {{name}}"
   },
   "chat": {
     "title": "Room chat",
@@ -122,5 +124,23 @@
     "last_active": "Active",
     "on_hint": "Friends see a green dot when you are online. Tap to turn off.",
     "off_hint": "Hidden — nobody sees you online. Tap to turn back on."
+  },
+  "tabs": {
+    "label": "Profile sections",
+    "overview": "Overview",
+    "stats": "Statistics",
+    "achievements": "Achievements",
+    "friends": "Friends"
+  },
+  "achieve": {
+    "weekly_title_one": "{{count}} weekly title",
+    "weekly_title_other": "{{count}} weekly titles",
+    "week_points_one": "{{count}} point",
+    "week_points_other": "{{count}} points",
+    "weekly_note": "Finished top of the weekly prediction leaderboard.",
+    "week_of": "Week of {{date}}",
+    "featured": "Pinned to name",
+    "next": "Working towards",
+    "empty": "No achievements yet."
   }
 }

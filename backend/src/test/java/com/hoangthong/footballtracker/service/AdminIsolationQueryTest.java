@@ -95,6 +95,25 @@ class AdminIsolationQueryTest {
     }
 
     @Test
+    void du_doan_da_cham_cho_ho_so_xep_cu_truoc_cung_gio_thi_theo_id_va_bo_qua_dang_cho() {
+        for (int id : new int[]{13, 12, 11, 14}) { // luu lon xon; 11-13 cung gio, 14 chua cham
+            MatchFixture m = new MatchFixture(id);
+            m.setCompetition(id == 12 ? "CL" : "PD");
+            m.setStatus("FINISHED");
+            m.setUtcDate(lastWeek.getUtcDate().plusSeconds(3600));
+            em.persist(m);
+            Prediction p = new Prediction(binh, m, 1, 0);
+            if (id != 14) p.setPoints(id == 12 ? 0 : 1);
+            if (id == 12) p.setDoubled(true);
+            em.persist(p);
+        }
+        em.flush();
+        assertThat(predictions.findSettledOrderByDate(binh.getId()))
+                .extracting(r -> r.getCompetition() + ":" + r.getPoints() + ":" + Boolean.TRUE.equals(r.getDoubled()))
+                .containsExactly("PL:1:false", "PD:1:false", "CL:0:true", "PD:1:false");
+    }
+
+    @Test
     void nhat_tuan_trao_cho_nguoi_choi_cao_nhat_du_admin_nhieu_diem_hon() {
         new WeeklyChampionService(predictions, champions).awardLastCompletedWeek();
         assertThat(champions.findAll()).singleElement().satisfies(c -> {

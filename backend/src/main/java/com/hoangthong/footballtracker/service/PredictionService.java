@@ -169,7 +169,8 @@ public class PredictionService {
                             m.getAwayScore(),
                             p.getPredictedHomeScore(),
                             p.getPredictedAwayScore(),
-                            p.getPoints()
+                            p.getPoints(),
+                            p.isDoubled()
                     );
                 })
                 .toList();

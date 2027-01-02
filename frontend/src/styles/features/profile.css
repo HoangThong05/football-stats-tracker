@@ -433,50 +433,6 @@
   .ft-crop-zoom .btn { min-height: 44px; }
 }
 
-/* Dai so lieu chia deu duoi phan danh tinh */
-.ft-profile-stats {
-  display: flex;
-  border-top: 1px solid var(--ft-border);
-}
-
-.ft-profile-stat {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: var(--ft-space-3) var(--ft-space-1);
-  min-width: 0;
-}
-
-.ft-profile-stat + .ft-profile-stat {
-  border-left: 1px solid var(--ft-border);
-}
-
-.ft-profile-stat .ft-num {
-  font-size: var(--ft-fs-score);
-  line-height: var(--ft-lh-tight);
-}
-
-/* So lieu chinh (tong diem) mang mau phan thuong nhu o BXH du doan; ba o con lai mau chu thuong */
-.ft-profile-stat.is-key .ft-num {
-  color: var(--ft-reward-text);
-}
-
-.ft-profile-stat-label {
-  font-size: var(--ft-fs-caption);
-  color: var(--ft-ink-2);
-  text-align: center;
-}
-
-/* Co mau cua ti le (vd "9/14 da cham") */
-.ft-profile-stat-note {
-  color: var(--ft-ink-2);
-  font-size: var(--ft-fs-micro);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
 /* Hai o cai dat, chi hien khi bam nut "Cai dat" */
 .ft-profile-settings {
   border-top: 1px solid var(--ft-border);
@@ -549,11 +505,6 @@
 }
 
 /* ---------- Phase 5: ho so ---------- */
-.ft-pub-friends-icon {
-  flex-shrink: 0;
-  color: var(--ft-accent-text);
-}
-
 .ft-profile-settings-btn .ft-icon {
   vertical-align: -2px;
 }
@@ -589,22 +540,6 @@
   font-weight: var(--ft-fw-heavy);
   letter-spacing: -0.01em;
 }
-.ft-profile-stats {
-  background: var(--ft-surface-2);
-}
-.ft-profile-stat {
-  padding: var(--ft-space-3) var(--ft-space-2) var(--ft-space-4);
-}
-.ft-profile-stat .ft-num {
-  font-weight: var(--ft-fw-heavy);
-}
-.ft-profile-stat-label {
-  font-size: var(--ft-fs-micro);
-  font-weight: var(--ft-fw-bold);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
 /* Hanh dong quan he: nhan trang thai + nut, xuong dong gon tren dien thoai */
 .ft-rel-actions {
   display: flex;
@@ -642,4 +577,542 @@
   .ft-rel-actions {
     justify-content: flex-start;
   }
+}
+
+/* ============================================================
+   Ho so 2.0 (P3) — 4 tab, moi tab MOT mat phang chia bang duong ke manh (khong xep the trong the).
+   Vang champagne = thanh tich; teal = tuong tac va phan dung; net ve mong.
+   ============================================================ */
+.ft-profile-hero .ft-emblem,
+.ft-ppanel .ft-emblem {
+  --ft-emblem-gold: var(--ft-champagne);
+}
+
+.ft-profile-hero .ft-name-badge,
+.ft-profile-hero .ft-lb-crown {
+  border-color: color-mix(in srgb, var(--ft-champagne-line) 55%, transparent);
+  background: color-mix(in srgb, var(--ft-champagne) 14%, transparent);
+  color: var(--ft-champagne-text);
+}
+
+/* Bon so lieu: so lon, nhan nho, khong nen khong o */
+.ft-profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0;
+  padding: var(--ft-space-4) 0 var(--ft-space-5);
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 0 var(--ft-space-2);
+  text-align: center;
+}
+
+.ft-profile-stat dd { margin: 0; }
+
+.ft-profile-stat .ft-num {
+  order: -1; /* so dung tren nhan; trong HTML nhan van di truoc */
+  color: var(--ft-ink);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.ft-profile-stat.is-key .ft-num { color: var(--ft-champagne-text); }
+
+.ft-profile-stat-label {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+  font-weight: var(--ft-fw-medium, 500);
+}
+
+.ft-profile-stat-note {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thanh tab dinh day the danh tinh */
+.ft-profile-tabs {
+  justify-content: center;
+  border-top: 1px solid var(--ft-border);
+}
+
+.ft-profile-tabs .ft-vtab {
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 20px;
+}
+
+/* Mat phang noi dung */
+.ft-ppanel {
+  padding: 0 clamp(16px, 4vw, 40px);
+  animation: ft-fade-in var(--ft-dur-state) var(--ft-ease);
+}
+
+.ft-ppanel > .ft-empty-state,
+.ft-ppanel > .ft-error-state,
+.ft-ppanel > .ft-card {
+  margin: var(--ft-space-5) 0;
+}
+
+.ft-ppanel > .ft-card {
+  padding: 0 !important;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.ft-ppanel .ft-empty-state {
+  border: 0;
+  background: none;
+  padding-inline: 0;
+}
+
+.ft-psec { padding: clamp(24px, 4vw, 36px) 0; }
+.ft-psec + .ft-psec { border-top: 1px solid var(--ft-border); }
+
+.ft-ptitle {
+  margin: 0 0 4px;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-bold);
+  letter-spacing: -0.01em;
+}
+
+.ft-pcount {
+  margin-left: 4px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-pnote {
+  margin: 0;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+/* Vach tien do mong, dung chung */
+.ft-pline {
+  display: block;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ft-border);
+}
+
+.ft-pline > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ft-champagne-line);
+}
+
+/* ---- Tong quan: vong 10 tran gan nhat ---- */
+.ft-perf {
+  display: grid;
+  grid-template-columns: auto minmax(0, 400px);
+  align-items: center;
+  justify-content: center;
+  gap: clamp(32px, 7vw, 88px);
+}
+
+.ft-perf-ring {
+  position: relative;
+  width: clamp(188px, 24vw, 228px);
+  aspect-ratio: 1;
+}
+
+.ft-pring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.ft-pring circle {
+  fill: none;
+  stroke-width: 3;
+}
+
+.ft-pring .ft-pring-track { stroke: var(--ft-border); stroke-width: 1; }
+.ft-pring .ft-pring-exact { stroke: var(--ft-champagne-line); }
+.ft-pring .ft-pring-outcome { stroke: var(--ft-brand); }
+
+.ft-pring-arcs {
+  transform-origin: 60px 60px;
+  animation: ft-pring-in 620ms var(--ft-ease-emph) both;
+}
+
+@keyframes ft-pring-in {
+  from { opacity: 0; transform: rotate(-50deg); }
+}
+
+.ft-perf-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ft-perf-rate {
+  color: var(--ft-ink);
+  font-size: clamp(2.75rem, 5vw, 3.5rem);
+  font-weight: var(--ft-fw-heavy);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.ft-perf-rate small {
+  margin-left: 2px;
+  font-size: 0.42em;
+  font-weight: var(--ft-fw-semibold);
+  letter-spacing: 0;
+}
+
+.ft-perf-caption {
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-perf-list { margin: var(--ft-space-4) 0 0; }
+
+.ft-perf-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ft-space-4);
+  padding: 9px 0;
+}
+
+.ft-perf-list dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+  font-weight: 500;
+}
+
+/* Gach mau ngan = chu giai cua vong, khong phai o mau */
+.ft-perf-list dt[class]::before {
+  content: '';
+  width: 14px;
+  height: 3px;
+  flex-shrink: 0;
+  border-radius: 2px;
+  background: var(--ft-border-strong);
+  opacity: 0.55;
+}
+.ft-perf-list dt.is-exact::before { background: var(--ft-champagne-line); opacity: 1; }
+.ft-perf-list dt.is-outcome::before { background: var(--ft-brand); opacity: 1; }
+
+.ft-perf-list dd {
+  margin: 0;
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-title);
+  font-weight: var(--ft-fw-bold);
+}
+
+.ft-perf-list .is-total {
+  margin-top: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ft-border);
+}
+
+/* Chuoi: hai so o hai dau, vach tien toi moc o giua */
+.ft-pstreak {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 4vw, 40px);
+  max-width: 720px;
+  margin: clamp(28px, 5vw, 44px) auto 0;
+}
+
+.ft-pstreak-num {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-meta);
+}
+
+.ft-pstreak-num .ft-num {
+  color: var(--ft-ink);
+  font-size: var(--ft-fs-display);
+  font-weight: var(--ft-fw-heavy);
+  line-height: 1.2;
+}
+
+.ft-pstreak-num:first-child .ft-num { color: var(--ft-champagne-text); }
+.ft-pstreak-num.is-lit .ft-num { animation: ft-pstreak-lit 900ms var(--ft-ease) both; }
+
+@keyframes ft-pstreak-lit {
+  40% { transform: scale(1.18); text-shadow: 0 0 18px var(--ft-champagne); }
+}
+
+.ft-pstreak-track {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+/* ---- Danh sach ngan ---- */
+.ft-pcols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 6vw, 72px);
+}
+
+.ft-plist,
+.ft-trophies,
+.ft-targets,
+.ft-friends,
+.ft-champ-list,
+.ft-ability-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ft-plist { margin-top: var(--ft-space-2); }
+
+.ft-plist button,
+.ft-plist.is-static li {
+  display: flex;
+  align-items: center;
+  gap: var(--ft-space-3);
+  width: 100%;
+  min-height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ft-ink);
+  font-weight: 500;
+  text-align: left;
+}
+
+.ft-plist button > .ft-icon {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: var(--ft-ink-2);
+  transition: transform var(--ft-dur-hover) var(--ft-ease), color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-plist button > .ft-pnote { margin-left: auto; white-space: nowrap; }
+.ft-plist button > .ft-pnote + .ft-icon { margin-left: 0; }
+.ft-plist button:hover { color: var(--ft-accent-text); }
+.ft-plist button:hover > .ft-icon { color: var(--ft-accent-text); transform: translateX(2px); }
+
+.ft-plist.is-static {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0 var(--ft-space-5);
+}
+
+.ft-plist button:focus-visible,
+.ft-friend-person:focus-visible,
+.ft-friend-msg:focus-visible,
+.ft-ability-how summary:focus-visible {
+  outline: var(--ft-focus-width) solid var(--ft-focus-color);
+  outline-offset: 3px;
+  border-radius: var(--ft-r-sm);
+}
+
+/* ---- Thong ke: radar nang luc ---- */
+.ft-ability-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  align-items: center;
+  justify-items: center;
+  gap: clamp(24px, 5vw, 64px);
+  margin-top: var(--ft-space-5);
+}
+
+.ft-ability {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+}
+
+.ft-ability-grid,
+.ft-ability-spoke {
+  fill: none;
+  stroke: var(--ft-border);
+  stroke-width: 0.75;
+}
+
+.ft-ability-spoke.is-missing { stroke-dasharray: 2 5; stroke: var(--ft-border-strong); }
+.ft-ability-area { fill: var(--ft-champagne); fill-opacity: 0.13; }
+
+.ft-ability-edge {
+  fill: none;
+  stroke: var(--ft-champagne-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ft-ability-dot { fill: var(--ft-surface); stroke: var(--ft-champagne-line); stroke-width: 1.5; }
+.ft-ability-shape { transform-origin: 0 0; animation: ft-radar-in 560ms var(--ft-ease-emph) both; }
+
+.ft-ability-label {
+  fill: var(--ft-ink);
+  font-size: 13px; /* don vi viewBox, di cung LINE trong AbilityRadar.jsx */
+  font-weight: var(--ft-fw-semibold);
+}
+
+.ft-ability-label.is-missing { fill: var(--ft-ink-2); font-weight: 400; }
+
+.ft-ability-list { width: 100%; }
+
+.ft-ability-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  padding: 11px 0;
+}
+
+.ft-ability-list li + li { border-top: 1px solid var(--ft-border); }
+.ft-ability-name { font-weight: var(--ft-fw-semibold); }
+.ft-ability-value { grid-row: span 2; align-self: center; font-size: var(--ft-fs-page); font-weight: var(--ft-fw-heavy); color: var(--ft-champagne-text); }
+.ft-ability-list .is-missing .ft-ability-name,
+.ft-ability-list .is-missing .ft-ability-value { color: var(--ft-ink-2); font-weight: 500; }
+
+.ft-ability-locked {
+  display: grid;
+  gap: 12px;
+  max-width: 440px;
+  margin-top: var(--ft-space-4);
+}
+
+.ft-ability-how {
+  margin-top: var(--ft-space-5);
+  color: var(--ft-ink-2);
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-ability-how summary { width: fit-content; min-height: 32px; color: var(--ft-accent-text); font-weight: var(--ft-fw-semibold); cursor: pointer; }
+.ft-ability-how ul { margin: var(--ft-space-2) 0 0; padding-left: 20px; max-width: 72ch; }
+.ft-ability-how li { padding: 4px 0; }
+
+.ft-pfigures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ft-space-4) clamp(28px, 6vw, 64px);
+  margin: var(--ft-space-4) 0;
+}
+
+.ft-pfigures > div { display: flex; flex-direction: column-reverse; }
+.ft-pfigures dt { color: var(--ft-ink-2); font-size: var(--ft-fs-meta); font-weight: 500; }
+.ft-pfigures dd { margin: 0; color: var(--ft-ink); font-size: var(--ft-fs-display); font-weight: var(--ft-fw-heavy); letter-spacing: -0.02em; line-height: 1.25; }
+.ft-pfigures .is-key dd { color: var(--ft-champagne-text); }
+
+.ft-bycomp {
+  width: 100%;
+  margin: var(--ft-space-3) 0;
+  border-collapse: collapse;
+  font-size: var(--ft-fs-sm);
+}
+
+.ft-bycomp th,
+.ft-bycomp td { padding: 12px 0 12px 12px; text-align: right; }
+.ft-bycomp th:first-child { padding-left: 0; text-align: left; }
+.ft-bycomp thead th { background: none; color: var(--ft-ink-2); font-size: var(--ft-fs-caption); font-weight: 500; vertical-align: bottom; }
+.ft-bycomp tbody tr { border-top: 1px solid var(--ft-border); }
+.ft-bycomp tbody th { font-weight: var(--ft-fw-semibold); }
+.ft-bycomp td .ft-pline { width: 72px; margin: 5px 0 0 auto; }
+.ft-bycomp td .ft-pline > span { background: var(--ft-brand); }
+
+/* ---- Thanh tich ---- */
+.ft-champ { display: flex; gap: var(--ft-space-4); }
+.ft-champ-icon { flex-shrink: 0; color: var(--ft-champagne-line); }
+.ft-champ-list { display: flex; flex-wrap: wrap; gap: 4px var(--ft-space-5); color: var(--ft-ink-2); font-size: var(--ft-fs-sm); }
+.ft-champ-list .ft-num { margin-left: 8px; color: var(--ft-champagne-text); font-weight: var(--ft-fw-semibold); }
+
+.ft-trophies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--ft-space-6) var(--ft-space-5);
+  margin-top: var(--ft-space-5);
+}
+
+.ft-trophies li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.ft-trophies .ft-emblem { margin-bottom: var(--ft-space-3); filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.22)); }
+.ft-trophies .ft-badge-pin { min-height: 32px; margin-top: 10px; }
+.ft-trophies .ft-badge-pin.active { border-color: var(--ft-champagne-line); background: none; color: var(--ft-champagne-text); }
+.ft-trophy-name { font-weight: var(--ft-fw-bold); }
+.ft-trophy-tag { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; color: var(--ft-champagne-text); font-size: var(--ft-fs-caption); font-weight: var(--ft-fw-semibold); }
+
+.ft-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 0 clamp(28px, 6vw, 64px); }
+.ft-targets li { display: flex; align-items: center; gap: var(--ft-space-4); padding: 14px 0; }
+.ft-targets li > div { flex: 1; min-width: 0; }
+.ft-targets .ft-trophy-name { display: block; color: var(--ft-ink-2); font-weight: var(--ft-fw-semibold); }
+.ft-targets .ft-pline { margin-top: 8px; }
+.ft-targets li > .ft-num { color: var(--ft-ink-2); font-size: var(--ft-fs-meta); }
+
+/* ---- Ban be ---- */
+.ft-friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 clamp(28px, 6vw, 64px); margin-top: var(--ft-space-2); }
+.ft-friends li { display: flex; align-items: center; gap: var(--ft-space-3); min-width: 0; padding: 10px 0; }
+.ft-friends .ft-friend-person { flex: 1; gap: var(--ft-space-3); }
+.ft-friend-text { display: flex; flex-direction: column; min-width: 0; }
+.ft-friend-text .ft-name-link { font-weight: var(--ft-fw-semibold); }
+.ft-friend-actions { display: flex; flex-shrink: 0; gap: var(--ft-space-2); }
+
+.ft-friend-msg {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ft-accent-text);
+  transition: background-color var(--ft-dur-hover) var(--ft-ease);
+}
+
+.ft-friend-msg:hover { background: var(--ft-accent-soft); }
+
+.ft-friend-total { display: flex; align-items: center; gap: var(--ft-space-5); }
+.ft-friend-total > .ft-num { color: var(--ft-ink); font-size: 2.75rem; font-weight: var(--ft-fw-heavy); letter-spacing: -0.03em; line-height: 1; }
+.ft-friend-total .ft-ptitle::first-letter { text-transform: uppercase; }
+
+@media (max-width: 767.98px) {
+  .ft-ability-wrap { grid-template-columns: minmax(0, 1fr); }
+  .ft-perf { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--ft-space-5); }
+  .ft-perf-body { width: 100%; }
+  .ft-perf-body > .ft-ptitle,
+  .ft-perf-body > .ft-pnote { text-align: center; }
+}
+
+@media (max-width: 575.98px) {
+  .ft-pcols { grid-template-columns: minmax(0, 1fr); }
+  .ft-profile-stat { padding: 0 2px; }
+  .ft-profile-stat-label { font-size: var(--ft-fs-caption); }
+  .ft-profile-stat-note { font-size: var(--ft-fs-micro); }
+
+  /* Bon tab vua man 360px: bo icon, chia deu */
+  .ft-profile-tabs .ft-vtab { flex: 1 1 auto; min-height: 48px; padding: 0 6px; font-size: var(--ft-fs-meta); }
+  .ft-profile-tabs .ft-vtab > .ft-icon { display: none; }
+
+  .ft-trophies { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ft-space-5) var(--ft-space-3); }
+  .ft-friends,
+  .ft-targets { grid-template-columns: minmax(0, 1fr); }
+  .ft-friends .is-request { flex-wrap: wrap; }
+  .ft-friends .is-request .ft-friend-person { flex-basis: 100%; }
+  .ft-friends .is-request .ft-friend-actions { padding-left: 56px; }
+  .ft-bycomp { font-size: var(--ft-fs-meta); }
+  .ft-bycomp th,
+  .ft-bycomp td { padding-left: 6px; }
+  .ft-bycomp thead th { white-space: normal; }
+  .ft-bycomp td .ft-pline { width: 44px; }
 }

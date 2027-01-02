@@ -58,27 +58,6 @@
 }
 
 /* ---------- Huy hieu thanh tich du doan ---------- */
-/* Chip huy hieu da dat - dung o ho so cong khai (chi khoe cai da mo khoa, co icon) */
-.ft-badge-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ft-space-2);
-}
-
-.ft-badge-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  border-radius: var(--ft-r-md);
-  border: 1px solid var(--ft-border);
-  background: var(--ft-surface-2);
-  font-size: var(--ft-fs-meta);
-  font-weight: var(--ft-fw-semibold);
-  color: var(--ft-ink);
-}
-.ft-badge-chip-icon { margin-left: -2px; }
-
 /* Luoi huy hieu: tu lap day theo be ngang, thu gon, deu hang */
 .ft-badge-grid {
   display: grid;
@@ -192,86 +171,6 @@
   height: 100%;
   background: var(--ft-reward);
   border-radius: 2px;
-}
-
-/* ================= The chuoi du doan (StreakCard) ================= */
-.ft-streak-card { position: relative; overflow: hidden; }
-
-.ft-streak-pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--ft-space-3);
-}
-
-/* Hai o ngang hang: so + nhan. Chi khi DANG co chuoi thi o "hien tai" moi co nen phan thuong */
-.ft-streak-cell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 var(--ft-space-3);
-  padding: var(--ft-space-3) var(--ft-space-2);
-  border-radius: var(--ft-r-lg);
-  background: var(--ft-surface-2);
-}
-.ft-streak-cell.is-on { background: var(--ft-reward-soft); }
-
-.ft-streak-num {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ft-ink);
-  font-size: var(--ft-fs-score);
-  font-weight: var(--ft-fw-bold);
-  line-height: var(--ft-lh-tight);
-}
-.ft-streak-flame { color: var(--ft-ink-2); }
-.ft-streak-cell.is-on .ft-streak-num,
-.ft-streak-cell.is-on .ft-streak-flame { color: var(--ft-reward-text); }
-
-.ft-streak-label {
-  color: var(--ft-ink-2);
-  font-size: var(--ft-fs-meta);
-}
-
-.ft-streak-bar {
-  height: 6px;
-  border-radius: var(--ft-r-pill);
-  background: var(--ft-border);
-  overflow: hidden;
-}
-.ft-streak-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: var(--ft-r-pill);
-  background: var(--ft-reward);
-}
-
-.ft-streak-hint {
-  margin-top: 8px;
-  font-size: var(--ft-fs-caption);
-  color: var(--ft-ink-2);
-}
-
-/* Dat moc moi (du lieu da cham tu may chu): o chuoi sang vang mot lan + ngon lua nay nhe. Khong phao giay (Phase 8 Package 3) */
-.ft-streak-pop .ft-streak-cell.is-on {
-  animation: ft-streak-glow 900ms var(--ft-ease) both;
-}
-
-.ft-streak-pop .ft-streak-cell.is-on .ft-streak-flame {
-  animation: ft-streak-flame 600ms var(--ft-spring) both;
-}
-
-@keyframes ft-streak-glow {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ft-reward) 0%, transparent); }
-  35% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ft-reward) 55%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ft-reward) 0%, transparent); }
-}
-
-@keyframes ft-streak-flame {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.3); }
-  100% { transform: scale(1); }
 }
 
 /* Dau hieu diem duoc NHAN DOI nho luot x2 - gan canh so diem o chuong/lich su/mini league */

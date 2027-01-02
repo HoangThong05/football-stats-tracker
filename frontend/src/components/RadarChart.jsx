@@ -26,7 +26,7 @@ function angleOf(i, total) {
   return -Math.PI / 2 + (i * 2 * Math.PI) / total
 }
 
-function pointAt(ratio, i, total) {
+export function pointAt(ratio, i, total) {
   const a = angleOf(i, total)
   return [RADIUS * ratio * Math.cos(a), RADIUS * ratio * Math.sin(a)]
 }
@@ -47,7 +47,7 @@ function wrapLabel(label) {
 }
 
 /** Vi tri nhan truc thu i, canh chan chu theo phia de khong de len da giac. */
-function placeLabel(label, i, total) {
+export function placeLabel(label, i, total) {
   const a = angleOf(i, total)
   const cos = Math.cos(a)
   const lines = wrapLabel(label)

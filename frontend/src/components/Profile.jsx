@@ -2,20 +2,24 @@ import { shortTeamName } from '../utils'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_BASE, authHeaders } from '../api'
 import { BADGE_META } from '../constants'
+import { responseError } from '../errors'
+import { settledRows, summarize } from '../predictionAnalytics'
 import { useTranslation } from 'react-i18next'
 import AvatarUpload from './AvatarUpload'
 import CoverUpload from './CoverUpload'
-import Badges from './Badges'
 import ChangePassword from './ChangePassword'
 import DisplayName from './DisplayName'
 import NotificationToggle from './NotificationToggle'
 import OnlineStatusToggle from './OnlineStatusToggle'
 import AccentPicker from './AccentPicker'
 import ProfileStats from './ProfileStats'
-import StreakCard from './StreakCard'
 import FriendsList from './FriendsList'
 import Loading from './Loading'
-import PredictionPointsChart from './PredictionPointsChart'
+import ErrorState from './ErrorState'
+import AchievementShowcase from './profile/AchievementShowcase'
+import PerformanceOverview from './profile/PerformanceOverview'
+import ProfileAnalytics from './profile/ProfileAnalytics'
+import ProfileTabs, { ProfilePanel, useProfileTab } from './profile/ProfileTabs'
 import BadgeEmblem from './BadgeEmblem'
 import { Icon } from './icons'
 
@@ -43,22 +47,23 @@ const rememberCover = (has) => {
  * Trang tong hop ca nhan, dung theo loi trang ca nhan mang xa hoi: mot the "danh tinh"
  * o dau (bia + anh dai dien + ten + dai so lieu), roi ben duoi la cac the noi dung.
  *
- * Vi sao gom lai: truoc day 7 khoi xep chong doc, moi khoi keo dai het be ngang cho vai
- * dong chu - phai cuon rat nhieu ma khong khoi nao day. Ba danh sach ngan (ban be, doi
- * yeu thich, phong dau) xep 3 cot vua khit mot man hinh.
+ * Ben duoi la 4 tab: Tong quan / Thong ke / Thanh tich / Ban be, moi tab mot mat phang chia bang duong ke manh, khong
+ * phai nhieu the. Dang xem tab nao chi ve tab do.
  *
  * Hai o cai dat (ten hien thi, mat khau) an sau nut "Cai dat": chung la thu thinh
  * thoang moi dung den mot lan, khong dang chiem cho ngay dau trang.
  */
 export default function Profile({ token, userEmail, hasPassword, viaGoogle, displayName,
-  avatarUrl, isAdmin, onAvatarSaved, onDisplayNameSaved, onSelectUser, favorites, onBack,
+  avatarUrl, isAdmin, onAvatarSaved, onDisplayNameSaved, onSelectUser, onMessage, online, favorites, onBack,
   onSelectTeam, onGoToMiniLeague, onTokenRenewed }) {
   const { t } = useTranslation()
   const [leagues, setLeagues] = useState([])
-  const [weeklyWins, setWeeklyWins] = useState(0)
+  const [champions, setChampions] = useState([])
   const [badges, setBadges] = useState(null) // null = dang tai
   // /predictions/mine - mot lan tai, ba khoi ben duoi dung chung (F-69); null = dang tai
   const [history, setHistory] = useState(null)
+  const [historyError, setHistoryError] = useState(null)
+  const [tab, setTab] = useProfileTab('me')
   const [coverUrl, setCoverUrl] = useState(null)
   const [coverReady, setCoverReady] = useState(false)
   const [coverPos, setCoverPos] = useState(50)
@@ -81,7 +86,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
   useEffect(() => {
     if (!token || isAdmin) { // quan tri vien khong thi dau: ho so khong co phong, danh hieu, huy hieu
       setLeagues([])
-      setWeeklyWins(0)
+      setChampions([])
       return
     }
     fetch(`${API_BASE}/leagues/my`, { headers: authHeaders(token) })
@@ -91,29 +96,26 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
     // So lan "Nhat tuan" - hien huy hieu canh ten
     fetch(`${API_BASE}/predictions/champions/mine`, { headers: authHeaders(token) })
       .then((res) => (res.ok ? res.json() : []))
-      .then((data) => setWeeklyWins(Array.isArray(data) ? data.length : 0))
-      .catch(() => setWeeklyWins(0))
+      .then((data) => setChampions(Array.isArray(data) ? data : []))
+      .catch(() => setChampions([]))
   }, [token, isAdmin])
 
   useEffect(loadBadges, [loadBadges])
 
-  // Dai so lieu + chuoi + bieu do cung doc mot danh sach. Loi/chua co thi de rong -> ca ba tu an nhu truoc
+  // Moi so lieu du doan cua trang deu gop tu mot danh sach nay
   useEffect(() => {
+    setHistoryError(null)
     setHistory(null) // doi tai khoan: khong giu so lieu cua nguoi truoc
     if (!token || isAdmin) return undefined
     let cancelled = false
     fetch(`${API_BASE}/predictions/mine`, { headers: authHeaders(token) })
-      .then((res) => (res.ok ? res.json() : []))
+      .then(async (res) => { if (!res.ok) throw await responseError(res); return res.json() })
       .then((data) => { if (!cancelled) setHistory(Array.isArray(data) ? data : []) })
-      .catch(() => { if (!cancelled) setHistory([]) })
+      .catch((err) => { if (!cancelled) { setHistoryError(err); setHistory([]) } })
     return () => { cancelled = true }
   }, [token, isAdmin])
 
-  // Diem da cham, cu -> moi: dau vao cua the chuoi
-  const scoredPoints = useMemo(() => (history || [])
-    .filter((h) => h.points != null)
-    .sort((a, b) => new Date(a.utcDate) - new Date(b.utcDate))
-    .map((h) => h.points), [history])
+  const summary = useMemo(() => summarize(settledRows(history || [])), [history])
 
   // Anh bia hien tai (endpoint rieng, khong nam trong phien dang nhap)
   useEffect(() => {
@@ -153,17 +155,11 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
 
   const ready = history !== null && badges !== null
 
-  /** Mot the danh sach ngan trong hang 3 cot. */
-  const listCard = (title, count, items, emptyText) => (
-    <div className="ft-card p-3 h-100">
-      <div className="fw-semibold mb-2">
-        {title} <span className="text-secondary ft-num">({count})</span>
-      </div>
-      {items.length === 0 ? (
-        <p className="text-secondary small mb-0">{emptyText}</p>
-      ) : (
-        <ul className="list-group list-group-flush">{items}</ul>
-      )}
+  /** Mot danh sach ngan o cuoi tab Tong quan. */
+  const shortList = (title, count, items, emptyText) => (
+    <div>
+      <h4 className="ft-ptitle">{title} <span className="ft-pcount ft-num">{count}</span></h4>
+      {items.length === 0 ? <p className="ft-pnote">{emptyText}</p> : <ul className="ft-plist">{items}</ul>}
     </div>
   )
 
@@ -185,7 +181,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
 
         <div className="ft-profile-id">
           <AvatarUpload token={token} name={displayName || userEmail} avatarUrl={avatarUrl}
-            onSaved={onAvatarSaved} />
+            onSaved={onAvatarSaved} online={online} />
 
           <div className="ft-profile-id-text">
             <h3 className="ft-profile-name">
@@ -199,10 +195,10 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
               )}
             </h3>
             <div className="text-secondary small text-truncate">{userEmail}</div>
-            {weeklyWins > 0 && (
+            {champions.length > 0 && (
               <span className="ft-lb-crown mt-1">
                 <Icon name="trophy" size={13} />
-                {t('social:profile.weekly_wins')} ×{weeklyWins}
+                {t('social:profile.weekly_wins')} ×{champions.length}
               </span>
             )}
           </div>
@@ -219,7 +215,7 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
           </button>
         </div>
 
-        {!isAdmin && <ProfileStats rows={history || []} />}
+        {!isAdmin && <ProfileStats summary={summary} pending={(history || []).length - summary.settled} />}
 
         {showSettings && (
           <div className="ft-profile-settings ft-fade">
@@ -231,73 +227,57 @@ export default function Profile({ token, userEmail, hasPassword, viaGoogle, disp
               onTokenRenewed={onTokenRenewed} />
           </div>
         )}
+
+        {!isAdmin && <ProfileTabs tab={tab} onChange={setTab} />}
       </div>
 
-      {/* Doi du du lieu moi hien ca cum: neu khong, ban be / phong hien truoc roi bi chuoi va huy hieu day xuong */}
+      {/* Quan tri vien khong thi dau: chi co phan danh tinh, khong co tab nao */}
       {!isAdmin && !ready && <Loading rows={8} />}
-      {!isAdmin && (
-      <div hidden={!ready}>
-      {/* Chuoi du doan dung - an mung khi dat moc moi (ho so cua minh) */}
-      <StreakCard points={scoredPoints} celebrate />
-
-      {/* Thanh tich: huy hieu - bam de ghim/bo ghim canh ten */}
-      <Badges badges={badges} onSetFeatured={setFeatured} />
-
-      {/* Mang luoi: ban be, doi yeu thich, phong */}
-      <div className="row g-3 mb-3">
-        <div className="col-12 col-lg-4">
-          <FriendsList token={token} onSelectUser={onSelectUser} />
-        </div>
-
-        <div className="col-12 col-md-6 col-lg-4">
-          {listCard(
-            t('social:profile.favorites_title'),
-            favorites.length,
-            favorites.map((f) => (
-              <li
-                key={f.teamId}
-                className="list-group-item d-flex align-items-center gap-2 px-0"
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectTeam(f.teamId)}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onSelectTeam(f.teamId))}
-              >
-                {f.teamCrest && <img src={f.teamCrest} alt="" width="22" height="22" loading="lazy" />}
-                <span className="fw-medium text-truncate" title={f.teamName}>{shortTeamName(f.teamName)}</span>
-                <Icon name="chevron-right" size={16} className="ms-auto text-secondary" />
-              </li>
-            )),
-            t('football:fav.empty'),
+      {!isAdmin && ready && (
+        <ProfilePanel tab={tab}>
+          {tab === 'overview' && (
+            <>
+              <section className="ft-psec">
+                {historyError ? <ErrorState error={historyError} /> : <PerformanceOverview summary={summary} celebrate />}
+              </section>
+              <section className="ft-psec ft-pcols">
+                {shortList(
+                  t('social:profile.favorites_title'),
+                  favorites.length,
+                  favorites.map((f) => (
+                    <li key={f.teamId}>
+                      <button type="button" onClick={() => onSelectTeam(f.teamId)}>
+                        {f.teamCrest && <img src={f.teamCrest} alt="" width="24" height="24" loading="lazy" />}
+                        <span className="text-truncate" title={f.teamName}>{shortTeamName(f.teamName)}</span>
+                        <Icon name="chevron-right" size={16} />
+                      </button>
+                    </li>
+                  )),
+                  t('football:fav.empty'),
+                )}
+                {shortList(
+                  t('social:profile.mini_league_title'),
+                  leagues.length,
+                  leagues.map((l) => (
+                    <li key={l.id}>
+                      <button type="button" onClick={onGoToMiniLeague}>
+                        <span className="ft-wrap">{l.name}</span>
+                        <span className="ft-pnote">{l.memberCount} {t('miniLeague:ml.members_count')}</span>
+                        <Icon name="chevron-right" size={16} />
+                      </button>
+                    </li>
+                  )),
+                  t('miniLeague:ml.empty'),
+                )}
+              </section>
+            </>
           )}
-        </div>
-
-        <div className="col-12 col-md-6 col-lg-4">
-          {listCard(
-            t('social:profile.mini_league_title'),
-            leagues.length,
-            leagues.map((l) => (
-              <li
-                key={l.id}
-                className="list-group-item d-flex align-items-center gap-2 px-0"
-                role="button"
-                tabIndex={0}
-                onClick={onGoToMiniLeague}
-                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onGoToMiniLeague())}
-              >
-                <span className="fw-medium ft-wrap">{l.name}</span>
-                <span className="ms-auto text-secondary small text-nowrap">
-                  {l.memberCount} {t('miniLeague:ml.members_count')}
-                </span>
-              </li>
-            )),
-            t('miniLeague:ml.empty'),
+          {tab === 'stats' && (historyError ? <ErrorState error={historyError} /> : <ProfileAnalytics summary={summary} />)}
+          {tab === 'achievements' && (
+            <AchievementShowcase badges={badges} weeklyWins={champions.length} champions={champions} onSetFeatured={setFeatured} />
           )}
-        </div>
-      </div>
-
-      {/* Bieu do tong diem theo thoi gian - xuong duoi cung */}
-      <PredictionPointsChart history={history || []} />
-      </div>
+          {tab === 'friends' && <FriendsList token={token} onSelectUser={onSelectUser} onMessage={onMessage} />}
+        </ProfilePanel>
       )}
     </div>
   )

@@ -102,7 +102,10 @@
     "points": "Total points",
     "predicted": "Predicted",
     "exact": "Exact scores",
-    "hit_rate": "Scoring rate"
+    "hit_rate": "Scoring rate",
+    "settled_only": "scored",
+    "pending_one": "{{count}} pending",
+    "pending_other": "{{count}} pending"
   },
   "badge": {
     "earned": "Earned",
@@ -144,5 +147,61 @@
   "x2": {
     "earned": "Points doubled by your x2",
     "mark": "×2"
+  },
+  "perf": {
+    "title": "Recent performance",
+    "subtitle_one": "Latest scored prediction",
+    "subtitle_other": "Latest {{count}} scored predictions",
+    "ring_label": "{{hit}} of the latest {{n}} predictions correct",
+    "correct": "correct",
+    "correct_of": "{{frac}} correct",
+    "exact": "Exact score",
+    "outcome": "Right result, wrong score",
+    "wrong": "Wrong",
+    "avg_base": "Average base points per match",
+    "empty": "No predictions scored yet. Your numbers appear after the first match ends."
+  },
+  "ability": {
+    "title": "Prediction ability",
+    "subtitle": "Based on {{n}} scored predictions. Each axis runs from 0 to 100.",
+    "subtitle_partial": "Only {{k}} of 5 axes have enough data, based on {{n}} scored predictions. Each axis runs from 0 to 100.",
+    "locked": "{{min}} scored predictions are needed to draw this chart, {{n}} so far.",
+    "missing": "not enough data",
+    "accuracy": "Accuracy",
+    "exact": "Exact scores",
+    "form": "Recent form",
+    "x2": "x2 success",
+    "consistency": "Consistency",
+    "raw_accuracy": "{{hit}}/{{n}} predictions correct",
+    "raw_exact": "{{hit}}/{{n}} exact scores ({{pct}}%)",
+    "raw_form": "{{hit}}/{{n}} latest matches correct",
+    "raw_x2": "{{hit}}/{{n}} x2 picks correct",
+    "raw_consistency": "{{hit}}/{{n}} five-match groups passed",
+    "need_x2": "Not enough data: {{n}}/{{min}} x2 picks",
+    "x2_unknown": "No x2 data yet",
+    "how": "How each axis works",
+    "how_accuracy": "Accuracy: predictions with the right result divided by scored predictions.",
+    "how_exact": "Exact scores: hitting the exact score in {{pct}}% of matches or more counts as 100. The app chose {{pct}}% because exact scores are rare; it is not a player average.",
+    "how_form": "Recent form: share of correct picks in the latest 10 scored predictions.",
+    "how_x2": "x2 success: correct x2 picks divided by scored x2 picks, at least {{min}} needed.",
+    "how_consistency": "Consistency: predictions are split in time order into groups of 5. A group with 3 or more correct picks passes. Uses up to the latest 10 groups and skips an unfinished one."
+  },
+  "points": {
+    "title": "Points",
+    "base": "Base points",
+    "bonus": "x2 bonus",
+    "awarded": "Points awarded",
+    "avg": "Base points per match",
+    "x2_hits": "Correct x2 picks",
+    "note": "Base points follow the 3, 1, 0 rule. Points awarded include the x2 bonus and are the ones used for ranking."
+  },
+  "bycomp": {
+    "title": "By competition",
+    "competition": "Competition",
+    "settled": "Scored",
+    "correct": "Correct",
+    "exact": "Exact",
+    "avg": "Base pts/match",
+    "note": "Below {{min}} matches only the count is shown, not a percentage."
   }
 }

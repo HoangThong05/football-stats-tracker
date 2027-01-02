@@ -49,13 +49,22 @@ public interface PredictionRepository extends JpaRepository<Prediction, Long> {
     List<Prediction> findScoredByUserIdOrderByMatchDateAsc(@Param("userId") Long userId);
 
     /**
-     * Diem tung du doan DA CHAM, tran cu -> moi. Chi lay so, khong nap ca tran.
-     * Dung ve bieu do tong diem tich luy tren ho so cong khai.
+     * Cac du doan DA CHAM, tran cu -> moi (cung gio thi theo id tran). Chi lay 3 cot can gop, khong nap ca tran.
+     * Dung cho so lieu tren ho so cong khai.
      */
-    @Query("SELECT p.points FROM Prediction p JOIN p.match m "
+    @Query("SELECT p.points AS points, p.doubled AS doubled, m.competition AS competition "
+            + "FROM Prediction p JOIN p.match m "
             + "WHERE p.user.id = :userId AND p.points IS NOT NULL "
-            + "ORDER BY m.utcDate ASC")
-    List<Integer> findScoredPointsOrderByDate(@Param("userId") Long userId);
+            + "ORDER BY m.utcDate ASC, m.id ASC")
+    List<SettledRow> findSettledOrderByDate(@Param("userId") Long userId);
+
+    interface SettledRow {
+        Integer getPoints();
+
+        Boolean getDoubled();
+
+        String getCompetition();
+    }
 
     /** Tong hop thanh tich cua 1 user, dung cho ho so cong khai. */
     @Query("SELECT COALESCE(SUM(p.points), 0) AS totalPoints, "

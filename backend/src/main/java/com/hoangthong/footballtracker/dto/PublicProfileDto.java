@@ -40,6 +40,8 @@ public record PublicProfileDto(
         long weeklyWins,
         List<BadgeDto> badges,
         /** Quan he voi nguoi DANG XEM: NONE / PENDING_SENT / PENDING_RECEIVED / FRIENDS / SELF. */
-        String relation
+        String relation,
+        /** So lieu du doan da gop. null = tai khoan quan tri. */
+        PredictionAnalyticsDto analytics
 ) {
 }

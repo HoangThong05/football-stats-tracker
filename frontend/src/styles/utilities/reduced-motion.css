@@ -54,8 +54,9 @@
   .btn.ft-x2-btn.is-activated,
   .ft-pcard.is-just-saved,
   .ft-pcard.is-just-saved .ft-pstatus,
-  .ft-streak-pop .ft-streak-cell.is-on,
-  .ft-streak-pop .ft-streak-flame {
+  .ft-pring-arcs,
+  .ft-ability-shape,
+  .ft-pstreak-num.is-lit .ft-num {
     animation: none !important;
   }
 

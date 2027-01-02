@@ -60,7 +60,9 @@
   "friends": {
     "title": "Bạn bè",
     "requests": "Lời mời kết bạn",
-    "empty": "Chưa có bạn nào. Bấm vào tên người chơi ở bảng xếp hạng để kết bạn."
+    "empty": "Chưa có bạn nào. Bấm vào tên người chơi ở bảng xếp hạng để kết bạn.",
+    "private": "Danh sách bạn bè chỉ chủ hồ sơ xem được.",
+    "message_to": "Nhắn tin cho {{name}}"
   },
   "chat": {
     "title": "Trò chuyện trong phòng",
@@ -121,5 +123,21 @@
     "last_active": "Hoạt động",
     "on_hint": "Bạn bè thấy chấm xanh khi bạn đang trực tuyến. Bấm để tắt.",
     "off_hint": "Đang ẩn — không ai thấy bạn trực tuyến. Bấm để bật lại."
+  },
+  "tabs": {
+    "label": "Mục của hồ sơ",
+    "overview": "Tổng quan",
+    "stats": "Thống kê",
+    "achievements": "Thành tích",
+    "friends": "Bạn bè"
+  },
+  "achieve": {
+    "weekly_title": "{{count}} lần Nhất tuần",
+    "week_points": "{{count}} điểm",
+    "weekly_note": "Dẫn đầu bảng xếp hạng dự đoán của tuần.",
+    "week_of": "Tuần từ {{date}}",
+    "featured": "Ghim cạnh tên",
+    "next": "Đang hướng tới",
+    "empty": "Chưa có thành tích nào."
   }
 }
