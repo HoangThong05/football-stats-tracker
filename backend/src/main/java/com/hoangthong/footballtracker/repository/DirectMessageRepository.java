@@ -42,8 +42,17 @@ public interface DirectMessageRepository extends JpaRepository<DirectMessage, Lo
             """)
     List<DirectMessage> findLatestBetween(@Param("a") long a, @Param("b") long b, Pageable pageable);
 
-    /** So tin CHUA DOC gui toi minh (tong) - cho chấm do tren nav. */
-    long countByRecipientIdAndReadAtIsNull(long recipientId);
+    /**
+     * So tin CHUA DOC gui toi minh (tong) - cho chấm do tren nav. Bo tin nam trong hoi thoai minh da xoa: hop thu khong hien
+     * chung nua nen dem vao thi cham do khong bao gio tat.
+     */
+    @Query("""
+            SELECT COUNT(m) FROM DirectMessage m
+            WHERE m.recipient.id = :me AND m.readAt IS NULL
+              AND NOT EXISTS (SELECT p.id FROM DmConversationPref p
+                              WHERE p.owner.id = :me AND p.partnerId = m.sender.id AND p.clearedAt >= m.createdAt)
+            """)
+    long countUnread(@Param("me") long me);
 
     /** So tin chua doc tu MOT nguoi cu the. */
     long countByRecipientIdAndSenderIdAndReadAtIsNull(long recipientId, long senderId);

@@ -127,6 +127,7 @@
   /* ---------- L5 · Ngu nghia (doc lap voi moi accent) ---------- */
   --ft-success: #0a4a23; /* chu xanh >= 4.6:1 tren the va hang xen ke (Slate Light) */
   --ft-on-success: #ffffff;
+  --ft-online: #22c55e; /* cham "dang hoat dong": mot mau o ca hai giao dien */
   --ft-warning: #a8530a;
   --ft-warning-text: #622c06;
   --ft-danger: #8a0f0f;

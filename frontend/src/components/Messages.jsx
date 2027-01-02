@@ -13,6 +13,8 @@ import { usePresence, presenceTag } from '../usePresence'
 import EmptyState from './EmptyState'
 import { Icon } from './icons'
 import { markBack, useScreenScroll } from '../scroll'
+import { DM_LIST_EVENT, dmViewing } from '../useDmUnread'
+import { closeDmNotifications } from '../push'
 
 const REFRESH_MS = 10000
 const NARROW = '(max-width: 991.98px)' // messages.css: duoi muc nay danh sach va cuoc chat thay nhau
@@ -26,13 +28,16 @@ const NARROW = '(max-width: 991.98px)' // messages.css: duoi muc nay danh sach v
  * Khi dang mo chat, danh sach khong duoc hoi lai theo chu ky (nhu truoc); rieng dong cua cuoc chat dang mo thi cap nhat
  * tu chinh tin ma DmChat vua tai (live) nen khong ton them request.
  *
- * initialUser (tu nut "Nhan tin" o ho so, hoac deep-link ?dm=) -> mo thang hoi thoai do.
+ * initialUser (tu nut "Nhan tin" o ho so, hoac bam thong bao tin nhan) -> mo thang hoi thoai do. Link ?dm=<id> chi biet id:
+ * cho hop thu tai xong roi mo dung dong do; khong co trong hop thu thi o lai danh sach.
+ * unread / onRead: so chua doc cua App, hoi lai ngay khi vua doc tin thay vi cho het chu ky.
  */
-export default function Messages({ token, myName, myAvatar, initialUser, onBack, onSelectUser }) {
+export default function Messages({ token, myName, myAvatar, initialUser, unread, onRead, onBack, onSelectUser }) {
   const { t, i18n: { language: lang } } = useTranslation()
   const feed = useFeed(`${API_BASE}/messages`, token, 'no-store')
-  const { data: list, load } = feed
-  const [open, setOpen] = useState(initialUser || null)
+  const { data: list, load, put } = feed
+  const [open, setOpen] = useState(initialUser?.name ? initialUser : null)
+  const [wanted, setWanted] = useState(initialUser?.name ? null : initialUser?.userId ?? null) // id tu ?dm=
   const [composing, setComposing] = useState(false)
   const [friends, setFriends] = useState(null)
   const [menu, setMenu] = useState(null) // { userId, pinned, muted, top, left, up }
@@ -60,9 +65,39 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   }, [load, open])
 
   // Mo thang mot hoi thoai khi initialUser doi (deep-link / bam Nhan tin)
-  useEffect(() => { if (initialUser) setOpen(initialUser) }, [initialUser])
+  useEffect(() => { if (initialUser?.name) setOpen(initialUser) }, [initialUser])
+  useEffect(() => {
+    if (wanted == null || !list) return
+    setWanted(null)
+    const c = list.find((r) => r.userId === wanted)
+    if (c) setOpen({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl })
+  }, [wanted, list])
 
-  const onLoaded = useCallback((userId, last) => setLive({ userId, last }), [])
+  // Cho useDmUnread biet dang xem cuoc chat nao (khong bao trung), va nhan hop thu no vua tai khi co tin moi
+  useEffect(() => {
+    dmViewing.current = open?.userId ?? (composing ? null : 'list')
+    return () => { dmViewing.current = null }
+  }, [open, composing])
+  useEffect(() => {
+    const onList = (e) => put(e.detail)
+    window.addEventListener(DM_LIST_EVENT, onList)
+    return () => window.removeEventListener(DM_LIST_EVENT, onList)
+  }, [put])
+
+  // Vua tai cuoc chat = may chu da danh dau da doc. Chi hoi lai so chua doc khi co tin vua doc that (khong phai moi chu ky)
+  const readUpTo = useRef(null)
+  const counter = useRef({})
+  counter.current = { unread, onRead }
+  const onLoaded = useCallback((userId, last) => {
+    setLive({ userId, last })
+    const key = `${userId}:${last.id}`
+    if (readUpTo.current === key) return
+    const opened = !readUpTo.current?.startsWith(`${userId}:`)
+    readUpTo.current = key
+    if (!opened && last.mine) return
+    closeDmNotifications(userId)
+    if (counter.current.unread > 0) counter.current.onRead?.()
+  }, [])
 
   // Vua nhan tin cho nguoi chua co trong danh sach: tai lai danh sach MOT lan de co dong moi
   useEffect(() => {
@@ -138,6 +173,7 @@ export default function Messages({ token, myName, myAvatar, initialUser, onBack,
   }
 
   const pick = (u) => {
+    setWanted(null)
     setComposing(false)
     setOpen({ userId: u.userId, name: u.name, avatarUrl: u.avatarUrl })
   }

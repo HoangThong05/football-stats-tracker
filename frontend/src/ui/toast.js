@@ -20,9 +20,10 @@ export function subscribe(listener) {
   return () => listeners.delete(listener)
 }
 
-function push(type, message, ttl) {
+function push(type, message, ttl, extra) {
   const id = ++idSeq
-  items = [...items, { id, type, message }]
+  // key trung = thong bao moi thay thong bao cu cung nguon (vd cung mot cuoc chat)
+  items = [...items.filter((t) => !extra?.key || t.key !== extra.key), { id, type, message, ...extra }]
   emit()
   if (ttl > 0) {
     setTimeout(() => dismiss(id), ttl)
@@ -40,4 +41,7 @@ export const toast = {
   error: (message) => push('error', message, 4600),
   warning: (message) => push('warning', message, 4600),
   info: (message) => push('info', message, 3200),
+  /** Tin nhan moi: bam vao thi chay onOpen (mo cuoc chat) thay vi chi dong. */
+  message: (message, { key, title, onOpen }) => push('message', message, 6000, { key, title, onOpen }),
+  clearMessages: () => { items = items.filter((t) => t.type !== 'message'); emit() },
 }

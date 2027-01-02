@@ -2,6 +2,7 @@ package com.hoangthong.footballtracker.controller;
 
 import com.hoangthong.footballtracker.entity.User;
 import com.hoangthong.footballtracker.repository.UserRepository;
+import com.hoangthong.footballtracker.security.JwtService;
 import com.hoangthong.footballtracker.service.WebPushService;
 import com.hoangthong.footballtracker.service.WriteRateLimiter;
 import org.springframework.http.HttpStatus;
@@ -9,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -32,11 +34,13 @@ public class PushController {
     private final WebPushService webPush;
     private final UserRepository userRepo;
     private final WriteRateLimiter limiter;
+    private final JwtService jwt;
 
-    public PushController(WebPushService webPush, UserRepository userRepo, WriteRateLimiter limiter) {
+    public PushController(WebPushService webPush, UserRepository userRepo, WriteRateLimiter limiter, JwtService jwt) {
         this.webPush = webPush;
         this.userRepo = userRepo;
         this.limiter = limiter;
+        this.jwt = jwt;
     }
 
     /**
@@ -53,7 +57,8 @@ public class PushController {
     /** Luu mot dang ky. Body: { endpoint, keys: { p256dh, auth } }. */
     @PostMapping("/subscribe")
     @SuppressWarnings("unchecked")
-    public void subscribe(@AuthenticationPrincipal String email, @RequestBody Map<String, Object> body) {
+    public void subscribe(@AuthenticationPrincipal String email, @RequestHeader("Authorization") String authorization,
+                          @RequestBody Map<String, Object> body) {
         limiter.check("push-sub", email, PUSH_PER_MIN, ONE_MIN);
         User user = requireUser(email);
         Object endpoint = body.get("endpoint");
@@ -67,7 +72,9 @@ public class PushController {
         if (!(p256dh instanceof String) || !(auth instanceof String)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_subscription");
         }
-        webPush.subscribe(user, ep, (String) p256dh, (String) auth);
+        // JwtAuthFilter da kiem token nay; o day chi doc gio phat de biet phien cua thiet bi het han luc nao
+        var sessionStart = jwt.parseClaims(authorization.substring("Bearer ".length())).getIssuedAt().toInstant();
+        webPush.subscribe(user, ep, (String) p256dh, (String) auth, sessionStart);
     }
 
     /** Xoa mot dang ky. Body: { endpoint }. */

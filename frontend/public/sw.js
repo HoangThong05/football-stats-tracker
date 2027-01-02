@@ -2,6 +2,7 @@
 // v3: bo bieu tuong cu da luu
 const CACHE_NAME = 'football-tracker-v3'
 const API_CACHE = 'football-tracker-api-v1'
+const TEXT_CACHE = 'football-tracker-push-texts' // chu cua thong bao day theo ngon ngu dang dung, app ghi (src/push.js)
 
 const STATIC_ASSETS = [
   '/',
@@ -32,7 +33,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   // Giữ CẢ HAI kho; thiếu API_CACHE ở đây là mỗi lần kích hoạt lại xóa sạch dữ liệu offline
-  const keep = [CACHE_NAME, API_CACHE]
+  const keep = [CACHE_NAME, API_CACHE, TEXT_CACHE]
   event.waitUntil(
     caches.keys().then((keys) =>
       Promise.all(keys.filter((k) => !keep.includes(k)).map((k) => caches.delete(k)))
@@ -59,9 +60,44 @@ function networkFirst(request, cacheName) {
 /*
  * Nhan thong bao day va hien len.
  *
- * Noi dung do backend gui la JSON { title, body, url }. Bam vao thong bao se mo app o
+ * Noi dung do backend gui la JSON { title, body, url, text? }. text = khoa cau co san (may chu khong biet ngon ngu nguoi nhan):
+ * lay ban dich app da luu, chua co thi dung title / body may chu gui. Bam vao thong bao se mo app o
  * dung 'url' (vd /?post=12 de mo dung bai).
+ *
+ * Tin nhan rieng (/?dm=<id>): app dang mo truoc mat thi de app tu bao (thong bao trong app, hoac im lang neu dang xem dung
+ * cuoc chat do) -> khong bao hai lan. Moi cuoc chat chi giu mot thong bao (tag). Safari bat buoc moi lan day phai hien thong
+ * bao he thong, khong thi thu hoi dang ky -> luon hien.
  */
+const UA = self.navigator.userAgent
+const MUST_SHOW = /applewebkit/i.test(UA) && !/chrome|chromium|android/i.test(UA)
+
+/** Hoi cua so dang o truoc mat: app tu bao duoc khong? Im lang qua 500 ms = khong. */
+function appWillTell(client) {
+  return new Promise((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    port1.onmessage = () => resolve(true)
+    setTimeout(() => resolve(false), 500)
+    client.postMessage({ type: 'ft-dm' }, [port2])
+  })
+}
+
+async function pushDm(id, title, options, textKey) {
+  if (textKey) {
+    const texts = await caches.match('/push-texts', { cacheName: TEXT_CACHE }).then((r) => r && r.json()).catch(() => null)
+    const own = texts && texts[textKey]
+    if (own) {
+      title = own.title || title
+      options.body = own.body || options.body
+    }
+  }
+  const list = await self.clients.matchAll({ type: 'window' })
+  const front = MUST_SHOW ? null : list.find((c) => c.focused && c.visibilityState === 'visible')
+  const told = front ? await appWillTell(front) : false
+  if (!told) await self.registration.showNotification(title, { ...options, tag: `dm-${id}`, renotify: true })
+  // Cac cua so con lai cap nhat so chua doc ma khong bao them lan nua
+  list.forEach((c) => { if (!told || c !== front) c.postMessage({ type: 'ft-dm', shown: true }) })
+}
+
 self.addEventListener('push', (event) => {
   let data = {}
   try {
@@ -76,7 +112,8 @@ self.addEventListener('push', (event) => {
     badge: '/icon-192.png?v=2',
     data: { url: data.url || '/' },
   }
-  event.waitUntil(self.registration.showNotification(title, options))
+  const dm = /^\/\?dm=(\d*)$/.exec(options.data.url)
+  event.waitUntil(dm ? pushDm(dm[1], title, options, data.text) : self.registration.showNotification(title, options))
 })
 
 self.addEventListener('notificationclick', (event) => {

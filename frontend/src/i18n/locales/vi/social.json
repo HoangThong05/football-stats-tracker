@@ -84,6 +84,8 @@
     "conv_delete": "Xoá cuộc trò chuyện",
     "conv_delete_confirm": "Xoá cuộc trò chuyện này khỏi hộp thư của bạn? Lịch sử sẽ bị ẩn, tin mới vẫn nhận bình thường.",
     "you_prefix": "Bạn:",
+    "locked_title": "Tin nhắn mới",
+    "locked_body": "Đăng nhập lại để xem.",
     "sent_image": "Đã gửi một ảnh",
     "send_btn": "Nhắn tin",
     "new": "Nhắn cho bạn bè",

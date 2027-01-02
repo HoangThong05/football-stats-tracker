@@ -158,31 +158,32 @@
   color: var(--ft-ink);
 }
 
-/* Cham xanh "dang hoat dong" tren avatar */
 .ft-avatar-wrap {
   position: relative;
   display: inline-block;
   vertical-align: middle;
   line-height: 0;
 }
+/*
+ * Cham "dang hoat dong": mot kieu cho moi avatar tron (header, ho so, ban be, dien dan, tin nhan). Khung chua no vuong, bang
+ * dung avatar -> cham tu lon theo avatar va tam nam dung tren vien tron o goc 45 do (cach mep 14.64%). Vien cung mau nen phia sau.
+ */
 .ft-online-dot {
+  --ft-dot: clamp(12px, 32%, 24px);
   position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 30%;
-  height: 30%;
-  min-width: 9px;
-  min-height: 9px;
-  background: var(--ft-brand-bright);
+  right: calc(14.64% - var(--ft-dot) / 2);
+  bottom: calc(14.64% - var(--ft-dot) / 2);
+  width: var(--ft-dot);
+  height: var(--ft-dot);
+  background: var(--ft-online);
   border-radius: 50%;
-  border: 2px solid var(--ft-surface);
+  border: 2px solid var(--ft-online-ring, var(--ft-surface));
   box-sizing: border-box;
   pointer-events: none;
 }
+.ft-online-dot-lg { border-width: 3px; }
 /* Ngoai tuyen: cham xam */
 .ft-online-dot-away { background: var(--ft-ink-2); }
-/* Cham xanh cua chinh minh o avatar header (nho hon) */
-.ft-user-online { width: 9px; height: 9px; min-width: 0; min-height: 0; }
 
 /* Moi moc thoi gian trong tin nhan cung mot dang: phu, 12px, chu so thang cot */
 .ft-dm-when,

@@ -148,21 +148,21 @@ class SecurityB2FixesTest {
             java.security.Security.addProvider(new org.bouncycastle.jce.provider.BouncyCastleProvider());
         }
         PushSubscriptionRepository repo = mock(PushSubscriptionRepository.class);
-        WebPushService push = new WebPushService(repo, "", "", "mailto:x@y.z"); // tat, roi bat bang tay voi kenh gui gia
+        WebPushService push = new WebPushService(repo, "", "", "mailto:x@y.z", 86_400_000L); // tat, roi bat bang tay voi kenh gui gia
         ReflectionTestUtils.setField(push, "enabled", true);
         List<String> sent = new ArrayList<>();
         ReflectionTestUtils.setField(push, "pushService",
                 (WebPushService.PushTransport) n -> { sent.add(n.getEndpoint()); return 201; });
         User u = user(9, "u@x.co");
 
-        assertThatThrownBy(() -> push.subscribe(u, "https://127.0.0.1:8080/hook", "p", "a"))
+        assertThatThrownBy(() -> push.subscribe(u, "https://127.0.0.1:8080/hook", "p", "a", java.time.Instant.now()))
                 .isInstanceOf(ResponseStatusException.class).hasMessageContaining("invalid_subscription");
         verify(repo, never()).save(any());
 
         String bad = "https://internal.example/admin", good = "https://fcm.googleapis.com/fcm/send/abc";
         when(repo.findByUserId(9L)).thenReturn(List.of(
-                new PushSubscription(u, bad, "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "tBHItJI5svbpez7KI4CCXg"),
-                new PushSubscription(u, good, "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "tBHItJI5svbpez7KI4CCXg")));
+                new PushSubscription(u, bad, "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "tBHItJI5svbpez7KI4CCXg", java.time.Instant.now()),
+                new PushSubscription(u, good, "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "tBHItJI5svbpez7KI4CCXg", java.time.Instant.now())));
         push.sendToUser(u, "T", "B", "/");
         assertThat(sent).containsExactly(good);
         verify(repo).deleteByEndpoint(bad);

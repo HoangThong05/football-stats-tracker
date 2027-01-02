@@ -28,6 +28,9 @@ import StandingsTable from "./components/StandingsTable";
 import CompareTeams from "./components/CompareTeams";
 import MatchReminders from "./components/MatchReminders";
 import { useDmUnread } from "./useDmUnread";
+import { closeDmNotifications, markPushStale, releasePush, savePushTexts, syncPush } from "./push";
+import { toast } from "./ui/toast";
+import { stripMentions } from "./mentions";
 import ScorersTable from "./components/ScorersTable";
 import MatchList from "./components/MatchList";
 import PredictionsView from "./components/PredictionsView";
@@ -143,7 +146,6 @@ export default function App({ start }) {
   const [token, setToken] = useState(initialSession.token);
   // PHAI dat sau `token`: dat truoc thi doc bien chua khai bao -> ca app trang man hinh
   const forumUnread = useForumUnread(token, outsideApp);
-  const dmUnread = useDmUnread(token);
   const [userEmail, setUserEmail] = useState(initialSession.email);
   const [userRole, setUserRole] = useState(initialSession.role);
   const [hasPassword, setHasPassword] = useState(initialSession.hasPassword);
@@ -464,6 +466,29 @@ export default function App({ start }) {
     active: !outsideApp && maintReady !== "unknown" && !blockedByMaintenance,
   });
 
+  // Tin nhan rieng chua doc + bao tin moi khi dang o man khac; bam vao thong bao thi mo dung cuoc chat
+  const dmUnread = useDmUnread(token, !outsideApp && !blockedByMaintenance, (c) => {
+    const text = c.lastHasImage && !c.lastContent ? t("social:dm.sent_image") : stripMentions(c.lastContent);
+    toast.message(`${c.name}: ${text}`, {
+      key: `dm-${c.userId}`,
+      title: t("social:dm.with", { name: c.name }),
+      onOpen: () => openMessages({ userId: c.userId, name: c.name, avatarUrl: c.avatarUrl }),
+    });
+  });
+
+  // Dang ky thong bao day phai thuoc tai khoan dang dang nhap. Ghi len may chu chi khi khong con thieu xac nhan Dieu khoan
+  const canWritePush = legal.status != null && !legal.needed;
+  useEffect(() => {
+    if (token) syncPush(token, canWritePush);
+    else closeDmNotifications(); // het phien: khong de noi dung tin nhan rieng nam lai trong khay thong bao
+  }, [token, canWritePush]);
+  useEffect(() => {
+    savePushTexts({
+      image: { body: t("social:dm.sent_image") },
+      locked: { title: t("social:dm.locked_title"), body: t("social:dm.locked_body") },
+    });
+  }, [t, lang]);
+
   // Banner thong bao he thong moi nhat, chay ngang dau trang (khong chan app, tat duoc).
   const [latestAnn, setLatestAnn] = useState(null);
   const [annDismissed, setAnnDismissed] = useState(
@@ -524,6 +549,8 @@ export default function App({ start }) {
     if (avatar) localStorage.setItem("ft_avatar_url", avatar);
     else localStorage.removeItem("ft_avatar_url");
     if (id) localStorage.setItem("ft_user_id", String(id));
+    markPushStale();
+    toast.clearMessages();
     legal.resetDismissal();
     setToken(newToken);
     setUserEmail(email);
@@ -561,6 +588,7 @@ export default function App({ start }) {
     localStorage.setItem("ft_token", newToken);
     localStorage.setItem("ft_has_password", String(hasPwd));
     localStorage.setItem("ft_via_google", String(google));
+    markPushStale(); // doi mat khau = may chu xoa moi dang ky thong bao; may nay con dang nhap nen gui lai
     setToken(newToken);
     setUserEmail(email);
     setUserRole(role);
@@ -591,7 +619,14 @@ export default function App({ start }) {
   };
 
   const handleLogout = () => {
+    releasePush(token); // may nay thoi nhan tin nhan rieng cua tai khoan vua thoat
+    endSession();
+  };
+
+  /** Xoa phien tren may nay. Het han thi CHI goi ham nay: van la may cua ho, thong bao day giu nguyen cho lan dang nhap lai. */
+  const endSession = () => {
     clearSavedSession();
+    toast.clearMessages();
     setToken(null);
     setUserEmail(null);
     setUserRole(null);
@@ -607,7 +642,7 @@ export default function App({ start }) {
     if (!token) return undefined;
     const timer = setInterval(() => {
       if (isTokenExpired(token)) {
-        handleLogout();
+        endSession();
         setSessionExpired(true);
       }
     }, 60000);
@@ -754,8 +789,8 @@ export default function App({ start }) {
       goToPost(Number(postId));
       window.history.replaceState({}, "", window.location.pathname);
     } else if (dm != null) {
-      // Tu thong bao tin nhan: mo hop thu (hoi thoai co tin moi se nam trong danh sach)
-      openMessages();
+      // Tu thong bao tin nhan: mo dung cuoc chat do (chi biet id; ten va anh lay tu hop thu)
+      openMessages(/^\d+$/.test(dm) ? { userId: Number(dm) } : null);
       window.history.replaceState({}, "", window.location.pathname);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1127,7 +1162,7 @@ export default function App({ start }) {
                     className="ft-user-btn"
                     onClick={() => setShowUserMenu((v) => !v)}
                     title={userEmail}
-                    aria-label={`${t("account:account.menu")}: ${userEmail}`}
+                    aria-label={`${t("account:account.menu")}: ${userEmail}${dmUnread.count > 0 ? `, ${t("social:dm.unread_count", { count: dmUnread.count })}` : ""}`}
                     aria-expanded={showUserMenu}
                     aria-controls="ft-account-menu"
                   >
@@ -1138,7 +1173,7 @@ export default function App({ start }) {
                         userEmail.charAt(0).toUpperCase()
                       )}
                       {/* Cham xanh khi minh dang online (an neu tat trong cai dat) */}
-                      {myStatusOn && <span className="ft-online-dot ft-user-online" />}
+                      {myStatusOn && <span className="ft-online-dot" />}
                       {/* Cham do khi co tin nhan chua doc - thay cho nut Tin nhan rieng */}
                       {dmUnread.count > 0 && <span className="ft-user-dot" />}
                     </span>
@@ -1363,6 +1398,8 @@ export default function App({ start }) {
               myName={displayName}
               myAvatar={avatarUrl}
               initialUser={dmInitialUser}
+              unread={dmUnread.count}
+              onRead={dmUnread.refresh}
               onBack={goBack(() => { setShowMessages(false); dmUnread.refresh(); })}
               onSelectUser={(id, peer) => {
                 // Xem ho so tu trong cuoc chat: quay lai thi mo dung cuoc chat do, khong roi ve danh sach

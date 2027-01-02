@@ -84,6 +84,8 @@
     "conv_delete": "Delete conversation",
     "conv_delete_confirm": "Delete this conversation from your inbox? History will be hidden; new messages still arrive.",
     "you_prefix": "You:",
+    "locked_title": "New message",
+    "locked_body": "Sign in again to read it.",
     "sent_image": "Sent a photo",
     "send_btn": "Message",
     "new": "Message a friend",

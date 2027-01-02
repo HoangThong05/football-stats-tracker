@@ -27,7 +27,7 @@ const REFRESH_MS = 15_000
 /**
  * Mot danh sach duoc hoi lai theo chu ky. Lan tai lai hong thi GIU du lieu dang hien (F-71): data === null la chua
  * tai duoc lan nao, [] la rong that. Cau tra loi ve sau mot cau moi hon thi bi bo; man hinh da dong thi khong goi nua
- * (GET hoi thoai = danh dau da doc). load() tra ve true khi tai duoc. Khong tu tao timer.
+ * (GET hoi thoai = danh dau da doc). load() tra ve true khi tai duoc. Khong tu tao timer. put(rows) = du lieu noi khac vua tai.
  */
 export function useFeed(url, token, cache) {
   const [data, setData] = useState(null)
@@ -61,12 +61,18 @@ export function useFeed(url, token, cache) {
     }
   }, [url, token, cache])
 
+  const put = useCallback((rows) => {
+    applied.current = ++asked.current
+    setData(rows)
+    setError(null)
+  }, [])
+
   const retry = () => {
     setError(null)
     load()
   }
 
-  return { data, error, load, retry }
+  return { data, error, load, put, retry }
 }
 
 // Tep khong hop le: gui lai chinh tep do cung vo ich

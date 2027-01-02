@@ -42,18 +42,27 @@ public class PushSubscription {
     @Column(nullable = false, length = 255)
     private String auth;
 
+    /**
+     * Luc PHIEN DANG NHAP da dang ky bat dau (gio phat token), khong phai luc bam nut. Het han phien = moc nay + tuoi tho token
+     * (WebPushService). Moi lan dang nhap lai frontend gui lai dang ky -> moc moi.
+     */
     @Column(nullable = false)
-    private Instant createdAt = Instant.now();
+    private Instant createdAt;
 
     protected PushSubscription() {
         // JPA can
     }
 
-    public PushSubscription(User user, String endpoint, String p256dh, String auth) {
+    public PushSubscription(User user, String endpoint, String p256dh, String auth, Instant sessionStart) {
         this.user = user;
         this.endpoint = endpoint;
         this.p256dh = p256dh;
         this.auth = auth;
+        this.createdAt = sessionStart;
+    }
+
+    public Instant getSessionStart() {
+        return createdAt;
     }
 
     public Long getId() {

@@ -61,7 +61,7 @@ export default function Avatar({ name, src, size = 36, presence }) {
   return (
     <span className="ft-avatar-wrap" style={{ width: size, height: size }}>
       {inner}
-      <span className={`ft-online-dot${presence === 'offline' ? ' ft-online-dot-away' : ''}`} />
+      <span className={`ft-online-dot${size >= 72 ? ' ft-online-dot-lg' : ''}${presence === 'offline' ? ' ft-online-dot-away' : ''}`} />
     </span>
   )
 }

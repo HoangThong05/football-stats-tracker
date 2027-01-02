@@ -84,8 +84,7 @@ public class DirectMessageService {
         boolean muted = prefRepo.findByOwnerIdAndPartnerId(to.getId(), me.getId())
                 .map(DmConversationPref::isMuted).orElse(false);
         if (!muted) {
-            String preview = content.isEmpty() ? "📷 Đã gửi một ảnh" : excerpt(content);
-            webPush.sendToUser(to, me.displayNameOrFallback(), preview, "/?dm=" + me.getId());
+            webPush.sendDirectMessage(to, me.displayNameOrFallback(), content.isEmpty() ? null : excerpt(content), me.getId());
         }
     }
 
@@ -295,7 +294,7 @@ public class DirectMessageService {
 
     /** Tong so tin chua doc - cho chấm do tren nav. */
     public long unreadTotal(String email) {
-        return repo.countByRecipientIdAndReadAtIsNull(getUser(email).getId());
+        return repo.countUnread(getUser(email).getId());
     }
 
     private void requireFriend(String email, long otherId) {

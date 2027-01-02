@@ -4,7 +4,7 @@ import { subscribe, dismiss } from '../ui/toast'
 import { Icon } from './icons'
 
 // Moi loai co HINH rieng, khong chi khac mau
-const ICONS = { success: 'check', warning: 'alert', error: 'close', info: 'info' }
+const ICONS = { success: 'check', warning: 'alert', error: 'close', info: 'info', message: 'mail' }
 
 /**
  * Noi hien cac toast. Dat MOT lan o goc App. Bam vao mot toast de dong som.
@@ -22,8 +22,8 @@ export default function Toaster() {
           key={item.id}
           type="button"
           className={`ft-toast ft-toast-${item.type}`}
-          title={t('common:modal.close')}
-          onClick={() => dismiss(item.id)}
+          title={item.title || t('common:modal.close')}
+          onClick={() => { dismiss(item.id); item.onOpen?.() }}
         >
           <span className="ft-toast-icon"><Icon name={ICONS[item.type] || 'info'} size={15} /></span>
           <span className="ft-toast-msg">{item.message}</span>

@@ -1,5 +1,6 @@
 package com.hoangthong.footballtracker.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.hoangthong.footballtracker.entity.PushSubscription;
 import com.hoangthong.footballtracker.entity.User;
@@ -24,8 +25,10 @@ import java.net.http.HttpResponse;
 import java.security.GeneralSecurityException;
 import java.security.Security;
 import java.time.Duration;
-import java.util.List;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * Gui thong bao day (Web Push) toi cac thiet bi da dang ky cua mot nguoi.
@@ -42,11 +45,16 @@ public class WebPushService {
 
     private static final Logger log = LoggerFactory.getLogger(WebPushService.class);
 
+    /** Mac dinh cua thu vien web-push: 4 tuan. */
+    private static final int DEFAULT_TTL = 2_419_200;
+
     private final PushSubscriptionRepository repo;
     private final ObjectMapper mapper = new ObjectMapper();
 
     /** Khoa cong khai - frontend can de dang ky (tra qua endpoint /api/push/public-key). */
     private final String publicKey;
+    /** Tuoi tho token = tuoi tho phien dang nhap (JwtService). */
+    private final long sessionMs;
     private final boolean enabled;
     private PushTransport pushService;
 
@@ -84,8 +92,10 @@ public class WebPushService {
             PushSubscriptionRepository repo,
             @Value("${app.push.vapid.public-key:}") String publicKey,
             @Value("${app.push.vapid.private-key:}") String privateKey,
-            @Value("${app.push.vapid.subject:mailto:footballstatstracker@gmail.com}") String subject) {
+            @Value("${app.push.vapid.subject:mailto:footballstatstracker@gmail.com}") String subject,
+            @Value("${app.jwt.expiration-ms}") long sessionMs) {
         this.repo = repo;
+        this.sessionMs = sessionMs;
         this.publicKey = publicKey == null ? "" : publicKey.trim();
 
         if (this.publicKey.isBlank() || privateKey == null || privateKey.isBlank()) {
@@ -123,9 +133,11 @@ public class WebPushService {
      * Neu endpoint da ton tai (cung trinh duyet bat lai, hoac may dung chung nguoi khac
      * dang nhap) thi xoa ban cu roi tao moi - dam bao endpoint tro dung nguoi hien tai voi
      * khoa moi nhat.
+     *
+     * @param sessionStart gio phat token cua phien dang goi: quyet dinh thiet bi duoc nhan noi dung tin nhan rieng toi khi nao
      */
     @Transactional
-    public void subscribe(User user, String endpoint, String p256dh, String auth) {
+    public void subscribe(User user, String endpoint, String p256dh, String auth, Instant sessionStart) {
         if (endpoint == null || endpoint.isBlank() || p256dh == null || p256dh.isBlank()
                 || auth == null || auth.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "invalid_subscription");
@@ -136,7 +148,7 @@ public class WebPushService {
         }
         repo.findByEndpoint(endpoint).ifPresent(repo::delete);
         repo.flush();
-        repo.save(new PushSubscription(user, endpoint, p256dh, auth));
+        repo.save(new PushSubscription(user, endpoint, p256dh, auth, sessionStart));
     }
 
     /**
@@ -155,29 +167,62 @@ public class WebPushService {
      * Day mot thong bao toi TAT CA thiet bi cua nguoi nay. Chay nen (async) de khong
      * lam cham thao tac goi no (vd: co nguoi vua binh luan xong khong phai ngoi cho).
      *
+     * KHONG dung cho tin nhan rieng: xem {@link #sendDirectMessage}.
+     *
      * @param url duong dan trong app se mo khi bam vao thong bao (vd "/" hay "/?post=12")
      */
     @Async
     public void sendToUser(User user, String title, String body, String url) {
+        byte[] payload = payload(title, body, url, null);
+        deliver(user, sub -> new Push(payload, DEFAULT_TTL));
+    }
+
+    /**
+     * Day mot tin nhan rieng. Ten nguoi gui va noi dung CHI toi thiet bi ma phien dang nhap con han; thiet bi da het phien
+     * (ke ca khi app dang dong) chi nhan loi bao chung, khong ten, khong noi dung, khong ma nguoi gui.
+     *
+     * TTL = phan con lai cua phien: may dang tat mang thi dich vu day bo tin di, khong giao noi dung sau khi phien het han.
+     *
+     * @param preview null = tin chi co anh; service worker doi sang ngon ngu dang dung tren thiet bi (khoa "text")
+     */
+    @Async
+    public void sendDirectMessage(User to, String senderName, String preview, long senderId) {
+        byte[] full = payload(senderName, preview == null ? "📷 Đã gửi một ảnh" : preview, "/?dm=" + senderId,
+                preview == null ? "image" : null);
+        byte[] locked = payload("Tin nhắn mới", "Đăng nhập lại để xem.", "/?dm=", "locked");
+        deliver(to, sub -> {
+            long left = Duration.between(Instant.now(), sub.getSessionStart().plusMillis(sessionMs)).toSeconds();
+            return left > 0 ? new Push(full, (int) Math.min(left, DEFAULT_TTL)) : new Push(locked, DEFAULT_TTL);
+        });
+    }
+
+    private record Push(byte[] payload, int ttl) {
+    }
+
+    private byte[] payload(String title, String body, String url, String text) {
+        Map<String, String> m = new HashMap<>();
+        m.put("title", title == null ? "" : title);
+        m.put("body", body == null ? "" : body);
+        m.put("url", url == null || url.isBlank() ? "/" : url);
+        if (text != null) {
+            m.put("text", text);
+        }
+        try {
+            return mapper.writeValueAsBytes(m);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e); // map chi gom chuoi
+        }
+    }
+
+    private void deliver(User user, Function<PushSubscription, Push> pushFor) {
         if (!enabled || user == null) {
             return;
         }
-        List<PushSubscription> subs = repo.findByUserId(user.getId());
-        if (subs.isEmpty()) {
-            return;
-        }
-
-        byte[] payload;
-        try {
-            payload = mapper.writeValueAsBytes(Map.of(
-                    "title", title == null ? "" : title,
-                    "body", body == null ? "" : body,
-                    "url", url == null || url.isBlank() ? "/" : url));
-        } catch (Exception e) {
-            return;
-        }
-
-        for (PushSubscription sub : subs) {
+        for (PushSubscription sub : repo.findByUserId(user.getId())) {
+            // Tai khoan bi khoa: moi phien da bi tu choi (JwtAuthFilter) -> thiet bi cung khong nhan gi. Mo khoa thi nhan lai.
+            if (!sub.getUser().isEnabled()) {
+                continue;
+            }
             // SR-04: dang ky cu (luu truoc khi co kiem tra) tro toi dia chi la -> bo, khong bao gio goi toi
             if (!PushEndpoints.isAllowed(sub.getEndpoint())) {
                 repo.deleteByEndpoint(sub.getEndpoint());
@@ -185,7 +230,8 @@ public class WebPushService {
                 continue;
             }
             try {
-                Notification n = new Notification(sub.getEndpoint(), sub.getP256dh(), sub.getAuth(), payload);
+                Push push = pushFor.apply(sub);
+                Notification n = new Notification(sub.getEndpoint(), sub.getP256dh(), sub.getAuth(), push.payload(), push.ttl());
                 int code = pushService.send(n);
                 // 404/410 = dang ky da chet (nguoi dung go app / xoa quyen) -> don di
                 if (code == 404 || code == 410) {
