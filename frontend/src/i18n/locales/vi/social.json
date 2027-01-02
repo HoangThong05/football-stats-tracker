@@ -16,7 +16,18 @@
     "cover_drag_hint": "Kéo ảnh để di chuyển, dùng thanh trượt để phóng to"
   },
   "avatar": {
-    "pick_title": "Chọn ảnh đại diện"
+    "pick_title": "Chọn ảnh đại diện",
+    "edit_title": "Chỉnh ảnh đại diện",
+    "crop_label": "Vùng cắt ảnh. Phím mũi tên để di chuyển, cộng hoặc trừ để phóng to, thu nhỏ.",
+    "drag_hint": "Kéo để di chuyển, chụm hai ngón hoặc dùng thanh trượt để phóng to.",
+    "gif_note": "Ảnh động vẫn chuyển động sau khi lưu.",
+    "zoom": "Phóng to ảnh",
+    "reset": "Đặt lại",
+    "pick_other": "Chọn ảnh khác",
+    "save": "Lưu ảnh đại diện",
+    "saving": "Đang lưu…",
+    "saved": "Đã cập nhật ảnh đại diện.",
+    "crop_failed": "Không cắt được ảnh động này. Thử lại, hoặc bấm Đặt lại để lưu ảnh gốc."
   },
   "name": {
     "title": "Tên hiển thị",

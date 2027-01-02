@@ -16,7 +16,18 @@
     "cover_drag_hint": "Drag the photo to move it, use the slider to zoom"
   },
   "avatar": {
-    "pick_title": "Choose a profile photo"
+    "pick_title": "Choose a profile photo",
+    "edit_title": "Edit profile photo",
+    "crop_label": "Crop area. Use the arrow keys to move, plus or minus to zoom.",
+    "drag_hint": "Drag to move, pinch or use the slider to zoom.",
+    "gif_note": "Animated images keep moving after you save.",
+    "zoom": "Zoom photo",
+    "reset": "Reset",
+    "pick_other": "Choose another photo",
+    "save": "Save profile photo",
+    "saving": "Saving…",
+    "saved": "Profile photo updated.",
+    "crop_failed": "This animated image could not be cropped. Try again, or press Reset to save the original."
   },
   "name": {
     "title": "Display name",

@@ -24,23 +24,26 @@ const MAX_VIDEO_BYTES = 50 * 1024 * 1024
 const ALLOWED_VIDEO = ['video/mp4', 'video/webm', 'video/quicktime']
 
 /**
- * @returns {Promise<string>} duong dan https cua anh da tai len
+ * Kiem tra ngay o may nguoi dung thay vi de Cloudinary tu choi: biet loi TRUOC khi ngoi cho tai xong mot file 50MB,
+ * va khong ton bang thong vo ich.
+ *
  * @throws {Error} ma loi de noi goi tu dich sang tieng nguoi dung
  */
-export async function uploadImage(file) {
-  if (!imageUploadEnabled()) {
-    throw new Error('image_upload_disabled')
-  }
-  /*
-   * Kiem tra ngay o day thay vi de Cloudinary tu choi: nguoi dung biet loi TRUOC khi
-   * ngoi cho tai xong mot file 50MB, va minh khong ton bang thong vo ich.
-   */
+export function checkImage(file) {
   if (!ALLOWED.includes(file.type)) {
     throw new Error('image_type_invalid')
   }
   if (file.size > MAX_BYTES) {
     throw new Error('image_too_large')
   }
+}
+
+/** Nhu uploadImage nhung tra ca { secure_url, width, height } - khung chinh anh dai dien can kich thuoc that. */
+export async function uploadImageData(file, { signal } = {}) {
+  if (!imageUploadEnabled()) {
+    throw new Error('image_upload_disabled')
+  }
+  checkImage(file)
 
   const form = new FormData()
   form.append('file', file)
@@ -49,12 +52,20 @@ export async function uploadImage(file) {
   const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/image/upload`, {
     method: 'POST',
     body: form,
+    signal,
   })
   if (!res.ok) {
     throw new Error('image_upload_failed')
   }
-  const data = await res.json()
-  return data.secure_url
+  return res.json()
+}
+
+/**
+ * @returns {Promise<string>} duong dan https cua anh da tai len
+ * @throws {Error} ma loi de noi goi tu dich sang tieng nguoi dung
+ */
+export async function uploadImage(file) {
+  return (await uploadImageData(file)).secure_url
 }
 
 /**
