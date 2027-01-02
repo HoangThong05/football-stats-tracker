@@ -1168,7 +1168,9 @@ export default function App({ start }) {
                   >
                     <span className="ft-user-avatar">
                       {avatarUrl ? (
-                        <img src={avatarUrl} alt="" width="30" height="30" />
+                        <span className="ft-user-avatar-clip">
+                          <img src={avatarUrl} alt="" width="30" height="30" />
+                        </span>
                       ) : (
                         userEmail.charAt(0).toUpperCase()
                       )}

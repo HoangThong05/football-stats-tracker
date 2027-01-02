@@ -713,11 +713,23 @@ button.ft-navbar-brand:focus-visible {
   }
 }
 
-/* Anh dai dien trong nut tai khoan o thanh nav */
+/*
+ * Anh dai dien trong nut tai khoan o thanh nav. Khung NGOAI (.ft-user-avatar) khong cat de cham online / cham do nho ra duoc; chi
+ * khung nay cat tron. Kich thuoc dat thang vao khung: height 100% cua anh trong luoi co hang tu dong thi anh doc bi keo dai.
+ */
+.ft-user-avatar-clip {
+  display: block;
+  flex-shrink: 0;
+  width: 30px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
 .ft-user-avatar img {
+  display: block;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
   object-fit: cover;
 }
 

@@ -161,6 +161,7 @@
 .ft-avatar-wrap {
   position: relative;
   display: inline-block;
+  flex-shrink: 0;
   vertical-align: middle;
   line-height: 0;
 }
